@@ -36,6 +36,8 @@ public final class MistlyClient {
 		Keys.register();
 		Badge.install(minecraft.fontRendererObj);
 		MistyNetwork.start(minecraft);
+		// the Discord status once the launcher is closed
+		online.mistylauncher.legacy.features.DiscordPresence.start(minecraft.getSession().getUsername(), "1.8.9", "Forge", minecraft.mcDataDir);
 		Splash.configure();
 		Presets.starter();
 	}

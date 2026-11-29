@@ -81,6 +81,10 @@ public final class MistyClient implements ClientModInitializer {
 
 		ClientTickEvents.END_CLIENT_TICK.register(MistyClient::tick);
 		ClientLifecycleEvents.CLIENT_STARTED.register(MistyNetwork::start);
+		// the Discord status once the launcher is closed
+		ClientLifecycleEvents.CLIENT_STARTED.register(minecraft -> online.mistylauncher.client.features.DiscordPresence.start(minecraft.getUser().getName(),
+			net.fabricmc.loader.api.FabricLoader.getInstance().getModContainer("minecraft").map(mod -> mod.getMetadata().getVersion().getFriendlyString()).orElse(""), "Fabric",
+			net.fabricmc.loader.api.FabricLoader.getInstance().getGameDir().toFile()));
 		// gradlew runClient: every hook is applied right away, and the ones that found nothing are
 		// logged (mixin.debug.countInjections), to check a Minecraft version quickly
 		if (Boolean.getBoolean("misty.audit")) {
