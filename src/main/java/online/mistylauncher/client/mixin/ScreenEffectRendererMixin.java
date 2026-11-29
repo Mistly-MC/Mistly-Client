@@ -15,9 +15,12 @@ abstract class ScreenEffectRendererMixin {
 	//? if >=26.2 {
 	@Inject(method = "submitFire", at = @At("HEAD"))
 	private static void misty$lowFire(final PoseStack pose, final net.minecraft.client.renderer.SubmitNodeCollector collector, final TextureAtlasSprite sprite, final CallbackInfo ci) {
-	//?} else if >=1.21.2 {
+	//?} else if >=1.21.9 {
 	/*@Inject(method = "renderFire", at = @At("HEAD"))
 	private static void misty$lowFire(final PoseStack pose, final net.minecraft.client.renderer.MultiBufferSource buffers, final TextureAtlasSprite sprite, final CallbackInfo ci) {
+	*///?} else if >=1.21.5 {
+	/*@Inject(method = "renderFire", at = @At("HEAD"))
+	private static void misty$lowFire(final PoseStack pose, final net.minecraft.client.renderer.MultiBufferSource buffers, final CallbackInfo ci) {
 	*///?} else {
 	/*// before 1.21.2: the game and the pose only
 	@Inject(method = "renderFire", at = @At("HEAD"))
@@ -30,9 +33,12 @@ abstract class ScreenEffectRendererMixin {
 	//? if >=26.2 {
 	@Inject(method = "submitFire", at = @At("RETURN"))
 	private static void misty$lowFireEnd(final PoseStack pose, final net.minecraft.client.renderer.SubmitNodeCollector collector, final TextureAtlasSprite sprite, final CallbackInfo ci) {
-	//?} else if >=1.21.2 {
+	//?} else if >=1.21.9 {
 	/*@Inject(method = "renderFire", at = @At("RETURN"))
 	private static void misty$lowFireEnd(final PoseStack pose, final net.minecraft.client.renderer.MultiBufferSource buffers, final TextureAtlasSprite sprite, final CallbackInfo ci) {
+	*///?} else if >=1.21.5 {
+	/*@Inject(method = "renderFire", at = @At("RETURN"))
+	private static void misty$lowFireEnd(final PoseStack pose, final net.minecraft.client.renderer.MultiBufferSource buffers, final CallbackInfo ci) {
 	*///?} else {
 	/*@Inject(method = "renderFire", at = @At("RETURN"))
 	private static void misty$lowFireEnd(final net.minecraft.client.Minecraft minecraft, final PoseStack pose, final CallbackInfo ci) {
