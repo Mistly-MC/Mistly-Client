@@ -90,6 +90,7 @@ abstract class TitleScreenMixin extends Screen {
 		if (this.misty$active) {
 			// the launcher's landscape instead of the Minecraft panorama
 			MistyTitle.background(graphics, this.width, this.height);
+			MistyTitle.accountSwitcher(this, this.width);
 			super.extractRenderState(graphics, mouseX, mouseY, a);
 			MistyTitle.foreground(graphics, this.font, this.width, this.height);
 			ci.cancel();

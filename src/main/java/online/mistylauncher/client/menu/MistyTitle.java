@@ -186,6 +186,12 @@ public final class MistyTitle {
 		*///?}
 	}
 
+	/** In-Game Account Switcher's button: in the top right row, left of the patch notes (its account line hidden). */
+	public static void accountSwitcher(final Screen screen, final int width) {
+		int iconX = width - 10 - 3 * ICON - 2 * 4;
+		online.mistylauncher.client.compat.AccountSwitcher.place(screen, iconX - 2 * (ICON + 4), 10);
+	}
+
 	private static MistyButton icon(final int x, final int y, final String key, final Identifier texture, final Runnable onPress) {
 		MistyButton button = new MistyButton(x, y, ICON, ICON, Component.translatable(key), onPress).texture(texture);
 		online.mistylauncher.client.compat.Versions.tooltip(button, Component.translatable(key));

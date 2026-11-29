@@ -78,6 +78,8 @@ public final class MistyClient implements ClientModInitializer {
 		// zoom: held (C, like OptiFine); fullbright: a switch, no key until the player picks one
 		Zoom.bind(KeyMappingHelper.registerKeyMapping(new KeyMapping("key.misty.zoom", InputConstants.KEY_C, category)));
 		fullbrightKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.misty.fullbright", InputConstants.UNKNOWN.getValue(), category));
+		// the emote wheel: held (B)
+		online.mistylauncher.client.features.Emotes.bind(KeyMappingHelper.registerKeyMapping(new KeyMapping("key.misty.emotes", InputConstants.KEY_B, category)));
 
 		ClientTickEvents.END_CLIENT_TICK.register(MistyClient::tick);
 		ClientLifecycleEvents.CLIENT_STARTED.register(MistyNetwork::start);
@@ -104,6 +106,7 @@ public final class MistyClient implements ClientModInitializer {
 		online.mistylauncher.client.features.ServerFlag.tick(minecraft);
 		online.mistylauncher.client.features.GlintColor.tick(minecraft);
 		Zoom.tick();
+		online.mistylauncher.client.features.Emotes.tick(minecraft);
 		online.mistylauncher.client.features.Music.tick();
 		while (fullbrightKey.consumeClick()) {
 			config.fullbright = !config.fullbright;
