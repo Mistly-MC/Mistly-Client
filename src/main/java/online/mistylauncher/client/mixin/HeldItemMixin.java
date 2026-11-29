@@ -37,6 +37,18 @@ abstract class HeldItemMixin {
 		PvpVisuals.heldItem(itemStack, poseStack);
 	}
 }
+*///?} else if >=1.21.5 {
+/*// no left-hand flag from 1.21.5
+@Mixin(net.minecraft.client.renderer.ItemInHandRenderer.class)
+abstract class HeldItemMixin {
+	@Inject(method = "renderArmWithItem", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/ItemInHandRenderer;renderItem(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/item/ItemDisplayContext;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V"))
+	private void misty$heldItem(
+		final net.minecraft.client.player.AbstractClientPlayer player, final float partialTicks, final float xRot, final InteractionHand hand, final float attack,
+		final ItemStack itemStack, final float inverseArmHeight, final PoseStack poseStack, final net.minecraft.client.renderer.MultiBufferSource buffer, final int lightCoords, final CallbackInfo ci
+	) {
+		PvpVisuals.heldItem(itemStack, poseStack);
+	}
+}
 *///?} else {
 /*@Mixin(net.minecraft.client.renderer.ItemInHandRenderer.class)
 abstract class HeldItemMixin {

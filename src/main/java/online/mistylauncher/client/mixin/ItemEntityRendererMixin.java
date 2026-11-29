@@ -75,7 +75,58 @@ abstract class ItemEntityRendererMixin {
 		*///?}
 	}
 }
-//?} else {
+//?} else if >=1.21.5 {
+/*import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.entity.ItemEntityRenderer;
+import net.minecraft.client.renderer.entity.state.ItemEntityRenderState;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.phys.AABB;
+import online.mistylauncher.client.MistyClient;
+import online.mistylauncher.client.config.MistyConfig;
+import org.spongepowered.asm.mixin.Final;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+
+// Dropped items lying flat (physics) or as flat pictures turned to you (2D): render states drawn
+// straight away (no submit) before 1.21.9
+@Mixin(ItemEntityRenderer.class)
+abstract class ItemEntityRendererMixin {
+	@Shadow
+	@Final
+	private RandomSource random;
+
+	@Inject(method = "render(Lnet/minecraft/client/renderer/entity/state/ItemEntityRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V",
+		at = @At("HEAD"), cancellable = true)
+	private void misty$items(final ItemEntityRenderState state, final PoseStack poseStack, final MultiBufferSource buffer, final int light, final CallbackInfo ci) {
+		MistyConfig config = MistyClient.config();
+		if (!config.items2D && !config.itemPhysics || state.item.isEmpty()) {
+			return;
+		}
+		AABB box = state.item.getModelBoundingBox();
+		poseStack.pushPose();
+		if (config.items2D) {
+			// standing on the ground, turned to the camera, flat
+			poseStack.translate(0.0F, -(float)box.minY + 0.0625F, 0.0F);
+			poseStack.mulPose(Minecraft.getInstance().getEntityRenderDispatcher().cameraOrientation());
+			poseStack.scale(1.0F, 1.0F, 0.02F);
+		} else {
+			// lying on its back: its depth becomes its height, its lowest point on the ground
+			poseStack.translate(0.0F, (float)box.maxZ + 0.01F, 0.0F);
+			poseStack.mulPose(Axis.YP.rotationDegrees(state.bobOffset * 57.29578F));
+			poseStack.mulPose(Axis.XP.rotationDegrees(90.0F));
+		}
+		ItemEntityRenderer.renderMultipleFromCount(poseStack, buffer, light, state, this.random, box);
+		poseStack.popPose();
+		ci.cancel();
+	}
+}
+*///?} else {
 /*import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
@@ -95,7 +146,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-// Dropped items lying flat (physics) or as flat pictures turned to you (2D), before 1.21.9
+// Dropped items lying flat (physics) or as flat pictures turned to you (2D), before 1.21.5
 @Mixin(ItemEntityRenderer.class)
 abstract class ItemEntityRendererMixin {
 	@Shadow

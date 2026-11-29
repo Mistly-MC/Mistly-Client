@@ -17,7 +17,33 @@ abstract class HitboxColorMixin {
 		return serverEntity ? color : Hitboxes.color();
 	}
 }
-//?} else if >=1.21 {
+//?} else if >=1.21.5 {
+/*import net.minecraft.client.renderer.entity.EntityRenderer;
+import org.spongepowered.asm.mixin.injection.ModifyArg;
+
+// Hitbox color before 1.21.9, with render states: the colour the white box's render state is made with (the
+// first one made is the server's green copy, the third the yellow eyes)
+@Mixin(EntityRenderer.class)
+abstract class HitboxColorMixin {
+	private static final String METHOD = "extractHitboxes(Lnet/minecraft/world/entity/Entity;FZ)Lnet/minecraft/client/renderer/entity/state/HitboxesRenderState;";
+	private static final String BOX = "Lnet/minecraft/client/renderer/entity/state/HitboxRenderState;<init>(DDDDDDFFF)V";
+
+	@ModifyArg(method = METHOD, at = @At(value = "INVOKE", target = BOX, ordinal = 1), index = 6)
+	private float misty$red(final float red) {
+		return (Hitboxes.color() >> 16 & 0xFF) / 255.0F;
+	}
+
+	@ModifyArg(method = METHOD, at = @At(value = "INVOKE", target = BOX, ordinal = 1), index = 7)
+	private float misty$green(final float green) {
+		return (Hitboxes.color() >> 8 & 0xFF) / 255.0F;
+	}
+
+	@ModifyArg(method = METHOD, at = @At(value = "INVOKE", target = BOX, ordinal = 1), index = 8)
+	private float misty$blue(final float blue) {
+		return (Hitboxes.color() & 0xFF) / 255.0F;
+	}
+}
+*///?} else if >=1.21 {
 /*import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
 

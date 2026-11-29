@@ -1,6 +1,6 @@
 package online.mistylauncher.client.mixin;
 
-//? if >=1.21.9 {
+//? if >=1.21.5 {
 import net.minecraft.client.renderer.entity.TntRenderer;
 import net.minecraft.client.renderer.entity.state.TntRenderState;
 import net.minecraft.world.entity.item.PrimedTnt;
@@ -39,7 +39,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-// TNT countdown before 1.21.9: the game's name tag drawn over the TNT once it is drawn
+// TNT countdown before 1.21.5 (render states): the game's name tag drawn over the TNT once it is drawn
 @Mixin(TntRenderer.class)
 abstract class TntRendererMixin extends EntityRenderer<PrimedTnt> {
 	protected TntRendererMixin(final EntityRendererProvider.Context context) {

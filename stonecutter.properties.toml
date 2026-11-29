@@ -52,6 +52,12 @@ mod.mc_releases = ["1.21.1"]
 deps.fabric_api = "0.116.18+1.21.1"
 mod.loader_min = "0.16.10"
 
+["1.21.8"]
+mod.mc_compat = "1.21.8"
+mod.mc_releases = ["1.21.8"]
+deps.fabric_api = "0.136.1+1.21.8"
+mod.loader_min = "0.16.13"
+
 ["1.21.11"]
 mod.mc_compat = "1.21.11"
 mod.mc_releases = ["1.21.11"]
