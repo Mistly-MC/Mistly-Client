@@ -132,6 +132,9 @@ tasks.shadowJar {
 
 tasks.named<com.gtnewhorizons.retrofuturagradle.mcp.ReobfuscatedJar>("reobfJar") {
     inputJar.set(tasks.shadowJar.flatMap { it.archiveFile })
+    // the mixins' own @Shadow names too (written by the Mixin processor): Mixin 0.7 looks for them
+    // as they are in the mixin classes, so they must be the game's SRG names, as in the game
+    extraSrgFiles.from(layout.buildDirectory.file("mixin/mixins.srg"))
     archiveBaseName.set("misty-client")
     archiveVersion.set("${project.version}+mc${project.property("mcVersion")}")
     archiveClassifier.set("")
