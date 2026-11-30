@@ -36,6 +36,12 @@ jobs:
         run: |
           chmod +x gradlew
           ./gradlew build
+      # Fabric 1.14.4 and 1.15.2: their own sources and Gradle (fabric-1.14-1.15/)
+      - name: Build Fabric 1.14.4 and 1.15.2
+        working-directory: fabric-1.14-1.15
+        run: |
+          chmod +x gradlew
+          ./gradlew build
       # Forge 1.8.9, 1.12.2 and 1.7.10 (forge-1.8.9/, forge-1.12.2/, forge-1.7.10/): each its own Gradle, which runs on
       # Java 21 and downloads the JDK 8 the mod is compiled with
       - uses: actions/setup-java@v5

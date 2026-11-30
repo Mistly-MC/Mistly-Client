@@ -1,0 +1,19 @@
+# Mistly Client on Fabric 1.14.4 and 1.15.2 (mod.version: the main project's, see build.gradle.kts)
+mod.id = "misty-client"
+deps.fabric_loader = "0.20.1"
+loomx.loom_version = "1.19-SNAPSHOT"
+
+["1.14.4"]
+mod.mc_compat = "~1.14.4"
+mod.mc_releases = ["1.14.4"]
+# Mojang starts it with Java 8, the mod needs 17 (listed in "newer_java", like 1.16.5)
+mod.java = 17
+deps.fabric_api = "0.28.5+1.14"
+mod.loader_min = "0.15.11"
+
+["1.15.2"]
+mod.mc_compat = "~1.15.2"
+mod.mc_releases = ["1.15.2"]
+mod.java = 17
+deps.fabric_api = "0.28.5+1.15"
+mod.loader_min = "0.15.11"
