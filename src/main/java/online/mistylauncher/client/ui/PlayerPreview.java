@@ -154,6 +154,10 @@ public class PlayerPreview extends AbstractWidget {
 		/*// no player render state before 1.21.2: the player model is drawn by hand, as the game's
 		// player renderer would (body turned, flipped, a little smaller), with its cape and hat
 		graphics.enableScissor(this.getX(), this.getY(), this.getRight(), this.getBottom());
+		// the panels drawn before left their depth: turned or leaning, the model went behind them
+		// (the head cut off). Its area's depth is cleared first (the scissor keeps the rest)
+		graphics.flush();
+		com.mojang.blaze3d.systems.RenderSystem.clear(org.lwjgl.opengl.GL11.GL_DEPTH_BUFFER_BIT, net.minecraft.client.Minecraft.ON_OSX);
 		com.mojang.blaze3d.vertex.PoseStack stack = graphics.pose();
 		stack.pushPose();
 		stack.translate(this.getX() + this.getWidth() / 2.0F, this.getY() + this.getHeight() / 2.0F, 50.0F);
