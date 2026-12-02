@@ -89,7 +89,7 @@ public final class SelfSkin {
 	/** Your face (and its hat layer), {@code size} pixels wide. */
 	public static void face(final int x, final int y, final int size) {
 		ResourceLocation texture = texture();
-		Ui.blit(texture, x, y, 8.0F, 8.0F, size, size, 8, 8, 64, 64, 0xFFFFFFFF);
-		Ui.blit(texture, x, y, 40.0F, 8.0F, size, size, 8, 8, 64, 64, 0xFFFFFFFF);
+		Ui.blit(texture, x, y, 8.0F, 8.0F, size, size, 8, 8, 64, 32, 0xFFFFFFFF);
+		Ui.blit(texture, x, y, 40.0F, 8.0F, size, size, 8, 8, 64, 32, 0xFFFFFFFF);
 	}
 }
