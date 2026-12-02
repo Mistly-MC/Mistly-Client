@@ -61,7 +61,7 @@ public final class LeaderboardModule extends HudModule {
 		int y = PADDING;
 		for (Sidebar.Row row : rows(minecraft, preview)) {
 			switch (row.kind()) {
-				case TITLE -> Ui.centered(graphics, font, new net.minecraft.network.chat.TextComponent(row.label()), width / 2, y, Ui.TEXT);
+				case TITLE -> Ui.centered(graphics, font, row.label(), width / 2, y, Ui.TEXT);
 				case HEADER -> graphics.drawString(font, row.label(), PADDING, y, Ui.ACCENT, false);
 				case PAIR -> {
 					graphics.drawString(font, row.label(), PADDING, y, Ui.ACCENT, false);

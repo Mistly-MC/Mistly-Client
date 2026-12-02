@@ -11,8 +11,8 @@ import online.mistylauncher.client.ui.Ui;
 
 /**
  * The leaderboard (the servers' sidebar) in the Mistly style, on every server: its title, its
- * "label: value" lines aligned, its other lines as they are (see Sidebar). It stands in the
- * leaderboard's place: the server's own is not drawn while this one shows.
+ * "label: value" lines aligned, its other lines as they are, in the server's colours (see Sidebar).
+ * It stands in the leaderboard's place: the server's own is not drawn while this one shows.
  */
 public final class LeaderboardModule extends HudModule {
 	private static final int ROW = 10;
@@ -41,7 +41,7 @@ public final class LeaderboardModule extends HudModule {
 		Font font = minecraft.font;
 		int width = 60;
 		for (Sidebar.Row row : rows(minecraft, preview)) {
-			int w = row.kind() == Sidebar.Kind.PAIR ? font.width(row.label()) + 8 + font.width(row.value()) : font.width(row.label());
+			int w = row.kind() == Sidebar.Kind.PAIR ? font.width(Sidebar.text(row.label())) + 8 + font.width(Sidebar.text(row.value())) : font.width(Sidebar.text(row.label()));
 			width = Math.max(width, PADDING + w + PADDING);
 		}
 		return width;
@@ -60,14 +60,17 @@ public final class LeaderboardModule extends HudModule {
 		background(graphics, width, this.height(minecraft, preview));
 		int y = PADDING;
 		for (Sidebar.Row row : rows(minecraft, preview)) {
+			// in the server's colours; where it gives none, in the Mistly ones
+			net.minecraft.network.chat.Component label = Sidebar.text(row.label());
 			switch (row.kind()) {
-				case TITLE -> Ui.centered(graphics, font, net.minecraft.network.chat.Component.literal(row.label()), width / 2, y, Ui.TEXT);
-				case HEADER -> graphics.text(font, row.label(), PADDING, y, Ui.ACCENT, false);
+				case TITLE -> Ui.centered(graphics, font, label, width / 2, y, Ui.TEXT);
+				case HEADER -> graphics.text(font, label, PADDING, y, Ui.ACCENT, false);
 				case PAIR -> {
-					graphics.text(font, row.label(), PADDING, y, Ui.ACCENT, false);
-					graphics.text(font, row.value(), width - PADDING - font.width(row.value()), y, Ui.TEXT, false);
+					net.minecraft.network.chat.Component value = Sidebar.text(row.value());
+					graphics.text(font, label, PADDING, y, Ui.ACCENT, false);
+					graphics.text(font, value, width - PADDING - font.width(value), y, Ui.TEXT, false);
 				}
-				case TEXT -> graphics.text(font, row.label(), PADDING, y, Ui.TEXT, false);
+				case TEXT -> graphics.text(font, label, PADDING, y, Ui.TEXT, false);
 			}
 			y += ROW;
 		}

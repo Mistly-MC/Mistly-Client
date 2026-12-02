@@ -40,6 +40,24 @@ public final class Sidebar {
 	 */
 	public static List<String> lines(final Minecraft minecraft) {
 		List<String> lines = new ArrayList<>();
+		for (net.minecraft.network.chat.Component line : components(minecraft)) {
+			lines.add(CubeCraftGame.flat(line));
+		}
+		return lines;
+	}
+
+	/** The sidebar's lines, title first, written with formatting codes (§): their colours kept. */
+	public static List<String> formattedLines(final Minecraft minecraft) {
+		List<String> lines = new ArrayList<>();
+		for (net.minecraft.network.chat.Component line : components(minecraft)) {
+			lines.add(formatted(line));
+		}
+		return lines;
+	}
+
+	/** The sidebar's lines as the game draws them, title first. Empty without a sidebar. */
+	private static List<net.minecraft.network.chat.Component> components(final Minecraft minecraft) {
+		List<net.minecraft.network.chat.Component> lines = new ArrayList<>();
 		if (minecraft.level == null) {
 			return lines;
 		}
@@ -48,64 +66,118 @@ public final class Sidebar {
 		if (sidebar == null) {
 			return lines;
 		}
-		lines.add(CubeCraftGame.flat(sidebar.getDisplayName()));
+		lines.add(sidebar.getDisplayName());
 		// the game's order: highest score first, then by name
 		//? if >=1.20.3 {
 		scoreboard.listPlayerScores(sidebar).stream()
 			.filter(entry -> !entry.isHidden())
 			.sorted(Comparator.comparing(net.minecraft.world.scores.PlayerScoreEntry::value).reversed().thenComparing(net.minecraft.world.scores.PlayerScoreEntry::owner, String.CASE_INSENSITIVE_ORDER))
 			.limit(15)
-			.forEach(entry -> lines.add(CubeCraftGame.flat(PlayerTeam.formatNameForTeam(scoreboard.getPlayersTeam(entry.owner()), entry.ownerName()))));
+			.forEach(entry -> lines.add(PlayerTeam.formatNameForTeam(scoreboard.getPlayersTeam(entry.owner()), entry.ownerName())));
 		//?} else {
 		/*// before 1.20.3 the scores are plain ones, hidden when their owner starts with #
 		scoreboard.getPlayerScores(sidebar).stream()
 			.filter(score -> score.getOwner() != null && !score.getOwner().startsWith("#"))
 			.sorted(Comparator.comparingInt(net.minecraft.world.scores.Score::getScore).reversed().thenComparing(net.minecraft.world.scores.Score::getOwner, String.CASE_INSENSITIVE_ORDER))
 			.limit(15)
-			.forEach(score -> lines.add(CubeCraftGame.flat(PlayerTeam.formatNameForTeam(scoreboard.getPlayersTeam(score.getOwner()), net.minecraft.network.chat.Component.literal(score.getOwner())))));
+			.forEach(score -> lines.add(PlayerTeam.formatNameForTeam(scoreboard.getPlayersTeam(score.getOwner()), net.minecraft.network.chat.Component.literal(score.getOwner()))));
 		*///?}
 		return lines;
 	}
 
-	/** The sidebar of the server played on, as rows. */
-	public static List<Row> rows(final Minecraft minecraft) {
-		return rows(lines(minecraft));
+	/** A line with its colours as formatting codes (§): any colour as §x and its 6 digits. */
+	private static String formatted(final net.minecraft.network.chat.Component line) {
+		StringBuilder out = new StringBuilder();
+		line.visit((style, text) -> {
+			out.append("§r");
+			net.minecraft.network.chat.TextColor color = style.getColor();
+			if (color != null) {
+				out.append("§x");
+				for (char digit : String.format(java.util.Locale.ROOT, "%06x", color.getValue() & 0xFFFFFF).toCharArray()) {
+					out.append('§').append(digit);
+				}
+			}
+			out.append(style.isBold() ? "§l" : "").append(style.isStrikethrough() ? "§m" : "").append(style.isUnderlined() ? "§n" : "").append(style.isItalic() ? "§o" : "");
+			out.append(text);
+			return java.util.Optional.empty();
+		}, net.minecraft.network.chat.Style.EMPTY);
+		return out.toString();
 	}
 
-	/** {@code lines} (title first) as rows. */
+	/** A row's text (written with formatting codes) in its colours; where it has none, in the colour it is drawn with. */
+	public static net.minecraft.network.chat.Component text(final String formatted) {
+		net.minecraft.network.chat.MutableComponent out = net.minecraft.network.chat.Component.empty();
+		for (String part : formatted.split("§r", -1)) {
+			net.minecraft.network.chat.Style style = net.minecraft.network.chat.Style.EMPTY;
+			int i = 0;
+			while (i + 1 < part.length() && part.charAt(i) == '§') {
+				char code = part.charAt(i + 1);
+				if (code == 'x' && i + 14 <= part.length()) {
+					StringBuilder hex = new StringBuilder();
+					for (int k = 0; k < 6; k++) {
+						hex.append(part.charAt(i + 3 + 2 * k));
+					}
+					style = style.withColor(net.minecraft.network.chat.TextColor.fromRgb(Integer.parseInt(hex.toString(), 16)));
+					i += 14;
+					continue;
+				}
+				net.minecraft.ChatFormatting format = net.minecraft.ChatFormatting.getByCode(code);
+				if (format != null) {
+					style = style.applyFormat(format);
+				}
+				i += 2;
+			}
+			if (i < part.length()) {
+				out.append(net.minecraft.network.chat.Component.literal(part.substring(i)).withStyle(style));
+			}
+		}
+		return out;
+	}
+
+	/** The sidebar of the server played on, as rows. */
+	public static List<Row> rows(final Minecraft minecraft) {
+		return rows(formattedLines(minecraft));
+	}
+
+	/** {@code lines} (title first, written with formatting codes) as rows, in their colours. */
 	public static List<Row> rows(final List<String> lines) {
-		List<Row> rows = new ArrayList<>();
+		List<Row> rows = new ArrayList<Row>();
 		if (lines.isEmpty()) {
 			return rows;
 		}
-		if (WORDS.matcher(lines.get(0)).find()) {
-			rows.add(new Row(Kind.TITLE, lines.get(0), ""));
+		List<Colored> colored = new ArrayList<Colored>();
+		for (String line : lines) {
+			colored.add(Colored.parse(line));
 		}
-		for (int i = 1; i < lines.size() && rows.size() < MAX_ROWS; i++) {
-			String line = BULLET.matcher(lines.get(i)).replaceFirst("").strip();
-			if (!information(line)) {
+		Colored title = colored.get(0).strip();
+		if (WORDS.matcher(title.text).find()) {
+			rows.add(new Row(Kind.TITLE, title.formatted(), ""));
+		}
+		for (int i = 1; i < colored.size() && rows.size() < MAX_ROWS; i++) {
+			Colored line = colored.get(i).unbulleted();
+			if (!information(line.text)) {
 				continue;
 			}
-			if (line.endsWith(":")) {
-				String next = i + 1 < lines.size() ? BULLET.matcher(lines.get(i + 1)).replaceFirst("").strip() : "";
+			if (line.text.endsWith(":")) {
+				Colored next = i + 1 < colored.size() ? colored.get(i + 1).unbulleted() : Colored.parse("");
 				// the value on the next line ("Map:" then "Theatre"); a label whose value is an icon goes
-				if (information(next) && !next.endsWith(":") && !next.contains(": ")) {
-					rows.add(new Row(Kind.PAIR, line.substring(0, line.length() - 1).strip(), shortTime(next)));
+				if (information(next.text) && !next.text.endsWith(":") && !next.text.contains(": ")) {
+					rows.add(new Row(Kind.PAIR, line.sub(0, line.text.length() - 1).strip().formatted(), next.as(shortTime(next.text)).formatted()));
 					i++;
 				}
 				continue;
 			}
-			int colon = line.indexOf(": ");
+			int colon = line.text.indexOf(": ");
 			if (colon > 0) {
-				String value = line.substring(colon + 2).strip();
-				if (!value.isEmpty()) {
-					rows.add(new Row(Kind.PAIR, line.substring(0, colon).strip(), shortTime(value)));
+				Colored value = line.sub(colon + 2, line.text.length()).strip();
+				if (!value.text.isEmpty()) {
+					rows.add(new Row(Kind.PAIR, line.sub(0, colon).strip().formatted(), value.as(shortTime(value.text)).formatted()));
 				}
 				continue;
 			}
 			// a title of the lines under it ("Stats" over "● Wins: 70"), else a line of its own
-			boolean header = i + 1 < lines.size() && BULLET.matcher(lines.get(i + 1)).lookingAt();
-			rows.add(new Row(header ? Kind.HEADER : Kind.TEXT, line, ""));
+			boolean header = i + 1 < colored.size() && BULLET.matcher(colored.get(i + 1).text).lookingAt();
+			rows.add(new Row(header ? Kind.HEADER : Kind.TEXT, line.formatted(), ""));
 		}
 		return rows;
 	}
@@ -129,5 +201,128 @@ public final class Sidebar {
 		}
 		int sec = s ? Integer.parseInt(seconds.group(1)) : 0;
 		return (m ? Integer.parseInt(minutes.group(1)) : 0) + ":" + (sec < 10 ? "0" : "") + sec;
+	}
+
+	/**
+	 * A sidebar line flattened like the chat (no font icons, single spaces, none at the ends) with its
+	 * colours kept: its text, and for each character the formatting codes it is drawn with ("§c",
+	 * "§x§f§f§5§5§5§5" for any colour, then "§l" and the like), "" where the server gave none.
+	 */
+	static final class Colored {
+		final String text;
+		private final String[] codes;
+
+		private Colored(final String text, final String[] codes) {
+			this.text = text;
+			this.codes = codes;
+		}
+
+		/** A line written with formatting codes (§). */
+		static Colored parse(final String line) {
+			StringBuilder text = new StringBuilder();
+			List<String> codes = new ArrayList<String>();
+			String code = "";
+			boolean space = false;
+			int i = 0;
+			while (i < line.length()) {
+				int c = line.codePointAt(i);
+				if (c == '§' && i + 1 < line.length()) {
+					char f = Character.toLowerCase(line.charAt(i + 1));
+					i += 2;
+					if ("0123456789abcdef".indexOf(f) >= 0) {
+						code = "§" + f;
+					} else if (f == 'r') {
+						code = "";
+					} else if ("lmno".indexOf(f) >= 0) {
+						if (!code.contains("§" + f)) {
+							code += "§" + f;
+						}
+					} else if (f == 'x' && hex(line, i)) {
+						code = "§x" + line.substring(i, i + 12).toLowerCase(java.util.Locale.ROOT);
+						i += 12;
+					}
+					continue;
+				}
+				i += Character.charCount(c);
+				int type = Character.getType(c);
+				if (type == Character.PRIVATE_USE || type == Character.FORMAT) {
+					continue;
+				}
+				if (Character.isWhitespace(c)) {
+					space = text.length() > 0;
+					continue;
+				}
+				if (space) {
+					text.append(' ');
+					codes.add(code);
+					space = false;
+				}
+				int start = text.length();
+				text.appendCodePoint(c);
+				for (int k = start; k < text.length(); k++) {
+					codes.add(code);
+				}
+			}
+			return new Colored(text.toString(), codes.toArray(new String[0]));
+		}
+
+		/** Whether a colour's 6 digits follow at {@code at}, each after a §. */
+		private static boolean hex(final String line, final int at) {
+			if (at + 12 > line.length()) {
+				return false;
+			}
+			for (int k = 0; k < 6; k++) {
+				if (line.charAt(at + 2 * k) != '§' || Character.digit(line.charAt(at + 2 * k + 1), 16) < 0) {
+					return false;
+				}
+			}
+			return true;
+		}
+
+		Colored sub(final int from, final int to) {
+			return new Colored(this.text.substring(from, to), java.util.Arrays.copyOfRange(this.codes, from, to));
+		}
+
+		Colored strip() {
+			int from = 0;
+			int to = this.text.length();
+			while (from < to && this.text.charAt(from) == ' ') {
+				from++;
+			}
+			while (to > from && this.text.charAt(to - 1) == ' ') {
+				to--;
+			}
+			return this.sub(from, to);
+		}
+
+		/** Without its bullet ("● Wins: 70" → "Wins: 70"). */
+		Colored unbulleted() {
+			Matcher bullet = BULLET.matcher(this.text);
+			return (bullet.lookingAt() ? this.sub(bullet.end(), this.text.length()) : this).strip();
+		}
+
+		/** Another text in this one's first colour (a time written shorter). */
+		Colored as(final String other) {
+			if (other.equals(this.text)) {
+				return this;
+			}
+			String[] codes = new String[other.length()];
+			java.util.Arrays.fill(codes, this.codes.length > 0 ? this.codes[0] : "");
+			return new Colored(other, codes);
+		}
+
+		/** The text with its formatting codes, each change starting from none (§r). */
+		String formatted() {
+			StringBuilder out = new StringBuilder();
+			String last = "";
+			for (int k = 0; k < this.text.length(); k++) {
+				if (!this.codes[k].equals(last)) {
+					out.append("§r").append(this.codes[k]);
+					last = this.codes[k];
+				}
+				out.append(this.text.charAt(k));
+			}
+			return out.toString();
+		}
 	}
 }
