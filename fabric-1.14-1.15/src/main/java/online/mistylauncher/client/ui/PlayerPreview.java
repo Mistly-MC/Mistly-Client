@@ -34,6 +34,8 @@ public class PlayerPreview extends AbstractWidget {
 	private static final float HEIGHT_IN_BLOCKS = 2.05F;
 	/** Room added above the head for a hat (it floats up to half a block over the head). */
 	private static final float HAT_ROOM = 0.5F;
+	/** The width the mist wings need, in blocks: their tips go a little over a block from the middle of the body. */
+	private static final float WINGS_SPAN = 2.5F;
 
 	private final Supplier<Outfit> outfit;
 	private float rotationX = 0.0F;
@@ -43,6 +45,15 @@ public class PlayerPreview extends AbstractWidget {
 	private long lastFrame = Util.getMillis();
 	/** Last time the player turned it: the slow turn starts again a moment after. */
 	private long draggedAt;
+
+	/** How far the drawing may go past each side of the area (for spread wings), in GUI pixels. */
+	private int sideRoom;
+
+	/** Lets the drawing go up to {@code room} pixels past each side of the area (the screen leaves it empty). */
+	public PlayerPreview sideRoom(final int room) {
+		this.sideRoom = Math.max(0, room);
+		return this;
+	}
 
 	public PlayerPreview(final int x, final int y, final int width, final int height, final Supplier<Outfit> outfit) {
 		super(x, y, width, height, online.mistylauncher.client.compat.Texts.str(new net.minecraft.network.chat.TextComponent("")));
@@ -94,12 +105,19 @@ public class PlayerPreview extends AbstractWidget {
 		// like the inventory: the model centred in its area, seen from a little above or below
 		float room = worn.hat() == Cosmetic.NONE ? 0.0F : HAT_ROOM;
 		float scale = this.height / (HEIGHT_IN_BLOCKS + room);
+		// spread wings are wider than the area: it is widened on both sides into the room the screen
+		// leaves there, and the model made smaller only if that is not enough
+		int side = 0;
+		if (online.mistylauncher.client.cosmetics.Extras.wings() != null) {
+			side = Math.min(this.sideRoom, Math.max(0, (int)Math.ceil((scale * WINGS_SPAN - this.getWidth()) / 2.0F)));
+			scale = Math.min(scale, (this.getWidth() + 2 * side) / WINGS_SPAN);
+		}
 		// the extra room goes above the head: the feet stay where they were
 		float lift = PLAYER_HEIGHT / 2.0F + 0.0625F + room / 2.0F;
 		// no player render state before 1.21.2: the player model is drawn by hand, as the game's
 		// player renderer would (body turned, flipped, a little smaller), with its cape and hat
 		//? if >=1.15 {
-		graphics.enableScissor(this.x, this.y, (this.x + this.getWidth()), (this.y + this.height));
+		graphics.enableScissor(this.x - side, this.y, (this.x + this.getWidth()) + side, (this.y + this.height));
 		com.mojang.blaze3d.vertex.PoseStack stack = graphics.pose();
 		stack.pushPose();
 		stack.translate(this.x + this.getWidth() / 2.0F, this.y + this.height / 2.0F, 50.0F);
@@ -132,12 +150,14 @@ public class PlayerPreview extends AbstractWidget {
 		if (worn.hat() == Cosmetic.CLOUDLY) {
 			online.mistylauncher.client.cosmetics.CloudHatLayer.draw(stack, buffers, model.head, ageInTicks, overlay);
 		}
+		online.mistylauncher.client.cosmetics.ExtrasLayer.draw(stack, buffers, model.head, model.body, worn.hat(), online.mistylauncher.client.cosmetics.Extras.wings(),
+			online.mistylauncher.client.cosmetics.Extras.minime(), ageInTicks, false, cape, light, overlay);
 		graphics.flush();
 		com.mojang.blaze3d.platform.Lighting.setupFor3DItems();
 		stack.popPose();
 		graphics.disableScissor();
 		//?} else {
-		/*graphics.enableScissor(this.x, this.y, (this.x + this.getWidth()), (this.y + this.height));
+		/*graphics.enableScissor(this.x - side, this.y, (this.x + this.getWidth()) + side, (this.y + this.height));
 		// 1.14: the model's parts drawn straight with GL, the skin bound
 		com.mojang.blaze3d.platform.GlStateManager.pushMatrix();
 		com.mojang.blaze3d.platform.GlStateManager.translatef(this.x + this.getWidth() / 2.0F, this.y + this.height / 2.0F, 50.0F);
@@ -172,6 +192,8 @@ public class PlayerPreview extends AbstractWidget {
 			model.renderCloak(unit);
 			com.mojang.blaze3d.platform.GlStateManager.popMatrix();
 		}
+		online.mistylauncher.client.cosmetics.ExtrasLayer.draw(model.head, model.body, worn.hat(), online.mistylauncher.client.cosmetics.Extras.wings(),
+			online.mistylauncher.client.cosmetics.Extras.minime(), ageInTicks, false, cape, skin);
 		com.mojang.blaze3d.platform.GlStateManager.disableRescaleNormal();
 		com.mojang.blaze3d.platform.Lighting.turnOff();
 		com.mojang.blaze3d.platform.GlStateManager.disableDepthTest();

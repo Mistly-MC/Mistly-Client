@@ -19,7 +19,8 @@ public record Outfit(Cosmetic back, Cosmetic hat) {
 		return switch (slot) {
 			case BACK -> new Outfit(cosmetic, this.hat);
 			case HAT -> new Outfit(this.back, cosmetic);
-			case NONE -> this;
+			// worn apart (see Extras)
+			case WINGS, PET, NONE -> this;
 		};
 	}
 
@@ -28,7 +29,7 @@ public record Outfit(Cosmetic back, Cosmetic hat) {
 		return switch (slot) {
 			case BACK -> this.back;
 			case HAT -> this.hat;
-			case NONE -> Cosmetic.NONE;
+			case WINGS, PET, NONE -> Cosmetic.NONE;
 		};
 	}
 }

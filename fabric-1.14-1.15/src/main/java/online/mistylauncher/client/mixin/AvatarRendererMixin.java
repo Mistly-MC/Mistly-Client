@@ -7,6 +7,7 @@ import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.player.PlayerRenderer;
 import online.mistylauncher.client.cosmetics.CloudHatLayer;
+import online.mistylauncher.client.cosmetics.ExtrasLayer;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -20,14 +21,29 @@ abstract class AvatarRendererMixin {
 	private void misty$hatLayer(final net.minecraft.client.renderer.entity.EntityRenderDispatcher context, final boolean slim, final CallbackInfo ci) {
 		RenderLayerParent<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> parent = (RenderLayerParent<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>>)(Object)this;
 		((LivingEntityRendererAccessor)this).misty$addLayer(new CloudHatLayer(parent));
+		((LivingEntityRendererAccessor)this).misty$addLayer(new ExtrasLayer(parent));
 	}
 }
 //?} else {
-/*import org.spongepowered.asm.mixin.Mixin;
+/*import net.minecraft.client.model.PlayerModel;
+import net.minecraft.client.player.AbstractClientPlayer;
+import net.minecraft.client.renderer.entity.RenderLayerParent;
+import net.minecraft.client.renderer.entity.player.PlayerRenderer;
+import online.mistylauncher.client.cosmetics.ExtrasLayer;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-// Not on 1.14 (its entities are drawn straight with GL): skipped by MistyMixinPlugin, its target is
-// not in the game
-@Mixin(targets = "online.mistylauncher.client.Absent")
+// 1.14: the cosmetics only Mistly Client has, drawn straight with GL by their layer (no Misty hat:
+// Cloudly is not on 1.14)
+@Mixin(PlayerRenderer.class)
 abstract class AvatarRendererMixin {
+	@Inject(method = "<init>(Lnet/minecraft/client/renderer/entity/EntityRenderDispatcher;Z)V", at = @At("TAIL"))
+	@SuppressWarnings("unchecked")
+	private void misty$extrasLayer(final net.minecraft.client.renderer.entity.EntityRenderDispatcher context, final boolean slim, final CallbackInfo ci) {
+		RenderLayerParent<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> parent = (RenderLayerParent<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>>)(Object)this;
+		((LivingEntityRendererAccessor)this).misty$addLayer(new ExtrasLayer(parent));
+	}
 }
 *///?}

@@ -27,6 +27,16 @@ public final class MistyConfig {
 	public boolean network = true;
 	/** Misty capes and elytra are drawn (yours and the other players'). */
 	public boolean cosmetics = true;
+	/**
+	 * The cosmetics only Mistly Client has for now (the launcher and the Misty network do not know
+	 * them yet: seen by yourself only, see Extras): bunny ears (the hat worn), the mist wings and
+	 * their colours, the Minime and its shoulder.
+	 */
+	public boolean bunny = false;
+	public boolean wings = false;
+	public String wingsTint = "misty";
+	public boolean minime = false;
+	public boolean minimeRight = false;
 	/** Zoom while the zoom key (C) is held. */
 	public boolean zoom = true;
 	/** How much the zoom magnifies (1.5 to 10), changed with the mouse wheel while zooming. */
