@@ -16,7 +16,7 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * HUD editor (Right Shift in game): every module is shown where it sits. Drag to move, click
- * to turn on or off, scroll to resize, right-click to put back.
+ * to turn off (a module turned off is not shown), scroll to resize, right-click to put back.
  */
 public final class HudEditorScreen extends MistyScreen {
 	private static final int PANEL_WIDTH = 188;
@@ -79,9 +79,20 @@ public final class HudEditorScreen extends MistyScreen {
 		return HudManager.bounds(module, this.minecraft, this.width, this.height, true);
 	}
 
+	/** The modules turned on: a module turned off is not on the screen, not even here (turned back on in the settings). */
+	private static List<HudModule> shown() {
+		List<HudModule> shown = new java.util.ArrayList<HudModule>();
+		for (HudModule module : HudManager.modules()) {
+			if (module.state().enabled) {
+				shown.add(module);
+			}
+		}
+		return shown;
+	}
+
 	/** Topmost module under the pointer (the last drawn is on top). */
 	private @Nullable HudModule moduleAt(final double x, final double y) {
-		List<HudModule> modules = HudManager.modules();
+		List<HudModule> modules = shown();
 		for (int i = modules.size() - 1; i >= 0; i--) {
 			if (this.bounds(modules.get(i)).contains(x, y)) {
 				return modules.get(i);
@@ -99,7 +110,7 @@ public final class HudEditorScreen extends MistyScreen {
 
 	/** Topmost module whose resize handle is under the pointer. */
 	private @Nullable HudModule handleAt(final double x, final double y) {
-		List<HudModule> modules = HudManager.modules();
+		List<HudModule> modules = shown();
 		for (int i = modules.size() - 1; i >= 0; i--) {
 			if (onHandle(this.bounds(modules.get(i)), x, y)) {
 				return modules.get(i);
@@ -132,14 +143,10 @@ public final class HudEditorScreen extends MistyScreen {
 
 		HudModule onHandle = this.resized != null ? this.resized : this.dragged == null ? this.handleAt(mouseX, mouseY) : null;
 		HudModule hovered = this.resized != null ? this.resized : this.dragged != null ? this.dragged : onHandle != null ? onHandle : this.moduleAt(mouseX, mouseY);
-		for (HudModule module : HudManager.modules()) {
+		for (HudModule module : shown()) {
 			HudManager.Bounds bounds = this.bounds(module);
-			boolean enabled = module.state().enabled;
 			HudManager.draw(graphics, this.minecraft, module, bounds, true);
-			if (!enabled) {
-				graphics.fill(bounds.x(), bounds.y(), bounds.x() + bounds.width(), bounds.y() + bounds.height(), Ui.alpha(Ui.INK, 0.72F));
-			}
-			int outline = module == hovered ? 0xFFFFFFFF : enabled ? Ui.ACCENT : Ui.DIM;
+			int outline = module == hovered ? 0xFFFFFFFF : Ui.ACCENT;
 			graphics.renderOutline(bounds.x() - 1, bounds.y() - 1, bounds.width() + 2, bounds.height() + 2, outline);
 			// the resize handle, on the module under the pointer: a square over its bottom-right corner
 			if (module == hovered && this.dragged == null) {
@@ -154,11 +161,10 @@ public final class HudEditorScreen extends MistyScreen {
 		}
 	}
 
-	/** Name and state of the module under the pointer, above it (below when it touches the top). */
+	/** Name of the module under the pointer, above it (below when it touches the top). */
 	private void label(final GuiGraphics graphics, final HudModule module) {
 		HudManager.Bounds bounds = this.bounds(module);
-		Component state = new net.minecraft.network.chat.TranslatableComponent(module.state().enabled ? "misty.editor.on" : "misty.editor.off");
-		Component text = new net.minecraft.network.chat.TextComponent("").append(module.name()).append(" · ").append(state);
+		Component text = new net.minecraft.network.chat.TextComponent("").append(module.name());
 		if (module == this.resized) {
 			// while it is resized: its size, in % of its normal size
 			text = new net.minecraft.network.chat.TextComponent("").append(module.name()).append(" · " + Math.round(module.state().scale * 100.0F) + " %");
@@ -298,7 +304,7 @@ public final class HudEditorScreen extends MistyScreen {
 		return value;
 	}
 
-	/** The grabbed module let go: a click without moving turns it on or off. */
+	/** The grabbed module let go: a click without moving turns it off (it goes from the screen). */
 	private boolean release() {
 		if (this.resized != null) {
 			this.resized = null;
