@@ -149,7 +149,7 @@ public final class MistyTitle {
 			int center = characterCenter(width);
 			int characterY = characterTop(height);
 			int characterH = characterHeight(height);
-			add.accept(new PlayerPreview(center - CHARACTER_W / 2, characterY, CHARACTER_W, characterH, online.mistylauncher.client.cosmetics.Extras::outfit));
+			add.accept(new PlayerPreview(center - CHARACTER_W / 2, characterY, CHARACTER_W, characterH, online.mistylauncher.client.cosmetics.Extras::outfit).sideRoom(CHARACTER_W));
 			add.accept(new MistyButton(center - 50, characterY + characterH + 18, 100, 18, Component.translatable("misty.wardrobe.open"),
 				() -> Versions.setScreen(new WardrobeScreen(screen))).primary());
 		}

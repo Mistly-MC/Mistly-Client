@@ -44,6 +44,8 @@ public class PlayerPreview extends AbstractWidget {
 	private static final float HEIGHT_IN_BLOCKS = 2.05F;
 	/** Room added above the head for a hat (it floats up to half a block over the head). */
 	private static final float HAT_ROOM = 0.5F;
+	/** The width the mist wings need, in blocks: their tips go a little over a block from the middle of the body. */
+	private static final float WINGS_SPAN = 2.5F;
 
 	private final Supplier<Outfit> outfit;
 	//? if >=1.21.2 {
@@ -56,6 +58,15 @@ public class PlayerPreview extends AbstractWidget {
 	private long lastFrame = Util.getMillis();
 	/** Last time the player turned it: the slow turn starts again a moment after. */
 	private long draggedAt;
+
+	/** How far the drawing may go past each side of the area (for spread wings), in GUI pixels. */
+	private int sideRoom;
+
+	/** Lets the drawing go up to {@code room} pixels past each side of the area (the screen leaves it empty). */
+	public PlayerPreview sideRoom(final int room) {
+		this.sideRoom = Math.max(0, room);
+		return this;
+	}
 
 	public PlayerPreview(final int x, final int y, final int width, final int height, final Supplier<Outfit> outfit) {
 		super(x, y, width, height, Component.empty());
@@ -135,6 +146,13 @@ public class PlayerPreview extends AbstractWidget {
 		// like the inventory: the model centred in its area, seen from a little above or below
 		float room = worn.hat() == Cosmetic.NONE ? 0.0F : HAT_ROOM;
 		float scale = this.getHeight() / (HEIGHT_IN_BLOCKS + room);
+		// spread wings are wider than the area: it is widened on both sides into the room the screen
+		// leaves there, and the model made smaller only if that is not enough
+		int side = 0;
+		if (online.mistylauncher.client.cosmetics.Extras.wings() != null) {
+			side = Math.min(this.sideRoom, Math.max(0, (int)Math.ceil((scale * WINGS_SPAN - this.getWidth()) / 2.0F)));
+			scale = Math.min(scale, (this.getWidth() + 2 * side) / WINGS_SPAN);
+		}
 		// the extra room goes above the head: the feet stay where they were
 		float lift = PLAYER_HEIGHT / 2.0F + 0.0625F + room / 2.0F;
 		//? if >=1.21.2 {
@@ -152,11 +170,11 @@ public class PlayerPreview extends AbstractWidget {
 		s.bodyRot = 180.0F + this.rotationY;
 		s.yRot = this.headYaw;
 		s.xRot = this.headPitch;
-		graphics.entity(s, scale, translation, pose, camera, this.getX(), this.getY(), this.getRight(), this.getBottom());
+		graphics.entity(s, scale, translation, pose, camera, this.getX() - side, this.getY(), this.getRight() + side, this.getBottom());
 		//?} else {
 		/*// no player render state before 1.21.2: the player model is drawn by hand, as the game's
 		// player renderer would (body turned, flipped, a little smaller), with its cape and hat
-		graphics.enableScissor(this.getX(), this.getY(), this.getRight(), this.getBottom());
+		graphics.enableScissor(this.getX() - side, this.getY(), this.getRight() + side, this.getBottom());
 		// the panels drawn before left their depth: turned or leaning, the model went behind them
 		// (the head cut off). Its area's depth is cleared first (the scissor keeps the rest)
 		graphics.flush();

@@ -161,7 +161,8 @@ public final class WardrobeScreen extends MistyScreen {
 		// your outfit, and done
 		int previewH = fh - HEADER - 62;
 		int previewW = Math.min(this.rightW() - 20, previewH * 3 / 5);
-		this.addRenderableWidget(new PlayerPreview(this.rightX() + (this.rightW() - previewW) / 2, fy + HEADER + 12, previewW, previewH, online.mistylauncher.client.cosmetics.Extras::outfit));
+		this.addRenderableWidget(new PlayerPreview(this.rightX() + (this.rightW() - previewW) / 2, fy + HEADER + 12, previewW, previewH, online.mistylauncher.client.cosmetics.Extras::outfit)
+			.sideRoom((this.rightW() - previewW) / 2 - 2));
 		this.addRenderableWidget(new MistyButton(this.rightX() + 10, fy + fh - 26, this.rightW() - 20, 18, CommonComponents.GUI_DONE, this::onClose).primary());
 	}
 
