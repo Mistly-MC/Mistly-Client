@@ -85,8 +85,8 @@ abstract class LoadingOverlayMixin {
 		this.currentProgress = Mth.clamp(this.currentProgress * 0.95F + actual * 0.050000012F, 0.0F, 1.0F);
 		MistyLoading.draw(graphics, graphics.guiWidth(), graphics.guiHeight(), alpha, this.currentProgress);
 
-		// before 1.21.6 the overlay ended the loading while drawn (since, in tick()): done here then
-		//? if <1.21.6 {
+		// before 1.21.9 the overlay ended the loading while drawn (since, in tick()): done here then
+		//? if <1.21.9 {
 		/*if (this.fadeOutStart == -1L && this.reload.isDone() && (!this.fadeIn || fadeInAnim >= 2.0F)) {
 			try {
 				this.reload.checkExceptions();
