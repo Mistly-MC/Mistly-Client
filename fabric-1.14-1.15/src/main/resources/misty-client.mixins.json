@@ -5,6 +5,7 @@
 	"compatibilityLevel": "${java}",
 	"client": [
 		"AvatarRendererMixin",
+		"PlayerModelMixin",
 		"AvatarRenderStateMixin",
 		"AutoGGChatMixin",
 		"AutoGGTitleMixin",

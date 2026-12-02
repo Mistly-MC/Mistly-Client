@@ -221,7 +221,21 @@ public class PlayerPreview extends AbstractWidget {
 
 	// standing still, the arms swaying a little, the head where it looks; each layer of the skin
 	// (hat, jacket, sleeves, trousers) follows its part
+	private static online.mistylauncher.client.features.Emotes.@org.jspecify.annotations.Nullable Rest restWide;
+	private static online.mistylauncher.client.features.Emotes.@org.jspecify.annotations.Nullable Rest restSlim;
+
 	private void pose(final net.minecraft.client.model.PlayerModel<net.minecraft.world.entity.LivingEntity> model, final float ageInTicks) {
+		// what an emote moved last frame, back as made
+		online.mistylauncher.client.features.Emotes.Rest rest = model == wide ? restWide : restSlim;
+		if (rest == null) {
+			rest = new online.mistylauncher.client.features.Emotes.Rest(model.head, model.body, model.rightArm, model.leftArm, model.rightLeg, model.leftLeg);
+			if (model == wide) {
+				restWide = rest;
+			} else {
+				restSlim = rest;
+			}
+		}
+		rest.before();
 		// a model is a baby's until told otherwise (the game sets it each frame)
 		model.young = false;
 		model.setAllVisible(true);
@@ -238,6 +252,12 @@ public class PlayerPreview extends AbstractWidget {
 		model.leftArm.zRot -= net.minecraft.util.Mth.cos(ageInTicks * 0.09F) * 0.05F + 0.05F;
 		model.rightArm.xRot += net.minecraft.util.Mth.sin(ageInTicks * 0.067F) * 0.05F;
 		model.leftArm.xRot -= net.minecraft.util.Mth.sin(ageInTicks * 0.067F) * 0.05F;
+		// the emote you play (picked with the wheel)
+		online.mistylauncher.client.features.Emotes.Playing emote = online.mistylauncher.client.features.Emotes.playing();
+		if (emote != null) {
+			online.mistylauncher.client.features.Emotes.animate(emote, model.head, model.body, model.rightArm, model.leftArm, model.rightLeg, model.leftLeg);
+			rest.moved();
+		}
 		model.hat.copyFrom(model.head);
 		model.jacket.copyFrom(model.body);
 		model.rightSleeve.copyFrom(model.rightArm);

@@ -65,6 +65,15 @@ abstract class TitleScreenMixin extends Screen {
 		}
 	}
 
+	// the emote key opens the emote wheel over the menu
+	@Override
+	public boolean keyPressed(final int keyCode, final int scanCode, final int modifiers) {
+		if (this.misty$active && online.mistylauncher.client.features.Emotes.menuKey(this, keyCode, scanCode)) {
+			return true;
+		}
+		return super.keyPressed(keyCode, scanCode, modifiers);
+	}
+
 	/** Classic menu (custom menu off): a way back into the Misty settings, top right. */
 	@Inject(method = "init", at = @At("TAIL"))
 	private void misty$settingsButton(final CallbackInfo ci) {
