@@ -25,6 +25,8 @@ abstract class AvatarRendererMixin {
 	private void misty$hatLayer(final EntityRendererProvider.Context context, final boolean slim, final CallbackInfo ci) {
 		RenderLayerParent<AvatarRenderState, PlayerModel> parent = (RenderLayerParent<AvatarRenderState, PlayerModel>)(Object)this;
 		((LivingEntityRendererAccessor)this).misty$addLayer(new CloudHatLayer(parent));
+		((LivingEntityRendererAccessor)this).misty$addLayer(new online.mistylauncher.client.cosmetics.ExtrasLayer(parent,
+			context.bakeLayer(net.minecraft.client.model.geom.ModelLayers.PLAYER), context.bakeLayer(net.minecraft.client.model.geom.ModelLayers.PLAYER_SLIM)));
 	}
 
 	// the method name is split in two: stonecutter.gradle.kts renames the screens' "extractRenderState", not this one
@@ -37,6 +39,10 @@ abstract class AvatarRendererMixin {
 	*///?}
 		Cosmetic hat = entity instanceof Player player && MistyClient.config().cosmetics ? MistyPlayers.outfit(player.getUUID()).hat() : Cosmetic.NONE;
 		((HatHolder)state).misty$setHat(hat);
+		// the cosmetics only Mistly Client has: on yourself only (see Extras)
+		boolean self = entity instanceof Player player && MistyPlayers.isSelf(player.getUUID());
+		((HatHolder)state).misty$setWings(self ? online.mistylauncher.client.cosmetics.Extras.wings() : null);
+		((HatHolder)state).misty$setMinime(self ? online.mistylauncher.client.cosmetics.Extras.minime() : 0);
 	}
 }
 //?} else {
@@ -59,6 +65,7 @@ abstract class AvatarRendererMixin {
 	private void misty$hatLayer(final EntityRendererProvider.Context context, final boolean slim, final CallbackInfo ci) {
 		RenderLayerParent<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> parent = (RenderLayerParent<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>>)(Object)this;
 		((LivingEntityRendererAccessor)this).misty$addLayer(new CloudHatLayer(parent));
+		((LivingEntityRendererAccessor)this).misty$addLayer(new online.mistylauncher.client.cosmetics.ExtrasLayer(parent));
 	}
 }
 *///?}

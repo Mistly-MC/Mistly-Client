@@ -84,11 +84,20 @@ public final class Sidebar {
 	/** The sidebar's lines as drawn, top to bottom (flattened), its title first. Empty without one. */
 	public static List<String> lines(final Minecraft minecraft, final ScoreObjective sidebar) {
 		List<String> lines = new ArrayList<String>();
+		for (String line : formattedLines(sidebar)) {
+			lines.add(CubeCraft.flat(line));
+		}
+		return lines;
+	}
+
+	/** The sidebar's lines as the game draws them, title first, with their formatting codes (§). */
+	private static List<String> formattedLines(final ScoreObjective sidebar) {
+		List<String> lines = new ArrayList<String>();
 		if (sidebar == null) {
 			return lines;
 		}
 		Scoreboard scoreboard = sidebar.getScoreboard();
-		lines.add(CubeCraft.flat(sidebar.getDisplayName()));
+		lines.add(sidebar.getDisplayName());
 		// as the game: the 15 highest scores, the highest on top, hidden entries ("#…") left out
 		Collection<Score> sorted = scoreboard.getSortedScores(sidebar);
 		List<Score> shown = new ArrayList<Score>();
@@ -102,44 +111,51 @@ public final class Sidebar {
 		}
 		for (int i = shown.size() - 1; i >= 0; i--) {
 			Score score = shown.get(i);
-			lines.add(CubeCraft.flat(ScorePlayerTeam.formatPlayerName(scoreboard.getPlayersTeam(score.getPlayerName()), score.getPlayerName())));
+			lines.add(ScorePlayerTeam.formatPlayerName(scoreboard.getPlayersTeam(score.getPlayerName()), score.getPlayerName()));
 		}
 		return lines;
 	}
 
-	/** The sidebar of the server played on, as rows. */
+	/** The sidebar's lines as rows, in their colours (labels and values written with formatting codes). */
 	public static List<Row> rows(final Minecraft minecraft, final ScoreObjective sidebar) {
-		List<String> lines = lines(minecraft, sidebar);
+		List<String> lines = formattedLines(sidebar);
 		List<Row> rows = new ArrayList<Row>();
 		if (lines.isEmpty()) {
 			return rows;
 		}
-		if (WORDS.matcher(lines.get(0)).find()) {
-			rows.add(new Row(Kind.TITLE, lines.get(0), ""));
+		List<Colored> colored = new ArrayList<Colored>();
+		for (String line : lines) {
+			colored.add(Colored.parse(line));
 		}
-		for (int i = 1; i < lines.size() && rows.size() < MAX_ROWS; i++) {
-			String line = BULLET.matcher(lines.get(i)).replaceFirst("").trim();
-			if (!information(line)) {
+		Colored title = colored.get(0).strip();
+		if (WORDS.matcher(title.text).find()) {
+			rows.add(new Row(Kind.TITLE, title.formatted(), ""));
+		}
+		for (int i = 1; i < colored.size() && rows.size() < MAX_ROWS; i++) {
+			Colored line = colored.get(i).unbulleted();
+			if (!information(line.text)) {
 				continue;
 			}
-			if (line.endsWith(":")) {
-				String next = i + 1 < lines.size() ? BULLET.matcher(lines.get(i + 1)).replaceFirst("").trim() : "";
-				if (information(next) && !next.endsWith(":") && !next.contains(": ")) {
-					rows.add(new Row(Kind.PAIR, line.substring(0, line.length() - 1).trim(), shortTime(next)));
+			if (line.text.endsWith(":")) {
+				Colored next = i + 1 < colored.size() ? colored.get(i + 1).unbulleted() : Colored.parse("");
+				// the value on the next line ("Map:" then "Theatre"); a label whose value is an icon goes
+				if (information(next.text) && !next.text.endsWith(":") && !next.text.contains(": ")) {
+					rows.add(new Row(Kind.PAIR, line.sub(0, line.text.length() - 1).strip().formatted(), next.as(shortTime(next.text)).formatted()));
 					i++;
 				}
 				continue;
 			}
-			int colon = line.indexOf(": ");
+			int colon = line.text.indexOf(": ");
 			if (colon > 0) {
-				String value = line.substring(colon + 2).trim();
-				if (!value.isEmpty()) {
-					rows.add(new Row(Kind.PAIR, line.substring(0, colon).trim(), shortTime(value)));
+				Colored value = line.sub(colon + 2, line.text.length()).strip();
+				if (!value.text.isEmpty()) {
+					rows.add(new Row(Kind.PAIR, line.sub(0, colon).strip().formatted(), value.as(shortTime(value.text)).formatted()));
 				}
 				continue;
 			}
-			boolean header = i + 1 < lines.size() && BULLET.matcher(lines.get(i + 1)).lookingAt();
-			rows.add(new Row(header ? Kind.HEADER : Kind.TEXT, line, ""));
+			// a title of the lines under it ("Stats" over "● Wins: 70"), else a line of its own
+			boolean header = i + 1 < colored.size() && BULLET.matcher(colored.get(i + 1).text).lookingAt();
+			rows.add(new Row(header ? Kind.HEADER : Kind.TEXT, line.formatted(), ""));
 		}
 		return rows;
 	}
@@ -159,5 +175,128 @@ public final class Sidebar {
 		}
 		int sec = s ? Integer.parseInt(seconds.group(1)) : 0;
 		return (m ? Integer.parseInt(minutes.group(1)) : 0) + ":" + (sec < 10 ? "0" : "") + sec;
+	}
+
+	/**
+	 * A sidebar line flattened like the chat (no font icons, single spaces, none at the ends) with its
+	 * colours kept: its text, and for each character the formatting codes it is drawn with ("§c",
+	 * "§x§f§f§5§5§5§5" for any colour, then "§l" and the like), "" where the server gave none.
+	 */
+	static final class Colored {
+		final String text;
+		private final String[] codes;
+
+		private Colored(final String text, final String[] codes) {
+			this.text = text;
+			this.codes = codes;
+		}
+
+		/** A line written with formatting codes (§). */
+		static Colored parse(final String line) {
+			StringBuilder text = new StringBuilder();
+			List<String> codes = new ArrayList<String>();
+			String code = "";
+			boolean space = false;
+			int i = 0;
+			while (i < line.length()) {
+				int c = line.codePointAt(i);
+				if (c == '§' && i + 1 < line.length()) {
+					char f = Character.toLowerCase(line.charAt(i + 1));
+					i += 2;
+					if ("0123456789abcdef".indexOf(f) >= 0) {
+						code = "§" + f;
+					} else if (f == 'r') {
+						code = "";
+					} else if ("lmno".indexOf(f) >= 0) {
+						if (!code.contains("§" + f)) {
+							code += "§" + f;
+						}
+					} else if (f == 'x' && hex(line, i)) {
+						code = "§x" + line.substring(i, i + 12).toLowerCase(java.util.Locale.ROOT);
+						i += 12;
+					}
+					continue;
+				}
+				i += Character.charCount(c);
+				int type = Character.getType(c);
+				if (type == Character.PRIVATE_USE || type == Character.FORMAT) {
+					continue;
+				}
+				if (Character.isWhitespace(c)) {
+					space = text.length() > 0;
+					continue;
+				}
+				if (space) {
+					text.append(' ');
+					codes.add(code);
+					space = false;
+				}
+				int start = text.length();
+				text.appendCodePoint(c);
+				for (int k = start; k < text.length(); k++) {
+					codes.add(code);
+				}
+			}
+			return new Colored(text.toString(), codes.toArray(new String[0]));
+		}
+
+		/** Whether a colour's 6 digits follow at {@code at}, each after a §. */
+		private static boolean hex(final String line, final int at) {
+			if (at + 12 > line.length()) {
+				return false;
+			}
+			for (int k = 0; k < 6; k++) {
+				if (line.charAt(at + 2 * k) != '§' || Character.digit(line.charAt(at + 2 * k + 1), 16) < 0) {
+					return false;
+				}
+			}
+			return true;
+		}
+
+		Colored sub(final int from, final int to) {
+			return new Colored(this.text.substring(from, to), java.util.Arrays.copyOfRange(this.codes, from, to));
+		}
+
+		Colored strip() {
+			int from = 0;
+			int to = this.text.length();
+			while (from < to && this.text.charAt(from) == ' ') {
+				from++;
+			}
+			while (to > from && this.text.charAt(to - 1) == ' ') {
+				to--;
+			}
+			return this.sub(from, to);
+		}
+
+		/** Without its bullet ("● Wins: 70" → "Wins: 70"). */
+		Colored unbulleted() {
+			Matcher bullet = BULLET.matcher(this.text);
+			return (bullet.lookingAt() ? this.sub(bullet.end(), this.text.length()) : this).strip();
+		}
+
+		/** Another text in this one's first colour (a time written shorter). */
+		Colored as(final String other) {
+			if (other.equals(this.text)) {
+				return this;
+			}
+			String[] codes = new String[other.length()];
+			java.util.Arrays.fill(codes, this.codes.length > 0 ? this.codes[0] : "");
+			return new Colored(other, codes);
+		}
+
+		/** The text with its formatting codes, each change starting from none (§r). */
+		String formatted() {
+			StringBuilder out = new StringBuilder();
+			String last = "";
+			for (int k = 0; k < this.text.length(); k++) {
+				if (!this.codes[k].equals(last)) {
+					out.append("§r").append(this.codes[k]);
+					last = this.codes[k];
+				}
+				out.append(this.text.charAt(k));
+			}
+			return out.toString();
+		}
 	}
 }

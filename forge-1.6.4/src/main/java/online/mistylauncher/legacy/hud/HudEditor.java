@@ -13,7 +13,7 @@ import online.mistylauncher.legacy.ui.Ui;
 
 /**
  * HUD editor (Right Shift in game), as in the Fabric versions: every module is shown where it
- * sits. Drag to move, click to turn on or off, drag the corner or scroll to resize, right-click
+ * sits. Drag to move, click to turn off (gone from the screen), drag the corner or scroll to resize, right-click
  * to put back.
  */
 public final class HudEditor extends MistyScreen {
@@ -89,9 +89,20 @@ public final class HudEditor extends MistyScreen {
 		return Hud.bounds(module, this.mc, this.width, this.height, true);
 	}
 
+	/** The modules turned on: a module turned off is not on the screen, not even here (turned back on in the settings). */
+	private static List<HudModule> shown() {
+		List<HudModule> shown = new java.util.ArrayList<HudModule>();
+		for (HudModule module : Hud.modules()) {
+			if (module.state().enabled) {
+				shown.add(module);
+			}
+		}
+		return shown;
+	}
+
 	/** Topmost module under the pointer (the last drawn is on top). */
 	private HudModule moduleAt(final int x, final int y) {
-		List<HudModule> modules = Hud.modules();
+		List<HudModule> modules = shown();
 		for (int i = modules.size() - 1; i >= 0; i--) {
 			if (this.bounds(modules.get(i)).contains(x, y)) {
 				return modules.get(i);
@@ -109,7 +120,7 @@ public final class HudEditor extends MistyScreen {
 
 	/** Topmost module whose resize handle is under the pointer. */
 	private HudModule handleAt(final int x, final int y) {
-		List<HudModule> modules = Hud.modules();
+		List<HudModule> modules = shown();
 		for (int i = modules.size() - 1; i >= 0; i--) {
 			if (onHandle(this.bounds(modules.get(i)), x, y)) {
 				return modules.get(i);
@@ -145,14 +156,10 @@ public final class HudEditor extends MistyScreen {
 
 		HudModule onHandle = this.resized != null ? this.resized : this.dragged == null ? this.handleAt(mouseX, mouseY) : null;
 		HudModule hovered = this.resized != null ? this.resized : this.dragged != null ? this.dragged : onHandle != null ? onHandle : this.moduleAt(mouseX, mouseY);
-		for (HudModule module : Hud.modules()) {
+		for (HudModule module : shown()) {
 			Hud.Bounds b = this.bounds(module);
-			boolean enabled = module.state().enabled;
 			Hud.draw(module, this.mc, b, true);
-			if (!enabled) {
-				Ui.fill(b.x, b.y, b.x + b.width, b.y + b.height, Ui.alpha(Ui.INK, 0.72F));
-			}
-			int outline = module == hovered ? 0xFFFFFFFF : enabled ? Ui.ACCENT : Ui.DIM;
+			int outline = module == hovered ? 0xFFFFFFFF : Ui.ACCENT;
 			Ui.outline(b.x - 1, b.y - 1, b.width + 2, b.height + 2, outline);
 			// the resize handle, on the module under the pointer: a square over its bottom-right corner
 			if (module == hovered && this.dragged == null) {
@@ -167,10 +174,10 @@ public final class HudEditor extends MistyScreen {
 		}
 	}
 
-	/** Name and state of the module under the pointer, above it (below when it touches the top). */
+	/** Name of the module under the pointer, above it (below when it touches the top). */
 	private void label(final HudModule module) {
 		Hud.Bounds b = this.bounds(module);
-		String text = module.name() + " · " + I18n.getStringParams(module.state().enabled ? "misty.editor.on" : "misty.editor.off");
+		String text = module.name();
 		if (module == this.resized) {
 			// while it is resized: its size, in % of its normal size
 			text = module.name() + " · " + Math.round(module.state().scale * 100.0F) + " %";
@@ -278,7 +285,7 @@ public final class HudEditor extends MistyScreen {
 		return value;
 	}
 
-	/** The grabbed module let go: a click without moving turns it on or off. */
+	/** The grabbed module let go: a click without moving turns it off (it goes from the screen). */
 	@Override
 	protected void mouseMovedOrUp(final int x, final int y, final int state) {
 		super.mouseMovedOrUp(x, y, state);

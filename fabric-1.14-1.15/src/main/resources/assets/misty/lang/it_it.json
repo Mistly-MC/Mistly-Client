@@ -2,7 +2,7 @@
 	"key.misty.editor": "Editor dell'HUD",
 	"key.category.misty.misty": "Mistly Client",
 	"misty.editor.title": "Editor dell'HUD",
-	"misty.editor.hint1": "Trascina un modulo per spostarlo · Clicca per attivarlo o disattivarlo",
+	"misty.editor.hint1": "Trascina un modulo per spostarlo · Clicca per nasconderlo",
 	"misty.editor.hint2": "Trascina l’angolo o usa la rotellina per ridimensionare · Clic destro per ripristinare",
 	"misty.editor.settings": "Opzioni",
 	"misty.editor.reset": "Ripristina",

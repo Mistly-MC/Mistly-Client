@@ -2,7 +2,7 @@
 	"key.misty.editor": "Éditeur du HUD",
 	"key.category.misty.misty": "Mistly Client",
 	"misty.editor.title": "Éditeur du HUD",
-	"misty.editor.hint1": "Glissez un module pour le déplacer · Cliquez pour l'activer ou le désactiver",
+	"misty.editor.hint1": "Glissez un module pour le déplacer · Cliquez pour le masquer",
 	"misty.editor.hint2": "Tirez le coin ou molette pour redimensionner · Clic droit pour réinitialiser",
 	"misty.editor.settings": "Options",
 	"misty.editor.reset": "Réinitialiser",
