@@ -4,6 +4,7 @@ import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.client.resources.I18n;
 import net.minecraft.util.ResourceLocation;
 import online.mistylauncher.legacy.Config;
+import online.mistylauncher.legacy.features.Extras;
 import online.mistylauncher.legacy.features.Outfit;
 import online.mistylauncher.legacy.menu.MistyBackground;
 
@@ -17,30 +18,33 @@ public final class WardrobeScreen extends MistyScreen {
 	private static final int GAP = 8;
 
 	private enum Category {
-		CAPES("misty.wardrobe.capes", "cape", 0xFF9CC0FF, false, Outfit.NONE, Outfit.CAPE, Outfit.EARLY_CAPE),
-		HATS("misty.wardrobe.hats", "hats", 0xFF8FE3C8, true, Outfit.NONE, Outfit.CLOUDLY),
-		WINGS("misty.wardrobe.wings", "wings", 0xFFC9A8FF, false),
-		PETS("misty.wardrobe.pets", "pets", 0xFFFFC46B, false),
-		EMOTES("misty.wardrobe.emotes", "emotes", 0xFFFF9CB7, false);
+		CAPES("misty.wardrobe.capes", "cape", 0xFF9CC0FF, Extras.BACK, Outfit.NONE, Outfit.CAPE, Outfit.EARLY_CAPE),
+		HATS("misty.wardrobe.hats", "hats", 0xFF8FE3C8, Extras.HAT, Outfit.NONE, Outfit.CLOUDLY, Extras.BUNNY),
+		WINGS("misty.wardrobe.wings", "wings", 0xFFC9A8FF, Extras.WINGS_SLOT, Outfit.NONE, Extras.WINGS),
+		PETS("misty.wardrobe.pets", "pets", 0xFFFFC46B, Extras.PET, Outfit.NONE, Extras.MINIME),
+		EMOTES("misty.wardrobe.emotes", "emotes", 0xFFFF9CB7, Extras.BACK);
 
 		final String key;
 		final ResourceLocation icon;
 		final int color;
-		final boolean onHead;
+		/** Where its cosmetics are worn. */
+		final String slot;
 		final String[] items;
 		final boolean open;
 
-		Category(final String key, final String icon, final int color, final boolean onHead, final String... items) {
+		Category(final String key, final String icon, final int color, final String slot, final String... items) {
 			this.key = key;
 			this.icon = Ui.icon(icon);
 			this.color = color;
-			this.onHead = onHead;
+			this.slot = slot;
 			this.items = items;
 			this.open = items.length > 0;
 		}
 	}
 
 	private Category category = Category.CAPES;
+	/** Where the options of the category (the wings' colours, the Minime's shoulder) are, under its cards. */
+	private int optionsY;
 
 	public WardrobeScreen(final GuiScreen parent) {
 		super(parent);
@@ -123,18 +127,41 @@ public final class WardrobeScreen extends MistyScreen {
 			for (int i = 0; i < items.length; i++) {
 				int x = this.middleX() + 10 + i % columns * (cardW + GAP);
 				int y = fy + HEADER + 10 + i / columns * (cardH + GAP);
-				this.add(new Card(x, y, cardW, cardH, this.category.onHead, items[i]));
+				this.add(new Card(x, y, cardW, cardH, this.category.slot, items[i]));
+			}
+			int below = fy + HEADER + 10 + rows * (cardH + GAP) + 4;
+			this.optionsY = below;
+			if (this.category == Category.WINGS) {
+				// the colours of the wings, as on the Misty site
+				int size = 14;
+				for (int i = 0; i < Extras.TINTS.length; i++) {
+					this.add(new Swatch(this.middleX() + 10 + i * (size + 4), below + 12, size, i));
+				}
+			} else if (this.category == Category.PETS) {
+				// the shoulder the Minime sits on
+				this.add(new MistyButton(this.middleX() + 10, below + 12, Math.min(140, room), 18, shoulder(), new Runnable() {
+					@Override
+					public void run() {
+						Config.get().minimeRight = !Config.get().minimeRight;
+						Config.save();
+						WardrobeScreen.this.rebuild();
+					}
+				}));
 			}
 		}
 		int previewH = fh - HEADER - 62;
 		int previewW = Math.min(this.rightW() - 20, previewH * 3 / 5);
-		this.add(new PlayerPreview(this.rightX() + (this.rightW() - previewW) / 2, fy + HEADER + 12, previewW, previewH));
+		this.add(new PlayerPreview(this.rightX() + (this.rightW() - previewW) / 2, fy + HEADER + 12, previewW, previewH).sideRoom((this.rightW() - previewW) / 2 - 2));
 		this.add(new MistyButton(this.rightX() + 10, fy + fh - 26, this.rightW() - 20, 18, I18n.format("gui.done"), new Runnable() {
 			@Override
 			public void run() {
 				WardrobeScreen.this.mc.displayGuiScreen(WardrobeScreen.this.parent);
 			}
 		}).primary());
+	}
+
+	private static String shoulder() {
+		return I18n.format("misty.wardrobe.shoulder", I18n.format(Config.get().minimeRight ? "misty.wardrobe.shoulder.right" : "misty.wardrobe.shoulder.left"));
 	}
 
 	@Override
@@ -183,6 +210,14 @@ public final class WardrobeScreen extends MistyScreen {
 			Ui.text(" [" + owned + "/" + this.category.items.length + "]", this.middleX() + 10 + Ui.width(name), textY, Ui.DIM);
 			if (!Config.get().cape) {
 				Ui.text(I18n.format("misty.wardrobe.off"), this.middleX() + 10, fy + fh - 16, 0xFFFFB46B);
+			} else if (this.category == Category.HATS || this.category == Category.WINGS || this.category == Category.PETS) {
+				// the bunny ears, the wings and the Minime: Mistly Client's own for now
+				String self = I18n.format("misty.wardrobe.self");
+				float scale = Math.min(1.0F, (this.middleW() - 20) / (float)Ui.width(self));
+				Ui.centeredScaled(self, this.middleX() + this.middleW() / 2.0F, fy + fh - 14, scale, Ui.DIM);
+			}
+			if (this.category == Category.WINGS) {
+				Ui.text(I18n.format("misty.wings.colour"), this.middleX() + 10, this.optionsY, Ui.MUTED);
 			}
 		} else {
 			// a category to come: its icon, big, and a word
@@ -231,21 +266,47 @@ public final class WardrobeScreen extends MistyScreen {
 		}
 	}
 
+	/** A colour of the wings: a square of it, framed when it is the one worn. */
+	private static final class Swatch extends MistyButton {
+		private final int index;
+
+		Swatch(final int x, final int y, final int size, final int index) {
+			super(x, y, size, size, I18n.format("misty.wings.tint." + Extras.TINTS[index]), null);
+			this.index = index;
+		}
+
+		@Override
+		public void press() {
+			Config.get().wingsTint = Extras.TINTS[this.index];
+			Config.save();
+		}
+
+		@Override
+		protected void drawContents(final int mouseX, final int mouseY) {
+			int x = this.x;
+			int y = this.y;
+			int size = this.width;
+			boolean chosen = Extras.tint(Config.get().wingsTint).equals(Extras.TINTS[this.index]);
+			Ui.fill(x, y, x + size, y + size, chosen ? 0xFFFFFFFF : this.hovered ? Ui.ACCENT : Ui.BORDER);
+			Ui.fill(x + 2, y + 2, x + size - 2, y + size - 2, Extras.SWATCHES[this.index]);
+		}
+	}
+
 	/** One cosmetic: its picture, its name, "equipped" when worn. */
 	private static final class Card extends MistyButton {
-		private final boolean onHead;
+		private final String slot;
 		private final String cosmetic;
 
-		Card(final int x, final int y, final int width, final int height, final boolean onHead, final String cosmetic) {
+		Card(final int x, final int y, final int width, final int height, final String slot, final String cosmetic) {
 			super(x, y, width, height, Outfit.name(cosmetic), null);
-			this.onHead = onHead;
+			this.slot = slot;
 			this.cosmetic = cosmetic;
 		}
 
 		@Override
 		public void press() {
 			if (!locked(this.cosmetic)) {
-				Outfit.equip(this.onHead, this.cosmetic);
+				Extras.equip(this.slot, this.cosmetic);
 			}
 		}
 
@@ -255,7 +316,7 @@ public final class WardrobeScreen extends MistyScreen {
 			int y = this.y;
 			int w = this.width;
 			int h = this.height;
-			boolean worn = (this.onHead ? Outfit.hat() : Outfit.back()).equals(this.cosmetic);
+			boolean worn = Extras.worn(this.slot).equals(this.cosmetic);
 			boolean locked = locked(this.cosmetic);
 			boolean hot = this.hovered;
 			// picture area on top (lighter at the bottom, like a stand), name and state under it
@@ -271,6 +332,11 @@ public final class WardrobeScreen extends MistyScreen {
 				Ui.blit(texture, cx - 5 * zoom, y + (pictureH - 16 * zoom) / 2, 1.0F, 1.0F, 10 * zoom, 16 * zoom, 10, 16, 64, 32, locked ? 0xFF6F7C99 : 0xFFFFFFFF);
 			} else if (Outfit.CLOUDLY.equals(this.cosmetic)) {
 				cloud(cx, y + pictureH / 2, Ui.clamp(pictureH / 18, 1, 3));
+			} else if (!Outfit.NONE.equals(this.cosmetic)) {
+				// the new ones: the icon of their category, big
+				String icon = Extras.BUNNY.equals(this.cosmetic) ? "hats" : Extras.WINGS.equals(this.cosmetic) ? "wings" : "pets";
+				int s = Ui.clamp((pictureH - 8) / 16, 1, 3) * 16;
+				Ui.blit(Ui.icon(icon), cx - s / 2, y + (pictureH - s) / 2, s, 16, 0xFFFFFFFF);
 			} else {
 				int s = Math.min(24, pictureH - 12);
 				int top = y + (pictureH - s) / 2;

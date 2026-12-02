@@ -11,9 +11,9 @@ import java.lang.Object;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import online.mistylauncher.client.MistyClient;
-import online.mistylauncher.client.config.LauncherLink;
 import online.mistylauncher.client.cosmetics.Cosmetic;
 import online.mistylauncher.client.cosmetics.Cosmetics;
+import online.mistylauncher.client.cosmetics.Extras;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -26,12 +26,12 @@ public final class WardrobeScreen extends MistyScreen {
 	private static final int CATEGORY_ROW = 22;
 	private static final int GAP = 8;
 
-	/** The categories: capes and hats, the others are shown as coming. */
+	/** The categories: capes, hats, wings and pets; the emotes are shown as coming. */
 	private enum Category {
 		CAPES("misty.wardrobe.capes", "cape", 0xFF9CC0FF, Cosmetic.Slot.BACK, Cosmetic.NONE, Cosmetic.CAPE, Cosmetic.EARLY_CAPE),
-		HATS("misty.wardrobe.hats", "hats", 0xFF8FE3C8, Cosmetic.Slot.HAT, Cosmetic.NONE, Cosmetic.CLOUDLY),
-		WINGS("misty.wardrobe.wings", "wings", 0xFFC9A8FF, Cosmetic.Slot.NONE),
-		PETS("misty.wardrobe.pets", "pets", 0xFFFFC46B, Cosmetic.Slot.NONE),
+		HATS("misty.wardrobe.hats", "hats", 0xFF8FE3C8, Cosmetic.Slot.HAT, Cosmetic.NONE, Cosmetic.CLOUDLY, Cosmetic.BUNNY),
+		WINGS("misty.wardrobe.wings", "wings", 0xFFC9A8FF, Cosmetic.Slot.WINGS, Cosmetic.NONE, Cosmetic.WINGS),
+		PETS("misty.wardrobe.pets", "pets", 0xFFFFC46B, Cosmetic.Slot.PET, Cosmetic.NONE, Cosmetic.MINIME),
 		EMOTES("misty.wardrobe.emotes", "emotes", 0xFFFF9CB7, Cosmetic.Slot.NONE);
 
 		final String key;
@@ -60,6 +60,9 @@ public final class WardrobeScreen extends MistyScreen {
 
 	// development: -Dmisty.debug.category=HATS opens on that category
 	private Category category = "HATS".equals(System.getProperty("misty.debug.category")) ? Category.HATS : Category.CAPES;
+
+	/** Where the options of the category (the wings' colours, the Minime's shoulder) are, under its cards. */
+	private int optionsY;
 
 	public WardrobeScreen(final @Nullable Screen parent) {
 		super(new net.minecraft.network.chat.TranslatableComponent("misty.wardrobe.title"), parent);
@@ -135,13 +138,35 @@ public final class WardrobeScreen extends MistyScreen {
 				int y = fy + HEADER + 10 + i / columns * (cardH + GAP);
 				this.addButton(new Card(x, y, cardW, cardH, this.category.slot, items[i]));
 			}
+			int below = fy + HEADER + 10 + rows * (cardH + GAP) + 4;
+			this.optionsY = below;
+			if (this.category == Category.WINGS) {
+				// the colours of the wings, as on the Misty site
+				int size = 14;
+				int startX = this.middleX() + 10;
+				for (int i = 0; i < Extras.TINTS.length; i++) {
+					this.addButton(new Swatch(startX + i * (size + 4), below + 12, size, i));
+				}
+			} else if (this.category == Category.PETS) {
+				// the shoulder the Minime sits on
+				this.addButton(new MistyButton(this.middleX() + 10, below + 12, Math.min(140, room), 18, shoulder(), () -> {
+					MistyClient.config().minimeRight = !MistyClient.config().minimeRight;
+					MistyClient.config().save();
+					this.init(this.minecraft, this.width, this.height);
+				}));
+			}
 		}
 
 		// your outfit, and done
 		int previewH = fh - HEADER - 62;
 		int previewW = Math.min(this.rightW() - 20, previewH * 3 / 5);
-		this.addButton(new PlayerPreview(this.rightX() + (this.rightW() - previewW) / 2, fy + HEADER + 12, previewW, previewH, LauncherLink::outfit));
+		this.addButton(new PlayerPreview(this.rightX() + (this.rightW() - previewW) / 2, fy + HEADER + 12, previewW, previewH, Extras::outfit)
+			.sideRoom((this.rightW() - previewW) / 2 - 2));
 		this.addButton(new MistyButton(this.rightX() + 10, fy + fh - 26, this.rightW() - 20, 18, new net.minecraft.network.chat.TranslatableComponent("gui.done"), this::onClose).primary());
+	}
+
+	private static Component shoulder() {
+		return new net.minecraft.network.chat.TranslatableComponent("misty.wardrobe.shoulder", new net.minecraft.network.chat.TranslatableComponent(MistyClient.config().minimeRight ? "misty.wardrobe.shoulder.right" : "misty.wardrobe.shoulder.left"));
 	}
 
 	private void choose(final Category chosen) {
@@ -196,8 +221,20 @@ public final class WardrobeScreen extends MistyScreen {
 			}
 			String count = " [" + owned + "/" + this.category.items.length + "]";
 			graphics.drawString(font, count, this.middleX() + 10 + online.mistylauncher.client.compat.Texts.width(font, name), textY, Ui.DIM, false);
+			if (this.category == Category.WINGS) {
+				graphics.drawString(font, new net.minecraft.network.chat.TranslatableComponent("misty.wings.colour"), this.middleX() + 10, this.optionsY, Ui.MUTED, false);
+			}
 			if (!MistyClient.config().cosmetics) {
 				graphics.drawString(font, new net.minecraft.network.chat.TranslatableComponent("misty.wardrobe.off"), this.middleX() + 10, fy + fh - 16, 0xFFFFB46B, false);
+			} else if (this.category == Category.WINGS || this.category == Category.PETS || this.category == Category.HATS) {
+				// the bunny ears, the wings and the Minime: Mistly Client's own for now
+				Component self = new net.minecraft.network.chat.TranslatableComponent("misty.wardrobe.self");
+				float scale = Math.min(1.0F, (this.middleW() - 20) / (float)online.mistylauncher.client.compat.Texts.width(font, self));
+				Gui2D.push(graphics);
+				Gui2D.translate(graphics, this.middleX() + 10, fy + fh - 14);
+				Gui2D.scale(graphics, scale, scale);
+				graphics.drawString(font, self, 0, 0, Ui.DIM, false);
+				Gui2D.pop(graphics);
 			}
 		} else {
 			// a category to come: its icon, big, and a word
@@ -249,6 +286,32 @@ public final class WardrobeScreen extends MistyScreen {
 		
 	}
 
+	/** A colour of the wings: a square of it, framed when it is the one worn. */
+	private static final class Swatch extends AbstractButton {
+		private final int index;
+
+		Swatch(final int x, final int y, final int size, final int index) {
+			super(x, y, size, size, online.mistylauncher.client.compat.Texts.str(new net.minecraft.network.chat.TranslatableComponent("misty.wings.tint." + Extras.TINTS[index])));
+			this.index = index;
+		}
+
+		@Override
+		public void onPress() {
+			MistyClient.config().wingsTint = Extras.TINTS[this.index];
+			MistyClient.config().save();
+		}
+
+		@Override
+		public void renderButton(final int mouseX, final int mouseY, final float a) { GuiGraphics graphics = new GuiGraphics();
+			int x = this.x;
+			int y = this.y;
+			int size = this.getWidth();
+			boolean chosen = Extras.tint(MistyClient.config().wingsTint).equals(Extras.TINTS[this.index]);
+			graphics.fill(x, y, x + size, y + size, chosen ? 0xFFFFFFFF : this.isHovered() ? Ui.ACCENT : Ui.BORDER);
+			graphics.fill(x + 2, y + 2, x + size - 2, y + size - 2, Extras.SWATCHES[this.index]);
+		}
+	}
+
 	/** One cosmetic: its picture, its name, "equipped" when worn. */
 	private static final class Card extends AbstractButton {
 		private final Cosmetic.Slot slot;
@@ -263,7 +326,7 @@ public final class WardrobeScreen extends MistyScreen {
 		@Override
 		public void onPress() {
 			if (!locked(this.cosmetic)) {
-				LauncherLink.equip(this.slot, this.cosmetic);
+				Extras.equip(this.slot, this.cosmetic);
 			}
 		}
 
@@ -274,7 +337,7 @@ public final class WardrobeScreen extends MistyScreen {
 			int y = this.y;
 			int w = this.getWidth();
 			int h = this.height;
-			boolean worn = LauncherLink.outfit().in(this.slot) == this.cosmetic;
+			boolean worn = Extras.worn(this.slot) == this.cosmetic;
 			boolean locked = locked(this.cosmetic);
 			boolean hot = this.isHovered();
 			// picture area on top (lighter at the bottom, like a stand), name and state under it
@@ -290,6 +353,12 @@ public final class WardrobeScreen extends MistyScreen {
 				case CAPE -> Gui2D.blit(graphics, misty, cx - 5 * zoom, y + (pictureH - 16 * zoom) / 2, 1.0F, 1.0F, 10 * zoom, 16 * zoom, 10, 16, 64, 32);
 				case EARLY_CAPE -> Gui2D.blit(graphics, Cosmetics.texturePath(Cosmetic.EARLY_CAPE), cx - 5 * zoom, y + (pictureH - 16 * zoom) / 2, 1.0F, 1.0F, 10 * zoom, 16 * zoom, 10, 16, 64, 32, locked ? 0xFF6F7C99 : 0xFFFFFFFF);
 				case CLOUDLY -> cloud(graphics, cx, y + pictureH / 2, net.minecraft.util.Mth.clamp(pictureH / 18, 1, 3));
+				// the new ones: the icon of their category, big
+				case BUNNY, WINGS, MINIME -> {
+					String icon = this.cosmetic == Cosmetic.BUNNY ? "hats" : this.cosmetic == Cosmetic.WINGS ? "wings" : "pets";
+					int s = net.minecraft.util.Mth.clamp((pictureH - 8) / 16, 1, 3) * 16;
+					Gui2D.blit(graphics, MistyClient.id("textures/gui/icons/" + icon + ".png"), cx - s / 2, y + (pictureH - s) / 2, 0.0F, 0.0F, s, s, 16, 16, 16, 16);
+				}
 				case ELYTRA -> {
 				}
 				case NONE -> {
