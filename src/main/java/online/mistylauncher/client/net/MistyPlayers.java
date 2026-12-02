@@ -4,7 +4,6 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.client.Minecraft;
-import online.mistylauncher.client.config.LauncherLink;
 import online.mistylauncher.client.cosmetics.Cosmetic;
 import online.mistylauncher.client.cosmetics.Outfit;
 
@@ -22,7 +21,7 @@ public final class MistyPlayers {
 	private MistyPlayers() {
 	}
 
-	private static boolean isSelf(final UUID id) {
+	public static boolean isSelf(final UUID id) {
 		return id.equals(Minecraft.getInstance().getUser().getProfileId());
 	}
 
@@ -38,7 +37,7 @@ public final class MistyPlayers {
 	/** What a player wears (yourself: what the launcher or the wardrobe chose). */
 	public static Outfit outfit(final UUID id) {
 		if (isSelf(id)) {
-			return LauncherLink.outfit();
+			return online.mistylauncher.client.cosmetics.Extras.outfit();
 		}
 		Entry entry = KNOWN.get(id);
 		return entry != null && entry.misty() ? entry.outfit() : Outfit.NONE;

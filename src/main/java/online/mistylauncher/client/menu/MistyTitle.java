@@ -27,7 +27,6 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import com.mojang.realmsclient.RealmsMainScreen;
 import online.mistylauncher.client.MistyClient;
-import online.mistylauncher.client.config.LauncherLink;
 import online.mistylauncher.client.cosmetics.Cosmetic;
 import online.mistylauncher.client.ui.MistyButton;
 import online.mistylauncher.client.ui.MistySettingsScreen;
@@ -150,7 +149,7 @@ public final class MistyTitle {
 			int center = characterCenter(width);
 			int characterY = characterTop(height);
 			int characterH = characterHeight(height);
-			add.accept(new PlayerPreview(center - CHARACTER_W / 2, characterY, CHARACTER_W, characterH, LauncherLink::outfit));
+			add.accept(new PlayerPreview(center - CHARACTER_W / 2, characterY, CHARACTER_W, characterH, online.mistylauncher.client.cosmetics.Extras::outfit));
 			add.accept(new MistyButton(center - 50, characterY + characterH + 18, 100, 18, Component.translatable("misty.wardrobe.open"),
 				() -> Versions.setScreen(new WardrobeScreen(screen))).primary());
 		}
@@ -262,7 +261,7 @@ public final class MistyTitle {
 		Ui.card(graphics, frameX, frameY, 36, 36, 0xE00E1527, Ui.alpha(Ui.ACCENT, 0.7F));
 		PlayerFaceExtractor.extractRenderState(graphics, PlayerPreview.skin(), frameX + 4, frameY + 4, 28);
 		graphics.text(font, name, frameX + 44, frameY + 9, Ui.TEXT, false);
-		graphics.text(font, Component.translatable("misty.title.wearing", outfitName(LauncherLink.outfit())), frameX + 44, frameY + 21, Ui.DIM, false);
+		graphics.text(font, Component.translatable("misty.title.wearing", outfitName(online.mistylauncher.client.cosmetics.Extras.outfit())), frameX + 44, frameY + 21, Ui.DIM, false);
 
 		// your name above your head, like in the game, and what you wear under your feet
 		if (panel(width)) {
@@ -271,7 +270,7 @@ public final class MistyTitle {
 			int nameW = font.width(name) + 8;
 			graphics.fill(center - nameW / 2, top - 12, center + nameW / 2, top - 1, 0x66000000);
 			Ui.centered(graphics, font, Component.literal(name), center, top - 10, 0xFFFFFFFF);
-			Ui.centered(graphics, font, outfitName(LauncherLink.outfit()), center, top + characterHeight(height) + 5, Ui.MUTED);
+			Ui.centered(graphics, font, outfitName(online.mistylauncher.client.cosmetics.Extras.outfit()), center, top + characterHeight(height) + 5, Ui.MUTED);
 		}
 
 		// versions, bottom right, above the copyright

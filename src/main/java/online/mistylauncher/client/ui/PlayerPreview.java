@@ -145,6 +145,9 @@ public class PlayerPreview extends AbstractWidget {
 		s.skin = skin;
 		s.showCape = cape;
 		((HatHolder)s).misty$setHat(worn.hat());
+		// the cosmetics only Mistly Client has (yours: the preview shows you)
+		((HatHolder)s).misty$setWings(online.mistylauncher.client.cosmetics.Extras.wings());
+		((HatHolder)s).misty$setMinime(online.mistylauncher.client.cosmetics.Extras.minime());
 		s.ageInTicks = ageInTicks;
 		s.bodyRot = 180.0F + this.rotationY;
 		s.yRot = this.headYaw;
@@ -190,6 +193,8 @@ public class PlayerPreview extends AbstractWidget {
 		if (worn.hat() == Cosmetic.CLOUDLY) {
 			online.mistylauncher.client.cosmetics.CloudHatLayer.draw(stack, buffers, model.head, ageInTicks, overlay);
 		}
+		online.mistylauncher.client.cosmetics.ExtrasLayer.draw(stack, buffers, model.head, model.body, worn.hat(), online.mistylauncher.client.cosmetics.Extras.wings(),
+			online.mistylauncher.client.cosmetics.Extras.minime(), ageInTicks, false, cape, light, overlay);
 		graphics.flush();
 		com.mojang.blaze3d.platform.Lighting.setupFor3DItems();
 		stack.popPose();

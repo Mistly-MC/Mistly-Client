@@ -7,7 +7,7 @@ import online.mistylauncher.client.cosmetics.HatHolder;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 
-/** The Misty hat in the player render state. */
+/** The Misty hat in the player render state, and the cosmetics only Mistly Client has. */
 @Mixin(AvatarRenderState.class)
 abstract class AvatarRenderStateMixin implements HatHolder {
 	@Unique
@@ -21,6 +21,31 @@ abstract class AvatarRenderStateMixin implements HatHolder {
 	@Override
 	public void misty$setHat(final Cosmetic hat) {
 		this.misty$hat = hat;
+	}
+
+	@Unique
+	private @org.jspecify.annotations.Nullable String misty$wings;
+	@Unique
+	private int misty$minime;
+
+	@Override
+	public @org.jspecify.annotations.Nullable String misty$wings() {
+		return this.misty$wings;
+	}
+
+	@Override
+	public void misty$setWings(final @org.jspecify.annotations.Nullable String tint) {
+		this.misty$wings = tint;
+	}
+
+	@Override
+	public int misty$minime() {
+		return this.misty$minime;
+	}
+
+	@Override
+	public void misty$setMinime(final int side) {
+		this.misty$minime = side;
 	}
 }
 //?} else {
