@@ -20,4 +20,9 @@ public interface HatHolder {
 	int misty$minime();
 
 	void misty$setMinime(int side);
+
+	/** The emote the player plays (yours only for now, see Emotes), null: none. */
+	online.mistylauncher.client.features.Emotes.@Nullable Playing misty$emote();
+
+	void misty$setEmote(online.mistylauncher.client.features.Emotes.@Nullable Playing emote);
 }
