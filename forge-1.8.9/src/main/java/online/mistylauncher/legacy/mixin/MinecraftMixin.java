@@ -4,6 +4,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiMainMenu;
 import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.client.multiplayer.WorldClient;
+import net.minecraft.client.settings.GameSettings;
 import net.minecraft.client.settings.KeyBinding;
 import net.minecraft.entity.player.InventoryPlayer;
 import online.mistylauncher.legacy.Config;
@@ -52,6 +53,39 @@ abstract class MinecraftMixin {
 	private void misty$wheel(final InventoryPlayer inventory, final int dwheel) {
 		if (!Events.wheel(dwheel)) {
 			inventory.changeCurrentItem(dwheel);
+		}
+	}
+
+	/**
+	 * The game reads the perspective (F5) and smooth camera keys only while going through the
+	 * keyboard's events: put on a mouse button, their presses waited for the next key typed (then
+	 * came all at once). Mouse-bound, they are done here, as the game does, before the keyboard.
+	 */
+	@Inject(method = "runTick", at = @At(value = "INVOKE", target = "Lorg/lwjgl/input/Keyboard;next()Z", remap = false))
+	private void misty$mouseBoundKeys(final CallbackInfo ci) {
+		Minecraft minecraft = (Minecraft)(Object)this;
+		KeyBinding perspective = minecraft.gameSettings.keyBindTogglePerspective;
+		KeyBinding smooth = minecraft.gameSettings.keyBindSmoothCamera;
+		// with a screen open the game does not do them: dropped, not kept for later
+		boolean inGame = minecraft.currentScreen == null;
+		while (perspective.getKeyCode() < 0 && perspective.isPressed()) {
+			if (!inGame) {
+				continue;
+			}
+			GameSettings settings = minecraft.gameSettings;
+			settings.thirdPersonView = settings.thirdPersonView >= 2 ? 0 : settings.thirdPersonView + 1;
+			// as the game: the spectated entity's shader in first person only
+			if (settings.thirdPersonView == 0) {
+				minecraft.entityRenderer.loadEntityShader(minecraft.getRenderViewEntity());
+			} else if (settings.thirdPersonView == 1) {
+				minecraft.entityRenderer.loadEntityShader(null);
+			}
+			minecraft.renderGlobal.setDisplayListEntitiesDirty();
+		}
+		while (smooth.getKeyCode() < 0 && smooth.isPressed()) {
+			if (inGame) {
+				minecraft.gameSettings.smoothCamera = !minecraft.gameSettings.smoothCamera;
+			}
 		}
 	}
 }
