@@ -192,3 +192,5 @@ misty.module.combo.record.tip=После комбо — строка «Реко�
 misty.module.combo.recordLine=Рекорд
 misty.settings.general.text=Главное меню Mistly.
 misty.settings.pvp.text=Лучше видно бой: огонь ниже, мечи короче, звук при каждом убийстве.
+# the Mods button (FML 1.7.10 has no translation for it)
+fml.menu.mods=Mods

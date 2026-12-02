@@ -192,3 +192,5 @@ misty.module.combo.record.tip=Tras un combo, una línea «Récord» con el mejor
 misty.module.combo.recordLine=Récord
 misty.settings.general.text=El menú principal de Mistly.
 misty.settings.pvp.text=Ve mejor el combate: fuego más bajo, espadas más cortas, un sonido en cada kill.
+# the Mods button (FML 1.7.10 has no translation for it)
+fml.menu.mods=Mods
