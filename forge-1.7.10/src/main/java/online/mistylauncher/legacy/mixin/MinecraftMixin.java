@@ -4,10 +4,12 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiMainMenu;
 import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.client.multiplayer.WorldClient;
+import net.minecraft.client.settings.GameSettings;
 import net.minecraft.client.settings.KeyBinding;
 import net.minecraft.entity.player.InventoryPlayer;
 import online.mistylauncher.legacy.Config;
 import online.mistylauncher.legacy.Events;
+import online.mistylauncher.legacy.features.SideButtons;
 import online.mistylauncher.legacy.menu.MistyTitle;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -28,6 +30,7 @@ abstract class MinecraftMixin {
 	@Inject(method = "runTick", at = @At("TAIL"))
 	private void misty$tick(final CallbackInfo ci) {
 		Events.tick();
+		SideButtons.tick();
 	}
 
 	/** The Mistly main menu in place of the game's (unless turned off in the settings). */
@@ -47,11 +50,43 @@ abstract class MinecraftMixin {
 		Events.mouseButton(key + 100, pressed);
 	}
 
+	/** The mouse's side buttons in game, button 4 told apart from button 5 (see SideButtons). */
+	@Redirect(method = "runTick", at = @At(value = "INVOKE", target = "Lorg/lwjgl/input/Mouse;getEventButton()I", remap = false))
+	private int misty$sideButton() {
+		return SideButtons.eventButton();
+	}
+
 	/** The wheel while zooming changes the zoom, not the hotbar slot. */
 	@Redirect(method = "runTick", at = @At(value = "INVOKE", target = "Lnet/minecraft/entity/player/InventoryPlayer;changeCurrentItem(I)V"))
 	private void misty$wheel(final InventoryPlayer inventory, final int dwheel) {
 		if (!Events.wheel(dwheel)) {
 			inventory.changeCurrentItem(dwheel);
+		}
+	}
+
+	/**
+	 * The game reads the perspective (F5) and smooth camera keys only while going through the
+	 * keyboard's events: put on a mouse button, their presses waited for the next key typed (then
+	 * came all at once). Mouse-bound, they are done here, as the game does, before the keyboard.
+	 */
+	@Inject(method = "runTick", at = @At(value = "INVOKE", target = "Lorg/lwjgl/input/Keyboard;next()Z", remap = false))
+	private void misty$mouseBoundKeys(final CallbackInfo ci) {
+		Minecraft minecraft = (Minecraft)(Object)this;
+		KeyBinding perspective = minecraft.gameSettings.keyBindTogglePerspective;
+		KeyBinding smooth = minecraft.gameSettings.keyBindSmoothCamera;
+		// with a screen open the game does not do them: dropped, not kept for later
+		boolean inGame = minecraft.currentScreen == null;
+		while (perspective.getKeyCode() < 0 && perspective.isPressed()) {
+			if (!inGame) {
+				continue;
+			}
+			GameSettings settings = minecraft.gameSettings;
+			settings.thirdPersonView = settings.thirdPersonView >= 2 ? 0 : settings.thirdPersonView + 1;
+		}
+		while (smooth.getKeyCode() < 0 && smooth.isPressed()) {
+			if (inGame) {
+				minecraft.gameSettings.smoothCamera = !minecraft.gameSettings.smoothCamera;
+			}
 		}
 	}
 }
