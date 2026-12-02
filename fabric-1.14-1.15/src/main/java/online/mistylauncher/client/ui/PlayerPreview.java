@@ -151,6 +151,9 @@ public class PlayerPreview extends AbstractWidget {
 		com.mojang.blaze3d.platform.GlStateManager.translatef(0.0F, -1.501F, 0.0F);
 		com.mojang.blaze3d.platform.GlStateManager.enableDepthTest();
 		com.mojang.blaze3d.platform.GlStateManager.enableBlend();
+		// as the game's entity renderer: the normals, shrunk by the GUI's big scale, made unit
+		// again (else only the ambient light is left: the model dark)
+		com.mojang.blaze3d.platform.GlStateManager.enableRescaleNormal();
 		com.mojang.blaze3d.platform.GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
 		net.minecraft.client.model.PlayerModel<net.minecraft.world.entity.LivingEntity> model = model(skin.model() == PlayerSkin.Model.SLIM);
 		pose(model, ageInTicks);
@@ -169,6 +172,7 @@ public class PlayerPreview extends AbstractWidget {
 			model.renderCloak(unit);
 			com.mojang.blaze3d.platform.GlStateManager.popMatrix();
 		}
+		com.mojang.blaze3d.platform.GlStateManager.disableRescaleNormal();
 		com.mojang.blaze3d.platform.Lighting.turnOff();
 		com.mojang.blaze3d.platform.GlStateManager.disableDepthTest();
 		com.mojang.blaze3d.platform.GlStateManager.popMatrix();
