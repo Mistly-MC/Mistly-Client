@@ -9,6 +9,7 @@ import net.minecraft.client.settings.KeyBinding;
 import net.minecraft.entity.player.InventoryPlayer;
 import online.mistylauncher.legacy.Config;
 import online.mistylauncher.legacy.Events;
+import online.mistylauncher.legacy.features.SideButtons;
 import online.mistylauncher.legacy.menu.MistyTitle;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -29,6 +30,7 @@ abstract class MinecraftMixin {
 	@Inject(method = "runTick", at = @At("TAIL"))
 	private void misty$tick(final CallbackInfo ci) {
 		Events.tick();
+		SideButtons.tick();
 	}
 
 	/** The Mistly main menu in place of the game's (unless turned off in the settings). */
@@ -46,6 +48,12 @@ abstract class MinecraftMixin {
 	private void misty$click(final int key, final boolean pressed) {
 		KeyBinding.setKeyBindState(key, pressed);
 		Events.mouseButton(key + 100, pressed);
+	}
+
+	/** The mouse's side buttons in game, button 4 told apart from button 5 (see SideButtons). */
+	@Redirect(method = "runTick", at = @At(value = "INVOKE", target = "Lorg/lwjgl/input/Mouse;getEventButton()I", remap = false))
+	private int misty$sideButton() {
+		return SideButtons.eventButton();
 	}
 
 	/** The wheel while zooming changes the zoom, not the hotbar slot. */
