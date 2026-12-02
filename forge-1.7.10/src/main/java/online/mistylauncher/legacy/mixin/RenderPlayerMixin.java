@@ -16,5 +16,6 @@ abstract class RenderPlayerMixin {
 		RenderPlayer self = (RenderPlayer)(Object)this;
 		Cape.CapeLayer.draw(self, player, partialTicks);
 		Cape.HatLayer.draw(self, player, partialTicks);
+		online.mistylauncher.legacy.features.Extras.drawOn(self, player, partialTicks);
 	}
 }

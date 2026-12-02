@@ -139,7 +139,7 @@ public final class Outfit {
 	/** "Mistly cape + Cloudly", or "Nothing". */
 	public static String describe() {
 		String worn = back();
-		String head = hat();
+		String head = Extras.hat();
 		if (NONE.equals(head)) {
 			return name(worn);
 		}

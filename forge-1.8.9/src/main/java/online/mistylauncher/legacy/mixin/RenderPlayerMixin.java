@@ -24,5 +24,6 @@ abstract class RenderPlayerMixin extends RendererLivingEntity<AbstractClientPlay
 		RenderPlayer self = (RenderPlayer)(Object)this;
 		this.addLayer(new Cape.CapeLayer(self));
 		this.addLayer(new Cape.HatLayer(self));
+		this.addLayer(new online.mistylauncher.legacy.features.Extras.Layer(self));
 	}
 }

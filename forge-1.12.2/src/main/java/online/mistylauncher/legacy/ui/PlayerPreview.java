@@ -9,6 +9,7 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.ResourceLocation;
 import online.mistylauncher.legacy.Config;
 import online.mistylauncher.legacy.features.Cape;
+import online.mistylauncher.legacy.features.Extras;
 import online.mistylauncher.legacy.features.Outfit;
 import org.lwjgl.input.Mouse;
 
@@ -25,6 +26,8 @@ public class PlayerPreview extends MistyButton {
 	private static final float HEIGHT_IN_BLOCKS = 2.05F;
 	/** Room added above the head for a hat (it floats up to half a block over the head). */
 	private static final float HAT_ROOM = 0.5F;
+	/** The width the mist wings need, in blocks: their tips go a little over a block from the middle of the body. */
+	private static final float WINGS_SPAN = 2.5F;
 
 	private static ModelPlayer wide;
 	private static ModelPlayer slim;
@@ -38,6 +41,15 @@ public class PlayerPreview extends MistyButton {
 	private boolean dragging;
 	private int lastX;
 	private int lastY;
+
+	/** How far the drawing may go past each side of the area (for spread wings), in GUI pixels. */
+	private int sideRoom;
+
+	/** Lets the drawing go up to {@code room} pixels past each side of the area (the screen leaves it empty). */
+	public PlayerPreview sideRoom(final int room) {
+		this.sideRoom = Math.max(0, room);
+		return this;
+	}
 
 	public PlayerPreview(final int x, final int y, final int width, final int height) {
 		super(x, y, width, height, "", null);
@@ -100,7 +112,8 @@ public class PlayerPreview extends MistyButton {
 		}
 		boolean cosmetics = Config.get().cape;
 		ResourceLocation cape = cosmetics ? Outfit.capeTexture() : null;
-		boolean hat = cosmetics && Outfit.CLOUDLY.equals(Outfit.hat());
+		boolean hat = cosmetics && Outfit.CLOUDLY.equals(Extras.hat());
+		boolean bunny = cosmetics && Extras.BUNNY.equals(Extras.hat());
 		float ageInTicks = (now % 1_000_000L) / 50.0F;
 
 		// the head looks at the mouse (as in the inventory) as long as the body faces you
@@ -116,12 +129,19 @@ public class PlayerPreview extends MistyButton {
 		this.headPitch = Ui.lerp(0.25F, this.headPitch, targetPitch);
 
 		// like the inventory: the model centred in its area, seen from a little above or below
-		float room = hat ? HAT_ROOM : 0.0F;
+		float room = hat || bunny ? HAT_ROOM : 0.0F;
 		float scale = this.height / (HEIGHT_IN_BLOCKS + room);
+		// spread wings are wider than the area: it is widened on both sides into the room the screen
+		// leaves there, and the model made smaller only if that is not enough
+		int side = 0;
+		if (Extras.wings() != null) {
+			side = Math.min(this.sideRoom, Math.max(0, (int)Math.ceil((scale * WINGS_SPAN - this.width) / 2.0F)));
+			scale = Math.min(scale, (this.width + 2 * side) / WINGS_SPAN);
+		}
 		ModelPlayer model = model(SelfSkin.slim());
 		this.pose(model, ageInTicks);
 
-		Ui.scissor(this.x, this.y, this.width, this.height);
+		Ui.scissor(this.x - side, this.y, this.width + 2 * side, this.height);
 		boolean depth = org.lwjgl.opengl.GL11.glIsEnabled(org.lwjgl.opengl.GL11.GL_DEPTH_TEST);
 		GlStateManager.enableDepth();
 		GlStateManager.enableColorMaterial();
@@ -176,6 +196,9 @@ public class PlayerPreview extends MistyButton {
 			Cape.drawCloud(ageInTicks);
 			GlStateManager.popMatrix();
 		}
+		// the cosmetics only Mistly Client has (yours: the preview shows you)
+		Extras.draw(model.bipedHead, model.bipedBody, ageInTicks, false, cape != null);
+		GlStateManager.enableBlend();
 		GlStateManager.popMatrix();
 		RenderHelper.disableStandardItemLighting();
 		GlStateManager.disableRescaleNormal();

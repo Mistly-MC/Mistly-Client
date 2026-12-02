@@ -134,7 +134,7 @@ public final class MistyTitle extends GuiScreen {
 			int center = this.characterCenter();
 			int characterY = this.characterTop();
 			int characterH = this.characterHeight();
-			this.buttonList.add(new PlayerPreview(center - CHARACTER_W / 2, characterY, CHARACTER_W, characterH));
+			this.buttonList.add(new PlayerPreview(center - CHARACTER_W / 2, characterY, CHARACTER_W, characterH).sideRoom(CHARACTER_W));
 			this.buttonList.add(new MistyButton(center - 50, characterY + characterH + 18, 100, 18, I18n.format("misty.wardrobe.open"), wardrobe).primary());
 		}
 
