@@ -43,6 +43,11 @@ public final class EmoteWheelScreen extends MistyScreen {
 		//?} else {
 		/*this.parent.render(graphics.pose(), -1, -1, a);
 		*///?}
+		// before 1.21.6, its player preview is drawn in depth: the wheel would go behind it
+		//? if <1.21.6 {
+		/*graphics.flush();
+		com.mojang.blaze3d.systems.RenderSystem.clear(org.lwjgl.opengl.GL11.GL_DEPTH_BUFFER_BIT, net.minecraft.client.Minecraft.ON_OSX);
+		*///?}
 		graphics.fill(0, 0, this.width, this.height, Ui.alpha(Ui.INK, 0.35F));
 	}
 

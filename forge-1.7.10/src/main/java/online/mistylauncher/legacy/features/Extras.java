@@ -108,6 +108,26 @@ public final class Extras {
 	// ── drawing them ──
 
 	/**
+	 * Draws a part with its back faces hidden: the game draws players with both, and the flat
+	 * membranes of the wings would show their back through their front (dark stripes). The
+	 * previews draw mirrored: the front faces then turn the other way.
+	 */
+	private static void oneSided(final ModelRenderer part, final float unit) {
+		boolean cull = org.lwjgl.opengl.GL11.glIsEnabled(org.lwjgl.opengl.GL11.GL_CULL_FACE);
+		java.nio.FloatBuffer m = org.lwjgl.BufferUtils.createFloatBuffer(16);
+		org.lwjgl.opengl.GL11.glGetFloat(org.lwjgl.opengl.GL11.GL_MODELVIEW_MATRIX, m);
+		float det = m.get(0) * (m.get(5) * m.get(10) - m.get(9) * m.get(6)) - m.get(4) * (m.get(1) * m.get(10) - m.get(9) * m.get(2))
+			+ m.get(8) * (m.get(1) * m.get(6) - m.get(5) * m.get(2));
+		org.lwjgl.opengl.GL11.glFrontFace(det < 0.0F ? org.lwjgl.opengl.GL11.GL_CW : org.lwjgl.opengl.GL11.GL_CCW);
+		org.lwjgl.opengl.GL11.glEnable(org.lwjgl.opengl.GL11.GL_CULL_FACE);
+		part.render(unit);
+		if (!cull) {
+			org.lwjgl.opengl.GL11.glDisable(org.lwjgl.opengl.GL11.GL_CULL_FACE);
+		}
+		org.lwjgl.opengl.GL11.glFrontFace(org.lwjgl.opengl.GL11.GL_CCW);
+	}
+
+	/**
 	 * Your cosmetics on this head and body: called with the player model's transform applied (as
 	 * its layers are drawn), also by the menus' player preview.
 	 */
@@ -152,7 +172,7 @@ public final class Extras {
 				wings.part(wing + "_tip").rotateAngleZ = tip + Math.signum(tip) * amplitude * 0.4F * (0.5F + 0.5F * (float)Math.sin(t * speed - 0.7F));
 			}
 			minecraft.getTextureManager().bindTexture(new ResourceLocation("misty", "textures/entity/wings/" + tint + ".png"));
-			wings.root.render(unit);
+			oneSided(wings.root, unit);
 			GlStateManager.popMatrix();
 		}
 		if (side != 0) {

@@ -41,6 +41,8 @@ public final class EmoteWheelScreen extends MistyScreen {
 		if (this.parent != null) {
 			// over a menu: the menu as it is (its player plays the emote once picked), a little veiled
 			this.parent.drawScreen(-1, -1, partialTicks);
+			// its player preview is drawn in depth: the wheel would go behind it
+			org.lwjgl.opengl.GL11.glClear(org.lwjgl.opengl.GL11.GL_DEPTH_BUFFER_BIT);
 			Ui.fill(0, 0, this.width, this.height, Ui.alpha(Ui.INK, 0.35F));
 		} else {
 			Ui.fill(0, 0, this.width, this.height, Ui.alpha(Ui.INK, this.veil()));
