@@ -184,6 +184,10 @@ public class PlayerPreview extends MistyButton {
 			// as the game's cape layer, for a player standing still
 			minecraft.getTextureManager().bindTexture(cape);
 			GlStateManager.pushMatrix();
+			// on the body, when an emote moves it
+			if (online.mistylauncher.legacy.features.Emotes.bodyMoved) {
+				model.bipedBody.postRender(s);
+			}
 			GlStateManager.translate(0.0F, 0.0F, 0.125F);
 			GlStateManager.rotate(9.0F, 1.0F, 0.0F, 0.0F);
 			GlStateManager.rotate(180.0F, 0.0F, 1.0F, 0.0F);
@@ -210,7 +214,22 @@ public class PlayerPreview extends MistyButton {
 	}
 
 	/** Standing still, the arms swaying a little, the head where it looks; each layer of the skin follows its part. */
+	private static online.mistylauncher.legacy.features.Emotes.Rest restWide;
+	private static online.mistylauncher.legacy.features.Emotes.Rest restSlim;
+
 	private void pose(final ModelPlayer model, final float ageInTicks) {
+		// what an emote moved last frame, back as made
+		online.mistylauncher.legacy.features.Emotes.Rest rest = model == wide ? restWide : restSlim;
+		if (rest == null) {
+			rest = new online.mistylauncher.legacy.features.Emotes.Rest(model.bipedHead, model.bipedBody, model.bipedRightArm, model.bipedLeftArm,
+				model.bipedRightLeg, model.bipedLeftLeg);
+			if (model == wide) {
+				restWide = rest;
+			} else {
+				restSlim = rest;
+			}
+		}
+		rest.before();
 		model.bipedHead.rotateAngleY = this.headYaw * (float)Math.PI / 180.0F;
 		model.bipedHead.rotateAngleX = this.headPitch * (float)Math.PI / 180.0F;
 		model.bipedBody.rotateAngleX = 0.0F;
@@ -225,6 +244,14 @@ public class PlayerPreview extends MistyButton {
 		model.bipedLeftLeg.rotateAngleX = 0.0F;
 		model.bipedRightLeg.rotateAngleY = 0.0F;
 		model.bipedLeftLeg.rotateAngleY = 0.0F;
+		// the emote you play (picked with the wheel)
+		if (online.mistylauncher.legacy.features.Emotes.animate(model.bipedHead, model.bipedBody, model.bipedRightArm, model.bipedLeftArm,
+			model.bipedRightLeg, model.bipedLeftLeg)) {
+			rest.moved();
+			online.mistylauncher.legacy.features.Emotes.bodyMoved = true;
+		} else {
+			online.mistylauncher.legacy.features.Emotes.bodyMoved = false;
+		}
 		ModelBase.copyModelAngles(model.bipedHead, model.bipedHeadwear);
 		ModelBase.copyModelAngles(model.bipedBody, model.bipedBodyWear);
 		ModelBase.copyModelAngles(model.bipedRightArm, model.bipedRightArmwear);

@@ -272,7 +272,8 @@ public final class MistyTitle extends GuiScreen {
 
 	@Override
 	protected void keyTyped(final char typed, final int key) {
-		// Escape does nothing on the main menu
+		// Escape does nothing on the main menu; the emote key opens the emote wheel over it
+		online.mistylauncher.legacy.features.Emotes.menuKey(this, key);
 	}
 
 	@Override

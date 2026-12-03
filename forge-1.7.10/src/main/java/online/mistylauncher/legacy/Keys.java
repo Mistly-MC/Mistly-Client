@@ -14,6 +14,9 @@ public final class Keys {
 	/** Turns fullbright on or off (no key at first, as in the Fabric versions). */
 	public static final KeyBinding FULLBRIGHT = new KeyBinding("key.mistly.fullbright", Keyboard.KEY_NONE, CATEGORY);
 
+	/** Opens the emote wheel (held: released, it plays the picked emote). */
+	public static final KeyBinding EMOTES = new KeyBinding("key.mistly.emotes", Keyboard.KEY_B, CATEGORY);
+
 	private Keys() {
 	}
 
@@ -21,5 +24,6 @@ public final class Keys {
 		ClientRegistry.registerKeyBinding(EDITOR);
 		ClientRegistry.registerKeyBinding(ZOOM);
 		ClientRegistry.registerKeyBinding(FULLBRIGHT);
+		ClientRegistry.registerKeyBinding(EMOTES);
 	}
 }

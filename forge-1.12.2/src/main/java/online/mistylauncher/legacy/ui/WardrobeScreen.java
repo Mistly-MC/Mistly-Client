@@ -379,4 +379,13 @@ public final class WardrobeScreen extends MistyScreen {
 			}
 		}
 	}
+
+	// the emote key opens the emote wheel over the wardrobe
+	@Override
+	protected void keyTyped(final char typed, final int key) throws java.io.IOException {
+		if (online.mistylauncher.legacy.features.Emotes.menuKey(this, key)) {
+			return;
+		}
+		super.keyTyped(typed, key);
+	}
 }
