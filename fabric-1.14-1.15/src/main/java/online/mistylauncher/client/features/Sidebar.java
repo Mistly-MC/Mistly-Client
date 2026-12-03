@@ -108,8 +108,8 @@ public final class Sidebar {
 			}
 			if (line.text.endsWith(":")) {
 				Colored next = i + 1 < colored.size() ? colored.get(i + 1).unbulleted() : Colored.parse("");
-				// the value on the next line ("Map:" then "Theatre"); a label whose value is an icon goes
-				if (information(next.text) && !next.text.endsWith(":") && !next.text.contains(": ")) {
+				// the value on the next line ("Map:" then "Theatre", or an icon)
+				if ((information(next.text) || icons(next.text)) && !next.text.endsWith(":") && !next.text.contains(": ")) {
 					rows.add(new Row(Kind.PAIR, line.sub(0, line.text.length() - 1).strip().formatted(), next.as(shortTime(next.text)).formatted()));
 					i++;
 				}
@@ -128,6 +128,21 @@ public final class Sidebar {
 			rows.add(new Row(header ? Kind.HEADER : Kind.TEXT, line.formatted(), ""));
 		}
 		return rows;
+	}
+
+	/** Only the server's icons (its own font's characters): a value, not a separator. */
+	private static boolean icons(final String line) {
+		boolean any = false;
+		for (int i = 0; i < line.length(); ) {
+			int c = line.codePointAt(i);
+			i += Character.charCount(c);
+			if (Character.getType(c) == Character.PRIVATE_USE) {
+				any = true;
+			} else if (c != ' ') {
+				return false;
+			}
+		}
+		return any;
 	}
 
 	/** Not information: empty or separator lines, the date, the server's address. */
@@ -152,7 +167,7 @@ public final class Sidebar {
 	}
 
 	/**
-	 * A sidebar line flattened like the chat (no font icons, single spaces, none at the ends) with its
+	 * A sidebar line flattened (single spaces, none at the ends, the server's icons kept) with its
 	 * colours kept: its text, and for each character the formatting codes it is drawn with ("§c",
 	 * "§x§f§f§5§5§5§5" for any colour, then "§l" and the like), "" where the server gave none.
 	 */
@@ -193,7 +208,8 @@ public final class Sidebar {
 				}
 				i += Character.charCount(c);
 				int type = Character.getType(c);
-				if (type == Character.PRIVATE_USE || type == Character.FORMAT) {
+				// the server's icons (its own font's characters) are kept: a bed standing or broken is information
+				if (type == Character.FORMAT) {
 					continue;
 				}
 				if (Character.isWhitespace(c)) {
