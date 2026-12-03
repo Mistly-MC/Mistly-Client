@@ -43,6 +43,8 @@
 	"misty.module.combo": "Combo",
 	"misty.module.leaderboard": "Mistly leaderboard",
 	"misty.module.server": "Server",
+	"misty.module.server.flag": "Flag",
+	"misty.module.server.flag.tip": "The flag of the server's country before its address, found from its IP (sent to ipwho.is). None behind a DDoS protection, which hides where the server is.",
 	"misty.module.kills": "Kills",
 	"misty.module.settings": "%s settings",
 	"misty.module.ping.color": "Colour by latency",

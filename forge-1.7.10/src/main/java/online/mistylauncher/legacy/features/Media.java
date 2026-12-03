@@ -28,8 +28,9 @@ import net.minecraft.util.ResourceLocation;
  * <li>Music: the song playing on the computer (Spotify, Deezer, a browser…). The launcher reads it
  * from Windows' media controls and writes {@code music.json} and {@code music-cover.png} in its
  * folder; this reads them again when they change.</li>
- * <li>Server flag: the country of the server played on (country.is, from its IP), its flag from
- * flagcdn.com, once per server joined. Nothing for local and private addresses.</li>
+ * <li>Server flag: the country of the server played on (ipwho.is, from its IP), its flag from
+ * flagcdn.com, once per server joined. Nothing for local and private addresses, nor behind a DDoS
+ * protection (its IP is not where the server is), nor while the Server module or its flag is off.</li>
  * </ul>
  */
 public final class Media {
@@ -189,6 +190,15 @@ public final class Media {
 			flag = minecraft.getTextureManager().getDynamicTextureLocation("mistly_server_flag", new DynamicTexture(loaded));
 		}
 		NetHandlerPlayClient current = minecraft.getNetHandler();
+		if (!flagWanted()) {
+			// looked for again once turned on
+			if (flag != null) {
+				minecraft.getTextureManager().deleteTexture(flag);
+				flag = null;
+			}
+			connection = null;
+			return;
+		}
 		if (current == connection) {
 			return;
 		}
@@ -213,8 +223,16 @@ public final class Media {
 			@Override
 			public void run() {
 				try {
-					String body = new String(get("https://api.country.is/" + ip.getHostAddress()), StandardCharsets.UTF_8);
-					String code = new JsonParser().parse(body).getAsJsonObject().get("country").getAsString().toLowerCase(Locale.ROOT);
+					String body = new String(get("https://ipwho.is/" + ip.getHostAddress() + "?fields=success,country_code,connection"), StandardCharsets.UTF_8);
+					com.google.gson.JsonObject json = new JsonParser().parse(body).getAsJsonObject();
+					if (!json.has("success") || !json.get("success").getAsBoolean() || !json.has("country_code")) {
+						return;
+					}
+					// behind a DDoS protection the IP says where the protection is, not the server
+					if (json.has("connection") && PROTECTION.matcher(json.get("connection").toString()).find()) {
+						return;
+					}
+					String code = json.get("country_code").getAsString().toLowerCase(Locale.ROOT);
 					if (!code.matches("[a-z]{2}")) {
 						return;
 					}
@@ -230,6 +248,20 @@ public final class Media {
 		}, "Mistly server flag");
 		thread.setDaemon(true);
 		thread.start();
+	}
+
+	/** Networks that stand in front of servers against attacks: their IPs say where they are, not where the server is. */
+	private static final java.util.regex.Pattern PROTECTION = java.util.regex.Pattern.compile(
+		"(?i)cloudflare|tcpshield|ziax|path network|neoprotect|cosmic ?guard|infinity ?filter|ddos-guard|stormwall|voxility|x4b|gsl networks|papyrus");
+
+	/** The Server module shows a flag: on, its flag setting too. */
+	private static boolean flagWanted() {
+		for (online.mistylauncher.legacy.hud.HudModule module : online.mistylauncher.legacy.hud.Hud.modules()) {
+			if ("server".equals(module.id())) {
+				return module.state().enabled && module.setting(online.mistylauncher.legacy.hud.modules.ServerModule.FLAG);
+			}
+		}
+		return false;
 	}
 
 	private static byte[] get(final String url) throws IOException {

@@ -43,6 +43,8 @@
 	"misty.module.combo": "Combo",
 	"misty.module.leaderboard": "Classifica Mistly",
 	"misty.module.server": "Server",
+	"misty.module.server.flag": "Bandiera",
+	"misty.module.server.flag.tip": "La bandiera del paese del server prima del suo indirizzo, trovata dal suo IP (inviato a ipwho.is). Nessuna dietro una protezione anti-DDoS, che nasconde dove si trova il server.",
 	"misty.module.kills": "Kills",
 	"misty.module.settings": "Impostazioni: %s",
 	"misty.module.ping.color": "Colore in base al ping",

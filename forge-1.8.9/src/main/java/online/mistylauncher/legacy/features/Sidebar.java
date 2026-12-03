@@ -138,8 +138,8 @@ public final class Sidebar {
 			}
 			if (line.text.endsWith(":")) {
 				Colored next = i + 1 < colored.size() ? colored.get(i + 1).unbulleted() : Colored.parse("");
-				// the value on the next line ("Map:" then "Theatre"); a label whose value is an icon goes
-				if (information(next.text) && !next.text.endsWith(":") && !next.text.contains(": ")) {
+				// the value on the next line ("Map:" then "Theatre"); or an icon
+				if ((information(next.text) || icons(next.text)) && !next.text.endsWith(":") && !next.text.contains(": ")) {
 					rows.add(new Row(Kind.PAIR, line.sub(0, line.text.length() - 1).strip().formatted(), next.as(shortTime(next.text)).formatted()));
 					i++;
 				}
@@ -158,6 +158,21 @@ public final class Sidebar {
 			rows.add(new Row(header ? Kind.HEADER : Kind.TEXT, line.formatted(), ""));
 		}
 		return rows;
+	}
+
+	/** Only the server's icons (its own font's characters): a value, not a separator. */
+	private static boolean icons(final String line) {
+		boolean any = false;
+		for (int i = 0; i < line.length(); ) {
+			int c = line.codePointAt(i);
+			i += Character.charCount(c);
+			if (Character.getType(c) == Character.PRIVATE_USE) {
+				any = true;
+			} else if (c != ' ') {
+				return false;
+			}
+		}
+		return any;
 	}
 
 	private static boolean information(final String line) {
@@ -219,7 +234,8 @@ public final class Sidebar {
 				}
 				i += Character.charCount(c);
 				int type = Character.getType(c);
-				if (type == Character.PRIVATE_USE || type == Character.FORMAT) {
+				// the server's icons (its own font's characters) are kept: a bed standing or broken is information
+				if (type == Character.FORMAT) {
 					continue;
 				}
 				if (Character.isWhitespace(c)) {

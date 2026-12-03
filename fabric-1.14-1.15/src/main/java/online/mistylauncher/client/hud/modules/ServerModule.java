@@ -13,8 +13,20 @@ import online.mistylauncher.client.ui.Ui;
 
 /** The address of the server played on ("cubecraft.net") after the flag of its country (see ServerFlag); nothing in a solo world. */
 public final class ServerModule extends TextModule {
+	/** Its gear: the country's flag before the address (the server's IP is then sent to ipwho.is). */
+	public static final String FLAG = "flag";
+
 	public ServerModule() {
 		super("server", new MistyConfig.Module(false, 1, 0, 20), 60);
+	}
+
+	@Override
+	public java.util.List<Setting> settings() {
+		return java.util.List.of(new Setting(FLAG, true));
+	}
+
+	private boolean flag() {
+		return this.setting(FLAG) && ServerFlag.ready();
 	}
 
 	private static String address(final Minecraft minecraft) {
@@ -39,7 +51,7 @@ public final class ServerModule extends TextModule {
 
 	@Override
 	public int width(final Minecraft minecraft, final boolean preview) {
-		int flag = ServerFlag.ready() ? flagWidth() + 4 : 0;
+		int flag = this.flag() ? flagWidth() + 4 : 0;
 		return Math.max(60, PADDING + flag + online.mistylauncher.client.compat.Texts.width(minecraft.font, this.text(minecraft, preview)) + PADDING);
 	}
 
@@ -49,7 +61,7 @@ public final class ServerModule extends TextModule {
 		int width = this.width(minecraft, preview);
 		background(graphics, width, HEIGHT);
 		int flagW = flagWidth();
-		int flag = ServerFlag.ready() ? flagW + 4 : 0;
+		int flag = this.flag() ? flagW + 4 : 0;
 		int x = (width - flag - online.mistylauncher.client.compat.Texts.width(minecraft.font, text)) / 2;
 		if (flag > 0) {
 			// the whole flag shrunk to the height of a capital letter, with a thin dark outline
