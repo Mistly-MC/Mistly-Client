@@ -136,6 +136,7 @@ public final class Events {
 		Minecraft minecraft = Minecraft.getMinecraft();
 		Zoom.tick(minecraft);
 		Fullbright.tick(minecraft);
+		online.mistylauncher.legacy.features.Emotes.tick(minecraft);
 		Combat.tick(minecraft);
 		CubeCraft.tick(minecraft);
 		Media.tick(minecraft);

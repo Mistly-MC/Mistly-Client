@@ -43,6 +43,7 @@ abstract class AvatarRendererMixin {
 		boolean self = entity instanceof Player player && MistyPlayers.isSelf(player.getUUID());
 		((HatHolder)state).misty$setWings(self ? online.mistylauncher.client.cosmetics.Extras.wings() : null);
 		((HatHolder)state).misty$setMinime(self ? online.mistylauncher.client.cosmetics.Extras.minime() : 0);
+		((HatHolder)state).misty$setEmote(self ? online.mistylauncher.client.features.Emotes.playing() : null);
 	}
 }
 //?} else {

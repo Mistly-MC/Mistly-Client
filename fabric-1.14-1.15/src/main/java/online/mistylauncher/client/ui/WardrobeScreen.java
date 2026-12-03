@@ -169,6 +169,15 @@ public final class WardrobeScreen extends MistyScreen {
 		return new net.minecraft.network.chat.TranslatableComponent("misty.wardrobe.shoulder", new net.minecraft.network.chat.TranslatableComponent(MistyClient.config().minimeRight ? "misty.wardrobe.shoulder.right" : "misty.wardrobe.shoulder.left"));
 	}
 
+	// the emote key opens the emote wheel over the menu
+	@Override
+	public boolean keyPressed(final int keyCode, final int scanCode, final int modifiers) {
+		if (online.mistylauncher.client.features.Emotes.menuKey(this, keyCode, scanCode)) {
+			return true;
+		}
+		return super.keyPressed(keyCode, scanCode, modifiers);
+	}
+
 	private void choose(final Category chosen) {
 		this.category = chosen;
 		this.init(this.minecraft, this.width, this.height);

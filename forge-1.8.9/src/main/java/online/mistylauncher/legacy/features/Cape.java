@@ -83,6 +83,10 @@ public final class Cape {
 			GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
 			Minecraft.getMinecraft().getTextureManager().bindTexture(texture);
 			GlStateManager.pushMatrix();
+			// on the body, when an emote moves it
+			if (online.mistylauncher.legacy.features.Emotes.bodyMoved) {
+				this.renderer.getMainModel().bipedBody.postRender(0.0625F);
+			}
 			GlStateManager.translate(0.0F, 0.0F, 0.125F);
 			// how the cape swings: the player's motion, as LayerCape computes it
 			double dx = player.prevChasingPosX + (player.chasingPosX - player.prevChasingPosX) * partialTicks

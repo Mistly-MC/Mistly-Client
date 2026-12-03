@@ -27,6 +27,8 @@ abstract class AvatarRenderStateMixin implements HatHolder {
 	private @org.jspecify.annotations.Nullable String misty$wings;
 	@Unique
 	private int misty$minime;
+	@Unique
+	private online.mistylauncher.client.features.Emotes.@org.jspecify.annotations.Nullable Playing misty$emote;
 
 	@Override
 	public @org.jspecify.annotations.Nullable String misty$wings() {
@@ -46,6 +48,16 @@ abstract class AvatarRenderStateMixin implements HatHolder {
 	@Override
 	public void misty$setMinime(final int side) {
 		this.misty$minime = side;
+	}
+
+	@Override
+	public online.mistylauncher.client.features.Emotes.@org.jspecify.annotations.Nullable Playing misty$emote() {
+		return this.misty$emote;
+	}
+
+	@Override
+	public void misty$setEmote(final online.mistylauncher.client.features.Emotes.@org.jspecify.annotations.Nullable Playing emote) {
+		this.misty$emote = emote;
 	}
 }
 //?} else {

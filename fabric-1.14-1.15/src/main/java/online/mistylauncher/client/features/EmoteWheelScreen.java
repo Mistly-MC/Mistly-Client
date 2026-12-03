@@ -11,7 +11,8 @@ import online.mistylauncher.client.ui.Ui;
 /**
  * The emote wheel: the emotes around the middle of the screen, the one in the mouse's direction
  * picked. Held key (B by default): released, it plays the picked emote; a short press keeps the
- * wheel open, to click one. Escape or a right click closes it. The game goes on behind it.
+ * wheel open, to click one. Escape or a right click closes it. The game goes on behind it; in a
+ * menu (the title screen, the wardrobe), the menu stays behind it and your player there plays it.
  */
 public final class EmoteWheelScreen extends MistyScreen {
 	private static final int RADIUS = 66;
@@ -25,8 +26,20 @@ public final class EmoteWheelScreen extends MistyScreen {
 	/** The emote in the mouse's direction (-1: none). */
 	private int picked = -1;
 
-	public EmoteWheelScreen() {
-		super(new net.minecraft.network.chat.TranslatableComponent("misty.emote.wheel"), null);
+	/** {@code parent}: the menu it opens over (null: in game). */
+	public EmoteWheelScreen(final net.minecraft.client.gui.screens.@org.jspecify.annotations.Nullable Screen parent) {
+		super(new net.minecraft.network.chat.TranslatableComponent("misty.emote.wheel"), parent);
+	}
+
+	@Override
+	public void renderBackground(final GuiGraphics graphics, final int mouseX, final int mouseY, final float a) {
+		if (this.parent == null) {
+			super.renderBackground(graphics, mouseX, mouseY, a);
+			return;
+		}
+		// over a menu: the menu as it is (its player plays the emote once picked), a little veiled
+		this.parent.render(-1, -1, a);
+		graphics.fill(0, 0, this.width, this.height, Ui.alpha(Ui.INK, 0.35F));
 	}
 
 	@Override

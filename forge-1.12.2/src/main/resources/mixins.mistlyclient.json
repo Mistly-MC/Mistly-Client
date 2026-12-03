@@ -19,6 +19,8 @@
     "GuiSliderMixin",
     "ItemRendererMixin",
     "MinecraftMixin",
+    "LayerCapeMixin",
+    "ModelBipedMixin",
     "ModelManagerMixin",
     "NetHandlerLoginClientMixin",
     "PlayerControllerMPMixin",
