@@ -43,6 +43,8 @@
 	"misty.module.combo": "Комбо",
 	"misty.module.leaderboard": "Таблица Mistly",
 	"misty.module.server": "Сервер",
+	"misty.module.server.flag": "Флаг",
+	"misty.module.server.flag.tip": "Флаг страны сервера перед его адресом, по его IP (отправляется на ipwho.is). Не показывается за защитой от DDoS, которая скрывает, где находится сервер.",
 	"misty.module.kills": "Убийства",
 	"misty.module.settings": "Настройки: %s",
 	"misty.module.ping.color": "Цвет по пингу",

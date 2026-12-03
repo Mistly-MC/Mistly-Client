@@ -20,8 +20,10 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * The flag of the country the server is in, for the Server module. The server's IP (the one the
- * game is connected to) is located by country.is, and its flag comes from flagcdn.com, once per
- * server joined. Nothing for local and private addresses.
+ * game is connected to) is located by ipwho.is, and its flag comes from flagcdn.com, once per
+ * server joined. Nothing for local and private addresses, nor behind a DDoS protection (Cloudflare,
+ * TCPShield, Ziax…): the IP is then the protection's, its country not the server's. Nothing either
+ * while the module or its flag is off: the IP is not sent.
  */
 public final class ServerFlag {
 	public static final ResourceLocation TEXTURE = MistyClient.id("server_flag");
@@ -55,6 +57,12 @@ public final class ServerFlag {
 	/** Each client tick: a new server (or none) looks for its flag. */
 	public static void tick(final Minecraft minecraft) {
 		ClientPacketListener current = minecraft.getConnection();
+		if (!wanted()) {
+			// looked for again once turned on
+			connection = null;
+			ready = false;
+			return;
+		}
 		if (current == connection) {
 			return;
 		}
@@ -75,9 +83,31 @@ public final class ServerFlag {
 		load(minecraft, current, ip.getHostAddress());
 	}
 
+	/** The Server module shows a flag: on, its flag setting too. */
+	private static boolean wanted() {
+		for (online.mistylauncher.client.hud.HudModule module : online.mistylauncher.client.hud.HudManager.modules()) {
+			if (module.id().equals("server")) {
+				return module.state().enabled && module.setting(online.mistylauncher.client.hud.modules.ServerModule.FLAG);
+			}
+		}
+		return false;
+	}
+
+	/** Networks that stand in front of servers against attacks: their IPs say where they are, not where the server is. */
+	private static final java.util.regex.Pattern PROTECTION = java.util.regex.Pattern.compile(
+		"(?i)cloudflare|tcpshield|ziax|path network|neoprotect|cosmic ?guard|infinity ?filter|ddos-guard|stormwall|voxility|x4b|gsl networks|papyrus");
+
 	public static void load(final Minecraft minecraft, final @Nullable ClientPacketListener asked, final String ip) {
-		get("https://api.country.is/" + ip, HttpResponse.BodyHandlers.ofString()).thenAccept(body -> {
-			String code = new com.google.gson.JsonParser().parse(body).getAsJsonObject().get("country").getAsString().toLowerCase(Locale.ROOT);
+		get("https://ipwho.is/" + ip + "?fields=success,country_code,connection", HttpResponse.BodyHandlers.ofString()).thenAccept(body -> {
+			var json = new com.google.gson.JsonParser().parse(body).getAsJsonObject();
+			if (!json.has("success") || !json.get("success").getAsBoolean() || !json.has("country_code")) {
+				return;
+			}
+			var network = json.getAsJsonObject("connection");
+			if (network != null && PROTECTION.matcher(network.toString()).find()) {
+				return;
+			}
+			String code = json.get("country_code").getAsString().toLowerCase(Locale.ROOT);
 			if (!code.matches("[a-z]{2}")) {
 				return;
 			}

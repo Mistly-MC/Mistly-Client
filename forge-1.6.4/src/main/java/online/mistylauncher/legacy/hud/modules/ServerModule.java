@@ -16,8 +16,16 @@ public final class ServerModule extends HudModule {
 	private static final int HEIGHT = 14;
 	private static final int PADDING = 5;
 
+	/** Its gear: the country's flag before the address (the server's IP is then sent to ipwho.is). */
+	public static final String FLAG = "flag";
+
 	public ServerModule() {
 		super("server", new Config.Module(false, 1, 0, 20));
+	}
+
+	@Override
+	public java.util.List<Setting> settings() {
+		return java.util.Collections.singletonList(new Setting(FLAG, true));
 	}
 
 	private static String address(final Minecraft minecraft) {
@@ -47,7 +55,7 @@ public final class ServerModule extends HudModule {
 
 	@Override
 	public int width(final Minecraft minecraft, final boolean preview) {
-		int flag = Media.flag() != null ? flagWidth() + 4 : 0;
+		int flag = this.setting(FLAG) && Media.flag() != null ? flagWidth() + 4 : 0;
 		return Math.max(60, PADDING + flag + Ui.width(text(minecraft)) + PADDING);
 	}
 
@@ -61,7 +69,7 @@ public final class ServerModule extends HudModule {
 		String text = text(minecraft);
 		int width = this.width(minecraft, preview);
 		background(width, HEIGHT);
-		ResourceLocation flag = Media.flag();
+		ResourceLocation flag = this.setting(FLAG) ? Media.flag() : null;
 		int flagW = flagWidth();
 		int shift = flag != null ? flagW + 4 : 0;
 		int x = (width - shift - Ui.width(text)) / 2;

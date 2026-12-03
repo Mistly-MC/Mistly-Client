@@ -43,6 +43,8 @@
 	"misty.module.combo": "Combo",
 	"misty.module.leaderboard": "Leaderboard Mistly",
 	"misty.module.server": "Serveur",
+	"misty.module.server.flag": "Drapeau",
+	"misty.module.server.flag.tip": "Le drapeau du pays du serveur avant son adresse, trouvé d'après son IP (envoyée à ipwho.is). Aucun derrière une protection anti-DDoS, qui cache où est le serveur.",
 	"misty.module.kills": "Kills",
 	"misty.module.settings": "Réglages : %s",
 	"misty.module.ping.color": "Couleur selon le ping",
