@@ -42,6 +42,7 @@ abstract class PlayerModelMixin {
 			this.misty$rest = new Emotes.Rest(model.head, model.body, model.rightArm, model.leftArm, model.rightLeg, model.leftLeg);
 		}
 		this.misty$rest.before();
+		Emotes.bodyMoved = false;
 	}
 
 	//? if >=1.15 {
@@ -67,6 +68,7 @@ abstract class PlayerModelMixin {
 		PlayerModel<?> model = this.misty$self();
 		Emotes.animate(emote, model.head, model.body, model.rightArm, model.leftArm, model.rightLeg, model.leftLeg);
 		this.misty$rest.moved();
+		Emotes.bodyMoved = true;
 		model.hat.copyFrom(model.head);
 		model.jacket.copyFrom(model.body);
 		model.rightSleeve.copyFrom(model.rightArm);

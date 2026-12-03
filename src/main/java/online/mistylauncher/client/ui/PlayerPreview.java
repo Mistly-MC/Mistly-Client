@@ -203,6 +203,10 @@ public class PlayerPreview extends AbstractWidget {
 		if (cape) {
 			// as the game's cape layer, for a player standing still
 			stack.pushPose();
+			// on the body, when an emote moves it
+			if (online.mistylauncher.client.features.Emotes.playing() != null) {
+				model.body.translateAndRotate(stack);
+			}
 			stack.translate(0.0F, 0.0F, 0.125F);
 			stack.mulPose(com.mojang.math.Axis.XP.rotationDegrees(9.0F));
 			stack.mulPose(com.mojang.math.Axis.YP.rotationDegrees(180.0F));

@@ -141,6 +141,10 @@ public class PlayerPreview extends AbstractWidget {
 		if (cape) {
 			// as the game's cape layer, for a player standing still
 			stack.pushPose();
+			// on the body, when an emote moves it
+			if (online.mistylauncher.client.features.Emotes.playing() != null) {
+				model.body.translateAndRotate(stack);
+			}
 			stack.translate(0.0F, 0.0F, 0.125F);
 			stack.mulPose(com.mojang.math.Vector3f.XP.rotationDegrees(9.0F));
 			stack.mulPose(com.mojang.math.Vector3f.YP.rotationDegrees(180.0F));
@@ -186,6 +190,10 @@ public class PlayerPreview extends AbstractWidget {
 		if (cape) {
 			Minecraft.getInstance().getTextureManager().bind(skin.capeTexture());
 			com.mojang.blaze3d.platform.GlStateManager.pushMatrix();
+			// on the body, when an emote moves it
+			if (online.mistylauncher.client.features.Emotes.playing() != null) {
+				model.body.translateTo(unit);
+			}
 			com.mojang.blaze3d.platform.GlStateManager.translatef(0.0F, 0.0F, 0.125F);
 			com.mojang.blaze3d.platform.GlStateManager.rotatef(9.0F, 1.0F, 0.0F, 0.0F);
 			com.mojang.blaze3d.platform.GlStateManager.rotatef(180.0F, 0.0F, 1.0F, 0.0F);

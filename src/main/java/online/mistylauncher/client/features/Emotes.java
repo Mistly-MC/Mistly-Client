@@ -47,6 +47,12 @@ public final class Emotes {
 	/** In the menus, an emote plays this many times. */
 	private static final int MENU_LOOPS = 2;
 
+	/**
+	 * The player model last posed was moved by an emote (before 1.21.2, where the cape is not a
+	 * part of the body): its cape then follows the body.
+	 */
+	public static boolean bodyMoved;
+
 	private static @Nullable KeyMapping key;
 	private static @Nullable Emote current;
 	private static long startedAt;
