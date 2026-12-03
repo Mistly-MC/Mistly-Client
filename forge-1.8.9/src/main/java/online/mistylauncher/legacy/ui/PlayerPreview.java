@@ -28,6 +28,9 @@ public class PlayerPreview extends MistyButton {
 	private static final float HAT_ROOM = 0.5F;
 	/** The width the mist wings need, in blocks: their tips go a little over a block from the middle of the body. */
 	private static final float WINGS_SPAN = 2.5F;
+	/** During an emote the arms go out to the sides (about two blocks across) and up over the head (a fifth of a block). */
+	private static final float EMOTE_SPAN = 2.2F;
+	private static final float EMOTE_ROOM = 0.2F;
 
 	private static ModelPlayer wide;
 	private static ModelPlayer slim;
@@ -141,7 +144,15 @@ public class PlayerPreview extends MistyButton {
 		ModelPlayer model = model(SelfSkin.slim());
 		this.pose(model, ageInTicks);
 
-		Ui.scissor(this.xPosition - side, this.yPosition, this.width + 2 * side, this.height);
+		// during an emote the drawing goes past the area too, over the head and to the sides
+		int up = 0;
+		if (online.mistylauncher.legacy.features.Emotes.bodyMoved) {
+			int needed = Math.max(0, (int)Math.ceil((scale * EMOTE_SPAN - this.width) / 2.0F));
+			side = Math.max(side, Math.min(this.sideRoom, needed));
+			scale = Math.min(scale, (this.width + 2 * side) / EMOTE_SPAN);
+			up = (int)Math.ceil(scale * EMOTE_ROOM);
+		}
+		Ui.scissor(this.xPosition - side, this.yPosition - up, this.width + 2 * side, this.height + up);
 		boolean depth = org.lwjgl.opengl.GL11.glIsEnabled(org.lwjgl.opengl.GL11.GL_DEPTH_TEST);
 		GlStateManager.enableDepth();
 		GlStateManager.enableColorMaterial();

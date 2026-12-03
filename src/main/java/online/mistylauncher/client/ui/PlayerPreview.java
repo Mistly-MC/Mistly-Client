@@ -46,6 +46,9 @@ public class PlayerPreview extends AbstractWidget {
 	private static final float HAT_ROOM = 0.5F;
 	/** The width the mist wings need, in blocks: their tips go a little over a block from the middle of the body. */
 	private static final float WINGS_SPAN = 2.5F;
+	/** During an emote the arms go out to the sides (about two blocks across) and up over the head (a fifth of a block). */
+	private static final float EMOTE_SPAN = 2.2F;
+	private static final float EMOTE_ROOM = 0.2F;
 
 	private final Supplier<Outfit> outfit;
 	//? if >=1.21.2 {
@@ -153,10 +156,20 @@ public class PlayerPreview extends AbstractWidget {
 			side = Math.min(this.sideRoom, Math.max(0, (int)Math.ceil((scale * WINGS_SPAN - this.getWidth()) / 2.0F)));
 			scale = Math.min(scale, (this.getWidth() + 2 * side) / WINGS_SPAN);
 		}
+		// during an emote the drawing goes past the area too, over the head and to the sides (the
+		// model stays where it is, a little smaller only if the sides lack room)
+		int up = 0;
+		if (online.mistylauncher.client.features.Emotes.playing() != null) {
+			int needed = Math.max(0, (int)Math.ceil((scale * EMOTE_SPAN - this.getWidth()) / 2.0F));
+			side = Math.max(side, Math.min(this.sideRoom, needed));
+			scale = Math.min(scale, (this.getWidth() + 2 * side) / EMOTE_SPAN);
+			up = (int)Math.ceil(scale * EMOTE_ROOM);
+		}
 		// the extra room goes above the head: the feet stay where they were
 		float lift = PLAYER_HEIGHT / 2.0F + 0.0625F + room / 2.0F;
 		//? if >=1.21.2 {
-		Vector3f translation = new Vector3f(0.0F, lift, 0.0F);
+		// drawn in the middle of its area: the area grown upwards, the model goes down as much
+		Vector3f translation = new Vector3f(0.0F, lift + up / 2.0F / scale, 0.0F);
 		Quaternionf camera = new Quaternionf().rotateX(this.rotationX * Mth.DEG_TO_RAD);
 		Quaternionf pose = new Quaternionf().rotateZ((float)Math.PI).mul(camera);
 		AvatarRenderState s = this.state;
@@ -171,11 +184,11 @@ public class PlayerPreview extends AbstractWidget {
 		s.bodyRot = 180.0F + this.rotationY;
 		s.yRot = this.headYaw;
 		s.xRot = this.headPitch;
-		graphics.entity(s, scale, translation, pose, camera, this.getX() - side, this.getY(), this.getRight() + side, this.getBottom());
+		graphics.entity(s, scale, translation, pose, camera, this.getX() - side, this.getY() - up, this.getRight() + side, this.getBottom());
 		//?} else {
 		/*// no player render state before 1.21.2: the player model is drawn by hand, as the game's
 		// player renderer would (body turned, flipped, a little smaller), with its cape and hat
-		graphics.enableScissor(this.getX() - side, this.getY(), this.getRight() + side, this.getBottom());
+		graphics.enableScissor(this.getX() - side, this.getY() - up, this.getRight() + side, this.getBottom());
 		// the panels drawn before left their depth: turned or leaning, the model went behind them
 		// (the head cut off). Its area's depth is cleared first (the scissor keeps the rest)
 		graphics.flush();
