@@ -39,6 +39,12 @@ public final class EmoteWheelScreen extends MistyScreen {
 		}
 		// over a menu: the menu as it is (its player plays the emote once picked), a little veiled
 		this.parent.render(-1, -1, a);
+		// its player preview is drawn in depth: the wheel would go behind it
+		//? if >=1.15 {
+		com.mojang.blaze3d.systems.RenderSystem.clear(org.lwjgl.opengl.GL11.GL_DEPTH_BUFFER_BIT, net.minecraft.client.Minecraft.ON_OSX);
+		//?} else {
+		/*com.mojang.blaze3d.platform.GlStateManager.clear(org.lwjgl.opengl.GL11.GL_DEPTH_BUFFER_BIT, net.minecraft.client.Minecraft.ON_OSX);
+		*///?}
 		graphics.fill(0, 0, this.width, this.height, Ui.alpha(Ui.INK, 0.35F));
 	}
 
