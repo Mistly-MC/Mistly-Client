@@ -242,5 +242,13 @@
 	"misty.module.saturation.preview": "Anteprima del cibo",
 	"misty.module.saturation.preview.tip": "Con del cibo in mano, ciò che darebbe mangiarlo lampeggia sulla barra della fame, come AppleSkin.",
 	"misty.module.saturation.text": "Come testo",
-	"misty.module.saturation.text.tip": "Anche in un riquadro («5.0 saturation») da posizionare come un modulo."
+	"misty.module.saturation.text.tip": "Anche in un riquadro («5.0 saturation») da posizionare come un modulo.",
+	"misty.title.mods": "Mod",
+	"misty.title.mods.text": "Le tue mod",
+	"misty.mods.title": "Mod",
+	"misty.wardrobe.official": "Mantelli di Minecraft",
+	"misty.wardrobe.official.none": "Nessun mantello di Minecraft",
+	"misty.wardrobe.official.pending": "Applicato quando giochi o esci dal gioco",
+	"misty.wardrobe.official.empty": "Il tuo account non ha mantelli di Minecraft",
+	"misty.wardrobe.official.failed": "Mojang non risponde, riprova più tardi"
 }

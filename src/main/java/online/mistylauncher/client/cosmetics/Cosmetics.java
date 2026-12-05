@@ -52,7 +52,8 @@ public final class Cosmetics {
 		if (!MistyClient.config().cosmetics) {
 			return skin;
 		}
-		return wear(MistyPlayers.cosmetic(player), skin);
+		boolean self = player.equals(net.minecraft.client.Minecraft.getInstance().getUser().getProfileId());
+		return wear(MistyPlayers.cosmetic(player), self ? OfficialCapes.onSelf(skin) : skin);
 	}
 
 	/** A skin with this cosmetic on the back. */
@@ -73,6 +74,26 @@ public final class Cosmetics {
 		return skin.capeTexture() == texture ? skin : new PlayerSkin(skin.texture(), skin.textureUrl(), texture, texture, skin.model(), skin.secure());
 		*///?}
 	}
+
+	/** A skin with another cape (and its elytra), or none. */
+	//? if >=1.21.9 {
+	public static PlayerSkin withCape(final PlayerSkin skin, final net.minecraft.core.ClientAsset.@Nullable Texture texture) {
+		return new PlayerSkin(skin.body(), texture, texture, skin.model(), skin.secure());
+	}
+
+	/** The cape texture registered at {@code textures/<id>.png}. */
+	public static net.minecraft.core.ClientAsset.Texture asset(final net.minecraft.resources.Identifier id) {
+		return new net.minecraft.core.ClientAsset.ResourceTexture(id);
+	}
+	//?} else {
+	/*public static PlayerSkin withCape(final PlayerSkin skin, final net.minecraft.resources.@Nullable Identifier texture) {
+		return new PlayerSkin(skin.texture(), skin.textureUrl(), texture, texture, skin.model(), skin.secure());
+	}
+
+	public static net.minecraft.resources.Identifier asset(final net.minecraft.resources.Identifier id) {
+		return MistyClient.id("textures/" + id.getPath() + ".png");
+	}
+	*///?}
 
 	/** Where the texture of the Misty cape (or of this cape) is, to draw it in a screen. */
 	public static net.minecraft.resources.Identifier texturePath() {
