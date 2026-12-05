@@ -47,8 +47,16 @@ public final class MistySettingsScreen extends MistyScreen {
 	private static final int ROW = 20;
 	private static final int GAP = 4;
 	private static final int PAD = 10;
-	/** The switches of the HUD category before its modules: HUD, hitboxes, motion blur, particles, the leaderboard, the chunk viewer, the dropped items. */
-	private static final int HUD_SWITCHES = 10;
+	/**
+	 * The switches of the HUD category before its modules: HUD, hitboxes, motion blur, particles,
+	 * the glint, the leaderboard, Network Bars, the chunk viewer, the dropped items, the shulker
+	 * preview and the TNT countdown.
+	 */
+	private static final int HUD_SWITCHES = 12;
+	/** The HUD category's grid: 2 columns, so the names fit; what does not fit scrolls. */
+	private static final int HUD_COLUMNS = 2;
+	/** The HUD preview above its grid: up to this high, a third of the room at most. */
+	private static final int HUD_PREVIEW = 80;
 
 	private enum Category {
 		GENERAL("misty.settings.general", "options"),
@@ -152,29 +160,30 @@ public final class MistySettingsScreen extends MistyScreen {
 		int x = this.rightX() + PAD;
 		int inner = this.rightW() - 2 * PAD;
 		int footerY = fy + fh - PAD - 18;
-		// HUD: the switches (HUD, hitboxes, the 3 effects) then the modules, in one grid of 2
-		// columns, or 3 when 2 would push the list under the footer
+		// HUD: the switches (HUD, hitboxes, the effects…) then the modules, in one grid of 2
+		// columns under its preview
 		List<HudModule> hudModules = HudManager.modules().stream().filter(HudModule::inHudCategory).toList();
 		int hudItems = HUD_SWITCHES + hudModules.size();
 		int space = footerY - 8 - (fy + HEADER + 26);
-		int hudColumns = space - (hudItems + 1) / 2 * (ROW + GAP) - 8 < 54 ? 3 : 2;
+		int hudColumns = HUD_COLUMNS;
 		int rows = switch (category) {
 			case GENERAL -> 1;
 			case HUD -> (hudItems + hudColumns - 1) / hudColumns;
 			case ZOOM -> 4;
 			case FULLBRIGHT -> 1;
-			case PVP -> 3;
+			case PVP -> 2;
 			case SERVER -> 1;
 			case PRESETS -> Presets.COUNT;
 			case COSMETICS -> 3;
 		};
-		// a tight HUD grid (small screen, 3 columns not enough): slimmer lines
-		boolean tight = category == Category.HUD && rows * (ROW + GAP) - GAP > space;
-		int hudRow = tight ? 18 : ROW;
-		int hudGap = tight ? 2 : GAP;
-		// rows that do not fit scroll with the mouse wheel
+		int hudRow = ROW;
+		int hudGap = GAP;
+		// the preview keeps its place above the grid; the rows that do not fit under it scroll
+		// with the mouse wheel
+		int hudPreview = Math.min(HUD_PREVIEW, space / 3);
+		int hudRoom = hudPreview < 30 ? space : space - hudPreview - 8;
 		int hudStep = hudRow + hudGap;
-		int hudVisible = Math.max(1, (space - 8 + hudGap) / hudStep);
+		int hudVisible = Math.max(1, (hudRoom + hudGap) / hudStep);
 		this.hudMaxScroll = category == Category.HUD ? Math.max(0, rows - hudVisible) : 0;
 		hudScroll = Mth.clamp(hudScroll, 0, this.hudMaxScroll);
 		int optionsH = category == Category.HUD ? Math.min(rows, hudVisible) * hudStep : rows * (ROW + GAP);
@@ -187,11 +196,7 @@ public final class MistySettingsScreen extends MistyScreen {
 		int y = this.previewH == 0 ? this.previewY : this.previewY + this.previewH + 8;
 
 		switch (category) {
-			case GENERAL -> {
-				int half = (inner - GAP) / 2;
-				this.option(x, y, half, "customMenu", () -> config.customMenu, value -> config.customMenu = value);
-				this.option(x + half + GAP, y, inner - half - GAP, "shulkerPreview", () -> config.shulkerPreview, value -> config.shulkerPreview = value);
-			}
+			case GENERAL -> this.option(x, y, inner, "customMenu", () -> config.customMenu, value -> config.customMenu = value);
 			case HUD -> {
 				int column = (inner - (hudColumns - 1) * GAP) / hudColumns;
 				int[] at = new int[1];
@@ -248,6 +253,11 @@ public final class MistySettingsScreen extends MistyScreen {
 						config.itemPhysics = false;
 					}
 				});
+				// what the game shows over things: the inside of a shulker box, the time a TNT has left
+				p = next.get();
+				this.option(p[0], p[1], p[2], p[3], "shulkerPreview", () -> config.shulkerPreview, value -> config.shulkerPreview = value);
+				p = next.get();
+				this.option(p[0], p[1], p[2], p[3], "tntCountdown", () -> config.tntCountdown, value -> config.tntCountdown = value);
 				for (HudModule module : hudModules) {
 					MistyConfig.Module state = module.state();
 					p = next.get();
@@ -287,7 +297,6 @@ public final class MistySettingsScreen extends MistyScreen {
 					.gear(() -> Versions.setScreen(new ServerSettingsScreen(Component.translatable("misty.option.killSound"), List.of(
 						new ServerSettingsScreen.Option("killSoundPlayers", () -> config.killSoundPlayers, value -> config.killSoundPlayers = value),
 						new ServerSettingsScreen.Option("killSoundMobs", () -> config.killSoundMobs, value -> config.killSoundMobs = value)), this)));
-				this.option(x, y + 2 * (ROW + GAP), half, "tntCountdown", () -> config.tntCountdown, value -> config.tntCountdown = value);
 			}
 			// one line per server: its options open on a click
 			case SERVER -> {
@@ -550,38 +559,83 @@ public final class MistySettingsScreen extends MistyScreen {
 		}
 	}
 
+	// ── PvP: a picture taken in the game (a normal world, first person, a diamond sword in the
+	// right hand and a shield in the left), the game's own fire over it ──
+
+	/** The world, without the hands (256 colours). */
+	private static final Identifier PVP_SCENE = MistyClient.id("textures/gui/pvp/scene.png");
+	/** The shield, the sword and the short sword alone, at their place in the picture. */
+	private static final Identifier PVP_SHIELD = MistyClient.id("textures/gui/pvp/shield.png");
+	private static final Identifier PVP_SWORD = MistyClient.id("textures/gui/pvp/sword.png");
+	private static final Identifier PVP_SWORD_SHORT = MistyClient.id("textures/gui/pvp/sword_short.png");
+	private static final int PVP_W = 960;
+	private static final int PVP_H = 276;
+	/** How much lower the low shield is in the picture (measured in the game): a fifth of its height. */
+	private static final float PVP_SHIELD_DROP = 0.2033F;
 	/**
-	 * PvP: the first-person view while burning, a sword in the right hand and a shield in the
-	 * left, as the three switches leave them (flames lower, sword smaller, shield lower).
+	 * The fire over this view, taken in the game too: its frames one under the other, each the
+	 * bottom of the picture from {@link #PVP_FIRE_TOP} down.
+	 */
+	private static final Identifier PVP_FIRE = MistyClient.id("textures/gui/pvp/fire.png");
+	private static final int PVP_FIRE_FRAMES = 17;
+	private static final int PVP_FIRE_H = 199;
+	private static final float PVP_FIRE_TOP = 76.4F;
+	/** How much lower the low fire is in the picture (measured in the game). */
+	private static final float PVP_FIRE_DROP = 0.4288F;
+
+	/** Where each switch has brought the picture (0: off, 1: on), moving towards it. */
+	private static float pvpFire;
+	private static float pvpShield;
+	private static float pvpSword;
+	private static long pvpFrame;
+
+	/**
+	 * PvP: the view while burning with a sword and a shield in hand, as the three switches leave
+	 * them; turning one moves the picture (the fire and the shield go down, the sword gets shorter).
 	 */
 	private void previewPvp(final GuiGraphicsExtractor graphics, final int x, final int y, final int w, final int h, final float seconds) {
 		MistyConfig config = MistyClient.config();
-		MistyBackground.drawIn(graphics, x, y, w, h, 1.3F);
-		int unit = Math.max(2, h / 24);
-		// the flames along the bottom, flickering: a third of the view, or a tenth when low
-		int flames = Math.round(h * (config.lowFire ? 0.12F : 0.34F));
-		for (int fx = x; fx < x + w; fx += unit * 3) {
-			float flicker = 0.75F + 0.25F * (float)Math.sin(seconds * 9.0F + fx * 0.7F);
-			int top = y + h - Math.round(flames * flicker);
-			graphics.fill(fx, top, Math.min(x + w, fx + unit * 3), y + h, 0xD0FF7A1A);
-			graphics.fill(fx + unit, top + unit * 2, Math.min(x + w, fx + unit * 2), y + h, 0xE0FFD040);
+		long now = Util.getMillis();
+		// the first time, straight where the switches are; then a 0.3 s move each time one turns
+		float step = pvpFrame == 0L ? 1.0F : Mth.clamp((now - pvpFrame) / 300.0F, 0.0F, 1.0F);
+		pvpFrame = now;
+		pvpFire = towards(pvpFire, config.lowFire, step);
+		pvpShield = towards(pvpShield, config.lowShield, step);
+		pvpSword = towards(pvpSword, config.shortSword, step);
+		// the picture covers the area, the hands kept: what is cut goes from the sky
+		float k = Math.max(w / (float)PVP_W, h / (float)PVP_H);
+		int dw = Math.round(PVP_W * k);
+		int dh = Math.round(PVP_H * k);
+		int ox = x + (w - dw) / 2;
+		int oy = y + h - dh;
+		Gui2D.blit(graphics, PVP_SCENE, ox, oy, 0.0F, 0.0F, dw, dh, PVP_W, PVP_H, PVP_W, PVP_H);
+		int shieldY = oy + Math.round(smooth(pvpShield) * PVP_SHIELD_DROP * dh);
+		Gui2D.blit(graphics, PVP_SHIELD, ox, shieldY, 0.0F, 0.0F, dw, dh, PVP_W, PVP_H, PVP_W, PVP_H);
+		float shorter = smooth(pvpSword);
+		if (shorter < 1.0F) {
+			Gui2D.blit(graphics, PVP_SWORD, ox, oy, 0.0F, 0.0F, dw, dh, PVP_W, PVP_H, PVP_W, PVP_H, alpha(1.0F - shorter));
 		}
-		// the sword, bottom right, swinging a little
-		int bob = Math.round((float)Math.sin(seconds * 2.0F) * unit);
-		int size = config.shortSword ? 3 : 4;
-		int sx = x + w - 10 * unit;
-		int sy = y + h - 4 * unit + bob;
-		for (int i = 0; i < 4 * size; i++) {
-			graphics.fill(sx - i * unit / 2, sy - i * unit, sx - i * unit / 2 + unit + 1, sy - i * unit + unit, i < size ? 0xFF6B4A2B : 0xFFBFE8F0);
+		if (shorter > 0.0F) {
+			Gui2D.blit(graphics, PVP_SWORD_SHORT, ox, oy, 0.0F, 0.0F, dw, dh, PVP_W, PVP_H, PVP_W, PVP_H, alpha(shorter));
 		}
-		graphics.fill(sx - unit * 2, sy - size * unit, sx + unit * 2, sy - size * unit + unit, 0xFF8A8F99);
-		// the shield, bottom left
-		int shieldW = 7 * unit;
-		int shieldH = 9 * unit;
-		int shx = x + 6 * unit;
-		int shy = y + h - shieldH + (config.lowShield ? shieldH / 2 : unit) - bob;
-		Ui.card(graphics, shx, shy, shieldW, shieldH, 0xFF7A5A36, 0xFF4A4F59);
-		graphics.fill(shx + shieldW / 2 - unit / 2, shy + unit, shx + shieldW / 2 + unit / 2 + 1, shy + shieldH - unit, 0xFF4A4F59);
+		// the fire over everything, its frames turning (ten a second)
+		int frame = (int)(now / 100L % PVP_FIRE_FRAMES);
+		int fireY = oy + Math.round((PVP_FIRE_TOP + smooth(pvpFire) * PVP_FIRE_DROP * PVP_H) * k);
+		Gui2D.blit(graphics, PVP_FIRE, ox, fireY, 0.0F, frame * (float)PVP_FIRE_H, dw, Math.round(PVP_FIRE_H * k), PVP_W, PVP_FIRE_H, PVP_W,
+			PVP_FIRE_H * PVP_FIRE_FRAMES);
+	}
+
+	/** A switch's place in the picture, a step nearer to where it is now. */
+	private static float towards(final float at, final boolean on, final float step) {
+		return on ? Math.min(1.0F, at + step) : Math.max(0.0F, at - step);
+	}
+
+	private static float smooth(final float t) {
+		return t * t * (3.0F - 2.0F * t);
+	}
+
+	private static int alpha(final float a) {
+		return Math.round(Mth.clamp(a, 0.0F, 1.0F) * 255.0F) << 24 | 0xFFFFFF;
 	}
 
 	/** Cosmetics and network: you with the Misty cape, the cloud before your name, as the others see you. */
