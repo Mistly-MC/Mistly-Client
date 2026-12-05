@@ -48,7 +48,7 @@ public final class MistySettingsScreen extends MistyScreen {
 	private static final int GAP = 4;
 	private static final int PAD = 10;
 	/** The switches of the HUD category before its modules: HUD, hitboxes, motion blur, particles, the leaderboard, the chunk viewer, the dropped items. */
-	private static final int HUD_SWITCHES = 9;
+	private static final int HUD_SWITCHES = 10;
 
 	private enum Category {
 		GENERAL("misty.settings.general", "options"),
@@ -222,6 +222,8 @@ public final class MistySettingsScreen extends MistyScreen {
 					.gear(() -> Versions.setScreen(new EffectSettingsScreen(Component.translatable("misty.option.glintColor"), GlintSliders.all(), this)));
 				p = next.get();
 				this.option(p[0], p[1], p[2], p[3], "hideScoreboard", () -> config.hideScoreboard, value -> config.hideScoreboard = value);
+				p = next.get();
+				this.option(p[0], p[1], p[2], p[3], "networkBars", () -> config.networkBars, value -> config.networkBars = value);
 				// the world: the chunk viewer (its two colours behind the gear), the dropped items
 				p = next.get();
 				MistyToggle chunks = this.option(p[0], p[1], p[2], p[3], "chunkViewer", ChunkViewer::shown, ChunkViewer::show);

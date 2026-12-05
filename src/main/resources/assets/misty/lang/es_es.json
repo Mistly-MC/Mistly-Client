@@ -142,6 +142,8 @@
 	"misty.option.particleMultiplier": "Multiplicador: %s",
 	"misty.option.hideScoreboard": "Ocultar marcador",
 	"misty.option.hideScoreboard.tip": "Oculta el marcador a la derecha de la pantalla (la barra lateral de los servidores). Mistly sigue leyéndolo.",
+	"misty.option.networkBars": "Network Bars",
+	"misty.option.networkBars.tip": "Las barras de conexión de la lista de jugadores y de servidores en colores: rojo para una mala conexión hasta verde para una buena.",
 	"misty.option.glintColor": "Color de los encantamientos",
 	"misty.option.glintColor.tip": "El brillo de los objetos y armaduras encantados en otro color. El engranaje: un color, o Personalizado con su rojo, verde y azul.",
 	"misty.option.red": "Rojo: %s",

@@ -142,6 +142,8 @@
 	"misty.option.particleMultiplier": "Multiplicateur : %s",
 	"misty.option.hideScoreboard": "Cacher le leaderboard",
 	"misty.option.hideScoreboard.tip": "Cache le leaderboard à droite de l’écran (le tableau des serveurs). Mistly continue de le lire.",
+	"misty.option.networkBars": "Network Bars",
+	"misty.option.networkBars.tip": "Les barres de connexion de la liste des joueurs et des serveurs en couleurs : rouge pour une mauvaise connexion, jusqu’au vert pour une bonne.",
 	"misty.option.glintColor": "Couleur des enchantements",
 	"misty.option.glintColor.tip": "L’éclat des objets et armures enchantés dans une autre couleur. L’engrenage : une couleur, ou Personnalisée avec son rouge, son vert et son bleu.",
 	"misty.option.red": "Rouge : %s",

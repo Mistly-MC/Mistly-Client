@@ -142,6 +142,8 @@
 	"misty.option.particleMultiplier": "Множитель: %s",
 	"misty.option.hideScoreboard": "Скрыть таблицу",
 	"misty.option.hideScoreboard.tip": "Скрывает таблицу справа на экране (боковую панель серверов). Mistly продолжает её читать.",
+	"misty.option.networkBars": "Network Bars",
+	"misty.option.networkBars.tip": "Цветные полоски соединения в списке игроков и серверов: от красного при плохом соединении до зелёного при хорошем.",
 	"misty.option.glintColor": "Цвет зачарований",
 	"misty.option.glintColor.tip": "Свечение зачарованных предметов и брони другим цветом. Шестерёнка: цвет из списка или «Свой» с красным, зелёным и синим.",
 	"misty.option.red": "Красный: %s",

@@ -195,6 +195,7 @@ stonecutter parameters {
 	renomme("extractRenderStateWithTooltipAndSubtitles", "render", "1.19.4")
 	renomme("extractPanorama", "renderPanorama")
 	renomme("extractScoreboardSidebar", "renderScoreboardSidebar")
+	renomme("extractPingIcon", "renderPingIcon")
 	renomme("extractEffects", "renderEffects")
 	renomme("extractFood", "renderFood")
 	renomme("extractImage", "renderImage")

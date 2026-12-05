@@ -142,6 +142,8 @@
 	"misty.option.particleMultiplier": "Multiplier: %s",
 	"misty.option.hideScoreboard": "Hide leaderboard",
 	"misty.option.hideScoreboard.tip": "Hides the leaderboard on the right of the screen (the sidebar of the servers). Mistly still reads it.",
+	"misty.option.networkBars": "Network Bars",
+	"misty.option.networkBars.tip": "The connection bars of the player list and the server list in colours: red for a bad connection to green for a good one.",
 	"misty.option.glintColor": "Enchantment colour",
 	"misty.option.glintColor.tip": "The glint of enchanted items and armor in another colour. The gear: a colour, or Custom with its red, green and blue.",
 	"misty.option.red": "Red: %s",
