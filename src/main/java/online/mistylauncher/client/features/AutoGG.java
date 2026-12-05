@@ -20,6 +20,9 @@ import online.mistylauncher.client.MistyClient;
  * <li>the player's own elimination: "You has been eliminated!";</li>
  * <li>the winners: "Light Blue won the game!" (and titles like "VICTORY" on other servers' wording).</li>
  * </ul>
+ * A game's introduction tells how to win ("Survive from the snowmen to win the game!" in Snowman
+ * Survival): "to win the game" is not a win, and in the first seconds of a game those loose
+ * words do not count.
  * What set it off goes to the log ("Auto GG: …").
  */
 public final class AutoGG {
@@ -28,7 +31,7 @@ public final class AutoGG {
 	private static final Pattern DASHES = Pattern.compile("^-{10,}");
 	/** Other system chat lines that end a game. */
 	private static final Pattern CHAT = Pattern.compile(
-		"(?i)(?:\\b(?:won|wins|win) the (?:game|match|round)\\b|\\b(?:is|are) the winners?\\b|^\\W*winners?\\W*[:!]|^\\W*(?:winning team|winner)\\b|\\bgame over\\b|\\bgame has ended\\b)");
+		"(?i)(?:(?<!\\bto )(?<!\\bcan )(?<!\\bmust )(?<!\\bwill )\\b(?:won|wins|win) the (?:game|match|round)\\b|\\b(?:is|are) the winners?\\b|^\\W*winners?\\W*[:!]|^\\W*(?:winning team|winner)\\b|\\bgame over\\b|\\bgame has ended\\b)");
 	/** Titles that end a game (big text in the middle of the screen). */
 	private static final Pattern TITLE = Pattern.compile("(?i)^\\W*(?:victory|you won|you win|winner|game over|defeat|draw|game ended)\\W*$");
 	/** A player talking ("Name: …", "Name » …") before the words: not the server. */
@@ -38,7 +41,12 @@ public final class AutoGG {
 	/** One gg per game: the end messages come several at once. */
 	private static final long COOLDOWN_MS = 15_000;
 
+	/** After a game's countdown, its introduction: the loose end words are not trusted that long. */
+	private static final long INTRO_MS = 20_000;
+
 	private static long lastGg = -COOLDOWN_MS;
+	/** When the last game's countdown was seen. */
+	private static long startedAt = -INTRO_MS;
 	private static long sendAt = -1;
 	/** The gg of this game is said (an elimination and then "X won the game!" are one game). */
 	private static boolean said;
@@ -51,6 +59,7 @@ public final class AutoGG {
 	/** A new game starts (its countdown): it will get its own gg. */
 	public static void newGame() {
 		said = false;
+		startedAt = Util.getMillis();
 	}
 
 	/** A system message from the server (not the action bar). */
@@ -75,7 +84,7 @@ public final class AutoGG {
 			return;
 		}
 		Matcher matcher = CHAT.matcher(text);
-		if (matcher.find() && !SPEAKER.matcher(text.substring(0, matcher.start())).find()) {
+		if (matcher.find() && !SPEAKER.matcher(text.substring(0, matcher.start())).find() && Util.getMillis() - startedAt >= INTRO_MS) {
 			trigger(text);
 		}
 	}
