@@ -1,7 +1,7 @@
 # Publishing a release builds the mod for every Minecraft version and attaches the jars to it,
 # with misty-client.json: the list of jars and the Minecraft versions each one runs on. The
 # Mistly launcher reads that list from the latest release and downloads the jar it needs.
-# The Forge jars (1.6.4, 1.7.10, 1.8.9, 1.12.2) are attached too, listed apart in the "forge" key of that file
+# The Forge jars (1.7.10, 1.8.9, 1.12.2) are attached too, listed apart in the "forge" key of that file
 # (the launcher only installs the Fabric jars of its "jars" key).
 name: Release jars
 
@@ -63,13 +63,7 @@ jobs:
         run: |
           chmod +x gradlew
           ./gradlew build
-      # Forge 1.6.4 (forge-1.6.4/): Voldeloom, Retrolambda (classes made Java 7 ones) and Mixin's
-      # refmap; its Gradle downloads the JDKs 11 and 8 it compiles and turns the classes with
-      - name: Build Forge 1.6.4
-        working-directory: forge-1.6.4
-        run: |
-          chmod +x gradlew
-          ./gradlew build
+      # Forge 1.6.4 (forge-1.6.4/) is not released
       - name: List the jars
         run: python3 .github/scripts/manifest.py build/release
       - name: Attach them to the release
