@@ -28,8 +28,8 @@ public final class MistyConfig {
 	/** Misty capes and elytra are drawn (yours and the other players'). */
 	public boolean cosmetics = true;
 	/**
-	 * The cosmetics only Mistly Client has for now (the launcher and the Misty network do not know
-	 * them yet: seen by yourself only, see Extras): bunny ears (the hat worn), the mist wings and
+	 * The cosmetics only Mistly Client has for now (the launcher does not know them yet; the Misty
+	 * network shows them to the other Mistly players, see Extras): bunny ears (the hat worn), the mist wings and
 	 * their colours, the Minime and its shoulder.
 	 */
 	public boolean bunny = false;

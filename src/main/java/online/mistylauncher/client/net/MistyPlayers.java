@@ -13,7 +13,7 @@ import online.mistylauncher.client.cosmetics.Outfit;
  */
 public final class MistyPlayers {
 	/** An answer of the Misty network about one player ({@code misty} false: not a Misty player). */
-	record Entry(boolean misty, Outfit outfit, long fetchedAt) {
+	record Entry(boolean misty, Outfit outfit, @org.jspecify.annotations.Nullable String wings, int minime, long fetchedAt) {
 	}
 
 	private static final Map<UUID, Entry> KNOWN = new ConcurrentHashMap<>();
@@ -52,8 +52,26 @@ public final class MistyPlayers {
 		return KNOWN.get(id);
 	}
 
-	static void put(final UUID id, final boolean misty, final Outfit outfit) {
-		KNOWN.put(id, new Entry(misty, outfit, System.currentTimeMillis()));
+	/** The colour of a player's mist wings, null: none (or the cosmetics are turned off). */
+	public static @org.jspecify.annotations.Nullable String wings(final UUID id) {
+		if (isSelf(id)) {
+			return online.mistylauncher.client.cosmetics.Extras.wings();
+		}
+		Entry entry = KNOWN.get(id);
+		return entry != null && entry.misty() && online.mistylauncher.client.MistyClient.config().cosmetics ? entry.wings() : null;
+	}
+
+	/** The shoulder a player's Minime sits on: 1 the left, -1 the right, 0 none. */
+	public static int minime(final UUID id) {
+		if (isSelf(id)) {
+			return online.mistylauncher.client.cosmetics.Extras.minime();
+		}
+		Entry entry = KNOWN.get(id);
+		return entry != null && entry.misty() && online.mistylauncher.client.MistyClient.config().cosmetics ? entry.minime() : 0;
+	}
+
+	static void put(final UUID id, final boolean misty, final Outfit outfit, final @org.jspecify.annotations.Nullable String wings, final int minime) {
+		KNOWN.put(id, new Entry(misty, outfit, wings, minime, System.currentTimeMillis()));
 	}
 
 	static void clear() {

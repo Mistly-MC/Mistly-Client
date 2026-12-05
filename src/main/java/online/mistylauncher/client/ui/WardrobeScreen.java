@@ -325,15 +325,6 @@ public final class WardrobeScreen extends MistyScreen {
 				Gui2D.scale(graphics, scale, scale);
 				graphics.text(font, later, 0, 0, Ui.DIM, false);
 				Gui2D.pop(graphics);
-			} else if (this.category == Category.WINGS || this.category == Category.PETS || this.category == Category.HATS) {
-				// the bunny ears, the wings and the Minime: Mistly Client's own for now
-				Component self = Component.translatable("misty.wardrobe.self");
-				float scale = Math.min(1.0F, (this.middleW() - 20) / (float)font.width(self));
-				Gui2D.push(graphics);
-				Gui2D.translate(graphics, this.middleX() + 10, fy + fh - 14);
-				Gui2D.scale(graphics, scale, scale);
-				graphics.text(font, self, 0, 0, Ui.DIM, false);
-				Gui2D.pop(graphics);
 			}
 		} else {
 			// a category to come: its icon, big, and a word

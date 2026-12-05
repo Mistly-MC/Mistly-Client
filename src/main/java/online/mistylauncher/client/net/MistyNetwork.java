@@ -32,6 +32,7 @@ import net.minecraft.client.multiplayer.PlayerInfo;
 import online.mistylauncher.client.compat.Versions;
 import online.mistylauncher.client.MistyClient;
 import online.mistylauncher.client.config.LauncherLink;
+import online.mistylauncher.client.cosmetics.Cosmetic;
 import online.mistylauncher.client.cosmetics.Outfit;
 
 /**
@@ -86,7 +87,8 @@ public final class MistyNetwork {
 	private static long nextLogin;
 	private static long loginDelay = LOGIN_RETRY_MIN_MS;
 	private static long lastPresence;
-	private static Outfit sentOutfit;
+	/** What the last sign of life said is worn (null: to send again). */
+	private static String sentLook;
 	/** The Misty site counts this account among the first Misty players (early player cape). */
 	private static volatile boolean early;
 
@@ -182,9 +184,9 @@ public final class MistyNetwork {
 					return;
 				}
 			}
-			Outfit outfit = LauncherLink.outfit();
-			if (now - lastPresence >= PRESENCE_EVERY_MS || !outfit.equals(sentOutfit)) {
-				presence(outfit);
+			JsonObject look = look();
+			if (now - lastPresence >= PRESENCE_EVERY_MS || !look.toString().equals(sentLook)) {
+				presence(look);
 			}
 			lookup();
 		} catch (InterruptedException e) {
@@ -240,14 +242,29 @@ public final class MistyNetwork {
 		loggedInAt = System.currentTimeMillis();
 		save(user.getProfileId());
 		lastPresence = 0;
-		sentOutfit = null;
+		sentLook = null;
 	}
 
-	private static void presence(final Outfit outfit) throws IOException, InterruptedException {
+	/**
+	 * What you wear, for the others: the back and the hat (the bunny ears too), the wings and
+	 * their colour, the Minime and its shoulder. Nothing when the cosmetics are turned off.
+	 */
+	private static JsonObject look() {
 		JsonObject body = new JsonObject();
 		boolean shown = MistyClient.config().cosmetics;
+		Outfit outfit = online.mistylauncher.client.cosmetics.Extras.outfit();
+		String tint = online.mistylauncher.client.cosmetics.Extras.wings();
+		int side = online.mistylauncher.client.cosmetics.Extras.minime();
 		body.addProperty("cosmetic", shown ? outfit.back().id() : "");
 		body.addProperty("hat", shown ? outfit.hat().id() : "");
+		body.addProperty("wings", tint != null ? Cosmetic.WINGS.id() : "");
+		body.addProperty("wingsTint", tint != null ? tint : "");
+		body.addProperty("pet", side != 0 ? Cosmetic.MINIME.id() : "");
+		body.addProperty("petSide", side < 0 ? "right" : side > 0 ? "left" : "");
+		return body;
+	}
+
+	private static void presence(final JsonObject body) throws IOException, InterruptedException {
 		HttpResponse<String> response = post("/presence", body, TIMEOUT);
 		if (expired(response)) {
 			return;
@@ -257,7 +274,7 @@ public final class MistyNetwork {
 		if (lastPresence - loggedInAt > FRESH_TOKEN_MS) {
 			loginDelay = LOGIN_RETRY_MIN_MS;
 		}
-		sentOutfit = outfit;
+		sentLook = body.toString();
 	}
 
 	private static void lookup() throws IOException, InterruptedException {
@@ -285,14 +302,22 @@ public final class MistyNetwork {
 		}
 		JsonObject players = JsonParser.parseString(response.body()).getAsJsonObject().getAsJsonObject("players");
 		for (UUID id : ask) {
-			MistyPlayers.put(id, false, Outfit.NONE);
+			MistyPlayers.put(id, false, Outfit.NONE, null, 0);
 		}
 		for (Map.Entry<String, JsonElement> player : players.entrySet()) {
 			JsonObject data = player.getValue().getAsJsonObject();
 			String cosmetic = data.has("cosmetic") ? data.get("cosmetic").getAsString() : "";
 			String hat = data.has("hat") ? data.get("hat").getAsString() : "";
-			MistyPlayers.put(UUID.fromString(player.getKey()), true, Outfit.of(cosmetic, hat));
+			// the wings (and their colour) and the Minime (and its shoulder)
+			String wings = text(data, "wings").equals(Cosmetic.WINGS.id()) ? online.mistylauncher.client.cosmetics.Extras.tint(text(data, "wingsTint")) : null;
+			int minime = text(data, "pet").equals(Cosmetic.MINIME.id()) ? "right".equals(text(data, "petSide")) ? -1 : 1 : 0;
+			MistyPlayers.put(UUID.fromString(player.getKey()), true, Outfit.of(cosmetic, hat), wings, minime);
 		}
+	}
+
+	private static String text(final JsonObject data, final String key) {
+		JsonElement value = data.get(key);
+		return value != null && value.isJsonPrimitive() ? value.getAsString() : "";
 	}
 
 	/** The site no longer knows our token (it restarted, or we were away too long): sign in again. */
@@ -342,7 +367,7 @@ public final class MistyNetwork {
 				// a refusal of this token is not a reason to back off
 				loggedInAt = 0;
 				lastPresence = 0;
-				sentOutfit = null;
+				sentLook = null;
 			}
 		} catch (IOException | RuntimeException e) {
 			MistyClient.LOG.debug("Misty network: saved token unreadable", e);

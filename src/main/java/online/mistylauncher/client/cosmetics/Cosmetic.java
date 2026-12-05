@@ -11,11 +11,11 @@ public enum Cosmetic {
 	EARLY_CAPE("early_cape", Slot.BACK),
 	/** A little cloud floating over the head. */
 	CLOUDLY("cloudly", Slot.HAT),
-	/** Bunny ears on the head. Only in Mistly Client for now: seen by yourself only (see Extras). */
+	/** Bunny ears on the head. Only in Mistly Client for now (see Extras). */
 	BUNNY("bunny", Slot.HAT),
-	/** Mist wings, worn with a cape or without; in the colours chosen. Seen by yourself only (see Extras). */
+	/** Mist wings, worn with a cape or without; in the colours chosen (see Extras). */
 	WINGS("mist_wings", Slot.WINGS),
-	/** Minime: a mini you sitting on your shoulder. Seen by yourself only (see Extras). */
+	/** Minime: a mini you sitting on your shoulder (see Extras). */
 	MINIME("minime", Slot.PET);
 
 	/** Where a cosmetic is worn: one cosmetic per place. */

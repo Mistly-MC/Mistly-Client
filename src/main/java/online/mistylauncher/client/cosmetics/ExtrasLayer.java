@@ -128,19 +128,27 @@ public final class ExtrasLayer extends RenderLayer<AbstractClientPlayer, PlayerM
 	@Override
 	public void render(final PoseStack pose, final MultiBufferSource buffers, final int light, final AbstractClientPlayer player, final float limbSwing,
 		final float limbSwingAmount, final float partialTicks, final float ageInTicks, final float headYaw, final float headPitch) {
-		if (!MistyClient.config().cosmetics || player.isInvisible() || !MistyPlayers.isSelf(player.getUUID())) {
+		if (!MistyClient.config().cosmetics || player.isInvisible() || !MistyPlayers.isMisty(player.getUUID())) {
 			return;
 		}
+		// yours, and the other Mistly players' (the Misty network says what they wear)
 		PlayerModel<AbstractClientPlayer> model = this.getParentModel();
-		boolean cape = player.isModelPartShown(net.minecraft.world.entity.player.PlayerModelPart.CAPE)
-			&& Cosmetics.hasCape(Cosmetics.dress(player.getUUID(), PlayerPreview.skin()));
-		draw(pose, buffers, model.head, model.body, Extras.outfit().hat(), Extras.wings(), Extras.minime(), ageInTicks, player.isFallFlying(), cape, light,
-			LivingEntityRenderer.getOverlayCoords(player, 0.0F));
+		java.util.UUID id = player.getUUID();
+		PlayerSkin skin = MistyPlayers.isSelf(id) ? PlayerPreview.skin() : PlayerPreview.skin(player.getGameProfile());
+		boolean cape = player.isModelPartShown(net.minecraft.world.entity.player.PlayerModelPart.CAPE) && Cosmetics.hasCape(Cosmetics.dress(id, skin));
+		draw(pose, buffers, model.head, model.body, MistyPlayers.outfit(id).hat(), MistyPlayers.wings(id), MistyPlayers.minime(id), ageInTicks, player.isFallFlying(), cape, light,
+			LivingEntityRenderer.getOverlayCoords(player, 0.0F), skin);
 	}
 
 	// the cosmetics on this head and body (also drawn by the player preview of the menus)
 	public static void draw(final PoseStack pose, final MultiBufferSource buffers, final ModelPart head, final ModelPart body, final Cosmetic hat,
 		final String tint, final int side, final float ageInTicks, final boolean flying, final boolean cape, final int light, final int overlay) {
+		draw(pose, buffers, head, body, hat, tint, side, ageInTicks, flying, cape, light, overlay, PlayerPreview.skin());
+	}
+
+	// the same, the Minime in this skin (the player's it sits on)
+	public static void draw(final PoseStack pose, final MultiBufferSource buffers, final ModelPart head, final ModelPart body, final Cosmetic hat,
+		final String tint, final int side, final float ageInTicks, final boolean flying, final boolean cape, final int light, final int overlay, final PlayerSkin skin) {
 		if (ears == null) {
 			ears = Shapes.bake(Shapes.BUNNY_EARS);
 			wings = Shapes.bake(Shapes.WINGS);
@@ -162,8 +170,7 @@ public final class ExtrasLayer extends RenderLayer<AbstractClientPlayer, PlayerM
 			pose.popPose();
 		}
 		if (side != 0) {
-			// a mini you: your skin, wide or slim arms like it
-			PlayerSkin skin = PlayerPreview.skin();
+			// a mini them: their skin, wide or slim arms like it
 			PlayerModel<LivingEntity> minime = minime(skin.model() == PlayerSkin.Model.SLIM);
 			pose.pushPose();
 			body.translateAndRotate(pose);

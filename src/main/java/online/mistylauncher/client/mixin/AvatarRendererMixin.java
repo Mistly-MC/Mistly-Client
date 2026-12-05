@@ -39,10 +39,10 @@ abstract class AvatarRendererMixin {
 	*///?}
 		Cosmetic hat = entity instanceof Player player && MistyClient.config().cosmetics ? MistyPlayers.outfit(player.getUUID()).hat() : Cosmetic.NONE;
 		((HatHolder)state).misty$setHat(hat);
-		// the cosmetics only Mistly Client has: on yourself only (see Extras)
+		// the wings and the Minime: yours, and the other Mistly players' (the Misty network says them)
 		boolean self = entity instanceof Player player && MistyPlayers.isSelf(player.getUUID());
-		((HatHolder)state).misty$setWings(self ? online.mistylauncher.client.cosmetics.Extras.wings() : null);
-		((HatHolder)state).misty$setMinime(self ? online.mistylauncher.client.cosmetics.Extras.minime() : 0);
+		((HatHolder)state).misty$setWings(entity instanceof Player player ? MistyPlayers.wings(player.getUUID()) : null);
+		((HatHolder)state).misty$setMinime(entity instanceof Player player ? MistyPlayers.minime(player.getUUID()) : 0);
 		((HatHolder)state).misty$setEmote(self ? online.mistylauncher.client.features.Emotes.playing() : null);
 	}
 }
