@@ -142,6 +142,8 @@
 	"misty.option.particleMultiplier": "Moltiplicatore: %s",
 	"misty.option.hideScoreboard": "Nascondi classifica",
 	"misty.option.hideScoreboard.tip": "Nasconde la classifica a destra dello schermo (la barra laterale dei server). Mistly continua a leggerla.",
+	"misty.option.networkBars": "Network Bars",
+	"misty.option.networkBars.tip": "Le barre di connessione della lista dei giocatori e dei server a colori: rosso per una connessione scarsa fino al verde per una buona.",
 	"misty.option.glintColor": "Colore degli incantesimi",
 	"misty.option.glintColor.tip": "Il bagliore di oggetti e armature incantati in un altro colore. L’ingranaggio: un colore, o Personalizzato con rosso, verde e blu.",
 	"misty.option.red": "Rosso: %s",

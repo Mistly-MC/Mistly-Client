@@ -6,6 +6,8 @@
 	"client": [
 		"AvatarRendererMixin",
 		"PlayerModelMixin",
+		"PlayerPingBarsMixin",
+		"ServerPingBarsMixin",
 		"CapeMixin",
 		"AvatarRenderStateMixin",
 		"AutoGGChatMixin",

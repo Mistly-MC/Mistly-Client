@@ -65,6 +65,8 @@ public final class MistyConfig {
 	public boolean shulkerPreview = true;
 	/** The sidebar of the servers (the leaderboard on the right of the screen) is not drawn. */
 	public boolean hideScoreboard = false;
+	/** Network Bars: the connection bars of the player and server lists in colours (see NetworkBars). */
+	public boolean networkBars = false;
 	/** Low fire: the flames over the screen when burning are drawn lower. */
 	public boolean lowFire = false;
 	/** Low shield: the shield in hand is held lower in first person. */
