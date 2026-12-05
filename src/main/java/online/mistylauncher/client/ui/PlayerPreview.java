@@ -98,6 +98,28 @@ public class PlayerPreview extends AbstractWidget {
 		//?}
 	}
 
+	//? if >=1.21.2 {
+	/** How far the drawing reaches in front of and behind the middle of the body, in blocks (the wing tips, the arms of an emote). */
+	private static final float DEPTH_REACH = 1.3F;
+
+	/**
+	 * Where the model sits in depth, in blocks. Since 1.21.6 it is drawn alone in an orthographic
+	 * picture, each block {@code scale × GUI scale} deep: big as it is here, its back went past
+	 * 100 behind the middle, where some server resource packs' entity shaders (CubeCraft's)
+	 * take a 64-pixel-wide texture (a skin, a cape) for a head portrait and squash it. Brought
+	 * forward, the whole model stays in front of that, and inside the picture's ±1000. Seen
+	 * straight on, the picture does not change.
+	 */
+	private static float depth(final float scale) {
+		//? if >=1.21.6 {
+		float perBlock = scale * (float)Minecraft.getInstance().getWindow().getGuiScale();
+		return Math.max(90.0F / perBlock - DEPTH_REACH, DEPTH_REACH - 990.0F / perBlock);
+		//?} else {
+		/*return 0.0F;
+		*///?}
+	}
+	//?}
+
 	/** The local player's skin (kept and asked again when Mojang refused it at start, see SelfSkin). */
 	public static PlayerSkin skin() {
 		Minecraft minecraft = Minecraft.getInstance();
@@ -169,7 +191,7 @@ public class PlayerPreview extends AbstractWidget {
 		float lift = PLAYER_HEIGHT / 2.0F + 0.0625F + room / 2.0F;
 		//? if >=1.21.2 {
 		// drawn in the middle of its area: the area grown upwards, the model goes down as much
-		Vector3f translation = new Vector3f(0.0F, lift + up / 2.0F / scale, 0.0F);
+		Vector3f translation = new Vector3f(0.0F, lift + up / 2.0F / scale, depth(scale));
 		Quaternionf camera = new Quaternionf().rotateX(this.rotationX * Mth.DEG_TO_RAD);
 		Quaternionf pose = new Quaternionf().rotateZ((float)Math.PI).mul(camera);
 		AvatarRenderState s = this.state;
