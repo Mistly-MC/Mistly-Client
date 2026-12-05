@@ -71,6 +71,8 @@ public final class WardrobeScreen extends MistyScreen {
 	/** The official capes: the first row shown (they scroll when the account has many). */
 	private static int officialScroll;
 	private int officialRows;
+	/** The rows of official capes shown (the restart note goes under them). */
+	private int officialShown;
 	private int officialMaxScroll;
 	private static final int OFFICIAL_W = 28;
 	private static final int OFFICIAL_H = 40;
@@ -163,7 +165,7 @@ public final class WardrobeScreen extends MistyScreen {
 			} else if (capes) {
 				// the account's official capes, small, under the Mistly ones
 				OfficialCapes.load();
-				this.official(below + 12, fy + fh - 22);
+				this.official(below + 12, fy + fh - 34);
 			} else if (this.category == Category.PETS) {
 				// the shoulder the Minime sits on
 				this.addRenderableWidget(new MistyButton(this.middleX() + 10, below + 12, Math.min(140, room), 18, shoulder(), () -> {
@@ -192,6 +194,7 @@ public final class WardrobeScreen extends MistyScreen {
 		this.officialRows = Math.max(1, (bottom - top + 4) / (OFFICIAL_H + 4));
 		this.officialMaxScroll = Math.max(0, total - this.officialRows);
 		officialScroll = Math.min(officialScroll, this.officialMaxScroll);
+		this.officialShown = Math.min(total, this.officialRows);
 		for (int i = 0; i < count; i++) {
 			int row = i / columns - officialScroll;
 			if (row < 0 || row >= this.officialRows) {
@@ -217,6 +220,11 @@ public final class WardrobeScreen extends MistyScreen {
 			return true;
 		}
 		return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
+	}
+
+	/** The official capes came from Mojang while the wardrobe is open: their cards are laid out again. */
+	public void capesChanged() {
+		this.rebuildWidgets();
 	}
 
 	private static Component shoulder() {
@@ -300,8 +308,18 @@ public final class WardrobeScreen extends MistyScreen {
 			if (this.category == Category.CAPES) {
 				graphics.text(font, Component.translatable("misty.wardrobe.official"), this.middleX() + 10, this.optionsY, Ui.MUTED, false);
 				if (OfficialCapes.capes().isEmpty()) {
-					Component why = Component.translatable(OfficialCapes.failed() ? "misty.wardrobe.official.failed" : "misty.wardrobe.official.empty");
-					graphics.text(font, why, this.middleX() + 10, this.optionsY + 14, Ui.DIM, false);
+					String why = OfficialCapes.loading() ? "misty.wardrobe.official.loading"
+						: OfficialCapes.failed() ? "misty.wardrobe.official.failed" : "misty.wardrobe.official.empty";
+					graphics.text(font, Component.translatable(why), this.middleX() + 10, this.optionsY + 14, Ui.DIM, false);
+				} else {
+					// the new cape is seen in game once the game starts again
+					Component restart = Component.translatable("misty.wardrobe.official.restart");
+					float scale = Math.min(1.0F, (this.middleW() - 20) / (float)font.width(restart));
+					Gui2D.push(graphics);
+					Gui2D.translate(graphics, this.middleX() + 10, this.optionsY + 14 + this.officialShown * (OFFICIAL_H + 4));
+					Gui2D.scale(graphics, scale, scale);
+					graphics.text(font, restart, 0, 0, OfficialCapes.pending() ? Ui.ACCENT : Ui.DIM, false);
+					Gui2D.pop(graphics);
 				}
 				if (this.officialMaxScroll > 0) {
 					// where the list is: a thin bar on the right
@@ -316,15 +334,6 @@ public final class WardrobeScreen extends MistyScreen {
 			}
 			if (!MistyClient.config().cosmetics) {
 				graphics.text(font, Component.translatable("misty.wardrobe.off"), this.middleX() + 10, fy + fh - 16, 0xFFFFB46B, false);
-			} else if (this.category == Category.CAPES && OfficialCapes.pending()) {
-				// the official cape goes on the account later (Mojang limits the changes)
-				Component later = Component.translatable("misty.wardrobe.official.pending");
-				float scale = Math.min(1.0F, (this.middleW() - 20) / (float)font.width(later));
-				Gui2D.push(graphics);
-				Gui2D.translate(graphics, this.middleX() + 10, fy + fh - 14);
-				Gui2D.scale(graphics, scale, scale);
-				graphics.text(font, later, 0, 0, Ui.DIM, false);
-				Gui2D.pop(graphics);
 			}
 		} else {
 			// a category to come: its icon, big, and a word

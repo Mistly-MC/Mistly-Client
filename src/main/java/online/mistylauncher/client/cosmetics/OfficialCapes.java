@@ -56,6 +56,8 @@ public final class OfficialCapes {
 	/** The cape shown on yourself this session (null: what Mojang gives). */
 	private static volatile @Nullable String shown;
 	private static volatile boolean asked;
+	/** Mojang has been asked and has not answered yet. */
+	private static volatile boolean loading;
 	private static volatile boolean failed;
 	private static volatile boolean sending;
 	private static @Nullable UUID owner;
@@ -82,6 +84,7 @@ public final class OfficialCapes {
 			return;
 		}
 		asked = true;
+		loading = true;
 		String token = minecraft.getUser().getAccessToken();
 		HttpRequest request = HttpRequest.newBuilder(URI.create(API)).timeout(Duration.ofSeconds(10))
 			.header("Authorization", "Bearer " + token).GET().build();
@@ -89,6 +92,7 @@ public final class OfficialCapes {
 			if (response.statusCode() != 200) {
 				failed = capes.isEmpty();
 				MistyClient.LOG.info("Official capes not listed: HTTP {}", response.statusCode());
+				answered();
 				return;
 			}
 			JsonObject json = JsonParser.parseString(response.body()).getAsJsonObject();
@@ -112,11 +116,29 @@ public final class OfficialCapes {
 			}
 			write();
 			textures();
+			answered();
 		}).exceptionally(e -> {
 			failed = capes.isEmpty();
 			MistyClient.LOG.info("Official capes not listed", e);
+			answered();
 			return null;
 		});
+	}
+
+	/** Mojang answered: an open wardrobe shows the list at once (its cards were laid out without it). */
+	private static void answered() {
+		loading = false;
+		Minecraft minecraft = Minecraft.getInstance();
+		minecraft.execute(() -> {
+			if (Versions.screen() instanceof online.mistylauncher.client.ui.WardrobeScreen wardrobe) {
+				wardrobe.capesChanged();
+			}
+		});
+	}
+
+	/** Whether the list is still asked for, with none kept to show meanwhile. */
+	public static boolean loading() {
+		return loading && capes.isEmpty();
 	}
 
 	public static List<Cape> capes() {
@@ -307,9 +329,13 @@ public final class OfficialCapes {
 		}
 	}
 
-	/** At start: the choice kept from last time (the game closed before it was sent) is loaded. */
+	/**
+	 * At start: the list and the choice kept from last time are loaded, and Mojang is asked for the
+	 * list right away, so the wardrobe has it the first time it opens.
+	 */
 	public static void start(final Minecraft minecraft) {
 		owner = minecraft.getUser().getProfileId();
 		read(owner);
+		load();
 	}
 }

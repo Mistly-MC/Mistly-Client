@@ -247,7 +247,8 @@
 	"misty.mods.title": "Моды",
 	"misty.wardrobe.official": "Плащи Minecraft",
 	"misty.wardrobe.official.none": "Без плаща Minecraft",
-	"misty.wardrobe.official.pending": "Применится, когда начнёшь играть или выйдешь",
 	"misty.wardrobe.official.empty": "У аккаунта нет плащей Minecraft",
-	"misty.wardrobe.official.failed": "Mojang не отвечает, попробуй позже"
+	"misty.wardrobe.official.failed": "Mojang не отвечает, попробуй позже",
+	"misty.wardrobe.official.restart": "Перезапусти игру, чтобы сменить плащ Minecraft",
+	"misty.wardrobe.official.loading": "Загрузка…"
 }
