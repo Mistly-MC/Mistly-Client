@@ -201,7 +201,6 @@
 	"misty.wardrobe.shoulder": "Плечо: %s",
 	"misty.wardrobe.shoulder.left": "левое",
 	"misty.wardrobe.shoulder.right": "правое",
-	"misty.wardrobe.self": "Кроличьи уши, крылья и Миними: пока их видишь только ты.",
 	"misty.wings.tint.misty": "Mistly",
 	"misty.wings.tint.crimson": "Багровый",
 	"misty.wings.tint.amethyst": "Аметист",
@@ -242,5 +241,13 @@
 	"misty.module.saturation.preview": "Предпросмотр еды",
 	"misty.module.saturation.preview.tip": "С едой в руке то, что она восстановит, мигает на шкале голода, как в AppleSkin.",
 	"misty.module.saturation.text": "Текстом",
-	"misty.module.saturation.text.tip": "Также в отдельном блоке («5.0 saturation»), который можно переместить."
+	"misty.module.saturation.text.tip": "Также в отдельном блоке («5.0 saturation»), который можно переместить.",
+	"misty.title.mods": "Моды",
+	"misty.title.mods.text": "Твои моды",
+	"misty.mods.title": "Моды",
+	"misty.wardrobe.official": "Плащи Minecraft",
+	"misty.wardrobe.official.none": "Без плаща Minecraft",
+	"misty.wardrobe.official.pending": "Применится, когда начнёшь играть или выйдешь",
+	"misty.wardrobe.official.empty": "У аккаунта нет плащей Minecraft",
+	"misty.wardrobe.official.failed": "Mojang не отвечает, попробуй позже"
 }

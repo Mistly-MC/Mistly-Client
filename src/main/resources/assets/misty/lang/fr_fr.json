@@ -201,7 +201,6 @@
 	"misty.wardrobe.shoulder": "Épaule : %s",
 	"misty.wardrobe.shoulder.left": "gauche",
 	"misty.wardrobe.shoulder.right": "droite",
-	"misty.wardrobe.self": "Oreilles de lapin, ailes et Minime : toi seul les vois pour l'instant.",
 	"misty.wings.tint.misty": "Mistly",
 	"misty.wings.tint.crimson": "Cramoisi",
 	"misty.wings.tint.amethyst": "Améthyste",
@@ -242,5 +241,13 @@
 	"misty.module.saturation.preview": "Aperçu de la nourriture",
 	"misty.module.saturation.preview.tip": "Avec de la nourriture en main, ce qu’elle rendrait clignote sur la barre de faim, comme AppleSkin.",
 	"misty.module.saturation.text": "En texte",
-	"misty.module.saturation.text.tip": "L’affiche aussi dans une case (« 5.0 saturation ») que tu places comme un module."
+	"misty.module.saturation.text.tip": "L’affiche aussi dans une case (« 5.0 saturation ») que tu places comme un module.",
+	"misty.title.mods": "Mods",
+	"misty.title.mods.text": "Tes mods",
+	"misty.mods.title": "Mods",
+	"misty.wardrobe.official": "Capes Minecraft",
+	"misty.wardrobe.official.none": "Aucune cape Minecraft",
+	"misty.wardrobe.official.pending": "Appliquée en jouant ou en quittant le jeu",
+	"misty.wardrobe.official.empty": "Ton compte n'a pas de cape Minecraft",
+	"misty.wardrobe.official.failed": "Mojang ne répond pas, réessaie plus tard"
 }

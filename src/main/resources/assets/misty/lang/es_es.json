@@ -201,7 +201,6 @@
 	"misty.wardrobe.shoulder": "Hombro: %s",
 	"misty.wardrobe.shoulder.left": "izquierdo",
 	"misty.wardrobe.shoulder.right": "derecho",
-	"misty.wardrobe.self": "Orejas de conejo, alas y Minime: por ahora solo tú los ves.",
 	"misty.wings.tint.misty": "Mistly",
 	"misty.wings.tint.crimson": "Carmesí",
 	"misty.wings.tint.amethyst": "Amatista",
@@ -242,5 +241,13 @@
 	"misty.module.saturation.preview": "Vista previa de la comida",
 	"misty.module.saturation.preview.tip": "Con comida en la mano, lo que daría al comerla parpadea en la barra de hambre, como AppleSkin.",
 	"misty.module.saturation.text": "Como texto",
-	"misty.module.saturation.text.tip": "También en una caja («5.0 saturation») que colocas como un módulo."
+	"misty.module.saturation.text.tip": "También en una caja («5.0 saturation») que colocas como un módulo.",
+	"misty.title.mods": "Mods",
+	"misty.title.mods.text": "Tus mods",
+	"misty.mods.title": "Mods",
+	"misty.wardrobe.official": "Capas de Minecraft",
+	"misty.wardrobe.official.none": "Sin capa de Minecraft",
+	"misty.wardrobe.official.pending": "Se aplica al jugar o al salir del juego",
+	"misty.wardrobe.official.empty": "Tu cuenta no tiene capas de Minecraft",
+	"misty.wardrobe.official.failed": "Mojang no responde, inténtalo más tarde"
 }

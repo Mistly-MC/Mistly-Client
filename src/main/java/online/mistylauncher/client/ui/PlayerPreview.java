@@ -122,14 +122,18 @@ public class PlayerPreview extends AbstractWidget {
 
 	/** The local player's skin (kept and asked again when Mojang refused it at start, see SelfSkin). */
 	public static PlayerSkin skin() {
+		return skin(online.mistylauncher.client.features.SelfSkin.profile());
+	}
+
+	/** The skin of this player (another's too: their Minime wears it). */
+	public static PlayerSkin skin(final com.mojang.authlib.GameProfile profile) {
 		Minecraft minecraft = Minecraft.getInstance();
 		//? if >=1.21.9 {
-		return minecraft.getSkinManager().createLookup(online.mistylauncher.client.features.SelfSkin.profile(), false).get();
+		return minecraft.getSkinManager().createLookup(profile, false).get();
 		//?} else if >=1.20.2 {
-		/*return minecraft.getSkinManager().getInsecureSkin(online.mistylauncher.client.features.SelfSkin.profile());
+		/*return minecraft.getSkinManager().getInsecureSkin(profile);
 		*///?} else {
 		/*// before 1.20.2 the skin manager gives the textures one by one
-		com.mojang.authlib.GameProfile profile = online.mistylauncher.client.features.SelfSkin.profile();
 		var textures = minecraft.getSkinManager().getInsecureSkinInformation(profile);
 		var body = textures.get(com.mojang.authlib.minecraft.MinecraftProfileTexture.Type.SKIN);
 		var cape = textures.get(com.mojang.authlib.minecraft.MinecraftProfileTexture.Type.CAPE);
@@ -151,7 +155,8 @@ public class PlayerPreview extends AbstractWidget {
 		// what is worn: a Misty cape (its texture also holds the elytra), or the own Mojang cape;
 		// the Misty elytra alone mean no cape on the back; and the hat
 		Outfit worn = this.outfit.get();
-		PlayerSkin skin = worn.back() == Cosmetic.ELYTRA ? skin() : Cosmetics.wear(worn.back(), skin());
+		PlayerSkin own = online.mistylauncher.client.cosmetics.OfficialCapes.onSelf(skin());
+		PlayerSkin skin = worn.back() == Cosmetic.ELYTRA ? own : Cosmetics.wear(worn.back(), own);
 		boolean cape = worn.back() != Cosmetic.ELYTRA && Cosmetics.hasCape(skin);
 		float ageInTicks = (now % 1_000_000L) / 50.0F;
 		// the whole body turns; the head looks at the mouse (as in the inventory), as long as the

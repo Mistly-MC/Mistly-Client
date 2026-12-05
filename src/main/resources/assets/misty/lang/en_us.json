@@ -201,7 +201,6 @@
 	"misty.wardrobe.shoulder": "Shoulder: %s",
 	"misty.wardrobe.shoulder.left": "left",
 	"misty.wardrobe.shoulder.right": "right",
-	"misty.wardrobe.self": "Bunny ears, wings and Minime: only you see them for now.",
 	"misty.wings.tint.misty": "Mistly",
 	"misty.wings.tint.crimson": "Crimson",
 	"misty.wings.tint.amethyst": "Amethyst",
@@ -242,5 +241,13 @@
 	"misty.module.saturation.preview": "Food preview",
 	"misty.module.saturation.preview.tip": "With food in hand, what eating it gives blinks on the hunger bar, like AppleSkin.",
 	"misty.module.saturation.text": "As text",
-	"misty.module.saturation.text.tip": "Also shows it in a box (\"5.0 saturation\") you place like any module."
+	"misty.module.saturation.text.tip": "Also shows it in a box (\"5.0 saturation\") you place like any module.",
+	"misty.title.mods": "Mods",
+	"misty.title.mods.text": "Your mods",
+	"misty.mods.title": "Mods",
+	"misty.wardrobe.official": "Minecraft capes",
+	"misty.wardrobe.official.none": "No Minecraft cape",
+	"misty.wardrobe.official.pending": "Applied when you play or quit the game",
+	"misty.wardrobe.official.empty": "Your account has no Minecraft cape",
+	"misty.wardrobe.official.failed": "Mojang is not answering, try again later"
 }

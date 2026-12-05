@@ -93,11 +93,14 @@ public final class MistyClient implements ClientModInitializer {
 			ClientLifecycleEvents.CLIENT_STARTED.register(minecraft -> org.spongepowered.asm.mixin.MixinEnvironment.getCurrentEnvironment().audit());
 		}
 		ClientLifecycleEvents.CLIENT_STOPPING.register(minecraft -> MistyNetwork.stop());
+		ClientLifecycleEvents.CLIENT_STOPPING.register(minecraft -> online.mistylauncher.client.cosmetics.OfficialCapes.stop());
+		ClientLifecycleEvents.CLIENT_STARTED.register(online.mistylauncher.client.cosmetics.OfficialCapes::start);
 	}
 
 	private static void tick(final Minecraft minecraft) {
 		LauncherLink.tick();
 		MistyNetwork.tick(minecraft);
+		online.mistylauncher.client.cosmetics.OfficialCapes.tick(minecraft);
 		online.mistylauncher.client.hud.Ping.tick(minecraft);
 		online.mistylauncher.client.hud.Combo.tick(minecraft);
 		online.mistylauncher.client.features.KillSound.tick(minecraft);

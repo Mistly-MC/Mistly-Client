@@ -25,7 +25,6 @@ import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
-import com.mojang.realmsclient.RealmsMainScreen;
 import online.mistylauncher.client.MistyClient;
 import online.mistylauncher.client.cosmetics.Cosmetic;
 import online.mistylauncher.client.ui.MistyButton;
@@ -120,16 +119,15 @@ public final class MistyTitle {
 			Screen next = minecraft.options.skipMultiplayerWarning ? new JoinMultiplayerScreen(screen) : new SafetyScreen(screen);
 			Versions.setScreen(next);
 		});
-		Portal realms = new Portal(entryX(2), top + 2 * step, entryH, "menu.online", "misty.title.realms", "realms",
-			() -> Versions.setScreen(new RealmsMainScreen(screen)));
+		// the mods where Realms was: the loader's list (NeoForge, Forge, Mod Menu) or Mistly's
+		Portal mods = new Portal(entryX(2), top + 2 * step, entryH, "misty.title.mods", "misty.title.mods.text", "mods",
+			() -> Versions.setScreen(online.mistylauncher.client.ui.ModsScreen.open(screen)));
 		if (multiplayerDisabled != null) {
 			multiplayer.active = false;
-			realms.active = false;
 			online.mistylauncher.client.compat.Versions.tooltip(multiplayer, multiplayerDisabled);
-			online.mistylauncher.client.compat.Versions.tooltip(realms, multiplayerDisabled);
 		}
 		add.accept(multiplayer);
-		add.accept(realms);
+		add.accept(mods);
 		add.accept(new Portal(entryX(3), top + 3 * step, entryH, "menu.options", "misty.title.options", "options",
 			() -> Versions.setScreen(online.mistylauncher.client.compat.Versions.options(screen))));
 		add.accept(new Portal(entryX(4), top + 4 * step, entryH, "menu.quit", "misty.title.quit", "quit", minecraft::stop));
