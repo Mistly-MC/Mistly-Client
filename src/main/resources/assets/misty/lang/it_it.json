@@ -247,7 +247,8 @@
 	"misty.mods.title": "Mod",
 	"misty.wardrobe.official": "Mantelli di Minecraft",
 	"misty.wardrobe.official.none": "Nessun mantello di Minecraft",
-	"misty.wardrobe.official.pending": "Applicato quando giochi o esci dal gioco",
 	"misty.wardrobe.official.empty": "Il tuo account non ha mantelli di Minecraft",
-	"misty.wardrobe.official.failed": "Mojang non risponde, riprova più tardi"
+	"misty.wardrobe.official.failed": "Mojang non risponde, riprova più tardi",
+	"misty.wardrobe.official.restart": "Riavvia il gioco per cambiare il mantello di Minecraft",
+	"misty.wardrobe.official.loading": "Caricamento…"
 }

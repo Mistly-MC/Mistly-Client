@@ -247,7 +247,8 @@
 	"misty.mods.title": "Mods",
 	"misty.wardrobe.official": "Capas de Minecraft",
 	"misty.wardrobe.official.none": "Sin capa de Minecraft",
-	"misty.wardrobe.official.pending": "Se aplica al jugar o al salir del juego",
 	"misty.wardrobe.official.empty": "Tu cuenta no tiene capas de Minecraft",
-	"misty.wardrobe.official.failed": "Mojang no responde, inténtalo más tarde"
+	"misty.wardrobe.official.failed": "Mojang no responde, inténtalo más tarde",
+	"misty.wardrobe.official.restart": "Reinicia el juego para cambiar tu capa de Minecraft",
+	"misty.wardrobe.official.loading": "Cargando…"
 }

@@ -107,6 +107,9 @@ public final class MistyTitle {
 		return (height - characterHeight(height)) / 2 - 4;
 	}
 
+	/** The Minecraft versions Realms runs on (only the latest release's): Realms shows there, Mods elsewhere. */
+	private static final java.util.Set<String> REALMS = java.util.Set.of("26.2");
+
 	public static void init(final TitleScreen screen, final int width, final int height, final @Nullable Component multiplayerDisabled, final Consumer<AbstractWidget> add) {
 		Minecraft minecraft = Minecraft.getInstance();
 		int top = entriesTop(height);
@@ -119,15 +122,24 @@ public final class MistyTitle {
 			Screen next = minecraft.options.skipMultiplayerWarning ? new JoinMultiplayerScreen(screen) : new SafetyScreen(screen);
 			Versions.setScreen(next);
 		});
-		// the mods where Realms was: the loader's list (NeoForge, Forge, Mod Menu) or Mistly's
-		Portal mods = new Portal(entryX(2), top + 2 * step, entryH, "misty.title.mods", "misty.title.mods.text", "mods",
-			() -> Versions.setScreen(online.mistylauncher.client.ui.ModsScreen.open(screen)));
+		// Realms on the version Realms runs on; elsewhere the mods in its place: the loader's list
+		// (NeoForge, Forge, Mod Menu) or Mistly's
+		boolean realmsHere = REALMS.contains(online.mistylauncher.client.compat.Versions.minecraftVersion());
+		Portal third = realmsHere
+			? new Portal(entryX(2), top + 2 * step, entryH, "menu.online", "misty.title.realms", "realms",
+				() -> Versions.setScreen(new com.mojang.realmsclient.RealmsMainScreen(screen)))
+			: new Portal(entryX(2), top + 2 * step, entryH, "misty.title.mods", "misty.title.mods.text", "mods",
+				() -> Versions.setScreen(online.mistylauncher.client.ui.ModsScreen.open(screen)));
 		if (multiplayerDisabled != null) {
 			multiplayer.active = false;
 			online.mistylauncher.client.compat.Versions.tooltip(multiplayer, multiplayerDisabled);
+			if (realmsHere) {
+				third.active = false;
+				online.mistylauncher.client.compat.Versions.tooltip(third, multiplayerDisabled);
+			}
 		}
 		add.accept(multiplayer);
-		add.accept(mods);
+		add.accept(third);
 		add.accept(new Portal(entryX(3), top + 3 * step, entryH, "menu.options", "misty.title.options", "options",
 			() -> Versions.setScreen(online.mistylauncher.client.compat.Versions.options(screen))));
 		add.accept(new Portal(entryX(4), top + 4 * step, entryH, "menu.quit", "misty.title.quit", "quit", minecraft::stop));

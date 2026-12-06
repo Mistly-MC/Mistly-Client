@@ -54,7 +54,7 @@ public final class MistySettingsScreen extends MistyScreen {
 	 */
 	private static final int HUD_SWITCHES = 12;
 	/** The HUD category's grid: 2 columns, so the names fit; what does not fit scrolls. */
-	private static final int HUD_COLUMNS = 2;
+	private static final int HUD_COLUMNS = 3;
 	/** The HUD preview above its grid: up to this high, a third of the room at most. */
 	private static final int HUD_PREVIEW = 80;
 
@@ -160,7 +160,7 @@ public final class MistySettingsScreen extends MistyScreen {
 		int x = this.rightX() + PAD;
 		int inner = this.rightW() - 2 * PAD;
 		int footerY = fy + fh - PAD - 18;
-		// HUD: the switches (HUD, hitboxes, the effects…) then the modules, in one grid of 2
+		// HUD: the switches (HUD, hitboxes, the effects…) then the modules, in one grid of 3
 		// columns under its preview
 		List<HudModule> hudModules = HudManager.modules().stream().filter(HudModule::inHudCategory).toList();
 		int hudItems = HUD_SWITCHES + hudModules.size();
