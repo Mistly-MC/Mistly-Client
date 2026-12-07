@@ -97,6 +97,12 @@ public final class MistyConfig {
 	public boolean itemPhysics = false;
 	/** Dropped items are flat pictures turned to you (2D items); turns the physics off. */
 	public boolean items2D = false;
+	/** Clips, like Medal: the game recorded all the time, the clip key saves the last seconds (see Clips). */
+	public boolean clips = false;
+	/** Behind its gear: how long a clip is (10 to 120 s), its height in lines (720, 1080, 0: the window's) and its frames a second (30, 60). */
+	public int clipSeconds = 30;
+	public int clipQuality = 1080;
+	public int clipFps = 30;
 	/** State of each HUD module, by module id. */
 	public Map<String, Module> modules = new LinkedHashMap<>();
 

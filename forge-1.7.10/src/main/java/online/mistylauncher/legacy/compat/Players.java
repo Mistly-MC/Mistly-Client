@@ -29,16 +29,40 @@ public final class Players {
 		return profiles;
 	}
 
-	/** The player list's line of this name, or null. */
+	/**
+	 * The player list's line of this name, or null. Servers often write the names there with
+	 * colours ("§aName"): the colours are left out.
+	 */
 	public static GuiPlayerInfo listed(final NetHandlerPlayClient connection, final String name) {
-		if (connection == null) {
+		return listed(connection, name, false);
+	}
+
+	/**
+	 * The same, and when {@code loose}, a line where the name is a word of its own ("§7[VIP] §aName")
+	 * is taken when none is the name alone.
+	 */
+	public static GuiPlayerInfo listed(final NetHandlerPlayClient connection, final String name, final boolean loose) {
+		if (connection == null || name == null) {
 			return null;
 		}
-		for (Object info : connection.playerInfoList) {
-			if (((GuiPlayerInfo)info).name.equals(name)) {
-				return (GuiPlayerInfo)info;
+		GuiPlayerInfo found = null;
+		java.util.regex.Pattern word = java.util.regex.Pattern.compile("(?i)(^|[^A-Za-z0-9_])" + java.util.regex.Pattern.quote(name) + "($|[^A-Za-z0-9_])");
+		for (Object entry : connection.playerInfoList) {
+			GuiPlayerInfo info = (GuiPlayerInfo)entry;
+			if (info.name == null) {
+				continue;
+			}
+			if (info.name.equals(name)) {
+				return info;
+			}
+			String plain = net.minecraft.util.EnumChatFormatting.getTextWithoutFormattingCodes(info.name);
+			if (plain.equalsIgnoreCase(name)) {
+				return info;
+			}
+			if (loose && found == null && word.matcher(plain).find()) {
+				found = info;
 			}
 		}
-		return null;
+		return found;
 	}
 }

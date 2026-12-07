@@ -17,6 +17,7 @@
 		"ChatListenerMixin",
 		"ChunkBorderMixin",
 		"ClientPacketListenerMixin",
+		"ClipFrameMixin",
 		"ClientTooltipComponentMixin",
 		"GameRendererMixin",
 		"HitboxColorMixin",
