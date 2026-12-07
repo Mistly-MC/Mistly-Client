@@ -8,7 +8,7 @@ By taking part, you agree to follow the [Code of Conduct](CODE_OF_CONDUCT.md).
 
 - **Report a bug**: open an issue with the Minecraft version, what you did, what you expected and what happened. The launcher console's **Send to the team** button gives a code you can paste in the issue.
 - **Fix a translation**: the texts are in `src/main/resources/assets/misty/lang/` (`en_us.json` is the reference).
-- **Fix or add a feature**: for anything bigger than a small fix, open an issue (or ask on [Discord](https://discord.gg/rdQJUgvUh3)) before you start, so that we can agree on the idea first.
+- **Fix or add a feature**: for anything bigger than a small fix, open an issue (or ask on [Discord](https://discord.mistly.cc)) before you start, so that we can agree on the idea first.
 
 ## Build and run
 
