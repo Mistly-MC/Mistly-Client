@@ -20,13 +20,21 @@ public final class PingModule extends TextModule {
 		return Collections.singletonList(new Setting(COLOR, true));
 	}
 
-	/** Milliseconds, negative when unknown. */
+	/**
+	 * Milliseconds, negative when unknown (single player): the player list's when it has your name,
+	 * else measured by the mod (see StatusPing).
+	 */
 	private static int ping(final Minecraft minecraft) {
 		if (minecraft.thePlayer == null || minecraft.getNetHandler() == null || minecraft.isSingleplayer()) {
 			return -1;
 		}
-		net.minecraft.client.gui.GuiPlayerInfo info = online.mistylauncher.legacy.compat.Players.listed(minecraft.getNetHandler(), minecraft.thePlayer.getCommandSenderName());
-		return info == null ? -1 : info.responseTime;
+		net.minecraft.client.gui.GuiPlayerInfo info = online.mistylauncher.legacy.compat.Players.listed(minecraft.getNetHandler(), minecraft.thePlayer.getCommandSenderName(), true);
+		if (info != null && info.responseTime > 0) {
+			return info.responseTime;
+		}
+		net.minecraft.client.multiplayer.ServerData server = minecraft.func_147104_D();
+		// connected, but not known yet: 0 until the first measure
+		return server == null ? 0 : Math.max(0, online.mistylauncher.legacy.hud.StatusPing.ping(server.serverIP));
 	}
 
 	private static int shown(final Minecraft minecraft, final boolean preview) {

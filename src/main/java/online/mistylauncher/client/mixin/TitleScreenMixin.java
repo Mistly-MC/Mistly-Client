@@ -59,6 +59,7 @@ abstract class TitleScreenMixin extends Screen {
 					case "wardrobe" -> new online.mistylauncher.client.ui.WardrobeScreen(self);
 					case "settings" -> new online.mistylauncher.client.ui.MistySettingsScreen(self);
 					case "mods" -> online.mistylauncher.client.ui.ModsScreen.open(self);
+					case "clips" -> new online.mistylauncher.client.ui.ClipSettingsScreen(self);
 					case "editor" -> new online.mistylauncher.client.hud.HudEditorScreen(self);
 					case "options" -> online.mistylauncher.client.compat.Versions.options(self);
 					case "singleplayer" -> new net.minecraft.client.gui.screens.worldselection.SelectWorldScreen(self);

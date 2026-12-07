@@ -80,6 +80,13 @@ public final class MistyClient implements ClientModInitializer {
 		fullbrightKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.misty.fullbright", InputConstants.UNKNOWN.getValue(), category));
 		// the emote wheel: held (B)
 		online.mistylauncher.client.features.Emotes.bind(KeyMappingHelper.registerKeyMapping(new KeyMapping("key.misty.emotes", InputConstants.KEY_B, category)));
+		// clips: F8 saves the last seconds, as in Medal
+		//? if >=1.17 {
+		int clipKey = InputConstants.KEY_F8;
+		//?} else {
+		/*int clipKey = org.lwjgl.glfw.GLFW.GLFW_KEY_F8;
+		*///?}
+		online.mistylauncher.client.features.Clips.bind(KeyMappingHelper.registerKeyMapping(new KeyMapping("key.misty.clip", clipKey, category)));
 
 		ClientTickEvents.END_CLIENT_TICK.register(MistyClient::tick);
 		ClientLifecycleEvents.CLIENT_STARTED.register(MistyNetwork::start);
@@ -93,6 +100,7 @@ public final class MistyClient implements ClientModInitializer {
 			ClientLifecycleEvents.CLIENT_STARTED.register(minecraft -> org.spongepowered.asm.mixin.MixinEnvironment.getCurrentEnvironment().audit());
 		}
 		ClientLifecycleEvents.CLIENT_STOPPING.register(minecraft -> MistyNetwork.stop());
+		ClientLifecycleEvents.CLIENT_STOPPING.register(minecraft -> online.mistylauncher.client.features.Clips.stop());
 		ClientLifecycleEvents.CLIENT_STOPPING.register(minecraft -> online.mistylauncher.client.cosmetics.OfficialCapes.stop());
 		ClientLifecycleEvents.CLIENT_STARTED.register(online.mistylauncher.client.cosmetics.OfficialCapes::start);
 	}
@@ -111,6 +119,7 @@ public final class MistyClient implements ClientModInitializer {
 		Zoom.tick();
 		online.mistylauncher.client.features.Emotes.tick(minecraft);
 		online.mistylauncher.client.features.Music.tick();
+		online.mistylauncher.client.features.Clips.tick(minecraft);
 		while (fullbrightKey.consumeClick()) {
 			config.fullbright = !config.fullbright;
 			config.save();
