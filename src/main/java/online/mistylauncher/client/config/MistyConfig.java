@@ -37,6 +37,8 @@ public final class MistyConfig {
 	public String wingsTint = "misty";
 	public boolean minime = false;
 	public boolean minimeRight = false;
+	/** The Minime in the skin of this player (a Minecraft name); empty: your own skin. */
+	public String minimeSkin = "";
 	/** Zoom while the zoom key (C) is held. */
 	public boolean zoom = true;
 	/** How much the zoom magnifies (1.5 to 10), changed with the mouse wheel while zooming. */

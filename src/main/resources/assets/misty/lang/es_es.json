@@ -201,6 +201,8 @@
 	"misty.cosmetic.mist_wings": "Alas de bruma",
 	"misty.cosmetic.minime": "Minime",
 	"misty.wings.colour": "Color",
+	"misty.wardrobe.minimeSkin": "Skin: nombre de un jugador",
+	"misty.wardrobe.minimeSkin.tip": "El Minime lleva el skin de este jugador de Minecraft. Vacío: tu propio skin. Los demás jugadores de Mistly también lo ven.",
 	"misty.wardrobe.shoulder": "Hombro: %s",
 	"misty.wardrobe.shoulder.left": "izquierdo",
 	"misty.wardrobe.shoulder.right": "derecho",

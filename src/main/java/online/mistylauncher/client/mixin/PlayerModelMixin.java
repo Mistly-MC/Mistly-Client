@@ -11,7 +11,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * The emote a player plays (yours, see {@link Emotes}), on the player model once the game posed
+ * The emote a player plays (yours, or another Mistly player's: see {@link Emotes}), on the player model once the game posed
  * it: the parts are put back each frame by the game, the sleeves and the other layers are their
  * children.
  */
@@ -39,7 +39,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-// The emote you play, on your player model once the game posed it. The game does not put back
+// The emote you play (or another Mistly player), on the player model once the game posed it. The game does not put back
 // every part each frame before 1.21.2: what the emote moved is put back first (Emotes.Rest); the
 // layers of the skin then follow their parts
 @Mixin(PlayerModel.class)
@@ -66,14 +66,16 @@ abstract class PlayerModelMixin {
 	@Inject(method = "setupAnim(Lnet/minecraft/world/entity/LivingEntity;FFFFF)V", at = @At("TAIL"))
 	private void misty$emote(final LivingEntity entity, final float limbSwing, final float limbSwingAmount, final float ageInTicks, final float headYaw,
 		final float headPitch, final CallbackInfo ci) {
-		if (!(entity instanceof Player player) || !MistyPlayers.isSelf(player.getUUID())) {
+		if (!(entity instanceof Player player)) {
 			return;
 		}
+		boolean self = MistyPlayers.isSelf(player.getUUID());
 		// your arm in first person is posed by this model too: left as it is
 		if (Minecraft.getInstance().options.getCameraType().isFirstPerson() && Minecraft.getInstance().getCameraEntity() == entity) {
 			return;
 		}
-		Emotes.Playing emote = Emotes.playing();
+		// yours, or the one the network says another Mistly player plays
+		Emotes.Playing emote = self ? Emotes.playing() : Emotes.of(player.getUUID());
 		if (emote == null || this.misty$rest == null) {
 			return;
 		}

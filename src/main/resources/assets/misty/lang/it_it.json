@@ -201,6 +201,8 @@
 	"misty.cosmetic.mist_wings": "Ali di nebbia",
 	"misty.cosmetic.minime": "Minime",
 	"misty.wings.colour": "Colore",
+	"misty.wardrobe.minimeSkin": "Skin: nome di un giocatore",
+	"misty.wardrobe.minimeSkin.tip": "Il Minime indossa la skin di questo giocatore di Minecraft. Vuoto: la tua skin. Anche gli altri giocatori Mistly la vedono.",
 	"misty.wardrobe.shoulder": "Spalla: %s",
 	"misty.wardrobe.shoulder.left": "sinistra",
 	"misty.wardrobe.shoulder.right": "destra",

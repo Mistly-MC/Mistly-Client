@@ -3,6 +3,8 @@
 What changes in game with each release of Mistly Client.
 
 ## Unreleased
+- Emotes are now seen by the other Mistly players around you, and theirs by you
+- Minime: it can wear another player's skin, chosen by name in the wardrobe (Pets); the other Mistly players see it too
 - Clips, like Medal (General settings): the game is recorded all the time and F8 saves the last seconds as a video in Videos/Mistly; length, quality and frame rate behind the gear. The video encoder is downloaded the first time; picture only, no sound
 - Fixed: the Ping module showed nothing on 1.7.10 on servers that write names with colours or a rank
 - HUD settings: three switches per line under the preview

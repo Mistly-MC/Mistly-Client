@@ -10,6 +10,7 @@ import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.player.PlayerSkin;
 
 /**
  * The cosmetics only Mistly Client has (see {@link Extras}), on yourself: the bunny ears on the
@@ -63,8 +64,10 @@ public final class ExtrasLayer extends RenderLayer<AvatarRenderState, PlayerMode
 		}
 		int side = worn.misty$minime();
 		if (side != 0) {
-			// a mini you: your skin, wide or slim arms like it (the model type's name is the same in every version)
-			boolean slimArms = "SLIM".equals(state.skin.model().name());
+			// a mini you: your skin (or the one of the player chosen in the wardrobe), wide or slim arms like it
+			// (the model type's name is the same in every version)
+			PlayerSkin minimeSkin = MinimeSkin.skin(((HatHolder)state).misty$minimeSkin(), state.skin);
+			boolean slimArms = "SLIM".equals(minimeSkin.model().name());
 			ModelPart minime = slimArms ? this.slim : this.wide;
 			pose.pushPose();
 			player.body.translateAndRotate(pose);
@@ -75,9 +78,9 @@ public final class ExtrasLayer extends RenderLayer<AvatarRenderState, PlayerMode
 			Extras.sit(minime.getChild("head"), minime.getChild("right_arm"), minime.getChild("left_arm"), minime.getChild("right_leg"),
 				minime.getChild("left_leg"), state.ageInTicks, side);
 			//? if >=1.21.9 {
-			Identifier skin = state.skin.body().texturePath();
+			Identifier skin = minimeSkin.body().texturePath();
 			//?} else {
-			/*Identifier skin = state.skin.texture();
+			/*Identifier skin = minimeSkin.texture();
 			*///?}
 			draw(pose, out, minime, skin, light, overlay);
 			pose.popPose();
@@ -137,13 +140,13 @@ public final class ExtrasLayer extends RenderLayer<AbstractClientPlayer, PlayerM
 		PlayerSkin skin = MistyPlayers.isSelf(id) ? PlayerPreview.skin() : PlayerPreview.skin(player.getGameProfile());
 		boolean cape = player.isModelPartShown(net.minecraft.world.entity.player.PlayerModelPart.CAPE) && Cosmetics.hasCape(Cosmetics.dress(id, skin));
 		draw(pose, buffers, model.head, model.body, MistyPlayers.outfit(id).hat(), MistyPlayers.wings(id), MistyPlayers.minime(id), ageInTicks, player.isFallFlying(), cape, light,
-			LivingEntityRenderer.getOverlayCoords(player, 0.0F), skin);
+			LivingEntityRenderer.getOverlayCoords(player, 0.0F), MinimeSkin.skin(MistyPlayers.minimeSkin(id), skin));
 	}
 
 	// the cosmetics on this head and body (also drawn by the player preview of the menus)
 	public static void draw(final PoseStack pose, final MultiBufferSource buffers, final ModelPart head, final ModelPart body, final Cosmetic hat,
 		final String tint, final int side, final float ageInTicks, final boolean flying, final boolean cape, final int light, final int overlay) {
-		draw(pose, buffers, head, body, hat, tint, side, ageInTicks, flying, cape, light, overlay, PlayerPreview.skin());
+		draw(pose, buffers, head, body, hat, tint, side, ageInTicks, flying, cape, light, overlay, MinimeSkin.skin(MistyClient.config().minimeSkin, PlayerPreview.skin()));
 	}
 
 	// the same, the Minime in this skin (the player's it sits on)

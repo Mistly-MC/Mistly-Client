@@ -201,6 +201,8 @@
 	"misty.cosmetic.mist_wings": "Крылья тумана",
 	"misty.cosmetic.minime": "Миними",
 	"misty.wings.colour": "Цвет",
+	"misty.wardrobe.minimeSkin": "Скин: ник игрока",
+	"misty.wardrobe.minimeSkin.tip": "Миними носит скин этого игрока Minecraft. Пусто: ваш собственный скин. Другие игроки Mistly тоже его видят.",
 	"misty.wardrobe.shoulder": "Плечо: %s",
 	"misty.wardrobe.shoulder.left": "левое",
 	"misty.wardrobe.shoulder.right": "правое",

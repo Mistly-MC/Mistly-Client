@@ -21,7 +21,12 @@ public interface HatHolder {
 
 	void misty$setMinime(int side);
 
-	/** The emote the player plays (yours only for now, see Emotes), null: none. */
+	/** The name of the player whose skin the Minime wears, null or empty: the player's own. */
+	@Nullable String misty$minimeSkin();
+
+	void misty$setMinimeSkin(@Nullable String name);
+
+	/** The emote the player plays (yours, and the other Mistly players' the network tells), null: none. */
 	online.mistylauncher.client.features.Emotes.@Nullable Playing misty$emote();
 
 	void misty$setEmote(online.mistylauncher.client.features.Emotes.@Nullable Playing emote);

@@ -206,6 +206,7 @@ public class PlayerPreview extends AbstractWidget {
 		// the cosmetics only Mistly Client has (yours: the preview shows you)
 		((HatHolder)s).misty$setWings(online.mistylauncher.client.cosmetics.Extras.wings());
 		((HatHolder)s).misty$setMinime(online.mistylauncher.client.cosmetics.Extras.minime());
+		((HatHolder)s).misty$setMinimeSkin(online.mistylauncher.client.MistyClient.config().minimeSkin);
 		((HatHolder)s).misty$setEmote(online.mistylauncher.client.features.Emotes.playing());
 		s.ageInTicks = ageInTicks;
 		s.bodyRot = 180.0F + this.rotationY;

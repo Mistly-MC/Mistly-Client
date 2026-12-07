@@ -43,7 +43,10 @@ abstract class AvatarRendererMixin {
 		boolean self = entity instanceof Player player && MistyPlayers.isSelf(player.getUUID());
 		((HatHolder)state).misty$setWings(entity instanceof Player player ? MistyPlayers.wings(player.getUUID()) : null);
 		((HatHolder)state).misty$setMinime(entity instanceof Player player ? MistyPlayers.minime(player.getUUID()) : 0);
-		((HatHolder)state).misty$setEmote(self ? online.mistylauncher.client.features.Emotes.playing() : null);
+		((HatHolder)state).misty$setMinimeSkin(entity instanceof Player player ? MistyPlayers.minimeSkin(player.getUUID()) : null);
+		// the emote: yours, or the one the network says another Mistly player plays
+		((HatHolder)state).misty$setEmote(self ? online.mistylauncher.client.features.Emotes.playing()
+			: entity instanceof Player player ? online.mistylauncher.client.features.Emotes.of(player.getUUID()) : null);
 	}
 }
 //?} else {

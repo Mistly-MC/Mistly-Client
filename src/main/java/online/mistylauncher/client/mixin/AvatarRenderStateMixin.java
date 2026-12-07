@@ -28,6 +28,8 @@ abstract class AvatarRenderStateMixin implements HatHolder {
 	@Unique
 	private int misty$minime;
 	@Unique
+	private @org.jspecify.annotations.Nullable String misty$minimeSkin;
+	@Unique
 	private online.mistylauncher.client.features.Emotes.@org.jspecify.annotations.Nullable Playing misty$emote;
 
 	@Override
@@ -48,6 +50,16 @@ abstract class AvatarRenderStateMixin implements HatHolder {
 	@Override
 	public void misty$setMinime(final int side) {
 		this.misty$minime = side;
+	}
+
+	@Override
+	public @org.jspecify.annotations.Nullable String misty$minimeSkin() {
+		return this.misty$minimeSkin;
+	}
+
+	@Override
+	public void misty$setMinimeSkin(final @org.jspecify.annotations.Nullable String name) {
+		this.misty$minimeSkin = name;
 	}
 
 	@Override
