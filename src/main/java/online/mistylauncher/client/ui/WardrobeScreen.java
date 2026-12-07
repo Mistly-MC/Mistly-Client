@@ -63,8 +63,17 @@ public final class WardrobeScreen extends MistyScreen {
 		return cosmetic == Cosmetic.EARLY_CAPE && !online.mistylauncher.client.net.MistyNetwork.early();
 	}
 
-	// development: -Dmisty.debug.category=HATS opens on that category
-	private Category category = "HATS".equals(System.getProperty("misty.debug.category")) ? Category.HATS : Category.CAPES;
+	// development: -Dmisty.debug.category=HATS (or PETS…) opens on that category
+	private Category category = debugCategory();
+
+	private static Category debugCategory() {
+		for (Category known : Category.values()) {
+			if (known.name().equals(System.getProperty("misty.debug.category"))) {
+				return known;
+			}
+		}
+		return Category.CAPES;
+	}
 
 	/** Where the options of the category (the wings' colours, the Minime's shoulder) are, under its cards. */
 	private int optionsY;
@@ -173,6 +182,20 @@ public final class WardrobeScreen extends MistyScreen {
 					MistyClient.config().save();
 					this.rebuildWidgets();
 				}));
+				// its skin: the one of a player chosen by name (empty: yours)
+				net.minecraft.client.gui.components.EditBox name = new net.minecraft.client.gui.components.EditBox(this.font, this.middleX() + 10, below + 36,
+					Math.min(140, room), 18, Component.translatable("misty.wardrobe.minimeSkin"));
+				name.setMaxLength(16);
+				name.setValue(MistyClient.config().minimeSkin);
+				//? if >=1.19.4 {
+				name.setHint(Component.translatable("misty.wardrobe.minimeSkin"));
+				//?}
+				name.setResponder(value -> {
+					MistyClient.config().minimeSkin = online.mistylauncher.client.cosmetics.MinimeSkin.clean(value);
+					MistyClient.config().save();
+				});
+				online.mistylauncher.client.compat.Versions.tooltip(name, Component.translatable("misty.wardrobe.minimeSkin.tip"));
+				this.addRenderableWidget(name);
 			}
 		}
 

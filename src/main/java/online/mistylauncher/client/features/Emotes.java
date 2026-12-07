@@ -17,8 +17,9 @@ import org.jspecify.annotations.Nullable;
 /**
  * The Mistly emotes, the same as the launcher's (its wardrobe plays them on the player, from the
  * website's emotes.bbmodel): picked with the emote wheel ({@link EmoteWheelScreen}, held key, B
- * by default), in game and in the menus. The emote moves your player (seen by yourself only for
- * now: the Mistly network does not carry them yet) and the one in the menus' preview.
+ * by default), in game and in the menus. The emote moves your player and the one in the menus'
+ * preview; in a world the Mistly network shows it to the other Mistly players too, and theirs to
+ * you ({@link #of}).
  *
  * <p>In game it loops until you move, jump, sneak or hit, the camera behind you meanwhile (put
  * back as it was after); in the menus it plays twice.
@@ -140,6 +141,32 @@ public final class Emotes {
 			}
 			cameraBefore = null;
 		}
+	}
+
+	/** An emote by its id, null: none such. */
+	public static @Nullable Emote find(final String id) {
+		for (Emote known : ALL) {
+			if (known.id().equals(id)) {
+				return known;
+			}
+		}
+		return null;
+	}
+
+	/** The emote you play in a world, for the other players ("" none: in the menus they do not see it). */
+	public static String inWorld() {
+		Emote emote = current;
+		return emote != null && startedFrom != null ? emote.id() : "";
+	}
+
+	/** The emote another Mistly player plays (the network says it), and for how long; null: none. */
+	public static @Nullable Playing of(final java.util.UUID player) {
+		online.mistylauncher.client.net.MistyPlayers.Emote playing = online.mistylauncher.client.net.MistyPlayers.emote(player);
+		Emote emote = playing != null ? find(playing.id()) : null;
+		if (emote == null) {
+			return null;
+		}
+		return new Playing(emote, Math.max(0L, System.currentTimeMillis() - playing.startedAt()) / 1000.0F);
 	}
 
 	/** The emote being played and for how long, null: none. */

@@ -104,6 +104,8 @@ public final class MistyNetwork {
 			return thread;
 		});
 		worker.scheduleWithFixedDelay(MistyNetwork::step, 2, 3, TimeUnit.SECONDS);
+		// the emotes: yours sent as soon as they start or end, the others' asked each second
+		worker.scheduleWithFixedDelay(MistyNetwork::emotes, 3, 1, TimeUnit.SECONDS);
 	}
 
 	/** Game thread, every tick: once a second, notes who is in the player list. */
@@ -261,6 +263,7 @@ public final class MistyNetwork {
 		body.addProperty("wingsTint", tint != null ? tint : "");
 		body.addProperty("pet", side != 0 ? Cosmetic.MINIME.id() : "");
 		body.addProperty("petSide", side < 0 ? "right" : side > 0 ? "left" : "");
+		body.addProperty("petSkin", side != 0 ? online.mistylauncher.client.cosmetics.MinimeSkin.clean(MistyClient.config().minimeSkin) : "");
 		return body;
 	}
 
@@ -302,7 +305,7 @@ public final class MistyNetwork {
 		}
 		JsonObject players = JsonParser.parseString(response.body()).getAsJsonObject().getAsJsonObject("players");
 		for (UUID id : ask) {
-			MistyPlayers.put(id, false, Outfit.NONE, null, 0);
+			MistyPlayers.put(id, false, Outfit.NONE, null, 0, "");
 		}
 		for (Map.Entry<String, JsonElement> player : players.entrySet()) {
 			JsonObject data = player.getValue().getAsJsonObject();
@@ -311,7 +314,61 @@ public final class MistyNetwork {
 			// the wings (and their colour) and the Minime (and its shoulder)
 			String wings = text(data, "wings").equals(Cosmetic.WINGS.id()) ? online.mistylauncher.client.cosmetics.Extras.tint(text(data, "wingsTint")) : null;
 			int minime = text(data, "pet").equals(Cosmetic.MINIME.id()) ? "right".equals(text(data, "petSide")) ? -1 : 1 : 0;
-			MistyPlayers.put(UUID.fromString(player.getKey()), true, Outfit.of(cosmetic, hat), wings, minime);
+			String minimeSkin = minime != 0 ? online.mistylauncher.client.cosmetics.MinimeSkin.clean(text(data, "petSkin")) : "";
+			MistyPlayers.put(UUID.fromString(player.getKey()), true, Outfit.of(cosmetic, hat), wings, minime, minimeSkin);
+		}
+	}
+
+	/** The emote you play in a world, as sent last ("" none; null: not sent yet). */
+	private static String sentEmote;
+
+	/**
+	 * Each second: the emote you play goes to the site when it changed, and the emotes of the
+	 * Mistly players around are asked (only when there are some).
+	 */
+	private static void emotes() {
+		try {
+			if (token == null || !MistyClient.config().network) {
+				sentEmote = null;
+				return;
+			}
+			String playing = online.mistylauncher.client.features.Emotes.inWorld();
+			if (!playing.equals(sentEmote)) {
+				JsonObject body = new JsonObject();
+				body.addProperty("emote", playing);
+				HttpResponse<String> response = post("/emote", body, TIMEOUT);
+				if (!expired(response) && response.statusCode() / 100 == 2) {
+					sentEmote = playing;
+				}
+			}
+			List<UUID> ask = MistyPlayers.mistyAround(around);
+			if (ask.isEmpty()) {
+				return;
+			}
+			JsonArray uuids = new JsonArray();
+			ask.forEach(id -> uuids.add(id.toString()));
+			JsonObject body = new JsonObject();
+			body.add("uuids", uuids);
+			HttpResponse<String> response = post("/emotes", body, TIMEOUT);
+			if (expired(response) || response.statusCode() != 200) {
+				return;
+			}
+			long now = System.currentTimeMillis();
+			Map<UUID, MistyPlayers.Emote> found = new java.util.HashMap<>();
+			JsonObject emotes = JsonParser.parseString(response.body()).getAsJsonObject().getAsJsonObject("emotes");
+			for (Map.Entry<String, JsonElement> entry : emotes.entrySet()) {
+				JsonObject data = entry.getValue().getAsJsonObject();
+				String id = text(data, "emote");
+				long age = data.has("age") ? data.get("age").getAsLong() : 0L;
+				if (online.mistylauncher.client.features.Emotes.find(id) != null) {
+					found.put(UUID.fromString(entry.getKey()), new MistyPlayers.Emote(id, now - Math.max(0L, age)));
+				}
+			}
+			MistyPlayers.emotes(ask, found);
+		} catch (InterruptedException e) {
+			Thread.currentThread().interrupt();
+		} catch (IOException | RuntimeException e) {
+			MistyClient.LOG.debug("Misty network emotes", e);
 		}
 	}
 
