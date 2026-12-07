@@ -1,0 +1,19 @@
+# Changelog
+
+What changes in game with each release of Mistly Client.
+
+## Unreleased
+- Clips, like Medal (General settings): the game is recorded all the time and F8 saves the last seconds as a video in Videos/Mistly; length, quality and frame rate behind the gear. The video encoder is downloaded the first time; picture only, no sound
+- Fixed: the Ping module showed nothing on 1.7.10 on servers that write names with colours or a rank
+- HUD settings: three switches per line under the preview
+- Wardrobe: your official Minecraft capes are loaded as the game starts; restart the game to see the new one
+- Main menu: Realms stays on 26.2, where it runs
+
+## 1.0.34
+- Official capes: the wardrobe lists your Minecraft capes under the Mistly ones; the one you pick goes on your account when you join a world or a server, or quit the game
+- Main menu: Mods replaces Realms (the NeoForge or Forge mod list, Mod Menu, or Mistly's own list)
+- The bunny ears, the mist wings and the Minime are now seen by the other Mistly players
+- Fixed: on some servers (CubeCraft), the wardrobe preview showed the cape and the head huge and stretched
+- PvP settings: the preview is a picture taken in the game, a sword and a shield in hand and on fire; Low fire, Low shield and Short swords move it as they do in game
+- HUD settings: the list scrolls; Shulker preview and TNT countdown are now in the HUD category
+- Fixed: Auto GG said gg at the start of some CubeCraft games (Snowman Survival's introduction)
