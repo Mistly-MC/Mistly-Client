@@ -2,6 +2,9 @@
 
 What changes in game with each release of Mistly Client.
 
+## Unreleased
+- Fixed: the Leaderboard module left out the values servers write on the right of the sidebar (money, play time, ping) on Minecraft 1.20.3 and later
+
 ## 1.0.37
 - Fixed: zooming (C) crashed the game on Minecraft 1.16.5 to 1.21.1
 

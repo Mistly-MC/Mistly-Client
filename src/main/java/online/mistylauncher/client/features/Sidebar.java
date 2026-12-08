@@ -40,8 +40,8 @@ public final class Sidebar {
 	 */
 	public static List<String> lines(final Minecraft minecraft) {
 		List<String> lines = new ArrayList<>();
-		for (net.minecraft.network.chat.Component line : components(minecraft)) {
-			lines.add(CubeCraftGame.flat(line));
+		for (Line line : components(minecraft)) {
+			lines.add(CubeCraftGame.flat(line.name()));
 		}
 		return lines;
 	}
@@ -49,15 +49,31 @@ public final class Sidebar {
 	/** The sidebar's lines, title first, written with formatting codes (§): their colours kept. */
 	public static List<String> formattedLines(final Minecraft minecraft) {
 		List<String> lines = new ArrayList<>();
-		for (net.minecraft.network.chat.Component line : components(minecraft)) {
-			lines.add(formatted(line));
+		for (Line line : components(minecraft)) {
+			lines.add(formatted(line.name()));
 		}
 		return lines;
 	}
 
+	/** The values of the right column, line by line with formattedLines ("" where none is written). */
+	private static List<String> formattedValues(final List<Line> lines) {
+		List<String> values = new ArrayList<>();
+		for (Line line : lines) {
+			values.add(line.value() != null ? formatted(line.value()) : "");
+		}
+		return values;
+	}
+
+	/**
+	 * A line of the sidebar: its name, and the text a server wrote in the right column in place of
+	 * the score (null: the red score number, hidden as before, or nothing).
+	 */
+	private record Line(net.minecraft.network.chat.Component name, net.minecraft.network.chat.@org.jspecify.annotations.Nullable Component value) {
+	}
+
 	/** The sidebar's lines as the game draws them, title first. Empty without a sidebar. */
-	private static List<net.minecraft.network.chat.Component> components(final Minecraft minecraft) {
-		List<net.minecraft.network.chat.Component> lines = new ArrayList<>();
+	private static List<Line> components(final Minecraft minecraft) {
+		List<Line> lines = new ArrayList<>();
 		if (minecraft.level == null) {
 			return lines;
 		}
@@ -66,21 +82,27 @@ public final class Sidebar {
 		if (sidebar == null) {
 			return lines;
 		}
-		lines.add(sidebar.getDisplayName());
+		lines.add(new Line(sidebar.getDisplayName(), null));
 		// the game's order: highest score first, then by name
 		//? if >=1.20.3 {
 		scoreboard.listPlayerScores(sidebar).stream()
 			.filter(entry -> !entry.isHidden())
 			.sorted(Comparator.comparing(net.minecraft.world.scores.PlayerScoreEntry::value).reversed().thenComparing(net.minecraft.world.scores.PlayerScoreEntry::owner, String.CASE_INSENSITIVE_ORDER))
 			.limit(15)
-			.forEach(entry -> lines.add(PlayerTeam.formatNameForTeam(scoreboard.getPlayersTeam(entry.owner()), entry.ownerName())));
+			.forEach(entry -> {
+				// since 1.20.3 a server can write a text of its own instead of the score ("$0", "12m"):
+				// that is information, unlike the red number that only orders the lines
+				net.minecraft.network.chat.numbers.NumberFormat format = entry.numberFormatOverride() != null ? entry.numberFormatOverride() : sidebar.numberFormat();
+				net.minecraft.network.chat.Component value = format instanceof net.minecraft.network.chat.numbers.FixedFormat ? entry.formatValue(format) : null;
+				lines.add(new Line(PlayerTeam.formatNameForTeam(scoreboard.getPlayersTeam(entry.owner()), entry.ownerName()), value));
+			});
 		//?} else {
 		/*// before 1.20.3 the scores are plain ones, hidden when their owner starts with #
 		scoreboard.getPlayerScores(sidebar).stream()
 			.filter(score -> score.getOwner() != null && !score.getOwner().startsWith("#"))
 			.sorted(Comparator.comparingInt(net.minecraft.world.scores.Score::getScore).reversed().thenComparing(net.minecraft.world.scores.Score::getOwner, String.CASE_INSENSITIVE_ORDER))
 			.limit(15)
-			.forEach(score -> lines.add(PlayerTeam.formatNameForTeam(scoreboard.getPlayersTeam(score.getOwner()), net.minecraft.network.chat.Component.literal(score.getOwner()))));
+			.forEach(score -> lines.add(new Line(PlayerTeam.formatNameForTeam(scoreboard.getPlayersTeam(score.getOwner()), net.minecraft.network.chat.Component.literal(score.getOwner())), null)));
 		*///?}
 		return lines;
 	}
@@ -164,11 +186,24 @@ public final class Sidebar {
 
 	/** The sidebar of the server played on, as rows. */
 	public static List<Row> rows(final Minecraft minecraft) {
-		return rows(formattedLines(minecraft));
+		List<Line> lines = components(minecraft);
+		List<String> names = new ArrayList<>();
+		for (Line line : lines) {
+			names.add(formatted(line.name()));
+		}
+		return rows(names, formattedValues(lines));
 	}
 
 	/** {@code lines} (title first, written with formatting codes) as rows, in their colours. */
 	public static List<Row> rows(final List<String> lines) {
+		return rows(lines, List.of());
+	}
+
+	/**
+	 * {@code lines} (title first, written with formatting codes) as rows, in their colours, with
+	 * {@code values}: the text a server wrote in the right column of each line ("" none).
+	 */
+	public static List<Row> rows(final List<String> lines, final List<String> values) {
 		List<Row> rows = new ArrayList<Row>();
 		if (lines.isEmpty()) {
 			return rows;
@@ -183,6 +218,13 @@ public final class Sidebar {
 		}
 		for (int i = 1; i < colored.size() && rows.size() < MAX_ROWS; i++) {
 			Colored line = colored.get(i).unbulleted();
+			Colored written = i < values.size() ? Colored.parse(values.get(i)).strip() : Colored.parse("");
+			if (!written.text.isEmpty() && (information(line.text) || information(written.text))) {
+				// a value in the right column: "Kills" and "0" make a pair, as "Kills: 0" would
+				Colored label = line.text.endsWith(":") ? line.sub(0, line.text.length() - 1).strip() : line;
+				rows.add(new Row(Kind.PAIR, label.formatted(), written.as(shortTime(written.text)).formatted()));
+				continue;
+			}
 			if (!information(line.text)) {
 				continue;
 			}
