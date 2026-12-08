@@ -4,6 +4,7 @@
 	"plugin": "online.mistylauncher.client.compat.MistyMixinPlugin",
 	"compatibilityLevel": "${java}",
 	"client": [
+		"ClientBrandMixin",
 		"AvatarRendererMixin",
 		"PlayerModelMixin",
 		"CapeMixin",

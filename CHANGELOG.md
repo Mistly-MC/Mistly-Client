@@ -2,6 +2,9 @@
 
 What changes in game with each release of Mistly Client.
 
+## Unreleased
+- Servers now see the client as "Mistly Fabric" instead of "fabric" (also in F3)
+
 ## 1.0.37
 - Fixed: zooming (C) crashed the game on Minecraft 1.16.5 to 1.21.1
 
