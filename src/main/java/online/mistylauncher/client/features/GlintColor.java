@@ -3,7 +3,6 @@ package online.mistylauncher.client.features;
 import com.mojang.blaze3d.platform.NativeImage;
 import java.io.IOException;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.texture.SimpleTexture;
 import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManager;
@@ -60,7 +59,9 @@ public final class GlintColor {
 				// the game loads its own again when it next draws a glint
 				textures.release(glint);
 			} else {
-				//? if >=1.21.5 {
+				//? if >=26.4 {
+				/*textures.registerProvider(glint, new Tinted(wanted));
+				*///?} else if >=1.21.5 {
 				textures.registerAndLoad(glint, new Tinted(glint, wanted));
 				//?} else {
 				/*textures.register(glint, new Tinted(glint, wanted));
@@ -87,8 +88,25 @@ public final class GlintColor {
 		}
 	}
 
+	//? if >=26.4 {
+	/*/^* A glint texture as the game loads it (with its blur), then recoloured. *^/
+	private static final class Tinted extends net.minecraft.client.renderer.texture.TextureProvider2d {
+		private final int rgb;
+
+		Tinted(final int rgb) {
+			this.rgb = rgb;
+		}
+
+		@Override
+		public net.minecraft.client.renderer.texture.TextureContents prepareState(final ResourceManager resources, final Identifier location) throws IOException {
+			net.minecraft.client.renderer.texture.TextureContents contents = super.prepareState(resources, location);
+			recolor(contents.image(), this.rgb);
+			return contents;
+		}
+	}
+	*///?} else {
 	/** A glint texture as the game loads it (with its blur), then recoloured. */
-	private static final class Tinted extends SimpleTexture {
+	private static final class Tinted extends net.minecraft.client.renderer.texture.SimpleTexture {
 		private final int rgb;
 
 		Tinted(final Identifier location, final int rgb) {
@@ -105,8 +123,8 @@ public final class GlintColor {
 		}
 		//?} else {
 		/*@Override
-		protected SimpleTexture.TextureImage getTextureImage(final ResourceManager resources) {
-			SimpleTexture.TextureImage image = super.getTextureImage(resources);
+		protected net.minecraft.client.renderer.texture.SimpleTexture.TextureImage getTextureImage(final ResourceManager resources) {
+			net.minecraft.client.renderer.texture.SimpleTexture.TextureImage image = super.getTextureImage(resources);
 			try {
 				recolor(image.getImage(), this.rgb);
 			} catch (IOException e) {
@@ -116,4 +134,5 @@ public final class GlintColor {
 		}
 		*///?}
 	}
+	//?}
 }

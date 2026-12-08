@@ -12,7 +12,7 @@ JDK 25.
 ./gradlew runClient  # lancer le jeu avec le mod
 ```
 
-- Multi-version avec **Stonecutter** : une seule source, écrite pour la version `vcsVersion` (26.3, voir `settings.gradle.kts`). Les autres versions (1.21.11, 26.1.2, 26.2) en sont dérivées. Le code propre à une version passe par les commentaires conditionnels de Stonecutter, jamais par une copie du fichier.
+- Multi-version avec **Stonecutter** : une seule source, écrite pour la version `vcsVersion` (26.3, voir `settings.gradle.kts`). Les versions plus anciennes en sont dérivées (`renomme`/`remplace` dans `stonecutter.gradle.kts`), et la 26.4, plus récente, par `avance`. Le code propre à une version passe par les commentaires conditionnels de Stonecutter, jamais par une copie du fichier.
 - Réglages par version : `stonecutter.properties.toml`. `mod.mc_releases` dit sur quelles versions de Minecraft le launcher lance chaque jar (copié dans `misty-client.json` par `.github/scripts/manifest.py`).
 - Version du mod : `mod.version` dans `stonecutter.properties.toml`.
 - Si une fonctionnalité ne marche pas sur une version, la désactiver pour cette version seulement (voir `compat/`), sans faire planter le jeu.

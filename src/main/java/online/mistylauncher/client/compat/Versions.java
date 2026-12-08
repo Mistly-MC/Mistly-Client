@@ -120,15 +120,6 @@ public final class Versions {
 		*///?}
 	}
 
-	/** A texture made in code (named since 1.21.5, for the debug tools). */
-	public static net.minecraft.client.renderer.texture.DynamicTexture texture(final String name, final com.mojang.blaze3d.platform.NativeImage image) {
-		//? if >=1.21.5 {
-		return new net.minecraft.client.renderer.texture.DynamicTexture(() -> name, image);
-		//?} else {
-		/*return new net.minecraft.client.renderer.texture.DynamicTexture(image);
-		*///?}
-	}
-
 	/** Whether the F3 screen is open. */
 	public static boolean debugScreen() {
 		//? if >=1.21.9 {
@@ -168,9 +159,11 @@ public final class Versions {
 		*///?}
 	}
 
-	/** A dye's colour (RGB): an int since 1.21, three floats before. */
+	/** A dye's colour (RGB): from the game's tints since 26.4, an int since 1.21, three floats before. */
 	public static int dyeColor(final net.minecraft.world.item.DyeColor dye) {
-		//? if >=1.21 {
+		//? if >=26.4 {
+		/*return net.minecraft.util.CommonColors.TEXTURE_TINT_COLORS.pick(dye) & 0xFFFFFF;
+		*///?} else if >=1.21 {
 		return dye.getTextureDiffuseColor() & 0xFFFFFF;
 		//?} else {
 		/*float[] rgb = dye.getTextureDiffuseColors();

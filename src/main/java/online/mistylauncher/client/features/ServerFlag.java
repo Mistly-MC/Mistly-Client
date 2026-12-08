@@ -1,6 +1,6 @@
 package online.mistylauncher.client.features;
 
-import online.mistylauncher.client.compat.Versions;
+import online.mistylauncher.client.compat.ImageTexture;
 import com.google.gson.JsonParser;
 import com.mojang.blaze3d.platform.NativeImage;
 import java.net.InetSocketAddress;
@@ -13,7 +13,6 @@ import java.time.Duration;
 import java.util.Locale;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientPacketListener;
-import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.resources.Identifier;
 import online.mistylauncher.client.MistyClient;
 import org.jspecify.annotations.Nullable;
@@ -121,7 +120,7 @@ public final class ServerFlag {
 						NativeImage image = NativeImage.read(png);
 						width = image.getWidth();
 						height = image.getHeight();
-						minecraft.getTextureManager().register(TEXTURE, Versions.texture("Mistly server flag", image));
+						ImageTexture.register(TEXTURE, "Mistly server flag", image);
 						country = code;
 						ready = true;
 					} catch (Exception e) {

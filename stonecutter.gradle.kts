@@ -21,6 +21,37 @@ stonecutter parameters {
 		}
 	}
 
+	// For the versions since `depuis` (newer than the sources, which stay as the active one is)
+	fun avance(ancien: String, nouveau: String, depuis: String) {
+		replacements.regex(current.parsed >= depuis) {
+			replace(java.util.regex.Pattern.compile(ancien), nouveau, java.util.regex.Pattern.compile("(?!)"), "")
+		}
+	}
+
+	// Since 26.4 the GUI is extracted without the mouse and the partial tick: the extractor gives
+	// them. The methods keep their locals; the calls lose them
+	avance("final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final float a((?:, [^)]*)?)\\) \\{",
+		"final GuiGraphicsExtractor graphics$1) { final int mouseX = graphics.mouseX(); final int mouseY = graphics.mouseY(); final float a = graphics.partialTicks();", "26.4")
+	avance("(?<=extractRenderState|extractBackground|extractRenderStateWithTooltipAndSubtitles)\\(graphics, (?:mouseX, mouseY|0, 0), a\\)", "(graphics)", "26.4")
+	avance("this\\.parent\\.extractRenderState\\(graphics, -1, -1, a\\);", "graphics.extractWithoutMouse(() -> this.parent.extractRenderState(graphics));", "26.4")
+	avance("extractPanorama\\(graphics, a\\)", "extractPanorama(graphics)", "26.4")
+	avance("final GuiGraphicsExtractor graphics, final float a, final CallbackInfo ci\\) \\{",
+		"final GuiGraphicsExtractor graphics, final CallbackInfo ci) { final float a = graphics.partialTicks();", "26.4")
+	// the HUD's parts no longer get the delta tracker
+	avance("(extractScoreboardSidebar\\(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)Lnet/minecraft/client/DeltaTracker;\\)V", "$1)V", "26.4")
+	avance("final GuiGraphicsExtractor graphics, final DeltaTracker deltaTracker, final CallbackInfo ci\\) \\{",
+		"final GuiGraphicsExtractor graphics, final CallbackInfo ci) { final DeltaTracker deltaTracker = net.minecraft.client.Minecraft.getInstance().getDeltaTracker();", "26.4")
+	avance("\\b(this|self)\\.isHoveredOrFocused\\(\\)", "($1.isHovered() || $1.isFocused())", "26.4")
+	avance("\\bMth\\.clamp\\(", "Math.clamp(", "26.4")
+	avance("widget\\.visible = false;", "widget.setVisible(false);", "26.4")
+	// the interface's pictures are drawn with a GUI pipeline of their own
+	avance("import net\\.minecraft\\.client\\.renderer\\.RenderPipelines;", "import net.minecraft.client.gui.GuiPipeline;", "26.4")
+	avance("RenderPipelines\\.GUI_TEXTURED\\b", "GuiPipeline.TEXTURED", "26.4")
+	// sounds played from the interface are holders
+	avance("SimpleSoundInstance\\.forUI\\(SoundEvents\\.EXPERIENCE_ORB_PICKUP,", "SimpleSoundInstance.forUI(net.minecraft.core.Holder.direct(SoundEvents.EXPERIENCE_ORB_PICKUP),", "26.4")
+	// styled text is visited with a terminator, or without bound
+	avance("\\bline\\.visit\\(\\(style, text\\)", "line.visitUnbounded((style, text)", "26.4")
+
 	// Before 1.21: no DeltaTracker (the HUD and the renderer get the frame's partial tick), new
 	// ResourceLocation(...) instead of its factories, and the options screens in the screens package
 	// (the most precise first: they win over the renames of their parts)

@@ -25,6 +25,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.ConnectScreen;
 import net.minecraft.world.entity.player.PlayerSkin;
 import online.mistylauncher.client.MistyClient;
+import online.mistylauncher.client.compat.ImageTexture;
 import online.mistylauncher.client.compat.Versions;
 import org.jspecify.annotations.Nullable;
 
@@ -204,8 +205,7 @@ public final class OfficialCapes {
 					try {
 						NativeImage image = NativeImage.read(response.body());
 						int width = image.getWidth();
-						Minecraft.getInstance().getTextureManager().register(MistyClient.id("textures/cape/official/" + cape.id() + ".png"),
-							Versions.texture("Mistly official cape", image));
+						ImageTexture.register(MistyClient.id("textures/cape/official/" + cape.id() + ".png"), "Mistly official cape", image);
 						WIDTHS.put(cape.id(), width);
 					} catch (Exception e) {
 						MistyClient.LOG.debug("Official cape not readable", e);

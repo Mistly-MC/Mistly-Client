@@ -1,6 +1,6 @@
 package online.mistylauncher.client.features;
 
-import online.mistylauncher.client.compat.Versions;
+import online.mistylauncher.client.compat.ImageTexture;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.mojang.blaze3d.platform.NativeImage;
@@ -10,7 +10,6 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.attribute.FileTime;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.resources.Identifier;
 import online.mistylauncher.client.MistyClient;
 import org.jspecify.annotations.Nullable;
@@ -112,7 +111,7 @@ public final class Music {
 			NativeImage image = NativeImage.read(Files.readAllBytes(file));
 			coverWidth = image.getWidth();
 			coverHeight = image.getHeight();
-			Minecraft.getInstance().getTextureManager().register(COVER, Versions.texture("Misty music cover", image));
+			ImageTexture.register(COVER, "Misty music cover", image);
 			coverReady = true;
 		} catch (IOException | RuntimeException e) {
 			// no cover: the module shows a note instead
