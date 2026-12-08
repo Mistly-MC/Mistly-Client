@@ -2,6 +2,9 @@
 
 What changes in game with each release of Mistly Client.
 
+## Unreleased
+- Fixed: zooming (C) crashed the game on Minecraft 1.16.5 to 1.21.1
+
 ## 1.0.36
 - Minecraft 26.4 support
 

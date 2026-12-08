@@ -13,17 +13,25 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 /*@Mixin(net.minecraft.client.renderer.GameRenderer.class)
 *///?}
 abstract class CameraMixin {
+	// getFov returns a double up to 1.21.1 and a float from 1.21.2: reading a Double as a float crashes the game
 	//? if >=26.1 {
 	@Inject(method = "calculateFov", at = @At("RETURN"), cancellable = true)
 	private void misty$zoom(final float partialTicks, final CallbackInfoReturnable<Float> cir) {
-	//?} else {
+	//?} else if >=1.21.2 {
 	/*@Inject(method = "getFov", at = @At("RETURN"), cancellable = true)
 	private void misty$zoom(final net.minecraft.client.Camera camera, final float partialTicks, final boolean useFovSetting, final CallbackInfoReturnable<Float> cir) {
+	*///?} else {
+	/*@Inject(method = "getFov", at = @At("RETURN"), cancellable = true)
+	private void misty$zoom(final net.minecraft.client.Camera camera, final float partialTicks, final boolean useFovSetting, final CallbackInfoReturnable<Double> cir) {
 	*///?}
 		float factor = Zoom.factor();
 		// never hand the game a broken field of view: its culling loops forever on one
 		if (factor > 1.0F && Float.isFinite(factor)) {
+			//? if >=1.21.2 {
 			cir.setReturnValue(cir.getReturnValueF() / factor);
+			//?} else {
+			/*cir.setReturnValue(cir.getReturnValue() / factor);
+			*///?}
 		}
 	}
 }
