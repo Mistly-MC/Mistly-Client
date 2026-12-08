@@ -92,9 +92,9 @@ public final class PatchNotesScreen extends MistyScreen {
 		HttpClient http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10)).followRedirects(HttpClient.Redirect.NORMAL).build();
 		HttpRequest request = HttpRequest.newBuilder(URI.create(RELEASES)).timeout(Duration.ofSeconds(15))
 			.header("Accept", "application/vnd.github+json").header("User-Agent", "Mistly-Client").GET().build();
-		http.sendAsync(request, HttpResponse.BodyHandlers.ofString()).whenComplete((response, error) -> {
+		http.sendAsync(request, online.mistylauncher.client.net.Limits.text(2 * 1024 * 1024)).whenComplete((response, error) -> {
 			try {
-				if (error != null || response.statusCode() != 200) {
+				if (error != null || response.statusCode() != 200 || response.body() == null) {
 					failed = true;
 					return;
 				}

@@ -37,9 +37,10 @@ abstract class NameTagMixin {
 	*///?}
 
 	private static Component badge(final Entity entity, final Component name) {
-		if (name != null && entity instanceof Player player && MistyClient.config().nametagBadge && MistyPlayers.isMisty(player.getUUID())) {
-			return Badge.prefix(name);
+		Component clean = Badge.strip(name);
+		if (clean != null && entity instanceof Player player && MistyClient.config().nametagBadge && MistyPlayers.isMisty(player.getUUID())) {
+			return Badge.prefix(clean);
 		}
-		return name;
+		return clean;
 	}
 }

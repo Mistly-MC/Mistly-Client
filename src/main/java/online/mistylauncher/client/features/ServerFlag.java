@@ -97,7 +97,7 @@ public final class ServerFlag {
 		"(?i)cloudflare|tcpshield|ziax|path network|neoprotect|cosmic ?guard|infinity ?filter|ddos-guard|stormwall|voxility|x4b|gsl networks|papyrus");
 
 	public static void load(final Minecraft minecraft, final @Nullable ClientPacketListener asked, final String ip) {
-		get("https://ipwho.is/" + ip + "?fields=success,country_code,connection", HttpResponse.BodyHandlers.ofString()).thenAccept(body -> {
+		get("https://ipwho.is/" + ip + "?fields=success,country_code,connection", online.mistylauncher.client.net.Limits.text(64 * 1024)).thenAccept(body -> {
 			var json = JsonParser.parseString(body).getAsJsonObject();
 			if (!json.has("success") || !json.get("success").getAsBoolean() || !json.has("country_code")) {
 				return;
@@ -110,13 +110,16 @@ public final class ServerFlag {
 			if (!code.matches("[a-z]{2}")) {
 				return;
 			}
-			get("https://flagcdn.com/w40/" + code + ".png", HttpResponse.BodyHandlers.ofByteArray()).thenAccept(png ->
+			get("https://flagcdn.com/w40/" + code + ".png", online.mistylauncher.client.net.Limits.bytes(64 * 1024)).thenAccept(png ->
 				minecraft.execute(() -> {
 					// still on that server
 					if (connection != asked) {
 						return;
 					}
 					try {
+						if (!online.mistylauncher.client.net.Limits.png(png, 256, 256)) {
+							return;
+						}
 						NativeImage image = NativeImage.read(png);
 						width = image.getWidth();
 						height = image.getHeight();
@@ -133,7 +136,7 @@ public final class ServerFlag {
 	private static <T> java.util.concurrent.CompletableFuture<T> get(final String url, final HttpResponse.BodyHandler<T> body) {
 		HttpRequest request = HttpRequest.newBuilder(URI.create(url)).timeout(Duration.ofSeconds(10)).header("User-Agent", "Mistly-Client").GET().build();
 		return HTTP.sendAsync(request, body).thenApply(response -> {
-			if (response.statusCode() != 200) {
+			if (response.statusCode() != 200 || response.body() == null) {
 				throw new IllegalStateException("HTTP " + response.statusCode());
 			}
 			return response.body();
