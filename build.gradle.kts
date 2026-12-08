@@ -27,7 +27,9 @@ dependencies {
 	val keys = if (sc.current.parsed >= "26.1") "fabric-key-mapping-api-v1" else "fabric-key-binding-api-v1"
 	// the mod's own textures and translations are loaded by resource-loader-v0 up to 1.21.10
 	val resources = if (sc.current.parsed >= "1.21.11") "fabric-resource-loader-v1" else "fabric-resource-loader-v0"
-	for (it in listOf("fabric-api-base", resources, keys, "fabric-lifecycle-events-v1")) {
+	// since 26.4 the key mapping module needs the screen one
+	val screens = if (sc.current.parsed >= "26.4") listOf("fabric-screen-api-v1") else listOf()
+	for (it in listOf("fabric-api-base", resources, keys, "fabric-lifecycle-events-v1") + screens) {
 		val module = fabricApi.module(it, sc.properties["deps.fabric_api"])
 		modImplementation(module)
 		include(module)

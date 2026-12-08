@@ -1,5 +1,6 @@
 package online.mistylauncher.client.hud.modules;
 
+import online.mistylauncher.client.compat.ImageTexture;
 import online.mistylauncher.client.compat.Versions;
 import online.mistylauncher.client.compat.Gui2D;
 import com.mojang.blaze3d.platform.NativeImage;
@@ -7,7 +8,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
@@ -31,7 +31,7 @@ public final class MinimapModule extends HudModule {
 	private static final long REFRESH_MS = 500;
 	private static final Identifier TEXTURE = MistyClient.id("minimap");
 
-	private DynamicTexture texture;
+	private ImageTexture texture;
 	private long drawnAt;
 
 	public MinimapModule() {
@@ -53,10 +53,9 @@ public final class MinimapModule extends HudModule {
 		ClientLevel level = minecraft.level;
 		LocalPlayer player = minecraft.player;
 		if (this.texture == null) {
-			this.texture = Versions.texture("Mistly minimap", new NativeImage(SIZE, SIZE, true));
-			minecraft.getTextureManager().register(TEXTURE, this.texture);
+			this.texture = ImageTexture.register(TEXTURE, "Mistly minimap", new NativeImage(SIZE, SIZE, true));
 		}
-		NativeImage image = this.texture.getPixels();
+		NativeImage image = this.texture.pixels();
 		int x0 = player.getBlockX() - SIZE / 2;
 		int z0 = player.getBlockZ() - SIZE / 2;
 		BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();

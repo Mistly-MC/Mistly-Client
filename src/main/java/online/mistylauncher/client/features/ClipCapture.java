@@ -93,7 +93,11 @@ public final class ClipCapture {
 		Slot taken = slot;
 		taken.busy = true;
 		var buffer = taken.buffer;
-		//? if >=1.21.11 {
+		//? if >=26.4 {
+		/*// the copy no longer takes a callback: a task run once the GPU is past it
+		device.createCommandEncoder().copyTextureToBuffer(texture, buffer, 0L, 0);
+		com.mojang.blaze3d.systems.RenderSystem.queueFencedTask(() -> read(recorder, buffer, repeat, taken));
+		*///?} else if >=1.21.11 {
 		device.createCommandEncoder().copyTextureToBuffer(texture, buffer, 0L, () -> read(recorder, buffer, repeat, taken), 0);
 		//?} else {
 		/*device.createCommandEncoder().copyTextureToBuffer(texture, buffer, 0, () -> read(recorder, buffer, repeat, taken), 0);

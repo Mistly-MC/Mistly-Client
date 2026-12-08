@@ -2,6 +2,9 @@
 
 What changes in game with each release of Mistly Client.
 
+## 1.0.36
+- Minecraft 26.4 support
+
 ## 1.0.35
 - Emotes are now seen by the other Mistly players around you, and theirs by you
 - Minime: it can wear another player's skin, chosen by name in the wardrobe (Pets); the other Mistly players see it too
