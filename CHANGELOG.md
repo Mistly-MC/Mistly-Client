@@ -4,6 +4,12 @@ What changes in game with each release of Mistly Client.
 
 ## Unreleased
 - Clips now have sound: Minecraft's own by default (Discord and music stay out), the whole PC's, or none, chosen behind the clips' gear. Minecraft's sound alone needs Windows 10 (2004) or later; on Linux, the whole PC's sound comes from PulseAudio or PipeWire
+- Fixed: Fabric modpacks with an older Fabric Loader (such as 0.15.10 on 1.20.1) failed to start with Mistly Client; the 1.16.5 to 1.20.6 jars now run on Fabric Loader 0.15.0 and later
+- Servers now see the client as "Mistly Fabric" instead of "fabric" (also in F3)
+- Fixed: the Leaderboard module left out the values servers write on the right of the sidebar (money, play time, ping) on Minecraft 1.20.3 and later
+- Security: a server can no longer draw a fake Mistly badge in front of a name
+- Security: official cape pictures are only downloaded from Mojang's texture server
+- Security: answers and pictures from the network that are far too large are refused instead of filling the memory
 
 ## 1.0.37
 - Fixed: zooming (C) crashed the game on Minecraft 1.16.5 to 1.21.1
