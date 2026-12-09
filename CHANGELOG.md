@@ -3,6 +3,7 @@
 What changes in game with each release of Mistly Client.
 
 ## Unreleased
+- Fixed: the Leaderboard module left out the values servers write on the right of the sidebar (money, play time, ping) on Minecraft 1.20.3 and later
 - Security: a server can no longer draw a fake Mistly badge in front of a name
 - Security: official cape pictures are only downloaded from Mojang's texture server
 - Security: answers and pictures from the network that are far too large are refused instead of filling the memory
