@@ -3,6 +3,7 @@
 What changes in game with each release of Mistly Client.
 
 ## Unreleased
+- Fixed: Fabric modpacks with an older Fabric Loader (such as 0.15.10 on 1.20.1) failed to start with Mistly Client; the 1.16.5 to 1.20.6 jars now run on Fabric Loader 0.15.0 and later
 - Servers now see the client as "Mistly Fabric" instead of "fabric" (also in F3)
 - Fixed: the Leaderboard module left out the values servers write on the right of the sidebar (money, play time, ping) on Minecraft 1.20.3 and later
 - Security: a server can no longer draw a fake Mistly badge in front of a name
