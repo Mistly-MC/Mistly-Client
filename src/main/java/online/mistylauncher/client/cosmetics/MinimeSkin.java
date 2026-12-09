@@ -115,8 +115,8 @@ public final class MinimeSkin {
 
 	private static @Nullable JsonObject get(final String url) throws java.io.IOException, InterruptedException {
 		HttpResponse<String> response = HTTP.send(HttpRequest.newBuilder(URI.create(url)).timeout(Duration.ofSeconds(10)).GET().build(),
-			HttpResponse.BodyHandlers.ofString());
-		if (response.statusCode() != 200) {
+			online.mistylauncher.client.net.Limits.text(64 * 1024));
+		if (response.statusCode() != 200 || response.body() == null) {
 			return null;
 		}
 		return JsonParser.parseString(response.body()).getAsJsonObject();
