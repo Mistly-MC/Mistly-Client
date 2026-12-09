@@ -160,7 +160,9 @@ public final class Media {
 			return;
 		}
 		try {
-			BufferedImage image = ImageIO.read(file);
+			// written by the launcher, but checked like a download: a cover too big is not decoded
+			byte[] data = file.length() <= 4 * 1024 * 1024 ? Files.readAllBytes(file.toPath()) : null;
+			BufferedImage image = pngFits(data, 2048) ? ImageIO.read(new ByteArrayInputStream(data)) : null;
 			if (image != null) {
 				coverWidth = image.getWidth();
 				coverHeight = image.getHeight();
@@ -236,7 +238,8 @@ public final class Media {
 					if (!code.matches("[a-z]{2}")) {
 						return;
 					}
-					BufferedImage image = ImageIO.read(new ByteArrayInputStream(get("https://flagcdn.com/w40/" + code + ".png")));
+					byte[] png = get("https://flagcdn.com/w40/" + code + ".png");
+					BufferedImage image = pngFits(png, 256) ? ImageIO.read(new ByteArrayInputStream(png)) : null;
 					// still on that server
 					if (image != null && connection == asked) {
 						flagImage = image;
@@ -279,6 +282,9 @@ public final class Media {
 				byte[] buffer = new byte[4096];
 				int n;
 				while ((n = in.read(buffer)) > 0) {
+					if (out.size() + n > 64 * 1024) {
+						throw new IOException("Answer too large");
+					}
 					out.write(buffer, 0, n);
 				}
 			} finally {
@@ -288,5 +294,16 @@ public final class Media {
 		} finally {
 			http.disconnect();
 		}
+	}
+
+	/** Whether {@code data} is a PNG of at most {@code max} × {@code max} pixels, read from its header without decoding it. */
+	private static boolean pngFits(final byte[] data, final int max) {
+		if (data == null || data.length < 24 || (data[0] & 0xFF) != 0x89 || data[1] != 'P' || data[2] != 'N' || data[3] != 'G'
+			|| data[12] != 'I' || data[13] != 'H' || data[14] != 'D' || data[15] != 'R') {
+			return false;
+		}
+		long width = (data[16] & 0xFFL) << 24 | (data[17] & 0xFFL) << 16 | (data[18] & 0xFFL) << 8 | data[19] & 0xFFL;
+		long height = (data[20] & 0xFFL) << 24 | (data[21] & 0xFFL) << 16 | (data[22] & 0xFFL) << 8 | data[23] & 0xFFL;
+		return width > 0 && height > 0 && width <= max && height <= max;
 	}
 }

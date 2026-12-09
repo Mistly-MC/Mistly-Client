@@ -429,6 +429,9 @@ public final class MistyNetwork {
 					byte[] buffer = new byte[4096];
 					int n;
 					while ((n = in.read(buffer)) > 0) {
+						if (read.size() + n > 1024 * 1024) {
+							throw new IOException("Answer too large");
+						}
 						read.write(buffer, 0, n);
 					}
 				} finally {

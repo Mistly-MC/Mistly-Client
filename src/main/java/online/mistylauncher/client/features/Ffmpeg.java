@@ -32,6 +32,8 @@ public final class Ffmpeg {
 	private static final String VERSION = "9.1";
 	private static final String URL = "https://github.com/GyanD/codexffmpeg/releases/download/" + VERSION + "/ffmpeg-" + VERSION + "-essentials_build.zip";
 	private static final String SHA256 = "b9bbbb3acece000cbeec994f856649354e52c773807841e78908374b24d658fd";
+	/** The archive is about 100 MB: anything much larger is not it, and is not written to the disk. */
+	private static final long MAX_BYTES = 300L * 1024 * 1024;
 
 	/** Where FFmpeg is. */
 	public enum State {
@@ -136,19 +138,31 @@ public final class Ffmpeg {
 			throw new IOException("HTTP " + response.statusCode());
 		}
 		long total = response.headers().firstValueAsLong("Content-Length").orElse(-1L);
+		if (total > MAX_BYTES) {
+			response.body().close();
+			throw new IOException("FFmpeg archive too large");
+		}
 		MessageDigest sha = MessageDigest.getInstance("SHA-256");
-		try (InputStream in = response.body(); OutputStream out = Files.newOutputStream(zip)) {
-			byte[] buffer = new byte[1 << 16];
-			long done = 0;
-			int read;
-			while ((read = in.read(buffer)) > 0) {
-				out.write(buffer, 0, read);
-				sha.update(buffer, 0, read);
-				done += read;
-				if (total > 0) {
-					progress = Math.min(0.99F, (float)done / total);
+		try {
+			try (InputStream in = response.body(); OutputStream out = Files.newOutputStream(zip)) {
+				byte[] buffer = new byte[1 << 16];
+				long done = 0;
+				int read;
+				while ((read = in.read(buffer)) > 0) {
+					done += read;
+					if (done > MAX_BYTES) {
+						throw new IOException("FFmpeg archive too large");
+					}
+					out.write(buffer, 0, read);
+					sha.update(buffer, 0, read);
+					if (total > 0) {
+						progress = Math.min(0.99F, (float)done / total);
+					}
 				}
 			}
+		} catch (IOException e) {
+			Files.deleteIfExists(zip);
+			throw e;
 		}
 		try {
 			if (!HexFormat.of().formatHex(sha.digest()).equals(SHA256)) {

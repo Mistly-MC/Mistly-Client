@@ -131,6 +131,9 @@ public final class PatchNotesScreen extends MistyScreen {
 						byte[] buffer = new byte[8192];
 						int n;
 						while ((n = in.read(buffer)) > 0) {
+							if (out.size() + n > 2 * 1024 * 1024) {
+								throw new IOException("Answer too large");
+							}
 							out.write(buffer, 0, n);
 						}
 					} finally {
