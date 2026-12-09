@@ -55,6 +55,8 @@ public final class ClipRecorder {
 	private final Path dir;
 	private final int keep;
 	private final Process process;
+	/** The sound FFmpeg also reads (null: a clip without sound). */
+	private final @Nullable ClipAudio audio;
 	private final ArrayBlockingQueue<Frame> queue = new ArrayBlockingQueue<>(QUEUE);
 	private final ArrayBlockingQueue<byte[]> pool = new ArrayBlockingQueue<>(QUEUE + 2);
 	/** Frames dropped since the last one sent: added to the next one, so the clip keeps time. */
@@ -67,7 +69,7 @@ public final class ClipRecorder {
 	 * Starts FFmpeg for frames of this size, kept {@code seconds} seconds at most, encoded at
 	 * {@code fps} frames a second and {@code quality} lines high (0: the frame's own).
 	 */
-	public ClipRecorder(final Path ffmpeg, final int width, final int height, final int fps, final int quality, final int seconds) throws IOException {
+	public ClipRecorder(final Path ffmpeg, final int width, final int height, final int fps, final int quality, final int seconds, final @Nullable ClipAudio audio) throws IOException {
 		String[] chosen = encoder;
 		if (chosen == null) {
 			throw new IOException("No encoder chosen yet");
@@ -83,23 +85,40 @@ public final class ClipRecorder {
 		int outW = (int)Math.round((double)width * outH / height);
 		outW -= outW % 2;
 		List<String> command = new ArrayList<>(List.of(ffmpeg.toString(), "-hide_banner", "-loglevel", "error",
-			"-f", "rawvideo", "-pix_fmt", "rgba", "-video_size", width + "x" + height, "-framerate", Integer.toString(fps), "-i", "pipe:0",
-			"-vf", "vflip,scale=" + outW + ":" + outH + ":flags=bilinear"));
+			"-f", "rawvideo", "-pix_fmt", "rgba", "-video_size", width + "x" + height, "-framerate", Integer.toString(fps), "-i", "pipe:0"));
+		// the sound, a second input, encoded in AAC next to the picture
+		if (audio != null) {
+			command.addAll(audio.input());
+			command.addAll(List.of("-map", "0:v", "-map", "1:a"));
+		}
+		command.addAll(List.of("-vf", "vflip,scale=" + outW + ":" + outH + ":flags=bilinear"));
 		command.add("-c:v");
 		command.addAll(Arrays.asList(chosen));
+		if (audio != null) {
+			command.addAll(List.of("-c:a", "aac", "-b:a", "160k", "-ac", "2"));
+		}
 		command.addAll(keyFrames(fps));
 		command.add("%08d.ts");
-		this.process = new ProcessBuilder(command).directory(this.dir.toFile())
-			.redirectOutput(ProcessBuilder.Redirect.DISCARD)
-			.redirectError(this.dir.resolve("ffmpeg.log").toFile())
-			.start();
+		this.audio = audio;
+		try {
+			this.process = new ProcessBuilder(command).directory(this.dir.toFile())
+				.redirectOutput(ProcessBuilder.Redirect.DISCARD)
+				.redirectError(this.dir.resolve("ffmpeg.log").toFile())
+				.start();
+		} catch (IOException e) {
+			if (audio != null) {
+				audio.stop();
+			}
+			delete(this.dir);
+			throw e;
+		}
 		Thread writer = new Thread(this::write, "Mistly clips");
 		writer.setDaemon(true);
 		writer.start();
 		Thread cleaner = new Thread(this::clean, "Mistly clips cleaner");
 		cleaner.setDaemon(true);
 		cleaner.start();
-		MistyClient.LOG.info("Clips: recording {}x{} as {}x{} at {} fps with {}", width, height, outW, outH, fps, chosen[0]);
+		MistyClient.LOG.info("Clips: recording {}x{} as {}x{} at {} fps with {}, {}", width, height, outW, outH, fps, chosen[0], audio != null ? "with sound" : "without sound");
 	}
 
 	// ── the encoder ──
@@ -278,7 +297,7 @@ public final class ClipRecorder {
 				throw new IOException("FFmpeg not available");
 			}
 			Process join = new ProcessBuilder(ffmpeg.toString(), "-hide_banner", "-loglevel", "error", "-y",
-				"-i", input.toString(), "-c", "copy", "-avoid_negative_ts", "make_zero", "-movflags", "+faststart", file.toAbsolutePath().toString())
+				"-i", input.toString(), "-c", "copy", "-bsf:a", "aac_adtstoasc", "-avoid_negative_ts", "make_zero", "-movflags", "+faststart", file.toAbsolutePath().toString())
 				.directory(this.dir.toFile())
 				.redirectErrorStream(true)
 				.redirectOutput(this.dir.resolve("save.log").toFile())
@@ -312,6 +331,14 @@ public final class ClipRecorder {
 			this.process.destroyForcibly();
 			Thread.currentThread().interrupt();
 		}
+		if (this.audio != null) {
+			this.audio.stop();
+		}
 		delete(this.dir);
+	}
+
+	/** Whether this recording has its sound (a recording that stops at once with it is tried again without). */
+	public boolean withSound() {
+		return this.audio != null;
 	}
 }

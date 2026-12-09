@@ -8,3 +8,6 @@ run/
 .vscode/
 *.iml
 bin/
+
+# mistly-audio (audio/), built by cargo
+audio/target/

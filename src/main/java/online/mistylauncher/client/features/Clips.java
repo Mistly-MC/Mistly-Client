@@ -17,8 +17,8 @@ import org.jspecify.annotations.Nullable;
 /**
  * Clips, like Medal: while they are on, the game is recorded all the time (see ClipRecorder), and
  * the clip key (F8) saves the last seconds in an MP4, in {@code Videos/Mistly}. Behind the
- * switch's gear: how long a clip is, its quality and its frames a second. No sound: only the
- * picture is recorded.
+ * switch's gear: how long a clip is, its quality, its frames a second and its sound (the game's by
+ * default, the whole PC's, or none: see ClipAudio).
  */
 public final class Clips {
 	/** How long a clip can be, in seconds (the slider's ends and step). */
@@ -39,6 +39,13 @@ public final class Clips {
 	private static final long RESIZE_NS = 2_000_000_000L;
 	/** Something went wrong with this recording: not tried again until the clips are turned on again. */
 	private static volatile boolean broken;
+	/** The sound being started for the next recording (it takes a moment: not on the game's thread). */
+	private static java.util.concurrent.@Nullable CompletableFuture<@Nullable ClipAudio> sound;
+	/** When the current recording started (System.nanoTime). */
+	private static long recordingSince;
+	/** A recording with sound stopped at once: the next ones are made without, until the clips are turned on again. */
+	private static volatile boolean soundBroken;
+	private static final long SOUND_GRACE_NS = 5_000_000_000L;
 	private static volatile boolean saving;
 
 	private Clips() {
@@ -117,6 +124,7 @@ public final class Clips {
 	/** The clips turned on or off in the settings. */
 	public static void changed() {
 		broken = false;
+		soundBroken = false;
 		if (!MistyClient.config().clips) {
 			stop();
 		} else if (Ffmpeg.state() == Ffmpeg.State.MISSING) {
@@ -128,6 +136,7 @@ public final class Clips {
 	/** A setting behind the gear changed: the recording starts again with it. */
 	public static void restart() {
 		broken = false;
+		soundBroken = false;
 		stop();
 	}
 
@@ -201,6 +210,11 @@ public final class Clips {
 				// the window changed size (or FFmpeg stopped): a new recording
 				if (!current.running()) {
 					MistyClient.LOG.warn("Clips: FFmpeg stopped, recording again");
+					if (current.withSound() && System.nanoTime() - recordingSince < SOUND_GRACE_NS) {
+						// it could not read the sound: the clips go on without it
+						soundBroken = true;
+						MistyClient.LOG.warn("Clips: FFmpeg stopped with the sound, recording without it");
+					}
 				}
 				stop();
 				current = null;
@@ -213,8 +227,20 @@ public final class Clips {
 				if (ffmpeg == null) {
 					return;
 				}
-				current = new ClipRecorder(ffmpeg, size[0], size[1], fps, quality(config), seconds(config));
+				// the sound first, on its own thread: the recording starts once it is ready (or not there)
+				if (sound == null) {
+					ClipAudio.Mode mode = soundBroken ? ClipAudio.Mode.OFF : ClipAudio.Mode.of(config.clipAudio);
+					sound = java.util.concurrent.CompletableFuture.supplyAsync(() -> ClipAudio.start(mode));
+					return;
+				}
+				if (!sound.isDone()) {
+					return;
+				}
+				ClipAudio audio = sound.join();
+				sound = null;
+				current = new ClipRecorder(ffmpeg, size[0], size[1], fps, quality(config), seconds(config), audio);
 				recorder = current;
+				recordingSince = System.nanoTime();
 				startedAt = System.nanoTime();
 				frames = 0;
 			}
@@ -248,6 +274,16 @@ public final class Clips {
 	}
 
 	public static void stop() {
+		java.util.concurrent.CompletableFuture<@Nullable ClipAudio> starting = sound;
+		sound = null;
+		if (starting != null) {
+			// a sound started for a recording that will not be: stopped once ready
+			starting.thenAccept(audio -> {
+				if (audio != null) {
+					audio.stop();
+				}
+			});
+		}
 		ClipRecorder current = recorder;
 		recorder = null;
 		if (current != null) {

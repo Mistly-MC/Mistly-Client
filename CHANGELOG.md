@@ -2,6 +2,9 @@
 
 What changes in game with each release of Mistly Client.
 
+## Unreleased
+- Clips now have sound: Minecraft's own by default (Discord and music stay out), the whole PC's, or none, chosen behind the clips' gear. Minecraft's sound alone needs Windows 10 (2004) or later; on Linux, the whole PC's sound comes from PulseAudio or PipeWire
+
 ## 1.0.37
 - Fixed: zooming (C) crashed the game on Minecraft 1.16.5 to 1.21.1
 

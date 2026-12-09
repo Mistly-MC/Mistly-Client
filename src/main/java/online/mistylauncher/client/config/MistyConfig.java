@@ -105,6 +105,8 @@ public final class MistyConfig {
 	public int clipSeconds = 30;
 	public int clipQuality = 1080;
 	public int clipFps = 30;
+	/** What the clips hear: "game" (only Minecraft, default), "all" (the whole PC) or "off" (see ClipAudio). */
+	public String clipAudio = "game";
 	/** State of each HUD module, by module id. */
 	public Map<String, Module> modules = new LinkedHashMap<>();
 
