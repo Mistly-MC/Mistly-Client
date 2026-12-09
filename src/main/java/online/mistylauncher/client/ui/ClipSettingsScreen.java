@@ -8,11 +8,12 @@ import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import online.mistylauncher.client.MistyClient;
 import online.mistylauncher.client.config.MistyConfig;
+import online.mistylauncher.client.features.ClipAudio;
 import online.mistylauncher.client.features.Clips;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The clips' gear: how long a clip is, its quality and its frames a second, the folder of the
+ * The clips' gear: how long a clip is, its quality, its frames a second and its sound, the folder of the
  * clips, and what the recording is doing (FFmpeg downloaded, recording, the key).
  */
 public final class ClipSettingsScreen extends MistyScreen {
@@ -22,7 +23,7 @@ public final class ClipSettingsScreen extends MistyScreen {
 	private static final int PAD = 10;
 	private static final int HEADER = 22;
 	/** The sliders and the folder's button. */
-	private static final int ROWS = 4;
+	private static final int ROWS = 5;
 	/** The two lines under them: the key, then the recording's state. */
 	private static final int NOTES = 2 * 11;
 
@@ -30,6 +31,7 @@ public final class ClipSettingsScreen extends MistyScreen {
 	private final int seconds;
 	private final int quality;
 	private final int fps;
+	private final String audio;
 
 	public ClipSettingsScreen(final @Nullable Screen parent) {
 		super(Component.translatable("misty.module.settings", Component.translatable("misty.option.clips")), parent);
@@ -37,6 +39,7 @@ public final class ClipSettingsScreen extends MistyScreen {
 		this.seconds = Clips.seconds(config);
 		this.quality = Clips.quality(config);
 		this.fps = Clips.fps(config);
+		this.audio = ClipAudio.Mode.of(config.clipAudio).name();
 	}
 
 	@Override
@@ -70,6 +73,8 @@ public final class ClipSettingsScreen extends MistyScreen {
 		this.addRenderableWidget(new QualitySlider(x, y, inner, ROW));
 		y += ROW + GAP;
 		this.addRenderableWidget(new FpsSlider(x, y, inner, ROW));
+		y += ROW + GAP;
+		this.addRenderableWidget(new SoundSlider(x, y, inner, ROW));
 		y += ROW + GAP;
 		this.addRenderableWidget(new MistyButton(x, y, inner, ROW, Component.translatable("misty.clips.folder"), Clips::openFolder));
 		y += ROW + GAP + NOTES;
@@ -106,7 +111,8 @@ public final class ClipSettingsScreen extends MistyScreen {
 	public void removed() {
 		MistyConfig config = MistyClient.config();
 		config.save();
-		if (Clips.seconds(config) != this.seconds || Clips.quality(config) != this.quality || Clips.fps(config) != this.fps) {
+		if (Clips.seconds(config) != this.seconds || Clips.quality(config) != this.quality || Clips.fps(config) != this.fps
+			|| !ClipAudio.Mode.of(config.clipAudio).name().equals(this.audio)) {
 			Clips.restart();
 		}
 	}
@@ -187,6 +193,40 @@ public final class ClipSettingsScreen extends MistyScreen {
 		@Override
 		protected void applyValue() {
 			MistyClient.config().clipFps = this.fps();
+		}
+	}
+
+	/** What the clips hear: only Minecraft (default), the whole PC, or nothing. */
+	private static final class SoundSlider extends AbstractSliderButton {
+		private static final ClipAudio.Mode[] MODES = {ClipAudio.Mode.OFF, ClipAudio.Mode.GAME, ClipAudio.Mode.ALL};
+
+		SoundSlider(final int x, final int y, final int width, final int height) {
+			super(x, y, width, height, Component.empty(), index(ClipAudio.Mode.of(MistyClient.config().clipAudio)) / (double)(MODES.length - 1));
+			this.updateMessage();
+		}
+
+		private static int index(final ClipAudio.Mode mode) {
+			for (int i = 0; i < MODES.length; i++) {
+				if (MODES[i] == mode) {
+					return i;
+				}
+			}
+			return 1;
+		}
+
+		private ClipAudio.Mode mode() {
+			return MODES[(int)Math.round(this.value * (MODES.length - 1))];
+		}
+
+		@Override
+		protected void updateMessage() {
+			ClipAudio.Mode mode = this.mode();
+			this.setMessage(Component.translatable("misty.clips.sound", Component.translatable("misty.clips.sound." + mode.name().toLowerCase(java.util.Locale.ROOT))));
+		}
+
+		@Override
+		protected void applyValue() {
+			MistyClient.config().clipAudio = this.mode().name().toLowerCase(java.util.Locale.ROOT);
 		}
 	}
 }

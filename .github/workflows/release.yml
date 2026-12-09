@@ -32,6 +32,13 @@ jobs:
           distribution: temurin
           java-version: 25
       - uses: gradle/actions/setup-gradle@v5
+      # mistly-audio.exe (audio/): the clips' sound on Windows, put in every Fabric jar by Gradle
+      - name: Build the clips' sound helper (Windows)
+        working-directory: audio
+        run: |
+          sudo apt-get update && sudo apt-get install -y mingw-w64
+          rustup target add x86_64-pc-windows-gnu
+          cargo build --release --target x86_64-pc-windows-gnu
       - name: Build every version
         run: |
           chmod +x gradlew
