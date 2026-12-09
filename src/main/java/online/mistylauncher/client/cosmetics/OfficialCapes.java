@@ -89,8 +89,8 @@ public final class OfficialCapes {
 		String token = minecraft.getUser().getAccessToken();
 		HttpRequest request = HttpRequest.newBuilder(URI.create(API)).timeout(Duration.ofSeconds(10))
 			.header("Authorization", "Bearer " + token).GET().build();
-		HTTP.sendAsync(request, HttpResponse.BodyHandlers.ofString()).thenAccept(response -> {
-			if (response.statusCode() != 200) {
+		HTTP.sendAsync(request, online.mistylauncher.client.net.Limits.text(256 * 1024)).thenAccept(response -> {
+			if (response.statusCode() != 200 || response.body() == null) {
 				failed = capes.isEmpty();
 				MistyClient.LOG.info("Official capes not listed: HTTP {}", response.statusCode());
 				answered();
@@ -191,14 +191,37 @@ public final class OfficialCapes {
 		return WIDTHS.containsKey(id) ? Cosmetics.withCape(skin, Cosmetics.asset(MistyClient.id("cape/official/" + id))) : skin;
 	}
 
+	/**
+	 * Where a cape's picture is fetched: only from Mojang's texture server, as the URL comes from an
+	 * answer or from a file of the config folder that anything could have written (null: elsewhere).
+	 * Mojang gives http:// addresses; the picture is always fetched over https.
+	 */
+	private static @Nullable URI mojangTexture(final String url) {
+		try {
+			URI uri = URI.create(url);
+			boolean web = "https".equals(uri.getScheme()) || "http".equals(uri.getScheme());
+			if (!web || !"textures.minecraft.net".equals(uri.getHost()) || uri.getPort() != -1 || uri.getUserInfo() != null || uri.getRawPath() == null) {
+				return null;
+			}
+			return URI.create("https://textures.minecraft.net" + uri.getRawPath());
+		} catch (IllegalArgumentException e) {
+			return null;
+		}
+	}
+
 	private static void textures() {
 		for (Cape cape : capes) {
 			if (WIDTHS.containsKey(cape.id())) {
 				continue;
 			}
-			HttpRequest request = HttpRequest.newBuilder(URI.create(cape.url())).timeout(Duration.ofSeconds(10)).GET().build();
-			HTTP.sendAsync(request, HttpResponse.BodyHandlers.ofByteArray()).thenAccept(response -> {
-				if (response.statusCode() != 200) {
+			URI texture = mojangTexture(cape.url());
+			if (texture == null) {
+				MistyClient.LOG.debug("Official cape {} not fetched: not a Mojang texture URL", cape.id());
+				continue;
+			}
+			HttpRequest request = HttpRequest.newBuilder(texture).timeout(Duration.ofSeconds(10)).GET().build();
+			HTTP.sendAsync(request, online.mistylauncher.client.net.Limits.bytes(1024 * 1024)).thenAccept(response -> {
+				if (response.statusCode() != 200 || !online.mistylauncher.client.net.Limits.png(response.body(), 2048, 1024)) {
 					return;
 				}
 				Minecraft.getInstance().execute(() -> {

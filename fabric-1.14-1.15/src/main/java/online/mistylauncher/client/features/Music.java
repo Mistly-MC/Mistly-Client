@@ -109,7 +109,15 @@ public final class Music {
 			return;
 		}
 		try {
-			NativeImage image = NativeImage.read(new java.io.ByteArrayInputStream(Files.readAllBytes(file)));
+			// written by the launcher, but checked like a download: a cover too big is not decoded
+			if (Files.size(file) > 4 * 1024 * 1024) {
+				return;
+			}
+			byte[] data = Files.readAllBytes(file);
+			if (!online.mistylauncher.client.net.Limits.png(data, 2048, 2048)) {
+				return;
+			}
+			NativeImage image = NativeImage.read(new java.io.ByteArrayInputStream(data));
 			coverWidth = image.getWidth();
 			coverHeight = image.getHeight();
 			Minecraft.getInstance().getTextureManager().register(COVER, Versions.texture("Misty music cover", image));

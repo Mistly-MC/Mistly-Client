@@ -36,9 +36,47 @@ public final class Badge {
 		return Component.empty().append(ICON).append(" ").append(text);
 	}
 
+	/** Whether this style draws with the font of the cloud. */
+	private static boolean icons(final Style style) {
+		//? if >=1.21.9 {
+		return style.getFont() instanceof net.minecraft.network.chat.FontDescription.Resource font && font.id().equals(MistyClient.id("icons"));
+		//?} else {
+		/*return MistyClient.id("icons").equals(style.getFont());
+		*///?}
+	}
+
+	/**
+	 * The text of a server or a player without its own glyphs of {@code misty:icons}: a server could
+	 * send that font to draw a fake cloud in front of a name that is not a Mistly player's. Only text
+	 * that uses it is rebuilt (flattened, each piece with its style, clicks and hovers kept).
+	 */
+	public static Component strip(final Component text) {
+		if (text == null || parts(text, (style, part) -> icons(style) ? java.util.Optional.of(Boolean.TRUE) : java.util.Optional.<Boolean>empty()).isEmpty()) {
+			return text;
+		}
+		net.minecraft.network.chat.MutableComponent out = Component.empty();
+		parts(text, (style, part) -> {
+			if (!part.isEmpty() && !icons(style)) {
+				out.append(Component.literal(part).withStyle(style));
+			}
+			return java.util.Optional.<Boolean>empty();
+		});
+		return out;
+	}
+
+	/** Each piece of the text with its whole style, until {@code visitor} gives a result. */
+	private static <T> java.util.Optional<T> parts(final Component text, final net.minecraft.network.chat.FormattedText.StyledContentConsumer<T> visitor) {
+		//? if >=26.4 {
+		/*return text.visitUnbounded(visitor, Style.EMPTY);
+		*///?} else {
+		return text.visit(visitor, Style.EMPTY);
+		//?}
+	}
+
 	/** Name of the player list. */
 	public static Component playerList(final PlayerInfo info, final Component name) {
-		return MistyPlayers.isMisty(Versions.id(info.getProfile())) ? prefix(name) : name;
+		Component clean = strip(name);
+		return MistyPlayers.isMisty(Versions.id(info.getProfile())) ? prefix(clean) : clean;
 	}
 
 	public static void sender(final @Nullable UUID id) {
@@ -46,7 +84,8 @@ public final class Badge {
 	}
 
 	/** A chat line about to be added to the chat. */
-	public static Component chat(final Component message) {
+	public static Component chat(final Component line) {
+		Component message = strip(line);
 		if (sender != null) {
 			return MistyPlayers.isMisty(sender) ? prefix(message) : message;
 		}
