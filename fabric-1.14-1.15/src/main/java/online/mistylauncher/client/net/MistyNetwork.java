@@ -376,6 +376,8 @@ public final class MistyNetwork {
 		if (token != null) {
 			request.header("Authorization", "Bearer " + token);
 		}
-		return HTTP.send(request.build(), HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
+		HttpResponse<String> response = HTTP.send(request.build(), Limits.text(1024 * 1024));
+		Limits.body(response);
+		return response;
 	}
 }
