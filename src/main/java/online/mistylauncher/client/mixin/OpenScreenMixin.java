@@ -32,4 +32,16 @@ abstract class OpenScreenMixin {
 			}
 		}
 	}
+
+	/** A modpack's own main menu swapped in for the game's: the Mistly menu stays (see TitleGuard). */
+	@Inject(method = "setScreen", at = @At("HEAD"), cancellable = true)
+	private void misty$keepMenu(final @Nullable Screen screen, final CallbackInfo ci) {
+		Screen instead = online.mistylauncher.client.menu.TitleGuard.instead(Versions.screen(), screen);
+		if (instead != screen) {
+			ci.cancel();
+			if (instead != null) {
+				Versions.setScreen(instead);
+			}
+		}
+	}
 }
