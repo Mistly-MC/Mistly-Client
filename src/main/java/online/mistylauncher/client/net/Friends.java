@@ -32,6 +32,8 @@ final class Friends {
 	/** The last unread message of each friend already shown (its id). */
 	private static final Map<String, Long> SHOWN_MESSAGE = new HashMap<>();
 	private static final Set<String> SHOWN_REQUESTS = new HashSet<>();
+	/** The last message a friend wrote, for the reply key (read on the game thread). */
+	private static volatile FriendMessage lastMessage;
 
 	private Friends() {
 	}
@@ -42,6 +44,12 @@ final class Friends {
 		SEEN_ONLINE.clear();
 		SHOWN_MESSAGE.clear();
 		SHOWN_REQUESTS.clear();
+		lastMessage = null;
+	}
+
+	/** The last message a friend wrote to you, null when none came. */
+	static FriendMessage lastMessage() {
+		return lastMessage;
 	}
 
 	/**
@@ -76,8 +84,14 @@ final class Friends {
 			long id = message.has("id") ? message.get("id").getAsLong() : 0L;
 			Long shown = SHOWN_MESSAGE.put(entry.getKey(), id);
 			String name = names.getOrDefault(entry.getKey(), "");
-			if (!first && alertMessages && (shown == null || shown != id) && !name.isEmpty()) {
-				show(Component.literal(clean(name, 16)), Component.literal(clean(text(message, "text"), MAX_TEXT)));
+			if ((shown == null || shown != id) && !name.isEmpty()) {
+				String said = clean(text(message, "text"), MAX_TEXT);
+				// the reply key answers it, even an unread one found when the game started
+				lastMessage = new FriendMessage(entry.getKey(), clean(name, 16), said);
+				if (!first && alertMessages) {
+					show(Component.translatable("misty.friends.message", clean(name, 16), MistyClient.replyKey().getTranslatedKeyMessage()),
+						Component.literal(said));
+				}
 			}
 		}
 		// read in the launcher: a new message from this friend is shown again

@@ -414,6 +414,89 @@ public final class MistyNetwork {
 		return value != null && value.isJsonPrimitive() ? value.getAsString() : "";
 	}
 
+	// ── replying to a friend ──
+
+	/** The longest message the site takes (the same as the launcher's Friends page). */
+	public static final int MAX_MESSAGE = 500;
+	/** A friend's uuid as the site gives it: nothing else may go in the address. */
+	private static final java.util.regex.Pattern FRIEND_UUID = java.util.regex.Pattern.compile("[0-9a-fA-F-]{32,36}");
+
+	/** What came of a message sent to a friend. */
+	public enum Sent {
+		SENT,
+		/** Not signed in to the Mistly network (offline account, network off), or no longer friends. */
+		REFUSED,
+		/** Written too fast: the site asks to wait (the seconds go with it). */
+		TOO_FAST,
+		/** The site could not be reached. */
+		FAILED
+	}
+
+	/** The last message a Mistly friend wrote to you (the reply key answers it), null when none came. */
+	public static FriendMessage lastFriendMessage() {
+		return Friends.lastMessage();
+	}
+
+	/**
+	 * Sends {@code text} to the friend {@code uuid} ({@code POST /messages/<uuid>}, as the launcher's
+	 * Friends page), on the network thread. {@code done} is then told on the game thread how it went,
+	 * with the seconds to wait when it was too fast.
+	 */
+	public static void sendMessage(final String uuid, final String text, final java.util.function.BiConsumer<Sent, Integer> done) {
+		String message = text.strip();
+		String body = message.length() > MAX_MESSAGE ? message.substring(0, MAX_MESSAGE) : message;
+		if (worker == null || body.isEmpty() || !FRIEND_UUID.matcher(uuid).matches()) {
+			done.accept(Sent.FAILED, 0);
+			return;
+		}
+		worker.execute(() -> {
+			Sent result = Sent.FAILED;
+			int wait = 0;
+			try {
+				if (token == null || !MistyClient.config().network) {
+					result = Sent.REFUSED;
+				} else {
+					JsonObject json = new JsonObject();
+					json.addProperty("text", body);
+					HttpResponse<String> response = post("/messages/" + uuid, json, TIMEOUT);
+					int status = response.statusCode();
+					if (expired(response) || status == 403) {
+						result = Sent.REFUSED;
+					} else if (status == 429) {
+						result = Sent.TOO_FAST;
+						wait = retryAfter(response);
+					} else if (status / 100 == 2) {
+						result = Sent.SENT;
+					}
+				}
+			} catch (InterruptedException e) {
+				Thread.currentThread().interrupt();
+			} catch (IOException | RuntimeException e) {
+				MistyClient.LOG.debug("Misty network: message not sent", e);
+			}
+			Sent sent = result;
+			int seconds = wait;
+			minecraft.execute(() -> done.accept(sent, seconds));
+		});
+	}
+
+	/** The seconds the site asks to wait: its Retry-After header, else {@code retry_after}, else 10. */
+	private static int retryAfter(final HttpResponse<String> response) {
+		try {
+			String header = response.headers().firstValue("Retry-After").orElse("").strip();
+			if (!header.isEmpty()) {
+				return Math.max(1, Math.min(600, Integer.parseInt(header)));
+			}
+			JsonObject answer = JsonParser.parseString(response.body()).getAsJsonObject();
+			if (answer.has("retry_after")) {
+				return Math.max(1, Math.min(600, answer.get("retry_after").getAsInt()));
+			}
+		} catch (RuntimeException e) {
+			// neither: the default
+		}
+		return 10;
+	}
+
 	/** The site no longer knows our token (it restarted, or we were away too long): sign in again. */
 	private static boolean expired(final HttpResponse<String> response) {
 		if (response.statusCode() == 401) {
