@@ -159,6 +159,27 @@ public final class Versions {
 		*///?}
 	}
 
+	/**
+	 * A notification at the top right, like the game's own (5 seconds). The toasts are kept by the
+	 * Gui since 26.2, by a ToastManager since 1.21.2 and by a ToastComponent before; the kinds of
+	 * toast were an enum before 1.20.3. Game thread only.
+	 */
+	public static void toast(final Component title, final Component message) {
+		//? if >=26.2 {
+		net.minecraft.client.gui.components.toasts.SystemToast.add(Minecraft.getInstance().gui.toastManager(),
+			net.minecraft.client.gui.components.toasts.SystemToast.SystemToastId.NARRATOR_TOGGLE, title, message);
+		//?} else if >=1.21.2 {
+		/*net.minecraft.client.gui.components.toasts.SystemToast.add(Minecraft.getInstance().getToastManager(),
+			net.minecraft.client.gui.components.toasts.SystemToast.SystemToastId.NARRATOR_TOGGLE, title, message);
+		*///?} else if >=1.20.3 {
+		/*net.minecraft.client.gui.components.toasts.SystemToast.add(Minecraft.getInstance().getToasts(),
+			net.minecraft.client.gui.components.toasts.SystemToast.SystemToastId.NARRATOR_TOGGLE, title, message);
+		*///?} else {
+		/*net.minecraft.client.gui.components.toasts.SystemToast.add(Minecraft.getInstance().getToasts(),
+			net.minecraft.client.gui.components.toasts.SystemToast.SystemToastIds.NARRATOR_TOGGLE, title, message);
+		*///?}
+	}
+
 	/** A dye's colour (RGB): from the game's tints since 26.4, an int since 1.21, three floats before. */
 	public static int dyeColor(final net.minecraft.world.item.DyeColor dye) {
 		//? if >=26.4 {

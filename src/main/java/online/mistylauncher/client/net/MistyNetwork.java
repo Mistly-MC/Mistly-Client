@@ -171,6 +171,7 @@ public final class MistyNetwork {
 					token = null;
 				}
 				MistyPlayers.clear();
+				Friends.reset();
 				return;
 			}
 			long now = System.currentTimeMillis();
@@ -191,6 +192,7 @@ public final class MistyNetwork {
 				presence(look);
 			}
 			lookup();
+			friends(now);
 		} catch (InterruptedException e) {
 			Thread.currentThread().interrupt();
 		} catch (IOException | RuntimeException e) {
@@ -317,6 +319,41 @@ public final class MistyNetwork {
 			String minimeSkin = minime != 0 ? online.mistylauncher.client.cosmetics.MinimeSkin.clean(text(data, "petSkin")) : "";
 			MistyPlayers.put(UUID.fromString(player.getKey()), true, Outfit.of(cosmetic, hat), wings, minime, minimeSkin);
 		}
+	}
+
+	private static long lastFriends;
+
+	/**
+	 * Every 20 seconds: your friends, their unread messages and requests ({@code GET /friends}),
+	 * then which of them are online ({@code POST /players}), for the notifications of {@link Friends}.
+	 */
+	private static void friends(final long now) throws IOException, InterruptedException {
+		if (now - lastFriends < Friends.EVERY_MS) {
+			return;
+		}
+		lastFriends = now;
+		HttpResponse<String> response = get("/friends");
+		if (expired(response) || response.statusCode() != 200) {
+			return;
+		}
+		JsonObject list = JsonParser.parseString(response.body()).getAsJsonObject();
+		java.util.Set<String> online = new java.util.HashSet<>();
+		JsonArray uuids = Friends.uuids(list, LOOKUP_BATCH);
+		if (uuids.size() > 0) {
+			JsonObject body = new JsonObject();
+			body.add("uuids", uuids);
+			HttpResponse<String> players = post("/players", body, TIMEOUT);
+			if (expired(players) || players.statusCode() != 200) {
+				return;
+			}
+			JsonObject answer = JsonParser.parseString(players.body()).getAsJsonObject();
+			for (String key : List.of("players", "launcher")) {
+				if (answer.has(key) && answer.get(key).isJsonObject()) {
+					answer.getAsJsonObject(key).entrySet().forEach(entry -> online.add(entry.getKey()));
+				}
+			}
+		}
+		Friends.update(list, online, now);
 	}
 
 	/** The emote you play in a world, as sent last ("" none; null: not sent yet). */
@@ -451,6 +488,19 @@ public final class MistyNetwork {
 		} catch (IOException e) {
 			MistyClient.LOG.debug("Misty network: token not deleted", e);
 		}
+	}
+
+	private static HttpResponse<String> get(final String path) throws IOException, InterruptedException {
+		HttpRequest.Builder request = HttpRequest.newBuilder(URI.create(API + path))
+			.timeout(TIMEOUT)
+			.header("User-Agent", "MistyClient/" + MistyClient.version())
+			.GET();
+		if (token != null) {
+			request.header("Authorization", "Bearer " + token);
+		}
+		HttpResponse<String> response = HTTP.send(request.build(), Limits.text(1024 * 1024));
+		Limits.body(response);
+		return response;
 	}
 
 	private static HttpResponse<String> post(final String path, final JsonObject body, final Duration timeout) throws IOException, InterruptedException {
