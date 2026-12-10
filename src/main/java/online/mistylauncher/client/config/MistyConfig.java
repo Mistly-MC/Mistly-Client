@@ -25,6 +25,10 @@ public final class MistyConfig {
 	 * Off: nothing is sent and nothing is fetched.
 	 */
 	public boolean network = true;
+	/** A toast when a Mistly friend comes online (in game or in the launcher). */
+	public boolean friendOnline = true;
+	/** A toast when a Mistly friend writes to you, or a player asks to be your friend. */
+	public boolean friendMessages = true;
 	/** Misty capes and elytra are drawn (yours and the other players'). */
 	public boolean cosmetics = true;
 	/**

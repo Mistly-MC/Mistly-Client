@@ -341,7 +341,11 @@ public final class MistySettingsScreen extends MistyScreen {
 			case COSMETICS -> {
 				int half = (inner - GAP) / 2;
 				this.option(x, y, half, "cosmetics", () -> config.cosmetics, value -> config.cosmetics = value);
-				this.option(x + half + GAP, y, half, "network", () -> config.network, value -> config.network = value);
+				// behind its gear: the notifications about your Mistly friends
+				this.option(x + half + GAP, y, half, "network", () -> config.network, value -> config.network = value)
+					.gear(() -> Versions.setScreen(new ServerSettingsScreen(Component.translatable("misty.option.network"), List.of(
+						new ServerSettingsScreen.Option("friendOnline", () -> config.friendOnline, value -> config.friendOnline = value),
+						new ServerSettingsScreen.Option("friendMessages", () -> config.friendMessages, value -> config.friendMessages = value)), this)));
 				this.option(x, y + ROW + GAP, half, "nametagBadge", () -> config.nametagBadge, value -> config.nametagBadge = value);
 				this.option(x + half + GAP, y + ROW + GAP, half, "ownNametag", () -> config.ownNametag, value -> config.ownNametag = value);
 				this.addRenderableWidget(new MistyButton(x, y + 2 * (ROW + GAP), inner, ROW, Component.translatable("misty.wardrobe.open"),
