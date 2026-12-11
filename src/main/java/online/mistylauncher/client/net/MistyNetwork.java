@@ -442,6 +442,11 @@ public final class MistyNetwork {
 		return Friends.roster();
 	}
 
+	/** A Mistly friend wrote to you and you have not read it yet (the red dot of the Messages buttons). */
+	public static boolean hasUnread() {
+		return Friends.roster().stream().anyMatch(Chat.Friend::unread);
+	}
+
 	/** The friends list is read again at the next step (the conversations window just opened). */
 	public static void refreshFriends() {
 		if (worker != null) {

@@ -189,6 +189,10 @@ public final class ConversationsScreen extends MistyScreen {
 				return;
 			}
 			this.unavailable = false;
+			// read now: the friends list is read again, the unread mark and the red dot go
+			if (MistyNetwork.friends().stream().anyMatch(f -> f.unread() && f.uuid().equals(uuid))) {
+				MistyNetwork.refreshFriends();
+			}
 			this.seen = Math.max(this.seen, conversation.seen());
 			this.messages.removeIf(m -> conversation.deleted().contains(m.id()));
 			for (Chat.Message message : conversation.messages()) {
@@ -305,8 +309,8 @@ public final class ConversationsScreen extends MistyScreen {
 		graphics.fill(this.chatX() - PAD / 2, fy + HEADER + PAD, this.chatX() - PAD / 2 + 1, fy + this.frameH() - PAD, Ui.LINE);
 	}
 
-	/** A line of a message, as drawn: its text, whose it is, and whether it ends the message. */
-	private record Line(FormattedCharSequence text, boolean mine, boolean last, long id) {
+	/** A line of a message, as drawn: its text (null: the "Seen" under it) and whose it is. */
+	private record Line(@org.jspecify.annotations.Nullable FormattedCharSequence text, boolean mine) {
 	}
 
 	@Override
@@ -353,16 +357,25 @@ public final class ConversationsScreen extends MistyScreen {
 	/** The messages as bubbles, the newest at the bottom: yours on the right, theirs on the left. */
 	private void drawMessages(final GuiGraphicsExtractor graphics, final int x, final int w, final int top, final int bottom) {
 		int bubbleW = w * 3 / 4;
-		List<Line> lines = new ArrayList<>();
-		long lastMine = 0;
+		// "Seen" goes under the last of your messages the friend read, even when newer ones of yours
+		// are not read yet; not once the friend answered after it
+		long seenId = 0;
 		for (Chat.Message message : this.messages) {
 			boolean mine = message.from().equals(this.me);
-			if (mine) {
-				lastMine = message.id();
+			if (mine && message.id() <= this.seen) {
+				seenId = message.id();
+			} else if (!mine && message.id() > seenId) {
+				seenId = 0;
 			}
-			List<FormattedCharSequence> wrapped = this.font.split(Component.literal(message.text()), bubbleW - 8);
-			for (int i = 0; i < wrapped.size(); i++) {
-				lines.add(new Line(wrapped.get(i), mine, i == wrapped.size() - 1, message.id()));
+		}
+		List<Line> lines = new ArrayList<>();
+		for (Chat.Message message : this.messages) {
+			boolean mine = message.from().equals(this.me);
+			for (FormattedCharSequence part : this.font.split(Component.literal(message.text()), bubbleW - 8)) {
+				lines.add(new Line(part, mine));
+			}
+			if (mine && message.id() == seenId) {
+				lines.add(new Line(null, true));
 			}
 		}
 		int visible = Math.max(1, (bottom - top) / LINE);
@@ -372,15 +385,16 @@ public final class ConversationsScreen extends MistyScreen {
 		int y = bottom - (end - start) * LINE;
 		for (int i = start; i < end; i++) {
 			Line line = lines.get(i);
+			if (line.text() == null) {
+				Component seenText = Component.translatable("misty.chats.seen");
+				graphics.text(this.font, seenText, x + w - this.font.width(seenText), y, Ui.DIM, false);
+				y += LINE;
+				continue;
+			}
 			int textW = this.font.width(line.text());
 			int left = line.mine() ? x + w - textW - 8 : x;
 			graphics.fill(left, y - 1, left + textW + 8, y + LINE - 1, line.mine() ? MINE : THEIRS);
 			graphics.text(this.font, line.text(), left + 4, y, Ui.TEXT, false);
-			// "Seen" under your last message once the friend read it
-			if (line.mine() && line.last() && line.id() == lastMine && lastMine == this.lastId && this.seen >= lastMine && this.scroll == 0) {
-				Component seenText = Component.translatable("misty.chats.seen");
-				graphics.text(this.font, seenText, x + w - this.font.width(seenText), y + LINE, Ui.DIM, false);
-			}
 			y += LINE;
 		}
 	}

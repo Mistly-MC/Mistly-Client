@@ -177,6 +177,10 @@ public final class MistyTitle {
 			() -> Versions.setScreen(new MistySettingsScreen(screen))).cloud();
 		online.mistylauncher.client.compat.Versions.tooltip(settings, Component.translatable("misty.settings.title"));
 		add.accept(settings);
+		// under the cloud: the Mistly conversations, a red dot when a friend wrote
+		MistyButton chats = icon(iconX + 2 * (ICON + 4), iconY + ICON + 4, "misty.chats.title", MistyClient.id("textures/gui/icons/messages.png"),
+			() -> Versions.setScreen(new online.mistylauncher.client.ui.ConversationsScreen(null, screen)));
+		add.accept(chats.badge(online.mistylauncher.client.net.MistyNetwork::hasUnread));
 
 		// required by Mojang on every title screen: the copyright line, which opens the credits
 		int copyrightWidth = minecraft.font.width(COPYRIGHT);

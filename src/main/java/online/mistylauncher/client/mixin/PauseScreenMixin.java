@@ -34,7 +34,8 @@ abstract class PauseScreenMixin extends Screen {
 			Component chats = Component.translatable("misty.chats.button");
 			int chatsWidth = this.font.width(chats) + 16;
 			this.addRenderableWidget(new MistyButton(this.width - width - 8 - 4 - chatsWidth, 8, chatsWidth, 18, chats,
-				() -> Versions.setScreen(new online.mistylauncher.client.ui.ConversationsScreen(null, this))));
+				() -> Versions.setScreen(new online.mistylauncher.client.ui.ConversationsScreen(null, this)))
+				.badge(online.mistylauncher.client.net.MistyNetwork::hasUnread));
 		}
 	}
 }
