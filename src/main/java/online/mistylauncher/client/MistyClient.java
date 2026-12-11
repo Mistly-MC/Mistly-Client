@@ -133,13 +133,10 @@ public final class MistyClient implements ClientModInitializer {
 		online.mistylauncher.client.features.Emotes.tick(minecraft);
 		online.mistylauncher.client.features.Music.tick();
 		online.mistylauncher.client.features.Clips.tick(minecraft);
+		// the conversations, open on the friend who wrote last
 		while (replyKey.consumeClick()) {
 			online.mistylauncher.client.net.FriendMessage last = MistyNetwork.lastFriendMessage();
-			if (last == null) {
-				Versions.overlayMessage(Component.translatable("misty.friends.noMessage"));
-			} else {
-				Versions.setScreen(new online.mistylauncher.client.ui.FriendReplyScreen(last, Versions.screen()));
-			}
+			online.mistylauncher.client.ui.ConversationsScreen.open(last == null ? null : last.uuid());
 		}
 		while (fullbrightKey.consumeClick()) {
 			config.fullbright = !config.fullbright;

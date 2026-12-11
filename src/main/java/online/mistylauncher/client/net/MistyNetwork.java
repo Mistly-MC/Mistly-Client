@@ -432,9 +432,77 @@ public final class MistyNetwork {
 		FAILED
 	}
 
-	/** The last message a Mistly friend wrote to you (the reply key answers it), null when none came. */
+	/** The last message a Mistly friend wrote to you (the conversations key opens it), null when none came. */
 	public static FriendMessage lastFriendMessage() {
 		return Friends.lastMessage();
+	}
+
+	/** Your Mistly friends as last read (every 20 seconds), unread first, then online. */
+	public static List<Chat.Friend> friends() {
+		return Friends.roster();
+	}
+
+	/** The friends list is read again at the next step (the conversations window just opened). */
+	public static void refreshFriends() {
+		if (worker != null) {
+			worker.execute(() -> lastFriends = 0);
+		}
+	}
+
+	/**
+	 * The messages with the friend {@code uuid} after the message {@code after} (0: the last ones),
+	 * read on the network thread as the launcher's Friends page reads them ({@code GET
+	 * /messages/<uuid>}: reading them marks them as read). {@code done} gets them on the game thread,
+	 * or null when they can't be read (not signed in to the Mistly network, no longer friends, site
+	 * unreachable).
+	 */
+	public static void messages(final String uuid, final long after, final java.util.function.Consumer<Chat.Conversation> done) {
+		if (worker == null || !FRIEND_UUID.matcher(uuid).matches()) {
+			done.accept(null);
+			return;
+		}
+		worker.execute(() -> {
+			Chat.Conversation conversation = null;
+			try {
+				if (token != null && MistyClient.config().network) {
+					HttpResponse<String> response = get("/messages/" + uuid + "?after=" + Math.max(0L, after) + "&receipts=1");
+					if (!expired(response) && response.statusCode() == 200) {
+						conversation = conversation(JsonParser.parseString(response.body()).getAsJsonObject());
+					}
+				}
+			} catch (InterruptedException e) {
+				Thread.currentThread().interrupt();
+			} catch (IOException | RuntimeException e) {
+				MistyClient.LOG.debug("Misty network: messages not read", e);
+			}
+			Chat.Conversation read = conversation;
+			minecraft.execute(() -> done.accept(read));
+		});
+	}
+
+	/** One answer of {@code GET /messages/<uuid>}: messages, the last one the friend read, the deleted ones. */
+	private static Chat.Conversation conversation(final JsonObject answer) {
+		List<Chat.Message> messages = new ArrayList<>();
+		if (answer.has("messages") && answer.get("messages").isJsonArray()) {
+			for (JsonElement element : answer.getAsJsonArray("messages")) {
+				if (!element.isJsonObject()) {
+					continue;
+				}
+				JsonObject m = element.getAsJsonObject();
+				String from = text(m, "from");
+				String said = text(m, "text").replaceAll("[\\p{Cntrl}§]", " ");
+				if (m.has("id") && !from.isEmpty()) {
+					long date = m.has("date") ? m.get("date").getAsLong() : 0L;
+					messages.add(new Chat.Message(m.get("id").getAsLong(), Chat.plain(from), said, date));
+				}
+			}
+		}
+		List<Long> deleted = new ArrayList<>();
+		if (answer.has("deleted") && answer.get("deleted").isJsonArray()) {
+			answer.getAsJsonArray("deleted").forEach(id -> deleted.add(id.getAsLong()));
+		}
+		long seen = answer.has("seen") && answer.get("seen").isJsonPrimitive() ? answer.get("seen").getAsLong() : 0L;
+		return new Chat.Conversation(messages, seen, deleted);
 	}
 
 	/**

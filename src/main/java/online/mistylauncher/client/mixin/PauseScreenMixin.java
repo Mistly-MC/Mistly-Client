@@ -30,6 +30,11 @@ abstract class PauseScreenMixin extends Screen {
 			Component label = Component.translatable("misty.settings.title");
 			int width = this.font.width(label) + 16;
 			this.addRenderableWidget(new MistyButton(this.width - width - 8, 8, width, 18, label, () -> Versions.setScreen(new MistySettingsScreen(this))));
+			// the Mistly conversations, next to it (as Essential's)
+			Component chats = Component.translatable("misty.chats.button");
+			int chatsWidth = this.font.width(chats) + 16;
+			this.addRenderableWidget(new MistyButton(this.width - width - 8 - 4 - chatsWidth, 8, chatsWidth, 18, chats,
+				() -> Versions.setScreen(new online.mistylauncher.client.ui.ConversationsScreen(null, this))));
 		}
 	}
 }

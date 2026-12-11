@@ -2,6 +2,12 @@
 
 What changes in game with each release of Mistly Client.
 
+## Unreleased
+- Mistly conversations in game, as in Essential: the Messages button of the pause menu, or R (Options > Controls > Mistly Client), opens your Mistly friends on the left (online, unread) and the conversation on the right, with the same messages as the launcher's Friends page. Write and send (or press Enter) without leaving the game; your last message shows "Seen" once your friend read it. It needs the Mistly network, so a Microsoft account sign-in
+- Notifications in game about your Mistly friends: a friend comes online, writes to you (R opens the conversation), or asks to be your friend. Two switches behind the Mistly network's gear: Friend online and Friend messages
+- The Mistly menu now stays in modpacks that put their own main menu in place of the game's (such as SkyBlock Enhanced). Turn the Mistly menu off in the settings to get the modpack's menu back
+- Fixed: the game showed its Discord status once the launcher was closed even with the launcher's Discord Rich Presence option off. A game not started by the Mistly launcher never shows one
+
 ## 1.0.38
 - Clips now have sound: Minecraft's own by default (Discord and music stay out), the whole PC's, or none, chosen behind the clips' gear. Minecraft's sound alone needs Windows 10 (2004) or later; on Linux, the whole PC's sound comes from PulseAudio or PipeWire
 - Fixed: Fabric modpacks with an older Fabric Loader (such as 0.15.10 on 1.20.1) failed to start with Mistly Client; the 1.16.5 to 1.20.6 jars now run on Fabric Loader 0.15.0 and later
