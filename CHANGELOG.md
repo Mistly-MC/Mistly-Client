@@ -2,7 +2,7 @@
 
 What changes in game with each release of Mistly Client.
 
-## Unreleased
+## 1.0.41
 - New hats: the Christmas hat and the witch hat, in the wardrobe (Right Shift > Wardrobe > Hats) and seen by the other Mistly players
 - Your outfit now follows you: what you equip in the launcher is worn in game at once, and the other way round, wings, their colour and the Minime included. The Mistly site keeps it for your account, so it is the same on another PC (Microsoft account sign-in)
 - The bunny ears are now a hat like the others: the launcher shows them too
