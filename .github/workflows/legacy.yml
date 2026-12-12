@@ -1,0 +1,55 @@
+# Builds the older Minecraft versions (legacy/), only when a pull request or a push to main
+# changes them: each has its own Gradle, and building them all on every change would be slow.
+name: CI (legacy versions)
+
+on:
+  pull_request:
+    paths:
+      - "legacy/**"
+      - "stonecutter.properties.toml"
+      - ".github/workflows/legacy.yml"
+  push:
+    branches: [main]
+    paths:
+      - "legacy/**"
+      - "stonecutter.properties.toml"
+      - ".github/workflows/legacy.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: legacy-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # Fabric 1.14.4 and 1.15.2 build like the main mod; the Forge Gradles run on Java 21
+          # and download the JDK 8 the mod is compiled with
+          - project: fabric-1.14-1.15
+            java: 25
+          - project: forge-1.12.2
+            java: 21
+          - project: forge-1.8.9
+            java: 21
+          - project: forge-1.7.10
+            java: 21
+    name: ${{ matrix.project }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: ${{ matrix.java }}
+      - uses: gradle/actions/setup-gradle@v5
+      - name: Build
+        working-directory: legacy/${{ matrix.project }}
+        run: |
+          chmod +x gradlew
+          ./gradlew build

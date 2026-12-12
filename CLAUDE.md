@@ -23,6 +23,7 @@ JDK 25.
 - `legacy/` : les anciennes versions, chacune avec ses sources et son Gradle : `fabric-1.14-1.15/`, `forge-1.12.2/`, `forge-1.8.9/`, `forge-1.7.10/`. Elles lisent la version et la licence à la racine (`../../`).
 - `rust/audio/` : `mistly-audio.exe`, le son des clips sous Windows, mis dans les jars Fabric par `build.gradle.kts`.
 - `rust/horizon/` : Mistly Client pour Horizon.
+- CI : `.github/workflows/ci.yml` compile toutes les versions, vérifie `rust/audio` et les traductions (`.github/scripts/check-lang.js`) à chaque PR ; `legacy.yml` compile `legacy/` seulement quand il change.
 - Chaque fichier de code commence par le watermark Mistly (même en-tête que le launcher) : l'ajouter aux nouveaux fichiers.
 
 ## Conventions

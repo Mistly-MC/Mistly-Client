@@ -37,7 +37,7 @@ legacy/                older Minecraft versions, each with its own sources and G
 rust/
 ├── audio/             mistly-audio.exe, the clips' sound on Windows (put in the Fabric jars)
 └── horizon/           Mistly Client for Horizon (Minecraft rewritten in Rust)
-.github/               release workflow and the script that writes misty-client.json
+.github/               CI (build and translations on every pull request), release workflow
 ```
 
 ```
