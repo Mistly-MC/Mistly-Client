@@ -241,11 +241,18 @@ public final class MistyNetwork {
 			lastOutfit = now;
 			HttpResponse<String> allowed = get("/cosmetics/" + minecraft.getUser().getProfileId());
 			if (allowed.statusCode() == 200) {
+				JsonObject lists = JsonParser.parseString(allowed.body()).getAsJsonObject();
 				java.util.Set<String> ids = new java.util.HashSet<>();
-				for (var id : JsonParser.parseString(allowed.body()).getAsJsonObject().getAsJsonArray("cosmetics")) {
+				for (var id : lists.getAsJsonArray("cosmetics")) {
 					ids.add(id.getAsString());
 				}
-				online.mistylauncher.client.cosmetics.Allowed.set(ids);
+				java.util.Set<String> off = new java.util.HashSet<>();
+				if (lists.has("disabled")) {
+					for (var id : lists.getAsJsonArray("disabled")) {
+						off.add(id.getAsString());
+					}
+				}
+				online.mistylauncher.client.cosmetics.Allowed.set(ids, off);
 			}
 			HttpResponse<String> kept = get("/outfit");
 			if (expired(kept)) {

@@ -71,15 +71,19 @@ public final class WardrobeScreen extends MistyScreen {
 			this.open = items.length > 0;
 		}
 
-		/** Its cosmetics this account may wear: one disabled by the Misty team is not offered. */
+		/** Its cosmetics, without those the Misty team disabled. */
 		Cosmetic[] offered() {
-			return java.util.Arrays.stream(this.items).filter(online.mistylauncher.client.cosmetics.Allowed::has).toArray(Cosmetic[]::new);
+			return java.util.Arrays.stream(this.items).filter(online.mistylauncher.client.cosmetics.Allowed::offered).toArray(Cosmetic[]::new);
 		}
 	}
 
-	/** The early player cape is for the accounts the Misty site counts among the first players. */
+	/**
+	 * Not this account's (yet): the early player cape is for the accounts the Misty site counts
+	 * among the first players, and the site says which others it may wear.
+	 */
 	private static boolean locked(final Cosmetic cosmetic) {
-		return cosmetic == Cosmetic.EARLY_CAPE && !online.mistylauncher.client.net.MistyNetwork.early();
+		return cosmetic == Cosmetic.EARLY_CAPE && !online.mistylauncher.client.net.MistyNetwork.early()
+			|| !online.mistylauncher.client.cosmetics.Allowed.has(cosmetic);
 	}
 
 	// development: -Dmisty.debug.category=HATS (or PETS…) opens on that category
