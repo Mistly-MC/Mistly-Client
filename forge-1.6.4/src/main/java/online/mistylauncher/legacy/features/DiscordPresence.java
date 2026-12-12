@@ -20,9 +20,13 @@ import java.util.regex.Pattern;
  * <p>The launcher shows "Playing as &lt;name&gt;" itself while it runs. Once it is closed, the game
  * takes over with the status the launcher would show (same Discord application, texts, logo and
  * head: "Minecraft &lt;version&gt; · &lt;loader&gt;", with the profile's name when it is one), only if the
- * launcher's "Discord Rich Presence" option is on: the {@code richpresence} key of its
- * {@code data.txt} (in the folder given by {@code -Dmisty.launcher.dir}), on by default. When the
- * launcher is opened again, the game lets it have the status back.
+ * launcher's "Discord Rich Presence" option is on: {@code rich_presence} in its {@code reglages.json}
+ * (in the folder given by {@code -Dmisty.launcher.dir}), or the {@code richpresence} key of the
+ * {@code data.txt} of launchers older than that file. When the launcher is opened again, the game
+ * lets it have the status back.
+ *
+ * <p>Never without the launcher: a game not started by it (the mod shared with players who don't
+ * use it), or whose launcher settings can't be read, shows no status at all.
  *
  * <p>Discord is reached through its local pipe ({@code \\.\pipe\discord-ipc-N}, Windows only, like
  * the launcher). Everything runs on its own thread: Discord can be slow or closed.
@@ -52,18 +56,19 @@ public final class DiscordPresence {
 		}
 		started = true;
 		String mode = mode(loader, new File(gameDir, "instance.json"));
-		Thread thread = new Thread(() -> loop(new File(dir, "data.txt"), name, minecraft, mode), "Misty Discord");
+		File launcher = new File(dir);
+		Thread thread = new Thread(() -> loop(launcher, name, minecraft, mode), "Misty Discord");
 		thread.setDaemon(true);
 		thread.start();
 	}
 
-	private static void loop(final File data, final String name, final String minecraft, final String mode) {
+	private static void loop(final File launcher, final String name, final String minecraft, final String mode) {
 		// the time shown: since the game started
 		long since = ManagementFactory.getRuntimeMXBean().getStartTime() / 1000;
 		RandomAccessFile pipe = null;
 		while (true) {
 			try {
-				boolean wanted = !"false".equalsIgnoreCase(setting(data, "richpresence").trim()) && !launcherRunning();
+				boolean wanted = enabled(launcher) && !launcherRunning();
 				if (!wanted && pipe != null) {
 					// option turned off, or the launcher is back: its status, not ours
 					close(pipe);
@@ -71,7 +76,7 @@ public final class DiscordPresence {
 				} else if (wanted && pipe == null) {
 					pipe = connect();
 					if (pipe != null) {
-						send(pipe, 1, activity(setting(data, "langue"), name, minecraft, mode, since));
+						send(pipe, 1, activity(language(launcher), name, minecraft, mode, since));
 					}
 				}
 			} catch (IOException | RuntimeException e) {
@@ -88,7 +93,41 @@ public final class DiscordPresence {
 		}
 	}
 
-	/** A key of the launcher's data.txt ("key=value" lines, the last one counts), "" if missing. */
+	/** The launcher's settings (reglages.json), null when they can't be read. */
+	private static String settings(final File launcher) {
+		try {
+			return new String(Files.readAllBytes(new File(launcher, "reglages.json").toPath()), StandardCharsets.UTF_8);
+		} catch (IOException | RuntimeException e) {
+			return null;
+		}
+	}
+
+	/**
+	 * The launcher's "Discord Rich Presence" option: {@code rich_presence} of reglages.json (missing:
+	 * on, the launcher's default), else {@code richpresence} of an older launcher's data.txt. Off
+	 * when neither file is there: no status without the launcher saying so.
+	 */
+	static boolean enabled(final File launcher) {
+		String json = settings(launcher);
+		if (json != null) {
+			Matcher matcher = Pattern.compile("\"rich_presence\"\\s*:\\s*(true|false)").matcher(json);
+			return !matcher.find() || "true".equals(matcher.group(1));
+		}
+		File data = new File(launcher, "data.txt");
+		return data.isFile() && !"false".equalsIgnoreCase(setting(data, "richpresence").trim());
+	}
+
+	/** The launcher's language ("fr", "en"...), "" when not chosen. */
+	private static String language(final File launcher) {
+		String json = settings(launcher);
+		if (json != null) {
+			String language = jsonString(json, "langue");
+			return language == null ? "" : language;
+		}
+		return setting(new File(launcher, "data.txt"), "langue");
+	}
+
+	/** A key of an older launcher's data.txt ("key=value" lines, the last one counts), "" if missing. */
 	private static String setting(final File data, final String key) {
 		String value = "";
 		try {

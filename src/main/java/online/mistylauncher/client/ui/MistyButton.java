@@ -21,6 +21,7 @@ public class MistyButton extends AbstractButton {
 	private @Nullable Identifier texture;
 	private boolean cloud;
 	private @Nullable BooleanSupplier selected;
+	private @Nullable BooleanSupplier badge;
 
 	public MistyButton(final int x, final int y, final int width, final int height, final Component message, final Runnable onPress) {
 		super(x, y, width, height, message);
@@ -57,6 +58,12 @@ public class MistyButton extends AbstractButton {
 		return this;
 	}
 
+	/** A small red dot in the top-right corner while this holds: something unread. */
+	public MistyButton badge(final BooleanSupplier badge) {
+		this.badge = badge;
+		return this;
+	}
+
 	/** Drawn as chosen while this holds: tabs. */
 	public MistyButton selectedWhen(final BooleanSupplier selected) {
 		this.selected = selected;
@@ -70,6 +77,18 @@ public class MistyButton extends AbstractButton {
 
 	@Override
 	protected void extractContents(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final float a) {
+		this.contents(graphics);
+		if (this.badge != null && this.badge.getAsBoolean()) {
+			// a small round red dot on the top-right corner
+			int right = this.getX() + this.getWidth();
+			int top = this.getY();
+			int red = Ui.alpha(0xFFE5484D, this.alpha);
+			graphics.fill(right - 4, top - 3, right + 1, top + 4, red);
+			graphics.fill(right - 5, top - 2, right + 2, top + 3, red);
+		}
+	}
+
+	private void contents(final GuiGraphicsExtractor graphics) {
 		Font font = Minecraft.getInstance().font;
 		int x = this.getX();
 		int y = this.getY();

@@ -31,6 +31,7 @@ public final class MistyClient implements ClientModInitializer {
 	private static MistyConfig config = new MistyConfig();
 	private static KeyMapping editorKey;
 	private static KeyMapping fullbrightKey;
+	private static KeyMapping replyKey;
 
 	public static MistyConfig config() {
 		return config;
@@ -47,6 +48,11 @@ public final class MistyClient implements ClientModInitializer {
 	/** The fullbright switch key (shown in the settings). */
 	public static KeyMapping fullbrightKey() {
 		return fullbrightKey;
+	}
+
+	/** The key that answers the last message of a Mistly friend (named in its notification). */
+	public static KeyMapping replyKey() {
+		return replyKey;
 	}
 
 	public static Identifier id(final String path) {
@@ -87,6 +93,13 @@ public final class MistyClient implements ClientModInitializer {
 		/*int clipKey = org.lwjgl.glfw.GLFW.GLFW_KEY_F8;
 		*///?}
 		online.mistylauncher.client.features.Clips.bind(KeyMappingHelper.registerKeyMapping(new KeyMapping("key.misty.clip", clipKey, category)));
+		// R answers the last message of a Mistly friend
+		//? if >=1.17 {
+		int reply = InputConstants.KEY_R;
+		//?} else {
+		/*int reply = org.lwjgl.glfw.GLFW.GLFW_KEY_R;
+		*///?}
+		replyKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.misty.reply", reply, category));
 
 		ClientTickEvents.END_CLIENT_TICK.register(MistyClient::tick);
 		ClientLifecycleEvents.CLIENT_STARTED.register(MistyNetwork::start);
@@ -120,6 +133,11 @@ public final class MistyClient implements ClientModInitializer {
 		online.mistylauncher.client.features.Emotes.tick(minecraft);
 		online.mistylauncher.client.features.Music.tick();
 		online.mistylauncher.client.features.Clips.tick(minecraft);
+		// the conversations, open on the friend who wrote last
+		while (replyKey.consumeClick()) {
+			online.mistylauncher.client.net.FriendMessage last = MistyNetwork.lastFriendMessage();
+			online.mistylauncher.client.ui.ConversationsScreen.open(last == null ? null : last.uuid());
+		}
 		while (fullbrightKey.consumeClick()) {
 			config.fullbright = !config.fullbright;
 			config.save();

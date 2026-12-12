@@ -32,6 +32,10 @@ final class Friends {
 	/** The last unread message of each friend already shown (its id). */
 	private static final Map<String, Long> SHOWN_MESSAGE = new HashMap<>();
 	private static final Set<String> SHOWN_REQUESTS = new HashSet<>();
+	/** The last message a friend wrote, for the conversations key (read on the game thread). */
+	private static volatile FriendMessage lastMessage;
+	/** The friends for the conversations window: unread first, then online, then by name. */
+	private static volatile java.util.List<Chat.Friend> roster = java.util.List.of();
 
 	private Friends() {
 	}
@@ -42,6 +46,18 @@ final class Friends {
 		SEEN_ONLINE.clear();
 		SHOWN_MESSAGE.clear();
 		SHOWN_REQUESTS.clear();
+		lastMessage = null;
+		roster = java.util.List.of();
+	}
+
+	/** The last message a friend wrote to you, null when none came. */
+	static FriendMessage lastMessage() {
+		return lastMessage;
+	}
+
+	/** Your Mistly friends, as last read (empty before the first answer). */
+	static java.util.List<Chat.Friend> roster() {
+		return roster;
 	}
 
 	/**
@@ -76,14 +92,31 @@ final class Friends {
 			long id = message.has("id") ? message.get("id").getAsLong() : 0L;
 			Long shown = SHOWN_MESSAGE.put(entry.getKey(), id);
 			String name = names.getOrDefault(entry.getKey(), "");
-			if (!first && alertMessages && (shown == null || shown != id) && !name.isEmpty()) {
-				show(Component.literal(clean(name, 16)), Component.literal(clean(text(message, "text"), MAX_TEXT)));
+			if ((shown == null || shown != id) && !name.isEmpty()) {
+				String said = clean(text(message, "text"), MAX_TEXT);
+				// the reply key answers it, even an unread one found when the game started
+				lastMessage = new FriendMessage(entry.getKey(), clean(name, 16), said);
+				if (!first && alertMessages) {
+					show(Component.translatable("misty.friends.message", clean(name, 16), MistyClient.replyKey().getTranslatedKeyMessage()),
+						Component.literal(said));
+				}
 			}
 		}
 		// read in the launcher: a new message from this friend is shown again
 		Set<String> unread = new HashSet<>();
 		latest.entrySet().forEach(entry -> unread.add(entry.getKey()));
 		SHOWN_MESSAGE.keySet().retainAll(unread);
+
+		// the conversations window: unread first, then online, then by name
+		java.util.List<Chat.Friend> friends = new java.util.ArrayList<>();
+		names.forEach((uuid, name) -> {
+			if (!uuid.isEmpty() && !name.isEmpty()) {
+				friends.add(new Chat.Friend(uuid, clean(name, 16), online.contains(uuid), unread.contains(uuid)));
+			}
+		});
+		friends.sort(java.util.Comparator.comparing((Chat.Friend f) -> !f.unread()).thenComparing(f -> !f.online())
+			.thenComparing(f -> f.name().toLowerCase(java.util.Locale.ROOT)));
+		roster = java.util.List.copyOf(friends);
 
 		Set<String> requests = new HashSet<>();
 		for (JsonElement request : array(list, "incoming")) {
