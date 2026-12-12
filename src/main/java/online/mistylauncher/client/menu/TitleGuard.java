@@ -13,7 +13,9 @@
 
 package online.mistylauncher.client.menu;
 
+import java.util.HashMap;
 import java.util.Locale;
+import java.util.Map;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import online.mistylauncher.client.MistyClient;
@@ -31,8 +33,20 @@ import org.jspecify.annotations.Nullable;
  * <p>A mod's main menu is a subclass of the game's title screen, or a screen of a mod whose class is
  * named like one ({@code …TitleScreen}, {@code …MainMenu…}). The game's screens, Mistly's and every
  * other mod screen (mod list, welcome wizard, settings…) open as usual.
+ *
+ * <p>Some mods put their own screen in place of every title screen that opens (ForceCloseLoadingScreen
+ * and its {@code TitleBridgeScreen}): refusing it opened a new title screen, which the mod replaced
+ * again, without end, and the game never left its loading screen. So nothing is refused while the
+ * game loads, nor from inside a title screen opened here, and a menu refused three times is let
+ * through for good: it shows with the Mistly buttons (see {@link MistyTitle#modMenuButtons}).
  */
 public final class TitleGuard {
+	/** How many times each mod's menu was refused: past {@link #TRIES}, it is let through. */
+	private static final Map<Class<?>, Integer> REFUSED = new HashMap<>();
+	private static final int TRIES = 3;
+	/** A title screen opened here, instead of a mod's menu, is being opened. */
+	private static boolean opening;
+
 	private TitleGuard() {
 	}
 
@@ -42,15 +56,33 @@ public final class TitleGuard {
 	 * screen when a mod's menu would come from somewhere else (after its welcome wizard).
 	 */
 	public static @Nullable Screen instead(final @Nullable Screen current, final @Nullable Screen next) {
-		if (next == null || !MistyClient.config().customMenu || !modMainMenu(next)) {
+		if (next == null || opening || !MistyClient.config().customMenu || !modMainMenu(next)
+			|| online.mistylauncher.client.compat.Versions.overlay() != null) {
+			return next;
+		}
+		int refused = REFUSED.merge(next.getClass(), 1, Integer::sum);
+		if (refused > TRIES) {
+			if (refused == TRIES + 1) {
+				MistyClient.LOG.info("Mistly menu gives way to {}: it keeps coming back", next.getClass().getName());
+			}
 			return next;
 		}
 		MistyClient.LOG.info("Mistly menu kept: {} would replace it", next.getClass().getName());
 		return current instanceof TitleScreen && current.getClass() == TitleScreen.class ? null : new TitleScreen();
 	}
 
+	/** Opens {@code screen}, a title screen given by {@link #instead}, without guarding it again. */
+	public static void open(final Screen screen) {
+		opening = true;
+		try {
+			online.mistylauncher.client.compat.Versions.setScreen(screen);
+		} finally {
+			opening = false;
+		}
+	}
+
 	/** A main menu of a mod, rather than of the game. */
-	static boolean modMainMenu(final Screen screen) {
+	public static boolean modMainMenu(final Screen screen) {
 		Class<?> type = screen.getClass();
 		String name = type.getName();
 		if (type == TitleScreen.class || name.startsWith("net.minecraft.") || name.startsWith("com.mojang.")

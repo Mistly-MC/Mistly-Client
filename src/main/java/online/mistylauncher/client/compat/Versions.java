@@ -51,6 +51,15 @@ public final class Versions {
 		*///?}
 	}
 
+	/** The overlay over the screens (the loading screen), or null. */
+	public static @Nullable Overlay overlay() {
+		//? if >=26.2 {
+		return Minecraft.getInstance().gui.overlay();
+		//?} else {
+		/*return Minecraft.getInstance().getOverlay();
+		*///?}
+	}
+
 	/** Sets the overlay over the screens (the loading screen). */
 	public static void setOverlay(final @Nullable Overlay overlay) {
 		//? if >=26.2 {

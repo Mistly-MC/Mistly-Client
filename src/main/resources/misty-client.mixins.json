@@ -5,6 +5,7 @@
 	"compatibilityLevel": "${java}",
 	"client": [
 		"ClientBrandMixin",
+		"ModMenuMixin",
 		"AvatarRendererMixin",
 		"PlayerModelMixin",
 		"PlayerPingBarsMixin",

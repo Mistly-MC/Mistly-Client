@@ -2,6 +2,10 @@
 
 What changes in game with each release of Mistly Client.
 
+## Unreleased
+- Fixed: with some modpacks (SkyBlock Enhanced, or any pack with ForceCloseLoadingScreen) the game never left the "Loading Minecraft" screen and showed "Resource reload failed". The Mistly menu no longer fights a mod that keeps putting its own menu back: it lets it through
+- A modpack's own main menu (SkyBlock Enhanced's…) now has the Mistly buttons, top left: Mistly settings, conversations (with the red dot), patch notes and wardrobe
+
 ## 1.0.41
 - New hats: the Christmas hat and the witch hat, in the wardrobe (Right Shift > Wardrobe > Hats) and seen by the other Mistly players
 - Your outfit now follows you: what you equip in the launcher is worn in game at once, and the other way round, wings, their colour and the Minime included. The Mistly site keeps it for your account, so it is the same on another PC (Microsoft account sign-in)
