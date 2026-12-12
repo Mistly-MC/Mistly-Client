@@ -218,6 +218,27 @@ public final class MistyTitle {
 		online.mistylauncher.client.compat.AccountSwitcher.place(screen, iconX - 2 * (ICON + 4), 10);
 	}
 
+	/**
+	 * A modpack's own main menu (SkyBlock Enhanced…), shown instead of the Mistly menu: the Mistly
+	 * settings, the conversations and the patch notes, top left, where such menus leave room.
+	 */
+	public static void modMenuButtons(final Screen screen, final java.util.function.Consumer<MistyButton> add) {
+		int x = 8;
+		int y = 8;
+		MistyButton settings = new MistyButton(x, y, ICON, ICON, Component.translatable("misty.settings.title"),
+			() -> Versions.setScreen(new MistySettingsScreen(screen))).cloud();
+		online.mistylauncher.client.compat.Versions.tooltip(settings, Component.translatable("misty.settings.title"));
+		add.accept(settings);
+		add.accept(icon(x + ICON + 4, y, "misty.chats.title", MistyClient.id("textures/gui/icons/messages.png"),
+			() -> Versions.setScreen(new online.mistylauncher.client.ui.ConversationsScreen(null, screen)))
+			.badge(online.mistylauncher.client.net.MistyNetwork::hasUnread));
+		add.accept(icon(x + 2 * (ICON + 4), y, "misty.patchNotes.title", MistyClient.id("textures/gui/icons/patch_notes.png"),
+			() -> Versions.setScreen(new online.mistylauncher.client.ui.PatchNotesScreen(screen))));
+		Component wardrobe = Component.translatable("misty.wardrobe.title");
+		add.accept(new MistyButton(x + 3 * (ICON + 4), y, Minecraft.getInstance().font.width(wardrobe) + 16, ICON, wardrobe,
+			() -> Versions.setScreen(new WardrobeScreen(screen))));
+	}
+
 	private static MistyButton icon(final int x, final int y, final String key, final Identifier texture, final Runnable onPress) {
 		MistyButton button = new MistyButton(x, y, ICON, ICON, Component.translatable(key), onPress).texture(texture);
 		online.mistylauncher.client.compat.Versions.tooltip(button, Component.translatable(key));
