@@ -2,11 +2,15 @@
 
 What changes in game with each release of Mistly Client.
 
-## 1.0.39
+## 1.0.40
 - Mistly conversations in game, as in Essential: the envelope under the cloud of the main menu, the Messages button of the pause menu, or R (Options > Controls > Mistly Client), opens your Mistly friends on the left (online, unread) and the conversation on the right, with the same messages as the launcher's Friends page. Write and send (or press Enter) without leaving the game; "Seen" stays under the last message your friend read, even after you wrote more; a red dot on the envelope and on Messages when a friend wrote and you have not read it yet. It needs the Mistly network, so a Microsoft account sign-in
-- Notifications in game about your Mistly friends: a friend comes online, writes to you (R opens the conversation), or asks to be your friend. Two switches behind the Mistly network's gear: Friend online and Friend messages
 - The Mistly menu now stays in modpacks that put their own main menu in place of the game's (such as SkyBlock Enhanced). Turn the Mistly menu off in the settings to get the modpack's menu back
 - Fixed: the game showed its Discord status once the launcher was closed even with the launcher's Discord Rich Presence option off. A game not started by the Mistly launcher never shows one
+- Friend notifications: R opens the conversation of the friend who wrote
+
+## 1.0.39
+- Mistly friends: a notification in game when a friend comes online (in game or in the launcher), writes to you, or asks to be your friend; two switches behind the Mistly network gear turn them off
+- The early player cape's elytra has real feathered wings, in the cape's sunset colours with a gold edge, instead of flat blocks
 
 ## 1.0.38
 - Clips now have sound: Minecraft's own by default (Discord and music stay out), the whole PC's, or none, chosen behind the clips' gear. Minecraft's sound alone needs Windows 10 (2004) or later; on Linux, the whole PC's sound comes from PulseAudio or PipeWire
