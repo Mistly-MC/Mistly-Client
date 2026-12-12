@@ -171,6 +171,38 @@ final class Shapes {
 		new Box(8, 32, 4, false, -2.5F, -0.5F, -1F, 5F, 1F, 2F),
 	});
 
+	/** Christmas hat (christmas_hat.bbmodel): on the head, the neck at 0. */
+	static final Shape CHRISTMAS_HAT = new Shape(64, 32, new Part[] {
+		new Part(-1, "christmas_hat", 0F, 0F, 0F, 0F, 0F, 0F),
+		new Part(0, "brim", 0F, -6F, 0F, 0F, 0F, 0F),
+		new Part(0, "body", 0F, -6F, 0F, -0.08727F, 0F, -0.17453F),
+		new Part(0, "top", 0F, -6F, 0F, -0.34907F, 0F, -0.2618F),
+		new Part(0, "tip", 0F, -6F, 0F, 0.2618F, 0F, 0F),
+		new Part(0, "pompom", 0F, -6F, 0F, 0F, -0.17453F, 0F),
+	}, new Box[] {
+		new Box(1, 0, 0, false, -5F, -3F, -5F, 10F, 3F, 10F),
+		new Box(2, 0, 19, false, -4.04742F, -5.77254F, -4.67227F, 9F, 4F, 9F),
+		new Box(3, 36, 23, false, -3.1589F, -7.78139F, -3.69072F, 6F, 3F, 6F),
+		new Box(4, 56, 6, false, -5.5F, -4.44769F, 3.99311F, 2F, 5F, 2F),
+		new Box(5, 52, 0, false, -4.85425F, -1.5F, 3.88095F, 3F, 3F, 3F),
+	});
+
+	/** Witch hat (witch_hat.bbmodel): on the head, the neck at 0. */
+	static final Shape WITCH_HAT = new Shape(64, 64, new Part[] {
+		new Part(-1, "witch_hat", 0F, 0F, 0F, 0F, 0F, 0F),
+		new Part(0, "brim", 0F, -7F, 0F, 0F, -0.08727F, 0.08727F),
+		new Part(0, "cone_base", 0F, -7F, 0F, -0.08727F, 0F, 0.17453F),
+		new Part(0, "cone_mid", 0F, -7F, 0F, -0.2618F, 0F, -0.2618F),
+		new Part(0, "tip", 0F, -7F, 0F, -0.43633F, 0F, -1.22173F),
+		new Part(0, "buckle", 0F, -7F, 0F, -0.08727F, 0F, 0F),
+	}, new Box[] {
+		new Box(1, 0, 0, false, -6.00198F, -2.04359F, -6.00182F, 12F, 2F, 12F),
+		new Box(2, 0, 14, false, -3.30241F, -6.17767F, -3.20565F, 6F, 5F, 6F),
+		new Box(3, 24, 14, false, -0.2862F, -8.15947F, -3.27221F, 5F, 4F, 5F),
+		new Box(4, 44, 14, false, 5.54459F, -6.32418F, -1.66775F, 3F, 4F, 3F),
+		new Box(5, 0, 25, false, -1.5F, -4.18925F, -3.61742F, 4F, 3F, 1F),
+	});
+
 
 	static Baked bake(final Shape shape) {
 		ModelPart[] parts = new ModelPart[shape.parts().length];

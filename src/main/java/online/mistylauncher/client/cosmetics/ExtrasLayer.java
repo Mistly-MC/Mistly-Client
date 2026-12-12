@@ -26,12 +26,13 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.PlayerSkin;
 
 /**
- * The cosmetics only Mistly Client has (see {@link Extras}), on yourself: the bunny ears on the
- * head, the mist wings on the back (behind the cape when one is worn), the Minime on a shoulder.
+ * The cosmetics made from a shape (see {@link Extras}): the bunny ears, the Christmas hat or the
+ * witch hat on the head, the mist wings on the back (behind the cape when one is worn), the Minime on a shoulder.
  * Each is drawn where its part of the player is, so it follows every move of it.
  */
 public final class ExtrasLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
-	private final Shapes.Baked ears = Shapes.bake(Shapes.BUNNY_EARS);
+	/** The hats, made into model parts the first time they are worn. */
+	private final java.util.Map<Cosmetic, Shapes.Baked> hats = new java.util.EnumMap<>(Cosmetic.class);
 	private final Shapes.Baked wings = Shapes.bake(Shapes.WINGS);
 	/** The Minime: the game's player model, with wide or slim arms like the skin. */
 	private final ModelPart wide;
@@ -58,11 +59,16 @@ public final class ExtrasLayer extends RenderLayer<AvatarRenderState, PlayerMode
 		HatHolder worn = (HatHolder)state;
 		PlayerModel player = this.getParentModel();
 		int overlay = LivingEntityRenderer.getOverlayCoords(state, 0.0F);
-		if (worn.misty$hat() == Cosmetic.BUNNY) {
+		Cosmetic hat = worn.misty$hat();
+		Shapes.Shape shape = Extras.hatShape(hat);
+		if (shape != null) {
+			Shapes.Baked baked = this.hats.computeIfAbsent(hat, h -> Shapes.bake(shape));
 			pose.pushPose();
 			player.head.translateAndRotate(pose);
-			Extras.quiver(this.ears, state.ageInTicks);
-			draw(pose, out, this.ears.root(), Extras.BUNNY_TEXTURE, light, overlay);
+			if (hat == Cosmetic.BUNNY) {
+				Extras.quiver(baked, state.ageInTicks);
+			}
+			draw(pose, out, baked.root(), Extras.hatTexture(hat), light, overlay);
 			pose.popPose();
 		}
 		String tint = worn.misty$wings();
@@ -132,7 +138,7 @@ import online.mistylauncher.client.ui.PlayerPreview;
 // The cosmetics only Mistly Client has, on yourself, before 1.21.2 (no player render state): the
 // layer looks at the player itself; the menus' player preview draws them too (draw)
 public final class ExtrasLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> {
-	private static Shapes.Baked ears;
+	private static final java.util.Map<Cosmetic, Shapes.Baked> HATS = new java.util.EnumMap<>(Cosmetic.class);
 	private static Shapes.Baked wings;
 	private static PlayerModel<LivingEntity> wide;
 	private static PlayerModel<LivingEntity> slim;
@@ -165,15 +171,18 @@ public final class ExtrasLayer extends RenderLayer<AbstractClientPlayer, PlayerM
 	// the same, the Minime in this skin (the player's it sits on)
 	public static void draw(final PoseStack pose, final MultiBufferSource buffers, final ModelPart head, final ModelPart body, final Cosmetic hat,
 		final String tint, final int side, final float ageInTicks, final boolean flying, final boolean cape, final int light, final int overlay, final PlayerSkin skin) {
-		if (ears == null) {
-			ears = Shapes.bake(Shapes.BUNNY_EARS);
+		if (wings == null) {
 			wings = Shapes.bake(Shapes.WINGS);
 		}
-		if (hat == Cosmetic.BUNNY) {
+		Shapes.Shape shape = Extras.hatShape(hat);
+		if (shape != null) {
+			Shapes.Baked baked = HATS.computeIfAbsent(hat, h -> Shapes.bake(shape));
 			pose.pushPose();
 			head.translateAndRotate(pose);
-			Extras.quiver(ears, ageInTicks);
-			ears.root().render(pose, buffers.getBuffer(RenderType.entityTranslucent(Extras.BUNNY_TEXTURE)), light, overlay);
+			if (hat == Cosmetic.BUNNY) {
+				Extras.quiver(baked, ageInTicks);
+			}
+			baked.root().render(pose, buffers.getBuffer(RenderType.entityTranslucent(Extras.hatTexture(hat))), light, overlay);
 			pose.popPose();
 		}
 		if (tint != null) {

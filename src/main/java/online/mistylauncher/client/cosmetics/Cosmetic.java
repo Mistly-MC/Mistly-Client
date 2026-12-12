@@ -24,8 +24,12 @@ public enum Cosmetic {
 	EARLY_CAPE("early_cape", Slot.BACK),
 	/** A little cloud floating over the head. */
 	CLOUDLY("cloudly", Slot.HAT),
-	/** Bunny ears on the head. Only in Mistly Client for now (see Extras). */
+	/** Bunny ears on the head. */
 	BUNNY("bunny", Slot.HAT),
+	/** A Christmas hat, its tip and pompom hanging on a side. */
+	CHRISTMAS_HAT("christmas_hat", Slot.HAT),
+	/** A witch hat, its tip bent over. */
+	WITCH_HAT("witch_hat", Slot.HAT),
 	/** Mist wings, worn with a cape or without; in the colours chosen (see Extras). */
 	WINGS("mist_wings", Slot.WINGS),
 	/** Minime: a mini you sitting on your shoulder (see Extras). */

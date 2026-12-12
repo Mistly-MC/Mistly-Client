@@ -56,7 +56,7 @@ public final class Cosmetics {
 		return switch (cosmetic) {
 			case CAPE, ELYTRA -> MISTY;
 			case EARLY_CAPE -> EARLY;
-			case NONE, CLOUDLY, BUNNY, WINGS, MINIME -> null;
+			case NONE, CLOUDLY, BUNNY, CHRISTMAS_HAT, WITCH_HAT, WINGS, MINIME -> null;
 		};
 	}
 

@@ -21,10 +21,10 @@ import online.mistylauncher.client.config.MistyConfig;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The cosmetics only Mistly Client has for now, made for the Misty site: bunny ears, the mist
- * wings and the Minime. The launcher does not know them yet, so they are kept in Mistly's own
- * settings; the Misty network tells the other Mistly players, who see them on you too.
- * They move as on the site ({@link ExtrasLayer} draws them).
+ * What you wear, and the cosmetics made in Blockbench for the Misty site: the hats drawn from a
+ * shape (bunny ears, Christmas hat, witch hat), the mist wings and the Minime. The outfit is
+ * shared with the launcher and the Misty site ({@link LauncherLink}); what this account may not
+ * wear is left out ({@link Allowed}). They move as on the site ({@link ExtrasLayer} draws them).
  */
 public final class Extras {
 	/** The colours of the mist wings, as on the Misty site: Mistly's first. */
@@ -33,6 +33,26 @@ public final class Extras {
 	public static final int[] SWATCHES = {0xFF5B8CF0, 0xFFA01A37, 0xFF8A3FD0, 0xFF1F9E66, 0xFFD0951F, 0xFF34344A, 0xFFD6DEEC};
 
 	static final Identifier BUNNY_TEXTURE = MistyClient.id("textures/entity/bunny_ears.png");
+	static final Identifier CHRISTMAS_HAT_TEXTURE = MistyClient.id("textures/entity/christmas_hat.png");
+	static final Identifier WITCH_HAT_TEXTURE = MistyClient.id("textures/entity/witch_hat.png");
+
+	/** The shape of a hat drawn from one (the cloud has its own layer), null for the others. */
+	static Shapes.@Nullable Shape hatShape(final Cosmetic hat) {
+		return switch (hat) {
+			case BUNNY -> Shapes.BUNNY_EARS;
+			case CHRISTMAS_HAT -> Shapes.CHRISTMAS_HAT;
+			case WITCH_HAT -> Shapes.WITCH_HAT;
+			default -> null;
+		};
+	}
+
+	static Identifier hatTexture(final Cosmetic hat) {
+		return switch (hat) {
+			case CHRISTMAS_HAT -> CHRISTMAS_HAT_TEXTURE;
+			case WITCH_HAT -> WITCH_HAT_TEXTURE;
+			default -> BUNNY_TEXTURE;
+		};
+	}
 
 	private Extras() {
 	}
@@ -51,18 +71,25 @@ public final class Extras {
 		return MistyClient.id("textures/entity/wings/" + tint(tint) + ".png");
 	}
 
-	/** What you wear: the launcher's outfit, the bunny ears as your hat when you wear them. */
+	/** What you wear on the back and the head, without what this account may not wear. */
 	public static Outfit outfit() {
+		MistyConfig config = MistyClient.config();
+		if (config.bunny) {
+			// the bunny ears were kept apart before the launcher knew them: now a hat like the others
+			config.bunny = false;
+			config.save();
+			LauncherLink.equip(Cosmetic.Slot.HAT, Cosmetic.BUNNY);
+		}
 		Outfit outfit = LauncherLink.outfit();
-		return MistyClient.config().bunny ? outfit.with(Cosmetic.Slot.HAT, Cosmetic.BUNNY) : outfit;
+		return new Outfit(Allowed.filter(outfit.back()), Allowed.filter(outfit.hat()));
 	}
 
 	/** What you wear in {@code slot}. */
 	public static Cosmetic worn(final Cosmetic.Slot slot) {
 		MistyConfig config = MistyClient.config();
 		return switch (slot) {
-			case WINGS -> config.wings ? Cosmetic.WINGS : Cosmetic.NONE;
-			case PET -> config.minime ? Cosmetic.MINIME : Cosmetic.NONE;
+			case WINGS -> Allowed.filter(config.wings ? Cosmetic.WINGS : Cosmetic.NONE);
+			case PET -> Allowed.filter(config.minime ? Cosmetic.MINIME : Cosmetic.NONE);
 			case BACK, HAT, NONE -> outfit().in(slot);
 		};
 	}
@@ -71,28 +98,38 @@ public final class Extras {
 	public static void equip(final Cosmetic.Slot slot, final Cosmetic chosen) {
 		MistyConfig config = MistyClient.config();
 		switch (slot) {
-			case WINGS -> config.wings = chosen == Cosmetic.WINGS;
-			case PET -> config.minime = chosen == Cosmetic.MINIME;
-			case HAT -> {
-				// the bunny ears are kept here: the launcher's hat is taken off (it does not know them)
-				config.bunny = chosen == Cosmetic.BUNNY;
-				LauncherLink.equip(slot, config.bunny ? Cosmetic.NONE : chosen);
+			case WINGS -> {
+				config.wings = chosen == Cosmetic.WINGS;
+				config.save();
+				LauncherLink.changed();
 			}
-			case BACK, NONE -> LauncherLink.equip(slot, chosen);
+			case PET -> {
+				config.minime = chosen == Cosmetic.MINIME;
+				config.save();
+				LauncherLink.changed();
+			}
+			case BACK, HAT -> LauncherLink.equip(slot, chosen);
+			case NONE -> {
+			}
 		}
-		config.save();
+	}
+
+	/** A setting of the wings or the Minime changed in the wardrobe (colour, shoulder, skin): saved and shared. */
+	public static void changed() {
+		MistyClient.config().save();
+		LauncherLink.changed();
 	}
 
 	/** The colour of your wings, null: you wear none (or the cosmetics are turned off). */
 	public static @Nullable String wings() {
 		MistyConfig config = MistyClient.config();
-		return config.cosmetics && config.wings ? tint(config.wingsTint) : null;
+		return config.cosmetics && config.wings && Allowed.has(Cosmetic.WINGS) ? tint(config.wingsTint) : null;
 	}
 
 	/** The shoulder your Minime sits on: 1 the left, -1 the right, 0 none. */
 	public static int minime() {
 		MistyConfig config = MistyClient.config();
-		return config.cosmetics && config.minime ? (config.minimeRight ? -1 : 1) : 0;
+		return config.cosmetics && config.minime && Allowed.has(Cosmetic.MINIME) ? (config.minimeRight ? -1 : 1) : 0;
 	}
 
 	// ── how they move, as on the Misty site (its angles turned to the game's model space) ──
