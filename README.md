@@ -33,12 +33,11 @@ legacy/                older Minecraft versions, each with its own sources and G
 ├── fabric-1.14-1.15/  Fabric 1.14.4 and 1.15.2
 ├── forge-1.12.2/      Forge 1.12.2
 ├── forge-1.8.9/       Forge 1.8.9
-├── forge-1.7.10/      Forge 1.7.10
-└── forge-1.6.4/       Forge 1.6.4 (not released)
+└── forge-1.7.10/      Forge 1.7.10
 rust/
 ├── audio/             mistly-audio.exe, the clips' sound on Windows (put in the Fabric jars)
 └── horizon/           Mistly Client for Horizon (Minecraft rewritten in Rust)
-.github/               release workflow and the script that writes misty-client.json
+.github/               CI (build and translations on every pull request), release workflow
 ```
 
 ```

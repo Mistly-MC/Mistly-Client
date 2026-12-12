@@ -1,0 +1,50 @@
+# Checks every pull request and every push to main: the mod builds for every Minecraft version,
+# the clips' sound helper compiles, and every translation key is in every language.
+# The older versions (legacy/) are built by legacy.yml, only when they change.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# a new push to the same pull request cancels the run still going
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  translations:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Every key in every language
+        run: node .github/scripts/check-lang.js
+
+  mod:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 25
+      - uses: gradle/actions/setup-gradle@v5
+      - name: Build every version
+        run: |
+          chmod +x gradlew
+          ./gradlew build
+
+  audio:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Check the clips' sound helper (Windows)
+        working-directory: rust/audio
+        run: |
+          rustup target add x86_64-pc-windows-gnu
+          cargo check --target x86_64-pc-windows-gnu
