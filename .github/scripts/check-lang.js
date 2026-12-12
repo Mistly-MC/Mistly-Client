@@ -36,20 +36,23 @@ for (const root of roots) {
   const files = fs.readdirSync(dir);
   const ext = files.some(f => f.endsWith(".json")) ? ".json" : ".lang";
   const sets = {};
+  const names = {};
   for (const lang of LANGUAGES) {
-    const file = path.join(dir, lang + ext);
-    if (!fs.existsSync(file)) {
-      console.log(`::error file=${file}::missing language file`);
+    // before 1.11 the game names them en_US.lang: compare without case
+    const name = files.find(f => f.toLowerCase() === lang + ext);
+    if (!name) {
+      console.log(`::error file=${path.join(dir, lang + ext)}::missing language file`);
       problems++;
       continue;
     }
-    sets[lang] = keys(file);
+    names[lang] = name;
+    sets[lang] = keys(path.join(dir, name));
   }
   const all = new Set(Object.values(sets).flatMap(s => [...s]));
   for (const [lang, set] of Object.entries(sets)) {
     const missing = [...all].filter(k => !set.has(k)).sort();
     for (const key of missing) {
-      console.log(`::error file=${path.join(dir, lang + ext)}::missing key ${key}`);
+      console.log(`::error file=${path.join(dir, names[lang])}::missing key ${key}`);
     }
     problems += missing.length;
   }
