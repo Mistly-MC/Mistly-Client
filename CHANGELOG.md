@@ -2,7 +2,7 @@
 
 What changes in game with each release of Mistly Client.
 
-## Unreleased
+## 1.0.42
 - Fixed: with some modpacks (SkyBlock Enhanced, or any pack with ForceCloseLoadingScreen) the game never left the "Loading Minecraft" screen and showed "Resource reload failed". The Mistly menu no longer fights a mod that keeps putting its own menu back: it lets it through
 - A modpack's own main menu (SkyBlock Enhanced's…) now has the Mistly buttons, top left: Mistly settings, conversations (with the red dot), patch notes and wardrobe
 
