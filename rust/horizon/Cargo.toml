@@ -2,7 +2,7 @@
 name = "misty-client-horizon"
 version = "0.1.0"
 edition = "2024"
-license-file = "../LICENSE.txt"
+license-file = "../../LICENSE.txt"
 publish = false
 description = "Misty Client for Horizon, a native mod: Misty's HUD and the Misty cape."
 

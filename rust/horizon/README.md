@@ -37,7 +37,7 @@ It reads two things that are not stable hook points: the player list, for the pi
 cargo test     # the logic, without Horizon
 ```
 
-To build the game with it, give this folder to the Horizon launcher (`horizon-launcher native-build horizon/mixins --trust-native-code`), or apply it by hand on the pinned Horizon commit with horizon-mixins (`plan`, `apply`, then `cargo build -p horizon-client`), as described in Horizon's [native mods](https://github.com/horizon-rust/horizon/blob/main/docs/native-mods.md).
+To build the game with it, give this folder to the Horizon launcher (`horizon-launcher native-build rust/horizon/mixins --trust-native-code`), or apply it by hand on the pinned Horizon commit with horizon-mixins (`plan`, `apply`, then `cargo build -p horizon-client`), as described in Horizon's [native mods](https://github.com/horizon-rust/horizon/blob/main/docs/native-mods.md).
 
 ## License
 

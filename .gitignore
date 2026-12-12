@@ -9,5 +9,5 @@ run/
 *.iml
 bin/
 
-# mistly-audio (audio/), built by cargo
-audio/target/
+# mistly-audio (rust/audio/), built by cargo
+rust/audio/target/

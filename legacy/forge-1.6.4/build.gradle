@@ -24,7 +24,7 @@ java {
 }
 
 // the version of the releases, the same as the Fabric versions' (mod.version of stonecutter.properties.toml)
-version = file("../stonecutter.properties.toml").readLines()
+version = file("../../stonecutter.properties.toml").readLines()
 	.find { it.trim().startsWith("mod.version") }
 	.split('"')[1]
 archivesBaseName = "misty-client"
@@ -205,7 +205,7 @@ processResources {
 jar {
 	dependsOn relocateMixin
 	from(zipTree(layout.buildDirectory.file("mixin/mixin-relocated.jar")))
-	from(file("../LICENSE.txt")) {
+	from(file("../../LICENSE.txt")) {
 		rename { "LICENSE_misty-client.txt" }
 	}
 	manifest.attributes(

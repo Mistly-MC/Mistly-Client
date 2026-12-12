@@ -3,7 +3,7 @@ name = "mistly-audio"
 version = "1.0.0"
 edition = "2021"
 description = "Captures the sound of Minecraft (or of the whole PC) for Mistly Client's clips"
-license-file = "../LICENSE.txt"
+license-file = "../../LICENSE.txt"
 publish = false
 
 [dependencies]

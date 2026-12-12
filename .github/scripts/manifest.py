@@ -9,8 +9,8 @@ misty-client.json, read by the Mistly launcher:
 stonecutter.properties.toml (else the jar's own version). "newer_java" lists the Fabric jars of the
 versions Mojang starts with an older Java than the mod needs (mod.java in stonecutter.properties.toml):
 apart, so that a launcher starting them with Mojang's Java never installs them. The 1.14.4 and 1.15.2
-jars (fabric-1.14-1.15/, their own sources) are there too. "forge" lists the
-Forge jars (forge-<mc>/) apart, so that a launcher reading "jars" only never takes them for Fabric ones.
+jars (legacy/fabric-1.14-1.15/, their own sources) are there too. "forge" lists the
+Forge jars (legacy/forge-<mc>/) apart, so that a launcher reading "jars" only never takes them for Fabric ones.
 """
 import hashlib
 import json
@@ -35,10 +35,10 @@ def built(pattern: str) -> list:
 
 jars = []
 newer_java = []
-# the main project's versions, then 1.14.4 and 1.15.2 (fabric-1.14-1.15/, their own settings)
-legacy = tomllib.loads(Path("fabric-1.14-1.15/stonecutter.properties.toml").read_text(encoding="utf-8"))
+# the main project's versions, then 1.14.4 and 1.15.2 (legacy/fabric-1.14-1.15/, their own settings)
+legacy = tomllib.loads(Path("legacy/fabric-1.14-1.15/stonecutter.properties.toml").read_text(encoding="utf-8"))
 for pattern, settings in (("versions/*/build/libs/misty-client-*.jar", props),
-                          ("fabric-1.14-1.15/versions/*/build/libs/misty-client-*.jar", legacy)):
+                          ("legacy/fabric-1.14-1.15/versions/*/build/libs/misty-client-*.jar", legacy)):
     for jar in built(pattern):
         mc = jar.stem.split("+mc", 1)[1]
         mod = settings.get(mc, {}).get("mod", {})
@@ -48,7 +48,7 @@ for pattern, settings in (("versions/*/build/libs/misty-client-*.jar", props),
         else:
             jars.append(entry(jar, releases))
 
-forge = [entry(jar, [jar.stem.split("+mc", 1)[1]], loader="forge") for jar in built("forge-*/build/libs/misty-client-*.jar")]
+forge = [entry(jar, [jar.stem.split("+mc", 1)[1]], loader="forge") for jar in built("legacy/forge-*/build/libs/misty-client-*.jar")]
 
 if not jars:
     sys.exit("no jar in versions/*/build/libs")

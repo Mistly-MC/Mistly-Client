@@ -14,7 +14,7 @@ val mcVersion: String by project
 val modid: String by project
 
 // the version of the releases, the same as the Fabric versions' (mod.version of stonecutter.properties.toml)
-version = file("../stonecutter.properties.toml").readLines()
+version = file("../../stonecutter.properties.toml").readLines()
     .first { it.trim().startsWith("mod.version") }
     .substringAfter("\"").substringBefore("\"")
 
@@ -125,7 +125,7 @@ tasks.shadowJar {
     configurations = listOf(shadowImpl)
     exclude("META-INF/*.SF", "META-INF/*.DSA", "META-INF/*.RSA")
     // the Misty License in every jar, as in the Fabric versions
-    from(file("../LICENSE.txt")) {
+    from(file("../../LICENSE.txt")) {
         rename { "LICENSE_misty-client.txt" }
     }
 }

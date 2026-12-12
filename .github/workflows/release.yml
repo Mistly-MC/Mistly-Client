@@ -32,9 +32,9 @@ jobs:
           distribution: temurin
           java-version: 25
       - uses: gradle/actions/setup-gradle@v5
-      # mistly-audio.exe (audio/): the clips' sound on Windows, put in every Fabric jar by Gradle
+      # mistly-audio.exe (rust/audio/): the clips' sound on Windows, put in every Fabric jar by Gradle
       - name: Build the clips' sound helper (Windows)
-        working-directory: audio
+        working-directory: rust/audio
         run: |
           sudo apt-get update && sudo apt-get install -y mingw-w64
           rustup target add x86_64-pc-windows-gnu
@@ -43,34 +43,34 @@ jobs:
         run: |
           chmod +x gradlew
           ./gradlew build
-      # Fabric 1.14.4 and 1.15.2: their own sources and Gradle (fabric-1.14-1.15/)
+      # Fabric 1.14.4 and 1.15.2: their own sources and Gradle (legacy/fabric-1.14-1.15/)
       - name: Build Fabric 1.14.4 and 1.15.2
-        working-directory: fabric-1.14-1.15
+        working-directory: legacy/fabric-1.14-1.15
         run: |
           chmod +x gradlew
           ./gradlew build
-      # Forge 1.8.9, 1.12.2 and 1.7.10 (forge-1.8.9/, forge-1.12.2/, forge-1.7.10/): each its own Gradle, which runs on
+      # Forge 1.8.9, 1.12.2 and 1.7.10 (legacy/forge-1.8.9/, legacy/forge-1.12.2/, legacy/forge-1.7.10/): each its own Gradle, which runs on
       # Java 21 and downloads the JDK 8 the mod is compiled with
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: 21
       - name: Build Forge 1.8.9
-        working-directory: forge-1.8.9
+        working-directory: legacy/forge-1.8.9
         run: |
           chmod +x gradlew
           ./gradlew build
       - name: Build Forge 1.12.2
-        working-directory: forge-1.12.2
+        working-directory: legacy/forge-1.12.2
         run: |
           chmod +x gradlew
           ./gradlew build
       - name: Build Forge 1.7.10
-        working-directory: forge-1.7.10
+        working-directory: legacy/forge-1.7.10
         run: |
           chmod +x gradlew
           ./gradlew build
-      # Forge 1.6.4 (forge-1.6.4/) is not released
+      # Forge 1.6.4 (legacy/forge-1.6.4/) is not released
       - name: List the jars
         run: python3 .github/scripts/manifest.py build/release
       - name: Attach them to the release

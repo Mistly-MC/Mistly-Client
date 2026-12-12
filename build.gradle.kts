@@ -74,16 +74,16 @@ tasks {
 		)
 		inputs.properties(shaderProps)
 		filesMatching("assets/*/shaders/**/*.fsh") { expand(shaderProps) }
-		// the clips' sound on Windows (audio/, built by cargo before Gradle): in the jar when built.
+		// the clips' sound on Windows (rust/audio/, built by cargo before Gradle): in the jar when built.
 		// Without it the clips are recorded without sound
 		val audioHelper = listOf(
-			"audio/target/x86_64-pc-windows-gnu/release/mistly-audio.exe",
-			"audio/target/release/mistly-audio.exe",
+			"rust/audio/target/x86_64-pc-windows-gnu/release/mistly-audio.exe",
+			"rust/audio/target/release/mistly-audio.exe",
 		).map { rootProject.file(it) }.firstOrNull { it.isFile }
 		if (audioHelper != null) {
 			from(audioHelper) { into("mistly") }
 		} else {
-			logger.warn("mistly-audio.exe not built (cargo build --release in audio/): the clips will have no sound")
+			logger.warn("mistly-audio.exe not built (cargo build --release in rust/audio/): the clips will have no sound")
 		}
 	}
 

@@ -3,7 +3,7 @@ plugins {
 }
 
 // the version of the releases, the same as the main project's (mod.version of its stonecutter.properties.toml)
-val modVersion = rootProject.file("../stonecutter.properties.toml").readLines()
+val modVersion = rootProject.file("../../stonecutter.properties.toml").readLines()
 	.first { it.trim().startsWith("mod.version") }
 	.substringAfter("\"").substringBefore("\"")
 version = "$modVersion+mc${sc.current.version}"
@@ -56,6 +56,6 @@ tasks {
 		options.compilerArgs.addAll(listOf("-Xmaxerrs", "5000"))
 	}
 	withType<Jar>().configureEach {
-		from(rootProject.file("../LICENSE.txt")) { rename { "LICENSE_misty-client.txt" } }
+		from(rootProject.file("../../LICENSE.txt")) { rename { "LICENSE_misty-client.txt" } }
 	}
 }
