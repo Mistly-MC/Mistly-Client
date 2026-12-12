@@ -1,3 +1,16 @@
+//  ███╗   ███╗██╗███████╗████████╗██╗     ██╗   ██╗
+//  ████╗ ████║██║██╔════╝╚══██╔══╝██║     ╚██╗ ██╔╝
+//  ██╔████╔██║██║███████╗   ██║   ██║      ╚████╔╝
+//  ██║╚██╔╝██║██║╚════██║   ██║   ██║       ╚██╔╝
+//  ██║ ╚═╝ ██║██║███████║   ██║   ███████╗   ██║
+//  ╚═╝     ╚═╝╚═╝╚══════╝   ╚═╝   ╚══════╝   ╚═╝
+//
+//  Mistly Client · https://mistly.cc
+//  Code : https://github.com/Mistly-MC/Mistly-Client
+//  Discord : https://discord.mistly.cc
+//  Contact : hi@mistly.cc
+//  Misty License 1.0 : free to use, modify and share, not to sell (LICENSE.txt)
+
 package online.mistylauncher.client.cosmetics;
 
 /** What a player wears: one cosmetic on the back (cape or elytra) and one on the head. */

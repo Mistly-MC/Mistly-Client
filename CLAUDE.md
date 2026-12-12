@@ -17,6 +17,14 @@ JDK 25.
 - Version du mod : `mod.version` dans `stonecutter.properties.toml`.
 - Si une fonctionnalité ne marche pas sur une version, la désactiver pour cette version seulement (voir `compat/`), sans faire planter le jeu.
 
+## Arborescence
+
+- `src/` : le mod Fabric principal (Stonecutter, 1.16.5 à 26.4).
+- `legacy/` : les anciennes versions, chacune avec ses sources et son Gradle : `fabric-1.14-1.15/`, `forge-1.12.2/`, `forge-1.8.9/`, `forge-1.7.10/`, `forge-1.6.4/` (pas publiée). Elles lisent la version et la licence à la racine (`../../`).
+- `rust/audio/` : `mistly-audio.exe`, le son des clips sous Windows, mis dans les jars Fabric par `build.gradle.kts`.
+- `rust/horizon/` : Mistly Client pour Horizon.
+- Chaque fichier de code commence par le watermark Mistly (même en-tête que le launcher) : l'ajouter aux nouveaux fichiers.
+
 ## Conventions
 
 - Package : `online.mistylauncher.client`, organisé en `config/`, `net/`, `cosmetics/`, `social/`, `hud/`, `menu/`, `ui/`, `features/`, `mixin/`.

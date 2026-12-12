@@ -1,0 +1,73 @@
+//  ███╗   ███╗██╗███████╗████████╗██╗     ██╗   ██╗
+//  ████╗ ████║██║██╔════╝╚══██╔══╝██║     ╚██╗ ██╔╝
+//  ██╔████╔██║██║███████╗   ██║   ██║      ╚████╔╝
+//  ██║╚██╔╝██║██║╚════██║   ██║   ██║       ╚██╔╝
+//  ██║ ╚═╝ ██║██║███████║   ██║   ███████╗   ██║
+//  ╚═╝     ╚═╝╚═╝╚══════╝   ╚═╝   ╚══════╝   ╚═╝
+//
+//  Mistly Client · https://mistly.cc
+//  Code : https://github.com/Mistly-MC/Mistly-Client
+//  Discord : https://discord.mistly.cc
+//  Contact : hi@mistly.cc
+//  Misty License 1.0 : free to use, modify and share, not to sell (LICENSE.txt)
+
+package online.mistylauncher.client.compat;
+
+//? if <1.15 {
+/*import com.mojang.blaze3d.platform.GlStateManager;
+
+/^* The game's RenderSystem (1.15) for 1.14: its GL state manager. ^/
+public final class RenderSystem {
+	private RenderSystem() {
+	}
+
+	public static void color4f(final float r, final float g, final float b, final float a) {
+		GlStateManager.color4f(r, g, b, a);
+	}
+
+	public static void enableBlend() {
+		GlStateManager.enableBlend();
+		GlStateManager.blendFuncSeparate(770, 771, 1, 0);
+	}
+
+	public static void disableBlend() {
+		GlStateManager.disableBlend();
+	}
+
+	public static void enableDepthTest() {
+		GlStateManager.enableDepthTest();
+	}
+
+	public static void disableDepthTest() {
+		GlStateManager.disableDepthTest();
+	}
+
+	public static void enableAlphaTest() {
+		GlStateManager.enableAlphaTest();
+	}
+
+	public static void disableAlphaTest() {
+		GlStateManager.disableAlphaTest();
+	}
+
+	public static void enableTexture() {
+		GlStateManager.enableTexture();
+	}
+
+	public static void pushMatrix() {
+		GlStateManager.pushMatrix();
+	}
+
+	public static void popMatrix() {
+		GlStateManager.popMatrix();
+	}
+
+	public static void matrixMode(final int mode) {
+		GlStateManager.matrixMode(mode);
+	}
+
+	public static void loadIdentity() {
+		GlStateManager.loadIdentity();
+	}
+}
+*///?}

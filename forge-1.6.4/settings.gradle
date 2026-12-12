@@ -1,6 +1,0 @@
-plugins {
-	// downloads the JDK the mod is compiled with when it isn't installed
-	id("org.gradle.toolchains.foojay-resolver-convention") version "0.8.0"
-}
-
-rootProject.name = "misty-client-forge-1.6.4"
