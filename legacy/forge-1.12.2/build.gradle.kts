@@ -1,3 +1,16 @@
+//  ███╗   ███╗██╗███████╗████████╗██╗     ██╗   ██╗
+//  ████╗ ████║██║██╔════╝╚══██╔══╝██║     ╚██╗ ██╔╝
+//  ██╔████╔██║██║███████╗   ██║   ██║      ╚████╔╝
+//  ██║╚██╔╝██║██║╚════██║   ██║   ██║       ╚██╔╝
+//  ██║ ╚═╝ ██║██║███████║   ██║   ███████╗   ██║
+//  ╚═╝     ╚═╝╚═╝╚══════╝   ╚═╝   ╚══════╝   ╚═╝
+//
+//  Mistly Client · https://mistly.cc
+//  Code : https://github.com/Mistly-MC/Mistly-Client
+//  Discord : https://discord.mistly.cc
+//  Contact : hi@mistly.cc
+//  Misty License 1.0 : free to use, modify and share, not to sell (LICENSE.txt)
+//
 // Mistly Client for Forge 1.12.2: built with architectury-loom (Essential's fork), as the
 // Forge templates do, so it needs no ForgeGradle 2 nor Gradle 2. The code is Java 8.
 // It hooks into the game with mixins (src/main/resources/mixins.mistlyclient.json): Mixin is

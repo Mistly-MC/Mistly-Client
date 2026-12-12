@@ -1,3 +1,16 @@
+#  ███╗   ███╗██╗███████╗████████╗██╗     ██╗   ██╗
+#  ████╗ ████║██║██╔════╝╚══██╔══╝██║     ╚██╗ ██╔╝
+#  ██╔████╔██║██║███████╗   ██║   ██║      ╚████╔╝
+#  ██║╚██╔╝██║██║╚════██║   ██║   ██║       ╚██╔╝
+#  ██║ ╚═╝ ██║██║███████║   ██║   ███████╗   ██║
+#  ╚═╝     ╚═╝╚═╝╚══════╝   ╚═╝   ╚══════╝   ╚═╝
+#
+#  Mistly Client · https://mistly.cc
+#  Code : https://github.com/Mistly-MC/Mistly-Client
+#  Discord : https://discord.mistly.cc
+#  Contact : hi@mistly.cc
+#  Misty License 1.0 : free to use, modify and share, not to sell (LICENSE.txt)
+
 """Copies the jars of every Minecraft version to one folder and writes misty-client.json there.
 
 misty-client.json, read by the Mistly launcher:
