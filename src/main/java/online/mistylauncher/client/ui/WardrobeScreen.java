@@ -47,7 +47,8 @@ public final class WardrobeScreen extends MistyScreen {
 	/** The categories: capes, hats, wings and pets; the emotes are shown as coming. */
 	private enum Category {
 		CAPES("misty.wardrobe.capes", "cape", 0xFF9CC0FF, Cosmetic.Slot.BACK, Cosmetic.NONE, Cosmetic.CAPE, Cosmetic.EARLY_CAPE),
-		HATS("misty.wardrobe.hats", "hats", 0xFF8FE3C8, Cosmetic.Slot.HAT, Cosmetic.NONE, Cosmetic.CLOUDLY, Cosmetic.BUNNY),
+		HATS("misty.wardrobe.hats", "hats", 0xFF8FE3C8, Cosmetic.Slot.HAT, Cosmetic.NONE, Cosmetic.CLOUDLY, Cosmetic.BUNNY, Cosmetic.CHRISTMAS_HAT,
+			Cosmetic.WITCH_HAT),
 		WINGS("misty.wardrobe.wings", "wings", 0xFFC9A8FF, Cosmetic.Slot.WINGS, Cosmetic.NONE, Cosmetic.WINGS),
 		PETS("misty.wardrobe.pets", "pets", 0xFFFFC46B, Cosmetic.Slot.PET, Cosmetic.NONE, Cosmetic.MINIME),
 		EMOTES("misty.wardrobe.emotes", "emotes", 0xFFFF9CB7, Cosmetic.Slot.NONE);
@@ -68,6 +69,11 @@ public final class WardrobeScreen extends MistyScreen {
 			this.slot = slot;
 			this.items = items;
 			this.open = items.length > 0;
+		}
+
+		/** Its cosmetics this account may wear: one disabled by the Misty team is not offered. */
+		Cosmetic[] offered() {
+			return java.util.Arrays.stream(this.items).filter(online.mistylauncher.client.cosmetics.Allowed::has).toArray(Cosmetic[]::new);
 		}
 	}
 
@@ -165,7 +171,7 @@ public final class WardrobeScreen extends MistyScreen {
 			// the capes leave room under them for the official ones
 			int cardH = Math.min(capes ? 80 : 96, fh - HEADER - (capes ? 130 : 50));
 			int columns = Math.max(1, (room + GAP) / (cardW + GAP));
-			Cosmetic[] items = this.category.items;
+			Cosmetic[] items = this.category.offered();
 			int rows = (items.length + columns - 1) / columns;
 			// cards smaller when they need more than one row
 			int fitH = (fh - HEADER - 34 - (rows - 1) * GAP) / Math.max(1, rows);
@@ -192,7 +198,7 @@ public final class WardrobeScreen extends MistyScreen {
 				// the shoulder the Minime sits on
 				this.addRenderableWidget(new MistyButton(this.middleX() + 10, below + 12, Math.min(140, room), 18, shoulder(), () -> {
 					MistyClient.config().minimeRight = !MistyClient.config().minimeRight;
-					MistyClient.config().save();
+					Extras.changed();
 					this.rebuildWidgets();
 				}));
 				// its skin: the one of a player chosen by name (empty: yours)
@@ -205,7 +211,7 @@ public final class WardrobeScreen extends MistyScreen {
 				//?}
 				name.setResponder(value -> {
 					MistyClient.config().minimeSkin = online.mistylauncher.client.cosmetics.MinimeSkin.clean(value);
-					MistyClient.config().save();
+					Extras.changed();
 				});
 				online.mistylauncher.client.compat.Versions.tooltip(name, Component.translatable("misty.wardrobe.minimeSkin.tip"));
 				this.addRenderableWidget(name);
@@ -333,10 +339,11 @@ public final class WardrobeScreen extends MistyScreen {
 		graphics.text(font, name, this.middleX() + 10, textY, Ui.TEXT, false);
 		if (this.category.open) {
 			int owned = 0;
-			for (Cosmetic item : this.category.items) {
+			Cosmetic[] offered = this.category.offered();
+			for (Cosmetic item : offered) {
 				owned += locked(item) ? 0 : 1;
 			}
-			String count = " [" + owned + "/" + this.category.items.length + "]";
+			String count = " [" + owned + "/" + offered.length + "]";
 			graphics.text(font, count, this.middleX() + 10 + font.width(name), textY, Ui.DIM, false);
 			if (this.category == Category.WINGS) {
 				graphics.text(font, Component.translatable("misty.wings.colour"), this.middleX() + 10, this.optionsY, Ui.MUTED, false);
@@ -436,7 +443,7 @@ public final class WardrobeScreen extends MistyScreen {
 		@Override
 		public void onPress(final InputWithModifiers input) {
 			MistyClient.config().wingsTint = Extras.TINTS[this.index];
-			MistyClient.config().save();
+			Extras.changed();
 		}
 
 		@Override
@@ -549,8 +556,8 @@ public final class WardrobeScreen extends MistyScreen {
 				case EARLY_CAPE -> Gui2D.blit(graphics, Cosmetics.texturePath(Cosmetic.EARLY_CAPE), cx - 5 * zoom, y + (pictureH - 16 * zoom) / 2, 1.0F, 1.0F, 10 * zoom, 16 * zoom, 10, 16, 64, 32, locked ? 0xFF6F7C99 : 0xFFFFFFFF);
 				case CLOUDLY -> cloud(graphics, cx, y + pictureH / 2, Math.clamp(pictureH / 18, 1, 3));
 				// the new ones: the icon of their category, big
-				case BUNNY, WINGS, MINIME -> {
-					String icon = this.cosmetic == Cosmetic.BUNNY ? "hats" : this.cosmetic == Cosmetic.WINGS ? "wings" : "pets";
+				case BUNNY, CHRISTMAS_HAT, WITCH_HAT, WINGS, MINIME -> {
+					String icon = this.cosmetic == Cosmetic.WINGS ? "wings" : this.cosmetic == Cosmetic.MINIME ? "pets" : "hats";
 					int s = Math.clamp((pictureH - 8) / 16, 1, 3) * 16;
 					Gui2D.blit(graphics, MistyClient.id("textures/gui/icons/" + icon + ".png"), cx - s / 2, y + (pictureH - s) / 2, 0.0F, 0.0F, s, s, 16, 16, 16, 16);
 				}

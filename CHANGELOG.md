@@ -2,6 +2,12 @@
 
 What changes in game with each release of Mistly Client.
 
+## Unreleased
+- New hats: the Christmas hat and the witch hat, in the wardrobe (Right Shift > Wardrobe > Hats) and seen by the other Mistly players
+- Your outfit now follows you: what you equip in the launcher is worn in game at once, and the other way round, wings, their colour and the Minime included. The Mistly site keeps it for your account, so it is the same on another PC (Microsoft account sign-in)
+- The bunny ears are now a hat like the others: the launcher shows them too
+- A cosmetic the Mistly team turns off is no longer shown on you or offered in the wardrobe; your choice comes back when it is turned on again
+
 ## 1.0.40
 - Mistly conversations in game, as in Essential: the envelope under the cloud of the main menu, the Messages button of the pause menu, or R (Options > Controls > Mistly Client), opens your Mistly friends on the left (online, unread) and the conversation on the right, with the same messages as the launcher's Friends page. Write and send (or press Enter) without leaving the game; "Seen" stays under the last message your friend read, even after you wrote more; a red dot on the envelope and on Messages when a friend wrote and you have not read it yet. It needs the Mistly network, so a Microsoft account sign-in
 - The Mistly menu now stays in modpacks that put their own main menu in place of the game's (such as SkyBlock Enhanced). Turn the Mistly menu off in the settings to get the modpack's menu back

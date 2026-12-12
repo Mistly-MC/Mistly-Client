@@ -1,0 +1,46 @@
+//  ███╗   ███╗██╗███████╗████████╗██╗     ██╗   ██╗
+//  ████╗ ████║██║██╔════╝╚══██╔══╝██║     ╚██╗ ██╔╝
+//  ██╔████╔██║██║███████╗   ██║   ██║      ╚████╔╝
+//  ██║╚██╔╝██║██║╚════██║   ██║   ██║       ╚██╔╝
+//  ██║ ╚═╝ ██║██║███████║   ██║   ███████╗   ██║
+//  ╚═╝     ╚═╝╚══════╝   ╚═╝   ╚══════╝   ╚═╝
+//
+//  Mistly Client · https://mistly.cc
+//  Code : https://github.com/Mistly-MC/Mistly-Client
+//  Discord : https://discord.mistly.cc
+//  Contact : hi@mistly.cc
+//  Misty License 1.0 : free to use, modify and share, not to sell (LICENSE.txt)
+
+package online.mistylauncher.client.cosmetics;
+
+import java.util.Set;
+import org.jspecify.annotations.Nullable;
+
+/**
+ * The cosmetics this account may wear, as the Misty site says (its rules: for everyone, early
+ * players, given ones; none disabled by the Misty team). One it may not wear is neither shown on
+ * you nor offered in the wardrobe; your choice is kept, so it comes back when it is allowed again.
+ * Until the site has answered (offline account, site unreachable) everything is allowed: the site
+ * still decides what the other players see.
+ */
+public final class Allowed {
+	private static volatile @Nullable Set<String> ids;
+
+	private Allowed() {
+	}
+
+	/** The list the site gave (ids of {@link Cosmetic}). */
+	public static void set(final Set<String> allowed) {
+		ids = Set.copyOf(allowed);
+	}
+
+	public static boolean has(final Cosmetic cosmetic) {
+		Set<String> allowed = ids;
+		return cosmetic == Cosmetic.NONE || allowed == null || allowed.contains(cosmetic.id());
+	}
+
+	/** This cosmetic, or nothing when it may not be worn. */
+	public static Cosmetic filter(final Cosmetic cosmetic) {
+		return has(cosmetic) ? cosmetic : Cosmetic.NONE;
+	}
+}

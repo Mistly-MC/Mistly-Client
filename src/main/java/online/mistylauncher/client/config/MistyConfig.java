@@ -44,12 +44,12 @@ public final class MistyConfig {
 	public boolean friendMessages = true;
 	/** Misty capes and elytra are drawn (yours and the other players'). */
 	public boolean cosmetics = true;
-	/**
-	 * The cosmetics only Mistly Client has for now (the launcher does not know them yet; the Misty
-	 * network shows them to the other Mistly players, see Extras): bunny ears (the hat worn), the mist wings and
-	 * their colours, the Minime and its shoulder.
-	 */
+	/** Old: the bunny ears, kept here before the launcher knew them (now the hat of the outfit, see Extras). */
 	public boolean bunny = false;
+	/**
+	 * The mist wings and their colour, the Minime, its shoulder and skin: part of the outfit shared with
+	 * the launcher and the Misty site (see LauncherLink).
+	 */
 	public boolean wings = false;
 	public String wingsTint = "misty";
 	public boolean minime = false;

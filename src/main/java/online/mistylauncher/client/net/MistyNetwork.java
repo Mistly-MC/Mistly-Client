@@ -206,6 +206,7 @@ public final class MistyNetwork {
 			}
 			lookup();
 			friends(now);
+			outfit(now);
 		} catch (InterruptedException e) {
 			Thread.currentThread().interrupt();
 		} catch (IOException | RuntimeException e) {
@@ -217,6 +218,67 @@ public final class MistyNetwork {
 	/** Whether this account may wear the early player cape (the Misty site says so at sign-in). */
 	public static boolean early() {
 		return early;
+	}
+
+	// ── the outfit, kept by the Misty site for the account (found again on another PC) ──
+
+	/** The outfit and the cosmetics allowed are asked again this often (and right after signing in). */
+	private static final long OUTFIT_EVERY_MS = 300_000;
+	/** A save that failed is tried again after this. */
+	private static final long OUTFIT_RETRY_MS = 30_000;
+	private static long lastOutfit;
+	private static long nextOutfitSave;
+
+	/**
+	 * Asks the site which cosmetics this account may wear and the outfit it keeps for it: a newer
+	 * one (chosen on another PC) is worn here. Saves the outfit chosen here (or in the launcher)
+	 * that the site does not have yet.
+	 */
+	private static void outfit(final long now) throws IOException, InterruptedException {
+		boolean ask = now - lastOutfit >= OUTFIT_EVERY_MS;
+		boolean save = LauncherLink.pending() && now >= nextOutfitSave;
+		if (ask) {
+			lastOutfit = now;
+			HttpResponse<String> allowed = get("/cosmetics/" + minecraft.getUser().getProfileId());
+			if (allowed.statusCode() == 200) {
+				java.util.Set<String> ids = new java.util.HashSet<>();
+				for (var id : JsonParser.parseString(allowed.body()).getAsJsonObject().getAsJsonArray("cosmetics")) {
+					ids.add(id.getAsString());
+				}
+				online.mistylauncher.client.cosmetics.Allowed.set(ids);
+			}
+			HttpResponse<String> kept = get("/outfit");
+			if (expired(kept)) {
+				return;
+			}
+			if (kept.statusCode() == 200 && !LauncherLink.pending()) {
+				var saved = JsonParser.parseString(kept.body()).getAsJsonObject().get("outfit");
+				if (saved != null && saved.isJsonObject()) {
+					JsonObject outfit = saved.getAsJsonObject();
+					if (outfit.has("at") && outfit.get("at").getAsLong() > LauncherLink.at()) {
+						minecraft.execute(() -> LauncherLink.apply(outfit));
+					}
+				} else {
+					// the site keeps none for this account yet: the one here becomes it
+					save = now >= nextOutfitSave;
+				}
+			}
+		}
+		if (!save) {
+			return;
+		}
+		String sent = LauncherLink.body().toString();
+		HttpResponse<String> response = post("/outfit", LauncherLink.body(), TIMEOUT);
+		if (expired(response)) {
+			return;
+		}
+		if (response.statusCode() != 200) {
+			nextOutfitSave = now + OUTFIT_RETRY_MS;
+			return;
+		}
+		JsonObject saved = JsonParser.parseString(response.body()).getAsJsonObject().getAsJsonObject("outfit");
+		long at = saved.get("at").getAsLong();
+		minecraft.execute(() -> LauncherLink.saved(at, sent));
 	}
 
 	private static void loginFailed() {
@@ -256,6 +318,7 @@ public final class MistyNetwork {
 		JsonObject answer = JsonParser.parseString(response.body()).getAsJsonObject();
 		token = answer.get("token").getAsString();
 		early = answer.has("early") && answer.get("early").getAsBoolean();
+		lastOutfit = 0;
 		loggedInAt = System.currentTimeMillis();
 		save(user.getProfileId());
 		lastPresence = 0;
