@@ -2,6 +2,10 @@
 
 What changes in game with each release of Mistly Client.
 
+## 1.0.39
+- Mistly friends: a notification in game when a friend comes online (in game or in the launcher), writes to you, or asks to be your friend; two switches behind the Mistly network gear turn them off
+- The early player cape's elytra has real feathered wings, in the cape's sunset colours with a gold edge, instead of flat blocks
+
 ## 1.0.38
 - Clips now have sound: Minecraft's own by default (Discord and music stay out), the whole PC's, or none, chosen behind the clips' gear. Minecraft's sound alone needs Windows 10 (2004) or later; on Linux, the whole PC's sound comes from PulseAudio or PipeWire
 - Fixed: Fabric modpacks with an older Fabric Loader (such as 0.15.10 on 1.20.1) failed to start with Mistly Client; the 1.16.5 to 1.20.6 jars now run on Fabric Loader 0.15.0 and later
