@@ -41,9 +41,14 @@ import org.jspecify.annotations.Nullable;
  * through for good: it shows with the Mistly buttons (see {@link MistyTitle#modMenuButtons}).
  */
 public final class TitleGuard {
-	/** How many times each mod's menu was refused: past {@link #TRIES}, it is let through. */
-	private static final Map<Class<?>, Integer> REFUSED = new HashMap<>();
+	/**
+	 * How many times in a row each mod's menu was refused: past {@link #TRIES}, it is let through.
+	 * A refusal more than {@link #WINDOW_MS} after the last one starts again from one: going back to
+	 * the title screen later in the game is not a loop, and the Mistly menu stays.
+	 */
+	private static final Map<Class<?>, long[]> REFUSED = new HashMap<>();
 	private static final int TRIES = 3;
+	private static final long WINDOW_MS = 2000L;
 	/** A title screen opened here, instead of a mod's menu, is being opened. */
 	private static boolean opening;
 
@@ -60,7 +65,11 @@ public final class TitleGuard {
 			|| online.mistylauncher.client.compat.Versions.overlay() != null) {
 			return next;
 		}
-		int refused = REFUSED.merge(next.getClass(), 1, Integer::sum);
+		long now = System.currentTimeMillis();
+		long[] last = REFUSED.computeIfAbsent(next.getClass(), type -> new long[2]);
+		last[0] = now - last[1] > WINDOW_MS ? 1 : last[0] + 1;
+		last[1] = now;
+		long refused = last[0];
 		if (refused > TRIES) {
 			if (refused == TRIES + 1) {
 				MistyClient.LOG.info("Mistly menu gives way to {}: it keeps coming back", next.getClass().getName());
