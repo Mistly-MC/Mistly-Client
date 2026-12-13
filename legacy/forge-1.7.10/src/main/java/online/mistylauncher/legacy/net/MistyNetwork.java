@@ -157,8 +157,8 @@ public final class MistyNetwork {
 		// the players loaded around (1.7.10's player list has no ids)
 		for (com.mojang.authlib.GameProfile profile : online.mistylauncher.legacy.compat.Players.loaded()) {
 			UUID id = profile.getId();
-			// version 4 only: real accounts (offline and NPC ids are other versions)
-			if (id != null && !id.equals(self) && id.version() == 4) {
+			// real accounts (version 4) and offline accounts (version 3, those linked to a Mist ID); NPC ids are other versions
+			if (id != null && !id.equals(self) && (id.version() == 4 || id.version() == 3)) {
 				ids.add(id);
 			}
 		}

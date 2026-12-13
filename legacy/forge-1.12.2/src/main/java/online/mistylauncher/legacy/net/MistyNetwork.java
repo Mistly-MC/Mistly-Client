@@ -157,8 +157,8 @@ public final class MistyNetwork {
 		List<UUID> ids = new ArrayList<UUID>();
 		for (NetworkPlayerInfo info : connection.getPlayerInfoMap()) {
 			UUID id = info.getGameProfile().getId();
-			// version 4 only: real accounts (offline and NPC ids are other versions)
-			if (id != null && !id.equals(self) && id.version() == 4) {
+			// real accounts (version 4) and offline accounts (version 3, those linked to a Mist ID); NPC ids are other versions
+			if (id != null && !id.equals(self) && (id.version() == 4 || id.version() == 3)) {
 				ids.add(id);
 			}
 		}
