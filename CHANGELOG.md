@@ -2,7 +2,7 @@
 
 What changes in game with each release of Mistly Client.
 
-## Unreleased
+## 1.0.43
 - Fixed: the Mistly menu let a modpack's own menu through for good once it had come back three times, even long after (going back to the title screen later in the game): it now only gives way to a menu that comes back again and again within a moment
 
 ## 1.0.42
