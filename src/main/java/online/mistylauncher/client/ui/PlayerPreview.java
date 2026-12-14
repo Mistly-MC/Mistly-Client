@@ -159,6 +159,10 @@ public class PlayerPreview extends AbstractWidget {
 
 	@Override
 	protected void extractWidgetRenderState(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final float a) {
+		// the title screen can show while the game still loads (RRLS): the player comes once it is done
+		if (!online.mistylauncher.client.compat.Versions.modelsReady()) {
+			return;
+		}
 		long now = Util.getMillis();
 		float seconds = Math.min(0.1F, (now - this.lastFrame) / 1000.0F);
 		this.lastFrame = now;

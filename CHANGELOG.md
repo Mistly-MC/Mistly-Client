@@ -4,6 +4,7 @@ What changes in game with each release of Mistly Client.
 
 ## Unreleased
 - Offline accounts linked to a Mist ID (id.mistly.cc) are on the Mistly network: their cosmetics show in game, on offline-mode servers too
+- Fixed: with a mod that shows the title screen while the game loads (RRLS), the game could crash at startup ("Block models not yet initialized"): the player on the Mistly menu now waits until loading is done
 
 ## 1.0.43
 - Fixed: the Mistly menu let a modpack's own menu through for good once it had come back three times, even long after (going back to the title screen later in the game): it now only gives way to a menu that comes back again and again within a moment
