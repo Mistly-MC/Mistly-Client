@@ -48,7 +48,7 @@ src/main/java/online/mistylauncher/legacy/
 ├── Events.java         what the mod does at the game's moments (called by the mixins)
 ├── Keys.java           HUD editor, zoom and fullbright keys
 ├── features/           combat, zoom, fullbright, visuals, world lines, CubeCraft, music and flag, cosmetics
-├── mixin/              the hooks into the game (mixins.mistlyclient.json)
+├── mixin/              the hooks into the game (mixins.mistlyclient.json; a hook that cannot apply, under OptiFine for example, only turns its feature off: defaultRequire 0)
 ├── hud/                HUD modules, their placement and the editor
 ├── menu/               the Mistly main menu and its landscape
 ├── net/                the Mistly network and the badge
