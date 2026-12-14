@@ -32,7 +32,7 @@ public final class WardrobeScreen extends MistyScreen {
 
 	private enum Category {
 		CAPES("misty.wardrobe.capes", "cape", 0xFF9CC0FF, Extras.BACK, Outfit.NONE, Outfit.CAPE, Outfit.EARLY_CAPE),
-		HATS("misty.wardrobe.hats", "hats", 0xFF8FE3C8, Extras.HAT, Outfit.NONE, Outfit.CLOUDLY, Extras.BUNNY),
+		HATS("misty.wardrobe.hats", "hats", 0xFF8FE3C8, Extras.HAT, Outfit.NONE, Outfit.CLOUDLY, Extras.BUNNY, Extras.CHRISTMAS_HAT, Extras.WITCH_HAT),
 		WINGS("misty.wardrobe.wings", "wings", 0xFFC9A8FF, Extras.WINGS_SLOT, Outfit.NONE, Extras.WINGS),
 		PETS("misty.wardrobe.pets", "pets", 0xFFFFC46B, Extras.PET, Outfit.NONE, Extras.MINIME),
 		EMOTES("misty.wardrobe.emotes", "emotes", 0xFFFF9CB7, Extras.BACK);
@@ -347,7 +347,7 @@ public final class WardrobeScreen extends MistyScreen {
 				cloud(cx, y + pictureH / 2, Ui.clamp(pictureH / 18, 1, 3));
 			} else if (!Outfit.NONE.equals(this.cosmetic)) {
 				// the new ones: the icon of their category, big
-				String icon = Extras.BUNNY.equals(this.cosmetic) ? "hats" : Extras.WINGS.equals(this.cosmetic) ? "wings" : "pets";
+				String icon = Extras.BUNNY.equals(this.cosmetic) || Extras.shapedHat(this.cosmetic) ? "hats" : Extras.WINGS.equals(this.cosmetic) ? "wings" : "pets";
 				int s = Ui.clamp((pictureH - 8) / 16, 1, 3) * 16;
 				Ui.blit(Ui.icon(icon), cx - s / 2, y + (pictureH - s) / 2, s, 16, 0xFFFFFFFF);
 			} else {

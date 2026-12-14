@@ -129,7 +129,7 @@ public class PlayerPreview extends MistyButton {
 		boolean cosmetics = Config.get().cape;
 		ResourceLocation cape = cosmetics ? Outfit.capeTexture() : null;
 		boolean hat = cosmetics && Outfit.CLOUDLY.equals(Extras.hat());
-		boolean bunny = cosmetics && Extras.BUNNY.equals(Extras.hat());
+		boolean bunny = cosmetics && (Extras.BUNNY.equals(Extras.hat()) || Extras.shapedHat(Extras.hat()));
 		float ageInTicks = (now % 1_000_000L) / 50.0F;
 
 		// the head looks at the mouse (as in the inventory) as long as the body faces you

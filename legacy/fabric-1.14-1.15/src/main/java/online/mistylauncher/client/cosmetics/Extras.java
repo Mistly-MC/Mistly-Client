@@ -33,6 +33,21 @@ public final class Extras {
 	public static final int[] SWATCHES = {0xFF5B8CF0, 0xFFA01A37, 0xFF8A3FD0, 0xFF1F9E66, 0xFFD0951F, 0xFF34344A, 0xFFD6DEEC};
 
 	static final ResourceLocation BUNNY_TEXTURE = MistyClient.id("textures/entity/bunny_ears.png");
+	static final ResourceLocation CHRISTMAS_HAT_TEXTURE = MistyClient.id("textures/entity/christmas_hat.png");
+	static final ResourceLocation WITCH_HAT_TEXTURE = MistyClient.id("textures/entity/witch_hat.png");
+
+	/** The shape of a hat seen on every Mistly player (the Christmas hat, the witch hat), null for the others. */
+	static Shapes.Shape sharedHat(final Cosmetic hat) {
+		return switch (hat) {
+			case CHRISTMAS_HAT -> Shapes.CHRISTMAS_HAT;
+			case WITCH_HAT -> Shapes.WITCH_HAT;
+			default -> null;
+		};
+	}
+
+	static ResourceLocation hatTexture(final Cosmetic hat) {
+		return hat == Cosmetic.WITCH_HAT ? WITCH_HAT_TEXTURE : CHRISTMAS_HAT_TEXTURE;
+	}
 
 	private Extras() {
 	}

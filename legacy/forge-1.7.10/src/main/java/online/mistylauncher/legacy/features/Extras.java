@@ -32,6 +32,8 @@ import online.mistylauncher.legacy.ui.SelfSkin;
  */
 public final class Extras {
 	public static final String BUNNY = "bunny";
+	public static final String CHRISTMAS_HAT = "christmas_hat";
+	public static final String WITCH_HAT = "witch_hat";
 	public static final String WINGS = "mist_wings";
 	public static final String MINIME = "minime";
 
@@ -47,6 +49,8 @@ public final class Extras {
 	public static final int[] SWATCHES = {0xFF5B8CF0, 0xFFA01A37, 0xFF8A3FD0, 0xFF1F9E66, 0xFFD0951F, 0xFF34344A, 0xFFD6DEEC};
 
 	private static final ResourceLocation BUNNY_TEXTURE = new ResourceLocation("misty", "textures/entity/bunny_ears.png");
+	private static final ResourceLocation CHRISTMAS_HAT_TEXTURE = new ResourceLocation("misty", "textures/entity/christmas_hat.png");
+	private static final ResourceLocation WITCH_HAT_TEXTURE = new ResourceLocation("misty", "textures/entity/witch_hat.png");
 
 	/** Where the Minime sits, from the body's pivot (the neck), in pixels: its hips over the shoulder, a little outwards and back. */
 	private static final float MINIME_X = 7.0F;
@@ -65,6 +69,29 @@ public final class Extras {
 	/** What you wear on the head: the bunny ears, else the launcher's hat. */
 	public static String hat() {
 		return Config.get().bunny ? BUNNY : Outfit.hat();
+	}
+
+	/** A hat made from a shape (the Christmas hat, the witch hat), seen on every Mistly player. */
+	public static boolean shapedHat(final String hat) {
+		return CHRISTMAS_HAT.equals(hat) || WITCH_HAT.equals(hat);
+	}
+
+	/**
+	 * A hat made from a shape on this head (called with the player model's transform applied):
+	 * yours, and the other Mistly players' ones. Nothing for the other hats.
+	 */
+	public static void drawHat(final ModelRenderer head, final String hat) {
+		if (!shapedHat(hat)) {
+			return;
+		}
+		boolean christmas = CHRISTMAS_HAT.equals(hat);
+		Shape shape = (christmas ? CHRISTMAS_SHAPE : WITCH_SHAPE).baked();
+		float unit = 0.0625F;
+		GlStateManager.pushMatrix();
+		head.postRender(unit);
+		Minecraft.getMinecraft().getTextureManager().bindTexture(christmas ? CHRISTMAS_HAT_TEXTURE : WITCH_HAT_TEXTURE);
+		shape.root.render(unit);
+		GlStateManager.popMatrix();
 	}
 
 	/** What you wear in {@code slot}. */
@@ -149,7 +176,8 @@ public final class Extras {
 		String tint = wings();
 		int side = minime();
 		boolean bunny = Config.get().cape && BUNNY.equals(hat());
-		if (!bunny && tint == null && side == 0) {
+		String shaped = Config.get().cape && shapedHat(hat()) ? hat() : null;
+		if (!bunny && shaped == null && tint == null && side == 0) {
 			return;
 		}
 		Minecraft minecraft = Minecraft.getMinecraft();
@@ -167,6 +195,9 @@ public final class Extras {
 			minecraft.getTextureManager().bindTexture(BUNNY_TEXTURE);
 			ears.root.render(unit);
 			GlStateManager.popMatrix();
+		}
+		if (shaped != null) {
+			drawHat(head, shaped);
 		}
 		if (tint != null) {
 			Shape wings = WINGS_SHAPE.baked();
@@ -263,9 +294,15 @@ public final class Extras {
 		to.rotationPointZ = from.rotationPointZ;
 	}
 
-	/** Drawn with the player's equipment (no layers here), on yourself only (the other players do not see them yet). */
+	/** Drawn with the player's equipment (no layers here), on yourself (the other players see only the hats made from a shape). */
 	public static void drawOn(final RenderPlayer renderer, final AbstractClientPlayer player, final float partialTicks) {
-		if (player.isInvisible() || player != Minecraft.getMinecraft().thePlayer) {
+		if (player.isInvisible()) {
+			return;
+		}
+		// the others: only the hats made from a shape (the rest is still yours alone)
+		boolean self = player == Minecraft.getMinecraft().thePlayer;
+		String other = self || !Config.get().cape ? Outfit.NONE : online.mistylauncher.legacy.net.MistyPlayers.hat(player.getUniqueID());
+		if (!self && !shapedHat(other)) {
 			return;
 		}
 		GlStateManager.pushMatrix();
@@ -273,7 +310,11 @@ public final class Extras {
 			GlStateManager.translate(0.0F, 0.2F, 0.0F);
 		}
 		ModelBiped model = renderer.modelBipedMain;
-		draw(model.bipedHead, model.bipedBody, player.ticksExisted + partialTicks, false, Outfit.capeTexture() != null);
+		if (self) {
+			draw(model.bipedHead, model.bipedBody, player.ticksExisted + partialTicks, false, Outfit.capeTexture() != null);
+		} else {
+			drawHat(model.bipedHead, other);
+		}
 		GlStateManager.popMatrix();
 	}
 
@@ -432,6 +473,34 @@ public final class Extras {
 		{39F, 7F, 45F, 1F, 0F, -0.5F, -0.5F, 6F, 1F, 1F},
 		{40F, 22F, 45F, 1F, 0F, -0.5F, -0.5F, 2F, 1F, 1F},
 		{41F, 29F, 45F, 1F, 0F, -0.5F, -0.5F, 4F, 1F, 1F}});
+
+/** Christmas hat (christmas_hat.bbmodel): on the head, the neck at 0. */
+	private static final Shape CHRISTMAS_SHAPE = new Shape(64, 32, new String[] {"christmas_hat", "brim", "body", "top", "tip", "pompom"}, new float[][] {
+		{-1F, 0F, 0F, 0F, 0F, 0F, 0F},
+		{0F, 0F, -6F, 0F, 0F, 0F, 0F},
+		{0F, 0F, -6F, 0F, -0.08727F, 0F, -0.17453F},
+		{0F, 0F, -6F, 0F, -0.34907F, 0F, -0.2618F},
+		{0F, 0F, -6F, 0F, 0.2618F, 0F, 0F},
+		{0F, 0F, -6F, 0F, 0F, -0.17453F, 0F}}, new float[][] {
+		{1F, 0F, 0F, 0F, -5F, -3F, -5F, 10F, 3F, 10F},
+		{2F, 0F, 19F, 0F, -4.04742F, -5.77254F, -4.67227F, 9F, 4F, 9F},
+		{3F, 36F, 23F, 0F, -3.1589F, -7.78139F, -3.69072F, 6F, 3F, 6F},
+		{4F, 56F, 6F, 0F, -5.5F, -4.44769F, 3.99311F, 2F, 5F, 2F},
+		{5F, 52F, 0F, 0F, -4.85425F, -1.5F, 3.88095F, 3F, 3F, 3F}});
+
+	/** Witch hat (witch_hat.bbmodel): on the head, the neck at 0. */
+	private static final Shape WITCH_SHAPE = new Shape(64, 64, new String[] {"witch_hat", "brim", "cone_base", "cone_mid", "tip", "buckle"}, new float[][] {
+		{-1F, 0F, 0F, 0F, 0F, 0F, 0F},
+		{0F, 0F, -7F, 0F, 0F, -0.08727F, 0.08727F},
+		{0F, 0F, -7F, 0F, -0.08727F, 0F, 0.17453F},
+		{0F, 0F, -7F, 0F, -0.2618F, 0F, -0.2618F},
+		{0F, 0F, -7F, 0F, -0.43633F, 0F, -1.22173F},
+		{0F, 0F, -7F, 0F, -0.08727F, 0F, 0F}}, new float[][] {
+		{1F, 0F, 0F, 0F, -6.00198F, -2.04359F, -6.00182F, 12F, 2F, 12F},
+		{2F, 0F, 14F, 0F, -3.30241F, -6.17767F, -3.20565F, 6F, 5F, 6F},
+		{3F, 24F, 14F, 0F, -0.2862F, -8.15947F, -3.27221F, 5F, 4F, 5F},
+		{4F, 44F, 14F, 0F, 5.54459F, -6.32418F, -1.66775F, 3F, 4F, 3F},
+		{5F, 0F, 25F, 0F, -1.5F, -4.18925F, -3.61742F, 4F, 3F, 1F}});
 
 	/** Bunny ears (bunny_ears.bbmodel): on the head, the neck at 0. */
 	private static final Shape EARS_SHAPE = new Shape(64, 64, new String[] {"bunny_ears", "ear_left", "", "", "", "ear_right", "", "", ""}, new float[][] {
