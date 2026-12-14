@@ -51,6 +51,21 @@ public final class Versions {
 		*///?}
 	}
 
+	/**
+	 * False while the game's models are still loading. Mods such as RRLS show the title screen
+	 * before that: drawing a player then crashed the game ("Block models not yet initialized").
+	 */
+	public static boolean modelsReady() {
+		//? if >=26.1 {
+		try {
+			Minecraft.getInstance().getModelManager().getBlockStateModelSet();
+		} catch (NullPointerException e) {
+			return false;
+		}
+		//?}
+		return true;
+	}
+
 	/** The overlay over the screens (the loading screen), or null. */
 	public static @Nullable Overlay overlay() {
 		//? if >=26.2 {
