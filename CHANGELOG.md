@@ -2,7 +2,7 @@
 
 What changes in game with each release of Mistly Client.
 
-## Unreleased
+## 1.0.44
 - Minecraft 1.7.10, 1.8.9 and 1.12.2: Mistly Client runs with OptiFine; a feature that OptiFine stops from working is turned off instead of crashing the game
 - Minecraft 1.7.10, 1.8.9, 1.12.2, 1.14 and 1.15: the Christmas hat and the witch hat are in the wardrobe, and the other Mistly players see them
 - Offline accounts linked to a Mist ID (id.mistly.cc) are on the Mistly network: their cosmetics show in game, on offline-mode servers too
