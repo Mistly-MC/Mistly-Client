@@ -197,6 +197,8 @@ misty.settings.pvp.text=See more of the fight: lower fire, shorter swords, a tin
 # the Mods button (FML 1.7.10 has no translation for it)
 fml.menu.mods=Mods
 misty.cosmetic.bunny=Bunny ears
+misty.cosmetic.christmas_hat=Christmas hat
+misty.cosmetic.witch_hat=Witch hat
 misty.cosmetic.mist_wings=Mist wings
 misty.cosmetic.minime=Minime
 misty.wings.colour=Colour

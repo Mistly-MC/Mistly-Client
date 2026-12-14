@@ -26,6 +26,10 @@ public enum Cosmetic {
 	CLOUDLY("cloudly", Slot.HAT),
 	/** Bunny ears on the head. Only in Mistly Client for now: seen by yourself only (see Extras). */
 	BUNNY("bunny", Slot.HAT),
+	/** A Christmas hat (seen on every Mistly player). */
+	CHRISTMAS_HAT("christmas_hat", Slot.HAT),
+	/** A witch hat (seen on every Mistly player). */
+	WITCH_HAT("witch_hat", Slot.HAT),
 	/** Mist wings, worn with a cape or without; in the colours chosen. Seen by yourself only (see Extras). */
 	WINGS("mist_wings", Slot.WINGS),
 	/** Minime: a mini you sitting on your shoulder. Seen by yourself only (see Extras). */

@@ -33,6 +33,7 @@ import online.mistylauncher.client.ui.PlayerPreview;
 public final class ExtrasLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> {
 	private static Shapes.Baked ears;
 	private static Shapes.Baked wings;
+	private static final java.util.Map<Cosmetic, Shapes.Baked> HATS = new java.util.EnumMap<>(Cosmetic.class);
 	private static PlayerModel<LivingEntity> wide;
 	private static PlayerModel<LivingEntity> slim;
 
@@ -42,6 +43,19 @@ public final class ExtrasLayer extends RenderLayer<AbstractClientPlayer, PlayerM
 
 	private static boolean worn(final AbstractClientPlayer player) {
 		return MistyClient.config().cosmetics && !player.isInvisible() && MistyPlayers.isSelf(player.getUUID());
+	}
+
+	/** Another Mistly player's hat seen by everyone (the rest is still yours alone), else NONE. */
+	private static Cosmetic otherHat(final AbstractClientPlayer player) {
+		if (!MistyClient.config().cosmetics || player.isInvisible() || MistyPlayers.isSelf(player.getUUID())) {
+			return Cosmetic.NONE;
+		}
+		Cosmetic hat = MistyPlayers.outfit(player.getUUID()).hat();
+		return Extras.sharedHat(hat) != null ? hat : Cosmetic.NONE;
+	}
+
+	private static Shapes.Baked hat(final Cosmetic hat) {
+		return HATS.computeIfAbsent(hat, h -> Shapes.bake(Extras.sharedHat(h)));
 	}
 
 	private static boolean cape(final AbstractClientPlayer player) {
@@ -94,10 +108,15 @@ public final class ExtrasLayer extends RenderLayer<AbstractClientPlayer, PlayerM
 	public void render(final com.mojang.blaze3d.vertex.PoseStack pose, final net.minecraft.client.renderer.MultiBufferSource buffers, final int light,
 		final AbstractClientPlayer player, final float limbSwing, final float limbSwingAmount, final float partialTicks, final float ageInTicks,
 		final float headYaw, final float headPitch) {
+		PlayerModel<AbstractClientPlayer> model = this.getParentModel();
 		if (!worn(player)) {
+			Cosmetic other = otherHat(player);
+			if (other != Cosmetic.NONE) {
+				draw(pose, buffers, model.head, model.body, other, null, 0, ageInTicks, false, false,
+					light, net.minecraft.client.renderer.entity.LivingEntityRenderer.getOverlayCoords(player, 0.0F));
+			}
 			return;
 		}
-		PlayerModel<AbstractClientPlayer> model = this.getParentModel();
 		draw(pose, buffers, model.head, model.body, Extras.outfit().hat(), Extras.wings(), Extras.minime(), ageInTicks, player.isFallFlying(), cape(player),
 			light, net.minecraft.client.renderer.entity.LivingEntityRenderer.getOverlayCoords(player, 0.0F));
 	}
@@ -112,6 +131,12 @@ public final class ExtrasLayer extends RenderLayer<AbstractClientPlayer, PlayerM
 			head.translateAndRotate(pose);
 			Extras.quiver(ears, ageInTicks);
 			ears.root().render(pose, buffers.getBuffer(net.minecraft.client.renderer.RenderType.entityTranslucent(Extras.BUNNY_TEXTURE)), light, overlay);
+			pose.popPose();
+		}
+		if (Extras.sharedHat(hat) != null) {
+			pose.pushPose();
+			head.translateAndRotate(pose);
+			hat(hat).root().render(pose, buffers.getBuffer(net.minecraft.client.renderer.RenderType.entityTranslucent(Extras.hatTexture(hat))), light, overlay);
 			pose.popPose();
 		}
 		if (tint != null) {
@@ -141,7 +166,8 @@ public final class ExtrasLayer extends RenderLayer<AbstractClientPlayer, PlayerM
 	/*@Override
 	public void render(final AbstractClientPlayer player, final float limbSwing, final float limbSwingAmount, final float partialTicks, final float ageInTicks,
 		final float headYaw, final float headPitch, final float scale) {
-		if (!worn(player)) {
+		Cosmetic other = otherHat(player);
+		if (!worn(player) && other == Cosmetic.NONE) {
 			return;
 		}
 		PlayerModel<AbstractClientPlayer> model = this.getParentModel();
@@ -150,7 +176,11 @@ public final class ExtrasLayer extends RenderLayer<AbstractClientPlayer, PlayerM
 		if (player.getPose() == net.minecraft.world.entity.Pose.SNEAKING) {
 			com.mojang.blaze3d.platform.GlStateManager.translatef(0.0F, 0.2F, 0.0F);
 		}
-		draw(model.head, model.body, Extras.outfit().hat(), Extras.wings(), Extras.minime(), ageInTicks, player.isFallFlying(), cape(player), PlayerPreview.skin());
+		if (other != Cosmetic.NONE) {
+			draw(model.head, model.body, other, null, 0, ageInTicks, false, false, PlayerPreview.skin());
+		} else {
+			draw(model.head, model.body, Extras.outfit().hat(), Extras.wings(), Extras.minime(), ageInTicks, player.isFallFlying(), cape(player), PlayerPreview.skin());
+		}
 		com.mojang.blaze3d.platform.GlStateManager.popMatrix();
 	}
 
@@ -173,6 +203,13 @@ public final class ExtrasLayer extends RenderLayer<AbstractClientPlayer, PlayerM
 			Extras.quiver(ears, ageInTicks);
 			textures.bind(Extras.BUNNY_TEXTURE);
 			ears.root().render(unit);
+			com.mojang.blaze3d.platform.GlStateManager.popMatrix();
+		}
+		if (Extras.sharedHat(hat) != null) {
+			com.mojang.blaze3d.platform.GlStateManager.pushMatrix();
+			head.translateTo(unit);
+			textures.bind(Extras.hatTexture(hat));
+			hat(hat).root().render(unit);
 			com.mojang.blaze3d.platform.GlStateManager.popMatrix();
 		}
 		if (tint != null) {
