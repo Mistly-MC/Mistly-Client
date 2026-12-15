@@ -101,12 +101,21 @@ public final class SessionSwap {
 		return field;
 	}
 
-	/** The user API of this token, from the authlib of this version (it changed in 26.3). */
+	/**
+	 * The user API of this token, from the authlib of this version: Yggdrasil before 26.3, then the
+	 * services discovery, which also takes the game's version from 26.4 (as Minecraft creates it).
+	 */
 	private static UserApiService userApi(final Proxy proxy, final String token) throws ReflectiveOperationException {
 		Object services;
 		try {
 			Class<?> discovery = Class.forName("com.mojang.authlib.services.MinecraftServicesDiscoveryService");
-			services = discovery.getMethod("create", Proxy.class, boolean.class).invoke(null, proxy, true);
+			try {
+				Object version = Class.forName("net.minecraft.SharedConstants").getMethod("getCurrentVersion").invoke(null);
+				String id = (String) Class.forName("net.minecraft.WorldVersion").getMethod("id").invoke(version);
+				services = discovery.getMethod("create", Proxy.class, boolean.class, String.class).invoke(null, proxy, true, id);
+			} catch (NoSuchMethodException e) {
+				services = discovery.getMethod("create", Proxy.class, boolean.class).invoke(null, proxy, true);
+			}
 		} catch (ClassNotFoundException e) {
 			Class<?> yggdrasil = Class.forName("com.mojang.authlib.yggdrasil.YggdrasilAuthenticationService");
 			services = yggdrasil.getConstructor(Proxy.class).newInstance(proxy);

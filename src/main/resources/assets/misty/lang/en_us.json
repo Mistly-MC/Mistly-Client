@@ -171,6 +171,8 @@
 	"misty.piggyback.ended": "The piggyback is over",
 	"misty.piggyback.declined": "No answer to your piggyback",
 	"misty.piggyback.gone": "The other player is too far away",
+	"misty.piggyback.version": "The piggyback needs Minecraft 1.21.2 or later",
+	"misty.piggyback.riding": "On %s's back: walk with them, sneak to get down",
 	"misty.settings.general.text": "The Mistly menus and loading screen.",
 	"misty.settings.hud": "HUD",
 	"misty.settings.hud.text": "Modules on your screen in game.",

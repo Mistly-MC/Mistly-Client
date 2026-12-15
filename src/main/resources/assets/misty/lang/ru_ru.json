@@ -171,6 +171,8 @@
 	"misty.piggyback.ended": "Катание на спине окончено",
 	"misty.piggyback.declined": "Нет ответа на ваш запрос",
 	"misty.piggyback.gone": "Другой игрок слишком далеко",
+	"misty.piggyback.version": "Для катания на спине нужен Minecraft 1.21.2 или новее",
+	"misty.piggyback.riding": "На спине у %s: идите вместе, присядьте, чтобы слезть",
 	"misty.settings.general.text": "Меню и экран загрузки Mistly.",
 	"misty.settings.hud": "HUD",
 	"misty.settings.hud.text": "Модули на экране в игре.",

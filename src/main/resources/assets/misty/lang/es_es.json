@@ -171,6 +171,8 @@
 	"misty.piggyback.ended": "Se acabó el paseo a caballito",
 	"misty.piggyback.declined": "No hubo respuesta a tu solicitud",
 	"misty.piggyback.gone": "El otro jugador está demasiado lejos",
+	"misty.piggyback.version": "El paseo a caballito necesita Minecraft 1.21.2 o más reciente",
+	"misty.piggyback.riding": "En la espalda de %s: camina con él, agáchate para bajar",
 	"misty.settings.general.text": "Los menús y la pantalla de carga de Mistly.",
 	"misty.settings.hud": "HUD",
 	"misty.settings.hud.text": "Los módulos en tu pantalla en el juego.",
