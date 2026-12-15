@@ -86,6 +86,12 @@ public final class MistyNetwork {
 	private static final SecureRandom RANDOM = new SecureRandom();
 
 	private static ScheduledExecutorService worker;
+	/**
+	 * The conversations have their own thread: on the network thread they waited behind the
+	 * presence, the players around and the emotes (up to a minute with a slow site or a modpack
+	 * full of players), and the window looked like it never loaded.
+	 */
+	private static java.util.concurrent.ExecutorService chat;
 	private static Minecraft minecraft;
 	/** Players in the player list of the current server (written by the game thread). */
 	private static volatile List<UUID> around = List.of();
@@ -95,9 +101,11 @@ public final class MistyNetwork {
 	private static boolean connected;
 
 	// state of the background thread
-	private static String token;
+	private static volatile String token;
 	private static long loggedInAt;
-	private static long nextLogin;
+	private static volatile long nextLogin;
+	/** No proof tried yet: only the wait after the start holds it back. */
+	private static volatile boolean firstWait = true;
 	private static long loginDelay = LOGIN_RETRY_MIN_MS;
 	private static long lastPresence;
 	/** What the last sign of life said is worn (null: to send again). */
@@ -113,6 +121,11 @@ public final class MistyNetwork {
 		nextLogin = System.currentTimeMillis() + FIRST_LOGIN_DELAY_MS;
 		worker = Executors.newSingleThreadScheduledExecutor(runnable -> {
 			Thread thread = new Thread(runnable, "Misty network");
+			thread.setDaemon(true);
+			return thread;
+		});
+		chat = Executors.newSingleThreadExecutor(runnable -> {
+			Thread thread = new Thread(runnable, "Misty chat");
 			thread.setDaemon(true);
 			return thread;
 		});
@@ -163,6 +176,7 @@ public final class MistyNetwork {
 			return;
 		}
 		worker.shutdownNow();
+		chat.shutdownNow();
 		if (token != null) {
 			JsonObject body = new JsonObject();
 			body.addProperty("bye", true);
@@ -200,18 +214,37 @@ public final class MistyNetwork {
 					return;
 				}
 			}
-			JsonObject look = look();
-			if (now - lastPresence >= PRESENCE_EVERY_MS || !look.toString().equals(sentLook)) {
-				presence(look);
-			}
-			lookup();
-			friends(now);
-			outfit(now);
+			// each part on its own: a mod of a modpack that breaks one (the outfit read by look(),
+			// say) must not keep the friends and the conversations from loading
+			part("presence", () -> {
+				JsonObject look = look();
+				if (now - lastPresence >= PRESENCE_EVERY_MS || !look.toString().equals(sentLook)) {
+					presence(look);
+				}
+			});
+			part("players", MistyNetwork::lookup);
+			part("friends", () -> friends(now));
+			part("outfit", () -> outfit(now));
 		} catch (InterruptedException e) {
 			Thread.currentThread().interrupt();
 		} catch (IOException | RuntimeException e) {
 			// site unreachable: the next step tries again
 			MistyClient.LOG.debug("Misty network", e);
+		}
+	}
+
+	private interface Part {
+		void run() throws IOException, InterruptedException;
+	}
+
+	private static void part(final String name, final Part part) throws InterruptedException {
+		if (token == null) {
+			return;
+		}
+		try {
+			part.run();
+		} catch (IOException | RuntimeException e) {
+			MistyClient.LOG.debug("Misty network: {}", name, e);
 		}
 	}
 
@@ -288,7 +321,10 @@ public final class MistyNetwork {
 		minecraft.execute(() -> LauncherLink.saved(at, sent));
 	}
 
+	private static volatile boolean proofFailed;
+
 	private static void loginFailed() {
+		proofFailed = true;
 		nextLogin = System.currentTimeMillis() + loginDelay;
 		loginDelay = Math.min(loginDelay * 2, LOGIN_RETRY_MAX_MS);
 	}
@@ -297,6 +333,7 @@ public final class MistyNetwork {
 		if (Versions.screen() instanceof ConnectScreen) {
 			return;
 		}
+		firstWait = false;
 		User user = minecraft.getUser();
 		byte[] random = new byte[20];
 		RANDOM.nextBytes(random);
@@ -533,8 +570,63 @@ public final class MistyNetwork {
 	/** The friends list is read again at the next step (the conversations window just opened). */
 	public static void refreshFriends() {
 		if (worker != null) {
+			// the conversations were opened: no need to wait the end of the delay after the start
+			// (a failed proof keeps its longer wait, and a server join keeps its quiet time)
+			if (firstWait) {
+				nextLogin = 0;
+			}
 			worker.execute(() -> lastFriends = 0);
 		}
+	}
+
+	/**
+	 * The game plays with another account now (changed in game): the Mistly network says goodbye
+	 * for the old one, forgets its token and its friends, and proves the new one.
+	 */
+	public static void accountChanged() {
+		if (worker == null) {
+			return;
+		}
+		worker.execute(() -> {
+			if (token != null) {
+				JsonObject body = new JsonObject();
+				body.addProperty("bye", true);
+				try {
+					post("/presence", body, Duration.ofSeconds(2));
+				} catch (IOException | RuntimeException e) {
+					// the site forgets it by itself after a few minutes
+				} catch (InterruptedException e) {
+					Thread.currentThread().interrupt();
+				}
+			}
+			token = null;
+			early = false;
+			restored = false;
+			proofFailed = false;
+			firstWait = false;
+			loginDelay = LOGIN_RETRY_MIN_MS;
+			nextLogin = 0;
+			lastFriends = 0;
+			lastPresence = 0;
+			lastOutfit = 0;
+			sentLook = null;
+			sentEmote = null;
+			Friends.reset();
+			MistyPlayers.clear();
+		});
+	}
+
+	/** Signed in to the Mistly network (the conversations can be read). */
+	public static boolean signedIn() {
+		return token != null;
+	}
+
+	/**
+	 * Not signed in yet, but it is coming: the network is on and no proof failed (an offline
+	 * account, or Mojang refusing, is not "coming").
+	 */
+	public static boolean signingIn() {
+		return token == null && !proofFailed && MistyClient.config().network;
 	}
 
 	/**
@@ -549,7 +641,7 @@ public final class MistyNetwork {
 			done.accept(null);
 			return;
 		}
-		worker.execute(() -> {
+		chat.execute(() -> {
 			Chat.Conversation conversation = null;
 			try {
 				if (token != null && MistyClient.config().network) {
@@ -605,7 +697,7 @@ public final class MistyNetwork {
 			done.accept(Sent.FAILED, 0);
 			return;
 		}
-		worker.execute(() -> {
+		chat.execute(() -> {
 			Sent result = Sent.FAILED;
 			int wait = 0;
 			try {

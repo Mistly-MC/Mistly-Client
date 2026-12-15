@@ -166,6 +166,12 @@ public final class MistyTitle {
 		};
 		online.mistylauncher.client.compat.Versions.tooltip(you, Component.translatable("misty.wardrobe.title"));
 		add.accept(you);
+		// above your head: change account, with the launcher's accounts (26.1 and later, started by the launcher)
+		if (online.mistylauncher.client.net.LauncherAccounts.available()) {
+			Component change = Component.translatable("misty.accounts.title");
+			add.accept(new MistyButton(14, height - 72, minecraft.font.width(change) + 16, 18, change,
+				() -> online.mistylauncher.client.ui.AccountsScreen.open(screen)));
+		}
 
 		// on the right: you in 3D, standing on the landscape, and the wardrobe under your feet
 		if (panel(width)) {
