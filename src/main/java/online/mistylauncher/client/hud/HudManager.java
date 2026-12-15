@@ -151,6 +151,10 @@ public final class HudManager {
 
 	/** In game, under the chat and the player list. */
 	public static void render(final GuiGraphicsExtractor graphics, final Minecraft minecraft) {
+		// a piggyback ask: shown even with the HUD turned off (it waits for an answer)
+		if (!(Versions.screen() instanceof HudEditorScreen) && !Versions.debugScreen()) {
+			online.mistylauncher.client.features.Piggyback.render(graphics, minecraft);
+		}
 		// hidden behind the F3 screen only: showDebugScreen() is also true while a debug entry is
 		// always on (the hitboxes of the HUD category), which is not the F3 screen
 		if (!MistyClient.config().hud || Versions.screen() instanceof HudEditorScreen || Versions.debugScreen()) {

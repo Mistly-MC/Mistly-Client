@@ -29,8 +29,11 @@ public final class MistyPlayers {
 	record Entry(boolean misty, Outfit outfit, @org.jspecify.annotations.Nullable String wings, int minime, String minimeSkin, long fetchedAt) {
 	}
 
-	/** An emote another Mistly player plays: its id, and when it started (System.currentTimeMillis()). */
-	public record Emote(String id, long startedAt) {
+	/**
+	 * An emote another Mistly player plays: its id, when it started (System.currentTimeMillis()),
+	 * and the other player of an emote for two (piggyback), null: none.
+	 */
+	public record Emote(String id, long startedAt, @org.jspecify.annotations.Nullable UUID with) {
 	}
 
 	private static final Map<UUID, Entry> KNOWN = new ConcurrentHashMap<>();
@@ -118,7 +121,8 @@ public final class MistyPlayers {
 			Emote before = EMOTES.get(id);
 			if (now == null) {
 				EMOTES.remove(id);
-			} else if (before == null || !before.id().equals(now.id()) || Math.abs(before.startedAt() - now.startedAt()) > 1500) {
+			} else if (before == null || !before.id().equals(now.id()) || !java.util.Objects.equals(before.with(), now.with())
+				|| Math.abs(before.startedAt() - now.startedAt()) > 1500) {
 				// the same emote keeps its start (the answers' times differ a little)
 				EMOTES.put(id, now);
 			}

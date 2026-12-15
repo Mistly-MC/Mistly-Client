@@ -84,6 +84,19 @@ abstract class AvatarRenderStateMixin implements HatHolder {
 	public void misty$setEmote(final online.mistylauncher.client.features.Emotes.@org.jspecify.annotations.Nullable Playing emote) {
 		this.misty$emote = emote;
 	}
+
+	@Unique
+	private net.minecraft.world.phys.@org.jspecify.annotations.Nullable Vec3 misty$offset;
+
+	@Override
+	public net.minecraft.world.phys.@org.jspecify.annotations.Nullable Vec3 misty$offset() {
+		return this.misty$offset;
+	}
+
+	@Override
+	public void misty$setOffset(final net.minecraft.world.phys.@org.jspecify.annotations.Nullable Vec3 offset) {
+		this.misty$offset = offset;
+	}
 }
 //?} else {
 /*import org.spongepowered.asm.mixin.Mixin;

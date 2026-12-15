@@ -99,10 +99,10 @@ public final class AccountsScreen extends MistyScreen {
 		this.status = Component.translatable("misty.accounts.switching", account.name());
 		this.statusColor = Ui.DIM;
 		this.rebuildWidgets();
-		LauncherAccounts.use(account, ok -> {
+		LauncherAccounts.use(account, error -> {
 			this.busy = false;
-			this.status = ok ? Component.translatable("misty.accounts.done", account.name()) : Component.translatable("misty.accounts.failed");
-			this.statusColor = ok ? 0xFF55FF55 : ERROR;
+			this.status = error == null ? Component.translatable("misty.accounts.done", account.name()) : Component.translatable(error);
+			this.statusColor = error == null ? 0xFF55FF55 : ERROR;
 			this.rebuildWidgets();
 		});
 	}

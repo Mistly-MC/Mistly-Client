@@ -60,6 +60,28 @@ abstract class AvatarRendererMixin {
 		// the emote: yours, or the one the network says another Mistly player plays
 		((HatHolder)state).misty$setEmote(self ? online.mistylauncher.client.features.Emotes.playing()
 			: entity instanceof Player player ? online.mistylauncher.client.features.Emotes.of(player.getUUID()) : null);
+		// a piggyback rider: drawn on the carrier's back, turned the same way
+		net.minecraft.world.phys.Vec3 offset = entity instanceof Player player ? online.mistylauncher.client.features.Piggyback.drawnOffset(player, partialTicks) : null;
+		((HatHolder)state).misty$setOffset(offset);
+		Player carrier = offset != null && entity instanceof Player player ? online.mistylauncher.client.features.Piggyback.carrierOf(player) : null;
+		if (carrier != null) {
+			float body = online.mistylauncher.client.features.Piggyback.carrierBody(carrier, partialTicks);
+			float head = entity.yHeadRotO + net.minecraft.util.Mth.wrapDegrees(entity.yHeadRot - entity.yHeadRotO) * partialTicks;
+			state.bodyRot = body;
+			state.yRot = Math.max(-75.0F, Math.min(75.0F, net.minecraft.util.Mth.wrapDegrees(head - body)));
+		}
+	}
+
+	//? if >=1.21.9 {
+	@Inject(method = "getRenderOffset(Lnet/minecraft/client/renderer/entity/state/AvatarRenderState;)Lnet/minecraft/world/phys/Vec3;", at = @At("RETURN"), cancellable = true)
+	//?} else {
+	/*@Inject(method = "getRenderOffset(Lnet/minecraft/client/renderer/entity/state/PlayerRenderState;)Lnet/minecraft/world/phys/Vec3;", at = @At("RETURN"), cancellable = true)
+	*///?}
+	private void misty$piggyback(final AvatarRenderState state, final org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable<net.minecraft.world.phys.Vec3> cir) {
+		net.minecraft.world.phys.Vec3 offset = ((HatHolder)state).misty$offset();
+		if (offset != null) {
+			cir.setReturnValue(cir.getReturnValue().add(offset));
+		}
 	}
 }
 //?} else {
