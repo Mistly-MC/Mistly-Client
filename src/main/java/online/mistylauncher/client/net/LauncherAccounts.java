@@ -42,8 +42,8 @@ public final class LauncherAccounts {
 	/** Never through a proxy: the launcher is on this PC. */
 	private static final HttpClient HTTP = HttpClient.newBuilder().proxy(HttpClient.Builder.NO_PROXY).connectTimeout(Duration.ofSeconds(3)).build();
 
-	/** An account of the launcher (uuid without dashes, as the launcher keeps it). */
-	public record Account(String uuid, String name) {
+	/** An account of the launcher (uuid without dashes, as the launcher keeps it); offline: no Microsoft account. */
+	public record Account(String uuid, String name, boolean offline) {
 	}
 
 	private LauncherAccounts() {
@@ -85,8 +85,9 @@ public final class LauncherAccounts {
 						JsonObject account = element.getAsJsonObject();
 						String uuid = account.get("uuid").getAsString();
 						String name = account.get("pseudo").getAsString();
+						boolean offline = account.has("type") && "offline".equals(account.get("type").getAsString());
 						if (uuid.matches("[0-9a-fA-F-]{32,36}") && name.matches("[A-Za-z0-9_]{1,16}")) {
-							accounts.add(new Account(uuid, name));
+							accounts.add(new Account(uuid, name, offline));
 						}
 					}
 				}
@@ -133,7 +134,8 @@ public final class LauncherAccounts {
 			}
 			UUID id = UUID.fromString(raw.replaceFirst("(.{8})(.{4})(.{4})(.{4})(.{12})", "$1-$2-$3-$4-$5"));
 			String xuid = session.has("xuid") ? session.get("xuid").getAsString() : "";
-			if (!SessionSwap.swap(name, id, session.get("jeton").getAsString(), xuid)) {
+			boolean offline = session.has("type") && "offline".equals(session.get("type").getAsString());
+			if (!SessionSwap.swap(name, id, session.get("jeton").getAsString(), xuid, offline)) {
 				return false;
 			}
 			// the Mistly network knew the other account: it signs in again with this one

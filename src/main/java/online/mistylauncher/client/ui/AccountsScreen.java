@@ -79,11 +79,12 @@ public final class AccountsScreen extends MistyScreen {
 		int y = this.top() + 24;
 		if (this.accounts != null) {
 			for (LauncherAccounts.Account account : this.accounts) {
-				boolean current = this.current(account);
-				MistyButton button = new MistyButton(x, y, W, ROW, Component.literal((current ? "● " : "") + account.name()), () -> this.use(account))
-					.alignLeft().selectedWhen(() -> current);
-				button.active = !current && !this.busy;
-				this.addRenderableWidget(button);
+				// the account in play is drawn as a plain row (extractRenderState), not a button
+				if (!this.current(account)) {
+					MistyButton button = new MistyButton(x, y, W, ROW, Component.literal(account.name()), () -> this.use(account)).alignLeft();
+					button.active = !this.busy;
+					this.addRenderableWidget(button);
+				}
 				y += ROW + GAP;
 			}
 		}
@@ -113,9 +114,24 @@ public final class AccountsScreen extends MistyScreen {
 		graphics.text(this.font, this.title, (this.width - this.font.width(this.title)) / 2, top, Ui.TEXT, false);
 		Component now = Component.translatable("misty.accounts.current", Minecraft.getInstance().getUser().getName());
 		graphics.text(this.font, now, (this.width - this.font.width(now)) / 2, top + 12, Ui.DIM, false);
+		int x = (this.width - W) / 2;
+		int rowY = top + 24;
+		if (this.accounts != null) {
+			for (LauncherAccounts.Account account : this.accounts) {
+				boolean current = this.current(account);
+				int textY = rowY + (ROW - 8) / 2;
+				if (current) {
+					Ui.card(graphics, x, rowY, W, ROW, Ui.GLASS, Ui.ACCENT);
+					graphics.text(this.font, Component.literal(account.name()), x + 6, textY, Ui.TEXT, false);
+				}
+				// on the right: "Playing" for the account in play, else Microsoft or Offline
+				Component tag = Component.translatable(current ? "misty.accounts.playing" : account.offline() ? "misty.accounts.offline" : "misty.accounts.microsoft");
+				graphics.text(this.font, tag, x + W - 6 - this.font.width(tag), textY, current ? Ui.ACCENT : Ui.DIM, false);
+				rowY += ROW + GAP;
+			}
+		}
 		Component shown = this.loading ? Component.translatable("misty.chats.loading") : this.status;
-		int rows = this.accounts == null ? 0 : this.accounts.size();
-		int y = top + 24 + rows * (ROW + GAP) + 6;
+		int y = rowY + 6;
 		for (FormattedCharSequence line : this.font.split(shown, W)) {
 			graphics.text(this.font, line, (this.width - this.font.width(line)) / 2, y, this.statusColor, false);
 			y += 10;

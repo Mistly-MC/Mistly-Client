@@ -48,8 +48,8 @@ public final class SessionSwap {
 	private SessionSwap() {
 	}
 
-	/** Plays with this account from now on; false: nothing changed. */
-	public static boolean swap(final String name, final java.util.UUID id, final String token, final String xuid) {
+	/** Plays with this account from now on (offline: an account without Microsoft); false: nothing changed. */
+	public static boolean swap(final String name, final java.util.UUID id, final String token, final String xuid, final boolean offline) {
 		//? if >=26.1 {
 		Minecraft minecraft = Minecraft.getInstance();
 		if (minecraft.level != null) {
@@ -58,7 +58,8 @@ public final class SessionSwap {
 		try {
 			// everything first, then the fields: a failure leaves the old session whole
 			User user = new User(name, id, token, xuid.isEmpty() ? Optional.empty() : Optional.of(xuid), Optional.empty());
-			UserApiService api = userApi(minecraft.getProxy(), token);
+			// an offline account has no Microsoft token: the game's offline services, as when it starts so
+			UserApiService api = offline ? UserApiService.OFFLINE : userApi(minecraft.getProxy(), token);
 			CompletableFuture<UserApiService.UserProperties> properties = CompletableFuture.supplyAsync(() -> {
 				try {
 					return api.fetchProperties();
