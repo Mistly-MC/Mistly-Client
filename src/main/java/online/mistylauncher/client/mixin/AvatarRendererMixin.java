@@ -68,7 +68,7 @@ abstract class AvatarRendererMixin {
 			float body = online.mistylauncher.client.features.Piggyback.carrierBody(carrier, partialTicks);
 			float head = entity.yHeadRotO + net.minecraft.util.Mth.wrapDegrees(entity.yHeadRot - entity.yHeadRotO) * partialTicks;
 			state.bodyRot = body;
-			state.yRot = net.minecraft.util.Mth.clamp(net.minecraft.util.Mth.wrapDegrees(head - body), -75.0F, 75.0F);
+			state.yRot = Math.max(-75.0F, Math.min(75.0F, net.minecraft.util.Mth.wrapDegrees(head - body)));
 		}
 	}
 
