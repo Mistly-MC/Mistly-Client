@@ -103,23 +103,39 @@ public final class LauncherAccounts {
 		thread.start();
 	}
 
-	/** Switches the game to {@code account}; {@code done} is told on the game thread if it worked. */
-	public static void use(final Account account, final Consumer<Boolean> done) {
+	/**
+	 * Switches the game to {@code account}; {@code done} gets, on the game thread, null if it worked,
+	 * otherwise the translation key of what went wrong.
+	 */
+	public static void use(final Account account, final Consumer<@Nullable String> done) {
 		Thread thread = new Thread(() -> {
 			JsonObject session = null;
+			String error;
 			try {
 				HttpResponse<String> response = HTTP.send(request("/compte/" + account.uuid()).POST(HttpRequest.BodyPublishers.noBody()).build(),
 					Limits.text(64 * 1024));
-				if (response.statusCode() == 200) {
+				error = switch (response.statusCode()) {
+					case 200 -> null;
+					// the launcher has this account but Microsoft refused to renew its token
+					case 401 -> "misty.accounts.failed";
+					case 404 -> "misty.accounts.gone";
+					case 429 -> "misty.accounts.busy";
+					default -> "misty.accounts.error";
+				};
+				if (error == null) {
 					session = JsonParser.parseString(response.body()).getAsJsonObject();
 				}
+				MistyClient.LOG.info("Mistly accounts: launcher answered {}", response.statusCode());
 			} catch (InterruptedException e) {
 				Thread.currentThread().interrupt();
+				error = "misty.accounts.unavailable";
 			} catch (java.io.IOException | RuntimeException e) {
-				MistyClient.LOG.debug("Mistly accounts: no session", e);
+				MistyClient.LOG.warn("Mistly accounts: no session", e);
+				error = "misty.accounts.unavailable";
 			}
 			JsonObject got = session;
-			Minecraft.getInstance().execute(() -> done.accept(got != null && apply(got)));
+			String failed = error;
+			Minecraft.getInstance().execute(() -> done.accept(failed != null ? failed : apply(got) ? null : "misty.accounts.error"));
 		}, "Mistly accounts");
 		thread.setDaemon(true);
 		thread.start();

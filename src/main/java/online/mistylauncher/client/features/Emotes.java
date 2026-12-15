@@ -56,7 +56,11 @@ public final class Emotes {
 		new Emote("dance", 0xFFC9A8FF),
 		new Emote("cheer", 0xFF7BE0A0),
 		new Emote("facepalm", 0xFFFF9C9C),
-		new Emote("hug", 0xFFFF9CB7));
+		new Emote("hug", 0xFFFF9CB7),
+		new Emote(Piggyback.RIDE, 0xFFFFB38A));
+
+	/** Carrying a player on your back (the answer to a piggyback): not on the wheel. */
+	static final Emote CARRY = new Emote(Piggyback.CARRY, 0xFFFFB38A);
 
 	/** In the menus, an emote plays this many times. */
 	private static final int MENU_LOOPS = 2;
@@ -69,6 +73,8 @@ public final class Emotes {
 
 	private static @Nullable KeyMapping key;
 	private static @Nullable Emote current;
+	/** The other player of an emote for two (piggyback), null: none. */
+	private static java.util.@Nullable UUID with;
 	private static long startedAt;
 	/** Where you stood when it started (in game): moving away ends it. */
 	private static @Nullable Vec3 startedFrom;
@@ -103,10 +109,14 @@ public final class Emotes {
 		}
 		if (current != null && startedFrom != null) {
 			var player = minecraft.player;
-			if (player == null || player.position().distanceToSqr(startedFrom) > 0.01 || player.isShiftKeyDown() || minecraft.options.keyAttack.isDown()) {
+			// the emotes for two move (the carrier walks, the rider follows): sneaking ends them
+			boolean moves = current != null && Piggyback.forTwo(current.id());
+			if (player == null || !moves && player.position().distanceToSqr(startedFrom) > 0.01 || player.isShiftKeyDown()
+				|| !moves && minecraft.options.keyAttack.isDown()) {
 				stop();
 			}
 		}
+		Piggyback.tick(minecraft);
 	}
 
 	// The key in a menu (the title screen, the wardrobe): it opens the wheel over it
@@ -125,15 +135,27 @@ public final class Emotes {
 		return true;
 	}
 
-	/** Starts an emote. */
+	/** Starts an emote (the piggyback asks the player next to you first). */
 	public static void play(final Emote emote) {
+		if (emote.id().equals(Piggyback.RIDE)) {
+			Piggyback.ask(Minecraft.getInstance());
+			return;
+		}
+		play(emote, null);
+	}
+
+	/** Starts an emote, with the other player of an emote for two. */
+	static void play(final Emote emote, final java.util.@Nullable UUID other) {
 		stop();
 		current = emote;
+		with = other;
 		startedAt = Util.getMillis();
 		Minecraft minecraft = Minecraft.getInstance();
 		if (minecraft.player != null) {
 			startedFrom = minecraft.player.position();
-			Versions.overlayMessage(Component.translatable("misty.emote.playing", emote.name()));
+			if (other == null) {
+				Versions.overlayMessage(Component.translatable("misty.emote.playing", emote.name()));
+			}
 			// seen from behind: you would not see it in first person
 			if (minecraft.options.getCameraType().isFirstPerson()) {
 				cameraBefore = minecraft.options.getCameraType();
@@ -145,6 +167,7 @@ public final class Emotes {
 	/** Ends the emote (the camera put back as it was, unless you changed it meanwhile). */
 	public static void stop() {
 		current = null;
+		with = null;
 		debugLoop = false;
 		startedFrom = null;
 		if (cameraBefore != null) {
@@ -163,7 +186,7 @@ public final class Emotes {
 				return known;
 			}
 		}
-		return null;
+		return CARRY.id().equals(id) ? CARRY : null;
 	}
 
 	/** The emote you play in a world, for the other players ("" none: in the menus they do not see it). */
@@ -172,11 +195,24 @@ public final class Emotes {
 		return emote != null && startedFrom != null ? emote.id() : "";
 	}
 
+	/** The other player of the emote for two you play in a world ("" none). */
+	public static String withInWorld() {
+		java.util.UUID other = with;
+		return current != null && startedFrom != null && other != null ? other.toString() : "";
+	}
+
+	/** Your emote in a world (id and other player), null: none. For {@link Piggyback}. */
+	static online.mistylauncher.client.net.MistyPlayers.@Nullable Emote mine() {
+		Emote emote = current;
+		return emote != null && startedFrom != null ? new online.mistylauncher.client.net.MistyPlayers.Emote(emote.id(), 0L, with) : null;
+	}
+
 	/** The emote another Mistly player plays (the network says it), and for how long; null: none. */
 	public static @Nullable Playing of(final java.util.UUID player) {
 		online.mistylauncher.client.net.MistyPlayers.Emote playing = online.mistylauncher.client.net.MistyPlayers.emote(player);
 		Emote emote = playing != null ? find(playing.id()) : null;
-		if (emote == null) {
+		// a piggyback shows once both players are in it (not while it is asked)
+		if (emote == null || Piggyback.forTwo(emote.id()) && !Piggyback.together(player)) {
 			return null;
 		}
 		return new Playing(emote, Math.max(0L, System.currentTimeMillis() - playing.startedAt()) / 1000.0F);
@@ -196,6 +232,10 @@ public final class Emotes {
 		}
 		Emote emote = current;
 		if (emote == null) {
+			return null;
+		}
+		Minecraft minecraft = Minecraft.getInstance();
+		if (Piggyback.forTwo(emote.id()) && (minecraft.player == null || !Piggyback.together(minecraft.player.getUUID()))) {
 			return null;
 		}
 		float seconds = (Util.getMillis() - startedAt) / 1000.0F;

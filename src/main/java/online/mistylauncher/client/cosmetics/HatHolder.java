@@ -43,4 +43,9 @@ public interface HatHolder {
 	online.mistylauncher.client.features.Emotes.@Nullable Playing misty$emote();
 
 	void misty$setEmote(online.mistylauncher.client.features.Emotes.@Nullable Playing emote);
+
+	/** Where the player is drawn from where the game draws it (a piggyback rider), null: there. */
+	net.minecraft.world.phys.@Nullable Vec3 misty$offset();
+
+	void misty$setOffset(net.minecraft.world.phys.@Nullable Vec3 offset);
 }

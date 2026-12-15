@@ -99,6 +99,16 @@ public final class MistyClient implements ClientModInitializer {
 		fullbrightKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.misty.fullbright", InputConstants.UNKNOWN.getValue(), category));
 		// the emote wheel: held (B)
 		online.mistylauncher.client.features.Emotes.bind(KeyMappingHelper.registerKeyMapping(new KeyMapping("key.misty.emotes", InputConstants.KEY_B, category)));
+		// the answer to a piggyback ask: Y yes, N no
+		//? if >=1.17 {
+		int yes = InputConstants.KEY_Y;
+		int no = InputConstants.KEY_N;
+		//?} else {
+		/*int yes = org.lwjgl.glfw.GLFW.GLFW_KEY_Y;
+		int no = org.lwjgl.glfw.GLFW.GLFW_KEY_N;
+		*///?}
+		online.mistylauncher.client.features.Piggyback.bind(KeyMappingHelper.registerKeyMapping(new KeyMapping("key.misty.piggyback_yes", yes, category)),
+			KeyMappingHelper.registerKeyMapping(new KeyMapping("key.misty.piggyback_no", no, category)));
 		// clips: F8 saves the last seconds, as in Medal
 		//? if >=1.17 {
 		int clipKey = InputConstants.KEY_F8;

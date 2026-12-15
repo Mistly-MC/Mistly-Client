@@ -490,12 +490,18 @@ public final class MistyNetwork {
 				return;
 			}
 			String playing = online.mistylauncher.client.features.Emotes.inWorld();
-			if (!playing.equals(sentEmote)) {
+			// an emote for two (piggyback) names the other player
+			String with = online.mistylauncher.client.features.Emotes.withInWorld();
+			String sending = with.isEmpty() ? playing : playing + "|" + with;
+			if (!sending.equals(sentEmote)) {
 				JsonObject body = new JsonObject();
 				body.addProperty("emote", playing);
+				if (!with.isEmpty()) {
+					body.addProperty("with", with);
+				}
 				HttpResponse<String> response = post("/emote", body, TIMEOUT);
 				if (!expired(response) && response.statusCode() / 100 == 2) {
-					sentEmote = playing;
+					sentEmote = sending;
 				}
 			}
 			List<UUID> ask = MistyPlayers.mistyAround(around);
@@ -517,9 +523,19 @@ public final class MistyNetwork {
 				JsonObject data = entry.getValue().getAsJsonObject();
 				String id = text(data, "emote");
 				long age = data.has("age") ? data.get("age").getAsLong() : 0L;
-				if (online.mistylauncher.client.features.Emotes.find(id) != null) {
-					found.put(UUID.fromString(entry.getKey()), new MistyPlayers.Emote(id, now - Math.max(0L, age)));
+				if (online.mistylauncher.client.features.Emotes.find(id) == null) {
+					continue;
 				}
+				UUID partner = null;
+				String other = text(data, "with");
+				if (!other.isEmpty()) {
+					try {
+						partner = UUID.fromString(other);
+					} catch (IllegalArgumentException e) {
+						continue;
+					}
+				}
+				found.put(UUID.fromString(entry.getKey()), new MistyPlayers.Emote(id, now - Math.max(0L, age), partner));
 			}
 			MistyPlayers.emotes(ask, found);
 		} catch (InterruptedException e) {
