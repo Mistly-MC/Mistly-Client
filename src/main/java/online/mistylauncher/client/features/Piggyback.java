@@ -32,11 +32,14 @@ import org.jspecify.annotations.Nullable;
 /**
  * The piggyback, an emote for two Mistly players, only in their games (the server knows nothing
  * of it): you pick it on the wheel next to another Mistly player, who gets a small popup to
- * accept (Y) or not (N). Accepted, you ride on their back: your game keeps you behind them, and
- * every Mistly player around sees the two of you posed, through the Mistly network (the rider
- * plays "piggyback" with the other player, the carrier "carry" with the rider).
+ * accept (Y) or not (N). Accepted, every Mistly player around sees you on their back, through the
+ * Mistly network (the rider plays "piggyback" with the other player, the carrier "carry" with the
+ * rider).
  *
- * <p>Sneaking ends it for either; so does walking too far apart, or leaving.
+ * <p>Only drawn: the mod never moves the rider (a player moved by a mod, up stairs or off the
+ * ground, is what an anticheat takes for flying or a bot). The rider walks with the carrier
+ * themselves; sneaking ends it for either, and so does walking too far apart, or leaving. Drawn
+ * from 1.21.2 only (the game draws players from a render state there; before, it is not offered).
  */
 public final class Piggyback {
 	/** The rider's emote (on the wheel), and the carrier's answer. */
@@ -45,14 +48,18 @@ public final class Piggyback {
 
 	/** How near the other player must be to ask (blocks). */
 	private static final double ASK_RANGE = 3.0;
-	/** Further apart than this, the piggyback ends (a teleport, a lag). */
-	private static final double KEEP_RANGE = 6.0;
+	/** Further apart than this, the piggyback ends (the rider stopped following, a teleport). */
+	private static final double KEEP_RANGE = 8.0;
+	/** The rider can be drawn on the carrier's back in this version. */
+	//? if >=1.21.2 {
+	public static final boolean DRAWN = true;
+	//?} else {
+	/*public static final boolean DRAWN = false;
+	*///?}
 	/** An unanswered ask ends after this long (ms). */
 	private static final long ASK_TIMEOUT = 20_000L;
 	/** The network says the emotes each second: the rider has this long to show up (ms). */
 	private static final long GRACE = 4_000L;
-	/** Where the rider stands, behind the carrier (blocks): no closer, the two would push each other. */
-	private static final double BEHIND = 0.6;
 	/** Where the rider is drawn, behind the carrier (blocks), where the game draws the offset (1.21.2+). */
 	private static final double DRAWN_BEHIND = 0.28;
 
@@ -111,6 +118,10 @@ public final class Piggyback {
 	/** The wheel's piggyback: asks the nearest Mistly player next to you. */
 	static void ask(final Minecraft minecraft) {
 		if (minecraft.player == null || minecraft.level == null) {
+			return;
+		}
+		if (!DRAWN) {
+			Versions.overlayMessage(Component.translatable("misty.piggyback.version"));
 			return;
 		}
 		Player nearest = null;
@@ -206,12 +217,11 @@ public final class Piggyback {
 			return;
 		}
 		if (together(self.getUUID())) {
+			// only drawn on the back: you are never moved (you walk with them yourself)
+			if (!riding) {
+				Versions.overlayMessage(Component.translatable("misty.piggyback.riding", other.getName()));
+			}
 			riding = true;
-			// behind the carrier, on the ground (up on the back is only how it is drawn: floating, a
-			// server would take you for a flying player)
-			Vec3 back = behind(other.yBodyRot, BEHIND);
-			self.setPos(other.getX() + back.x, other.getY(), other.getZ() + back.z);
-			self.setDeltaMovement(Vec3.ZERO);
 		} else if (riding) {
 			end("misty.piggyback.ended");
 		} else if (now - since > ASK_TIMEOUT) {

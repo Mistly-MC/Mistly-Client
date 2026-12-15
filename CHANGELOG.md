@@ -3,7 +3,8 @@
 What changes in game with each release of Mistly Client.
 
 ## Unreleased
-- New Piggyback emote (emote wheel, B): next to another Mistly player, pick it and they get a small popup to accept (Y) or decline (N). Accepted, you ride on their back and every Mistly player around sees it; sneak to get down. Only in the games of Mistly players: the server sees nothing
+- Fixed: Change account on Minecraft 26.4 failed ("the session could not be changed"): the game's account services are now created the way 26.4 does
+- New Piggyback emote (emote wheel, B): next to another Mistly player, pick it and they get a small popup to accept (Y) or decline (N). Accepted, every Mistly player around sees you on their back; walk with them, sneak to get down. Only drawn: the mod never moves you, so a server's anticheat sees normal walking. Minecraft 1.21.2 and later
 - Change account: clearer messages when the launcher cannot give an account (no longer in the launcher, too many changes in a minute, session to renew), instead of always "sign in to it again"
 - Change account: the offline accounts of the launcher are in the list too, next to the Microsoft ones, each with its type on the right
 - Change account: the account you play with is easy to read again (it was light text on a light row), marked "Playing"; clearer text when the launcher has only one account

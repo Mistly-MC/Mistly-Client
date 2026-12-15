@@ -171,6 +171,8 @@
 	"misty.piggyback.ended": "Fini le dos",
 	"misty.piggyback.declined": "Pas de réponse à ta demande",
 	"misty.piggyback.gone": "L'autre joueur est trop loin",
+	"misty.piggyback.version": "Le dos demande Minecraft 1.21.2 ou plus récent",
+	"misty.piggyback.riding": "Sur le dos de %s : marche avec lui, accroupis-toi pour descendre",
 	"misty.settings.general.text": "Les menus et l'écran de chargement Mistly.",
 	"misty.settings.hud": "HUD",
 	"misty.settings.hud.text": "Les modules affichés en jeu.",

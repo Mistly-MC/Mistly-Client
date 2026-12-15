@@ -212,7 +212,7 @@ public final class Emotes {
 		online.mistylauncher.client.net.MistyPlayers.Emote playing = online.mistylauncher.client.net.MistyPlayers.emote(player);
 		Emote emote = playing != null ? find(playing.id()) : null;
 		// a piggyback shows once both players are in it (not while it is asked)
-		if (emote == null || Piggyback.forTwo(emote.id()) && !Piggyback.together(player)) {
+		if (emote == null || Piggyback.forTwo(emote.id()) && (!Piggyback.DRAWN || !Piggyback.together(player))) {
 			return null;
 		}
 		return new Playing(emote, Math.max(0L, System.currentTimeMillis() - playing.startedAt()) / 1000.0F);

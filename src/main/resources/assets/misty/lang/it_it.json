@@ -171,6 +171,8 @@
 	"misty.piggyback.ended": "Cavalluccio finito",
 	"misty.piggyback.declined": "Nessuna risposta alla tua richiesta",
 	"misty.piggyback.gone": "L'altro giocatore è troppo lontano",
+	"misty.piggyback.version": "Il cavalluccio richiede Minecraft 1.21.2 o successivo",
+	"misty.piggyback.riding": "Sulle spalle di %s: cammina con lui, accovacciati per scendere",
 	"misty.settings.general.text": "I menu e la schermata di caricamento di Mistly.",
 	"misty.settings.hud": "HUD",
 	"misty.settings.hud.text": "I moduli sullo schermo in gioco.",
