@@ -338,7 +338,10 @@ public final class ConversationsScreen extends MistyScreen {
 		int top = fy + HEADER + PAD;
 
 		if (this.shown.isEmpty()) {
-			this.centered(graphics, Component.translatable("misty.chats.noFriends"), fx + PAD, LIST_W, top + 4, Ui.DIM);
+			// under the header, from the top of the list: centred on one line, the wrapped text
+			// went up over the title
+			Component empty = Component.translatable(MistyNetwork.signingIn() ? "misty.chats.connecting" : "misty.chats.noFriends");
+			this.wrapped(graphics, empty, fx + PAD, LIST_W, top + 4, Ui.DIM);
 		}
 		if (this.selected == null) {
 			this.centered(graphics, Component.translatable("misty.chats.pick"), x, w, fy + this.frameH() / 2, Ui.DIM);
@@ -354,8 +357,10 @@ public final class ConversationsScreen extends MistyScreen {
 		int bottom = this.inputY() - 14;
 		int areaTop = top + LINE + 4;
 
-		if (!this.loaded) {
-			this.centered(graphics, Component.translatable("misty.chats.loading"), x, w, (areaTop + bottom) / 2, Ui.DIM);
+		if (!this.loaded || this.unavailable && MistyNetwork.signingIn()) {
+			// not signed in yet (just after the start, or the proof is waiting): it comes
+			Component waiting = Component.translatable(MistyNetwork.signingIn() ? "misty.chats.connecting" : "misty.chats.loading");
+			this.centered(graphics, waiting, x, w, (areaTop + bottom) / 2, Ui.DIM);
 		} else if (this.unavailable) {
 			this.centered(graphics, Component.translatable("misty.chats.unavailable"), x, w, (areaTop + bottom) / 2, ERROR);
 		} else if (this.messages.isEmpty()) {
@@ -409,6 +414,15 @@ public final class ConversationsScreen extends MistyScreen {
 			graphics.fill(left, y - 1, left + textW + 8, y + LINE - 1, line.mine() ? MINE : THEIRS);
 			graphics.text(this.font, line.text(), left + 4, y, Ui.TEXT, false);
 			y += LINE;
+		}
+	}
+
+	/** {@code text} wrapped to {@code w}, its first line at {@code y}. */
+	private void wrapped(final GuiGraphicsExtractor graphics, final Component text, final int x, final int w, final int y, final int color) {
+		int ly = y;
+		for (FormattedCharSequence line : this.font.split(text, w - 8)) {
+			graphics.text(this.font, line, x + (w - this.font.width(line)) / 2, ly, color, false);
+			ly += LINE;
 		}
 	}
 

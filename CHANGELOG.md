@@ -2,6 +2,13 @@
 
 What changes in game with each release of Mistly Client.
 
+## Unreleased
+- Change account without restarting the game (Minecraft 26.1 and later, game started by the Mistly launcher): "Change account" above your head on the Mistly menu lists the Microsoft accounts of the launcher; pick one and you play with it, Mistly network and friends included
+- Fixed: the Mistly conversations sometimes never loaded (in some modpacks, or with a slow connection): they no longer wait behind the rest of the Mistly network, and a mod that breaks one part of it (the outfit, the players around) no longer stops the friends from loading
+- The conversations say "Signing in to the Mistly network…" while it signs in, instead of looking empty; opening them signs in right away instead of after the 20-second wait at startup
+- Fixed: "No Mistly friends yet" was drawn over the title of the conversations
+- Dev builds: each change to Mistly Client is published as a "dev-latest" pre-release, for the players who pick the Dev build channel for Mistly Client in the launcher
+
 ## 1.0.44
 - Minecraft 1.7.10, 1.8.9 and 1.12.2: Mistly Client runs with OptiFine; a feature that OptiFine stops from working is turned off instead of crashing the game
 - Minecraft 1.7.10, 1.8.9, 1.12.2, 1.14 and 1.15: the Christmas hat and the witch hat are in the wardrobe, and the other Mistly players see them

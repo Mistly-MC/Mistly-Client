@@ -1,0 +1,115 @@
+# Development build: on every push to main (or with "Run workflow"), builds the mod for every
+# Minecraft version, like release.yml, and replaces the "dev-latest" release (a pre-release) with
+# the new jars and misty-client.json. The launcher only takes it for players who picked
+# "Dev build" in Settings › About › Mistly Client updates (the site serves it at
+# /api/client/release?channel=dev); everyone else keeps the latest release.
+#
+# - Version of the build: mod.version of stonecutter.properties.toml followed by
+#   "-dev.<build number>" (1.0.44-dev.12), in the jar names and in misty-client.json.
+# - The "dev-latest" release and its tag are deleted and made again on the new commit: the tag
+#   ruleset must leave refs/tags/dev-latest out, or GitHub Actions' token cannot move the tag.
+#   A release made by that token does not start release.yml.
+name: Dev build
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - "**.md"
+      - "docs/**"
+  workflow_dispatch:
+
+# one build at a time: a new push cancels the build still going
+concurrency:
+  group: dev-build
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  jars:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 20
+      - name: Version of the build
+        id: v
+        run: |
+          base="$(grep -m1 -E '^mod.version = "' stonecutter.properties.toml | sed -E 's/^mod.version = "([^"]+)".*/\1/')"
+          v="${base%%-*}-dev.${{ github.run_number }}"
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+          # every build (Fabric and legacy/) reads mod.version from this file
+          sed -i -E "s/^mod.version = \"[^\"]+\"/mod.version = \"$v\"/" stonecutter.properties.toml
+          grep -m1 '^mod.version' stonecutter.properties.toml
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 25
+      - uses: gradle/actions/setup-gradle@v5
+      # mistly-audio.exe (rust/audio/): the clips' sound on Windows, put in every Fabric jar by Gradle
+      - name: Build the clips' sound helper (Windows)
+        working-directory: rust/audio
+        run: |
+          sudo apt-get update && sudo apt-get install -y mingw-w64
+          rustup target add x86_64-pc-windows-gnu
+          cargo build --release --target x86_64-pc-windows-gnu
+      - name: Build every version
+        run: |
+          chmod +x gradlew
+          ./gradlew build
+      - name: Build Fabric 1.14.4 and 1.15.2
+        working-directory: legacy/fabric-1.14-1.15
+        run: |
+          chmod +x gradlew
+          ./gradlew build
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Build Forge 1.8.9
+        working-directory: legacy/forge-1.8.9
+        run: |
+          chmod +x gradlew
+          ./gradlew build
+      - name: Build Forge 1.12.2
+        working-directory: legacy/forge-1.12.2
+        run: |
+          chmod +x gradlew
+          ./gradlew build
+      - name: Build Forge 1.7.10
+        working-directory: legacy/forge-1.7.10
+        run: |
+          chmod +x gradlew
+          ./gradlew build
+      - name: List the jars
+        run: python3 .github/scripts/manifest.py build/release
+      - name: Notes
+        run: |
+          v="${{ steps.v.outputs.version }}"
+          court="$(git rev-parse --short=8 HEAD)"
+          {
+            echo "Automatic build of the latest \`main\` commit ([\`$court\`](https://github.com/${{ github.repository }}/commit/${{ github.sha }})), version **$v**."
+            echo
+            echo "> [!WARNING]"
+            echo "> Development build: it may be unstable. The Mistly launcher only installs it for players who picked **Dev build** in Settings › About › Mistly Client updates."
+            echo
+            echo "### Latest commits"
+            git log -15 --no-merges --pretty='format:- %s (%h)'
+            echo
+          } > "$RUNNER_TEMP/notes.md"
+      - name: Replace the dev-latest release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          court="$(git rev-parse --short=8 HEAD)"
+          gh release delete dev-latest --cleanup-tag --yes 2>/dev/null || true
+          git push origin :refs/tags/dev-latest 2>/dev/null || true
+          gh release create dev-latest build/release/* \
+            --target "${{ github.sha }}" \
+            --title "Dev build $court" \
+            --notes-file "$RUNNER_TEMP/notes.md" \
+            --prerelease \
+            --latest=false
