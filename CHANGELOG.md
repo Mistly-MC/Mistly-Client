@@ -2,7 +2,7 @@
 
 What changes in game with each release of Mistly Client.
 
-## Unreleased
+## 1.0.45
 - Change account without restarting the game (Minecraft 26.1 and later, game started by the Mistly launcher): "Change account" above your head on the Mistly menu lists the Microsoft accounts of the launcher; pick one and you play with it, Mistly network and friends included
 - Fixed: the Mistly conversations sometimes never loaded (in some modpacks, or with a slow connection): they no longer wait behind the rest of the Mistly network, and a mod that breaks one part of it (the outfit, the players around) no longer stops the friends from loading
 - The conversations say "Signing in to the Mistly network…" while it signs in, instead of looking empty; opening them signs in right away instead of after the 20-second wait at startup
