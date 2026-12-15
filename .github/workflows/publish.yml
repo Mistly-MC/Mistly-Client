@@ -1,0 +1,100 @@
+# Publish a release of Mistly Client without pushing a tag: "Run workflow" on main with the version
+# (exactly mod.version of stonecutter.properties.toml). It checks the version, builds the jars of
+# every Minecraft version (release.yml), then waits for approval ("Review deployments") in the
+# GitHub environment "release" before making the release, with the jars, misty-client.json and the
+# changelog section of that version. Players get it as soon as it is approved.
+#
+# - The environment "release" must ask for a reviewer (Settings > Environments > release >
+#   Required reviewers): without that, the job refuses to publish rather than going out unapproved.
+# - The release is made by GitHub Actions' token, so it does not start release.yml again: the jars
+#   are already attached.
+name: Publish release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version to publish (exactly mod.version, e.g. 1.0.45)"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-release
+  cancel-in-progress: false
+
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    outputs:
+      sha: ${{ steps.check.outputs.sha }}
+    steps:
+      - uses: actions/checkout@v5
+      - name: Check the version
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          if [ "$GITHUB_REF" != "refs/heads/main" ]; then
+            echo "::error::Run it from main (started from $GITHUB_REF)"; exit 1
+          fi
+          mod="$(grep -m1 -E '^mod.version = "' stonecutter.properties.toml | sed -E 's/^mod.version = "([^"]+)".*/\1/')"
+          if [ "$VERSION" != "$mod" ]; then
+            echo "::error::Version $VERSION is not mod.version ($mod)"; exit 1
+          fi
+          if gh api "repos/$GITHUB_REPOSITORY/git/refs/tags/$VERSION" >/dev/null 2>&1; then
+            echo "::error::Tag $VERSION already exists"; exit 1
+          fi
+          if ! grep -qxF "## $VERSION" CHANGELOG.md; then
+            echo "::error::CHANGELOG.md has no '## $VERSION' section"; exit 1
+          fi
+          echo "sha=$GITHUB_SHA" >> "$GITHUB_OUTPUT"
+
+  jars:
+    needs: version
+    permissions:
+      contents: write
+    uses: ./.github/workflows/release.yml
+    with:
+      ref: ${{ needs.version.outputs.sha }}
+
+  publish:
+    needs: [version, jars]
+    runs-on: ubuntu-latest
+    environment: release
+    permissions:
+      contents: write
+      # to read the environment's protection rules
+      actions: read
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ needs.version.outputs.sha }}
+      - name: The environment asks for a reviewer
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          rules="$(gh api "repos/$GITHUB_REPOSITORY/environments/release" --jq '[.protection_rules[]?.type] | join(",")' || true)"
+          case "$rules" in
+            *required_reviewers*) ;;
+            *) echo "::error::The environment 'release' has no required reviewer: add one in Settings > Environments > release"; exit 1 ;;
+          esac
+      - uses: actions/download-artifact@v4
+        with:
+          name: jars
+          path: build/release
+      - name: Make the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version }}
+          SHA: ${{ needs.version.outputs.sha }}
+        run: |
+          awk -v t="## $VERSION" '$0 == t { f = 1; next } /^## / { f = 0 } f' CHANGELOG.md | sed '/^$/d' > notes.md
+          gh release create "$VERSION" build/release/* \
+            --target "$SHA" \
+            --title "Mistly Client $VERSION" \
+            --notes-file notes.md \
+            --latest
