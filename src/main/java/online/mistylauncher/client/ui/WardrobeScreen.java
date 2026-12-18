@@ -357,7 +357,12 @@ public final class WardrobeScreen extends MistyScreen {
 				if (OfficialCapes.capes().isEmpty()) {
 					String why = OfficialCapes.loading() ? "misty.wardrobe.official.loading"
 						: OfficialCapes.failed() ? "misty.wardrobe.official.failed" : "misty.wardrobe.official.empty";
-					graphics.text(font, Component.translatable(why), this.middleX() + 10, this.optionsY + 14, Ui.DIM, false);
+					// on several lines: in one, it ran over the outfit on the right
+					int whyY = this.optionsY + 14;
+					for (net.minecraft.util.FormattedCharSequence line : font.split(Component.translatable(why), this.middleW() - 20)) {
+						graphics.text(font, line, this.middleX() + 10, whyY, Ui.DIM, false);
+						whyY += 10;
+					}
 				} else {
 					// the new cape is seen in game once the game starts again
 					Component restart = Component.translatable("misty.wardrobe.official.restart");
