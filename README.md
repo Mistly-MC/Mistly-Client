@@ -1,6 +1,6 @@
 # Misty Client
 
-The in-game side of the Misty launcher: a Fabric mod for **Minecraft 1.21.1, 1.21.11  to 26.4**, built into `Misty.exe` and installed by the launcher in the profiles that support it (Fabric, same Minecraft version).
+The in-game side of the Misty launcher: a Fabric mod for **Minecraft 1.21.1, 1.21.11  to 26.4.1**, built into `Misty.exe` and installed by the launcher in the profiles that support it (Fabric, same Minecraft version).
 
 - **Misty main menu**: replaces the Minecraft title screen (can be turned off)
 - **HUD**: FPS, ping (coloured by latency), CPS, reach (coloured by distance), combo, coordinates, keystrokes, armor, clock. Right Shift opens the editor: drag to move, click to turn on or off, scroll to resize, right-click to reset
@@ -28,7 +28,7 @@ The launcher ([Mistly-MC/Mistly-Launcher](https://github.com/Mistly-MC/Mistly-La
 ## Layout
 
 ```
-src/                   the Fabric mod (1.16.5 to 26.4), one source for every version (Stonecutter)
+src/                   the Fabric mod (1.16.5 to 26.4.1), one source for every version (Stonecutter)
 legacy/                older Minecraft versions, each with its own sources and Gradle
 ├── fabric-1.14-1.15/  Fabric 1.14.4 and 1.15.2
 ├── forge-1.12.2/      Forge 1.12.2
