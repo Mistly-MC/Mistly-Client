@@ -44,6 +44,7 @@ import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import online.mistylauncher.client.compat.Versions;
 import online.mistylauncher.client.MistyClient;
+import online.mistylauncher.client.achievements.Achievements;
 import online.mistylauncher.client.config.LauncherLink;
 import online.mistylauncher.client.cosmetics.Cosmetic;
 import online.mistylauncher.client.cosmetics.Outfit;
@@ -225,6 +226,7 @@ public final class MistyNetwork {
 			part("players", MistyNetwork::lookup);
 			part("friends", () -> friends(now));
 			part("outfit", () -> outfit(now));
+			part("achievements", () -> achievements(now));
 		} catch (InterruptedException e) {
 			Thread.currentThread().interrupt();
 		} catch (IOException | RuntimeException e) {
@@ -476,6 +478,38 @@ public final class MistyNetwork {
 		Friends.update(list, online, now);
 	}
 
+	/** The achievements are read again this often (and right after one is got, or their list opened). */
+	private static final long ACHIEVEMENTS_EVERY_MS = 600_000;
+	private static long lastAchievements;
+	private static volatile boolean achievementsWanted = true;
+
+	/**
+	 * The advancements got in every version ({@code /achievements}): what waits is sent, and the
+	 * site answers with the whole list, kept by {@link Achievements}.
+	 */
+	private static void achievements(final long now) throws IOException, InterruptedException {
+		UUID self = minecraft.getUser().getProfileId();
+		if (self == null) {
+			return;
+		}
+		JsonObject send = Achievements.toSend(self.toString());
+		if (send == null && !achievementsWanted && now - lastAchievements < ACHIEVEMENTS_EVERY_MS) {
+			return;
+		}
+		lastAchievements = now;
+		achievementsWanted = false;
+		HttpResponse<String> response = send == null ? get("/achievements") : post("/achievements", send, TIMEOUT);
+		if (expired(response) || response.statusCode() != 200) {
+			return;
+		}
+		Achievements.answered(self.toString(), JsonParser.parseString(response.body()).getAsJsonObject(), send);
+	}
+
+	/** The achievements are sent or read again at the next step (one was got, or their list opened). */
+	public static void refreshAchievements() {
+		achievementsWanted = true;
+	}
+
 	/** The emote you play in a world, as sent last ("" none; null: not sent yet). */
 	private static String sentEmote;
 
@@ -625,6 +659,7 @@ public final class MistyNetwork {
 			lastFriends = 0;
 			lastPresence = 0;
 			lastOutfit = 0;
+			achievementsWanted = true;
 			sentLook = null;
 			sentEmote = null;
 			Friends.reset();

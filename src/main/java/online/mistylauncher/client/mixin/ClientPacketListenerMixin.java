@@ -22,8 +22,14 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 //?}
 import org.spongepowered.asm.mixin.Mixin;
+//? if >=1.19 {
+import online.mistylauncher.client.achievements.Fair;
+//?}
 
-/** Answers to the ping requests of the Ping module (the game's debug chart still gets them). */
+/**
+ * Answers to the ping requests of the Ping module (the game's debug chart still gets them), and the
+ * commands sent, for the achievements: a cheat command blocks the advancements it could give.
+ */
 @Mixin(ClientPacketListener.class)
 abstract class ClientPacketListenerMixin {
 	//? if >=1.20.5 {
@@ -33,4 +39,23 @@ abstract class ClientPacketListenerMixin {
 	}
 	//?}
 	// before 1.20.5 there is no ping request while playing: nothing to answer
+
+	//? if >=1.19 {
+	@org.spongepowered.asm.mixin.injection.Inject(method = "sendCommand", at = @org.spongepowered.asm.mixin.injection.At("HEAD"))
+	private void misty$command(final String command, final org.spongepowered.asm.mixin.injection.callback.CallbackInfo ci) {
+		Fair.command(command);
+	}
+	//?}
+	//? if >=1.21.6 {
+	@org.spongepowered.asm.mixin.injection.Inject(method = "sendUnattendedCommand", at = @org.spongepowered.asm.mixin.injection.At("HEAD"))
+	private void misty$unattendedCommand(final String command, final net.minecraft.client.gui.screens.Screen screen,
+		final org.spongepowered.asm.mixin.injection.callback.CallbackInfo ci) {
+		Fair.command(command);
+	}
+	//?} else if >=1.19 {
+	/*@org.spongepowered.asm.mixin.injection.Inject(method = "sendUnsignedCommand", at = @org.spongepowered.asm.mixin.injection.At("HEAD"))
+	private void misty$unsignedCommand(final String command, final org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable<Boolean> ci) {
+		Fair.command(command);
+	}
+	*///?}
 }
