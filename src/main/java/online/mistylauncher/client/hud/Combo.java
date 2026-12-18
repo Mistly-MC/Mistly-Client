@@ -52,10 +52,29 @@ public final class Combo {
 
 	/** The local player attacks {@code target} (called before the attack is sent). */
 	public static void attacked(final Player player, final Entity target) {
-		if (target instanceof Player living && target != player) {
+		if (target instanceof Player && target instanceof LivingEntity living && target != player) {
+			long now = Util.getMillis();
+			if (pending == living) {
+				// clicked again before the last attack was seen landing: its hurt time may have just
+				// started again (the server's answer came in this very tick), so the earlier one is kept
+				pendingAt = now;
+				return;
+			}
+			// another target: the attack on the first one may have landed already
+			landed(now);
 			pending = living;
-			pendingAt = Util.getMillis();
+			pendingAt = now;
 			pendingHurt = ((LivingEntity)living).hurtTime;
+		}
+	}
+
+	/** The pending attack counts when its target is hurt again since it was made. */
+	private static void landed(final long now) {
+		LivingEntity target = pending;
+		if (target != null && target.hurtTime > pendingHurt) {
+			combo++;
+			lastLanded = now;
+			pending = null;
 		}
 	}
 
@@ -76,13 +95,10 @@ public final class Combo {
 		}
 		ownHurt = player.hurtTime;
 
+		landed(now);
 		LivingEntity target = pending;
 		if (target != null) {
-			if (target.hurtTime > pendingHurt) {
-				combo++;
-				lastLanded = now;
-				pending = null;
-			} else if (now - pendingAt > LAND_WINDOW_MS || target.isRemoved()) {
+			if (now - pendingAt > LAND_WINDOW_MS || target.isRemoved()) {
 				pending = null;
 			} else {
 				pendingHurt = target.hurtTime;

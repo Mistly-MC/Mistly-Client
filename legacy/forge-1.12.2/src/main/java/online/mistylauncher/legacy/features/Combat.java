@@ -77,9 +77,18 @@ public final class Combat {
 			} else {
 				reach = distanceToBox(eyes, entity.getEntityBoundingBox());
 			}
-			pending = (EntityLivingBase)entity;
-			pendingAt = System.currentTimeMillis();
-			pendingHurt = pending.hurtTime;
+			long now = System.currentTimeMillis();
+			if (pending == entity) {
+				// clicked again before the last attack was seen landing: its hurt time may have just
+				// started again (the server's answer came in this very tick), so the earlier one is kept
+				pendingAt = now;
+			} else {
+				// another player: the attack on the first one may have landed already
+				landed(now);
+				pending = (EntityLivingBase)entity;
+				pendingAt = now;
+				pendingHurt = pending.hurtTime;
+			}
 		}
 		if (entity instanceof EntityLivingBase && entity != player && entity.isEntityAlive()) {
 			target = (EntityLivingBase)entity;
@@ -94,6 +103,16 @@ public final class Combat {
 		double dy = Math.max(0, Math.max(box.minY - eyes.y, eyes.y - box.maxY));
 		double dz = Math.max(0, Math.max(box.minZ - eyes.z, eyes.z - box.maxZ));
 		return Math.sqrt(dx * dx + dy * dy + dz * dz);
+	}
+
+	/** The pending attack counts when its target is hurt again since it was made. */
+	private static void landed(final long now) {
+		EntityLivingBase hit = pending;
+		if (hit != null && hit.hurtTime > pendingHurt) {
+			combo++;
+			lastLanded = now;
+			pending = null;
+		}
 	}
 
 	/** Each tick: hits landed, the combo's end, deaths of what you hit. */
@@ -113,13 +132,10 @@ public final class Combat {
 			pending = null;
 		}
 		ownHurt = player.hurtTime;
+		landed(now);
 		EntityLivingBase hit = pending;
 		if (hit != null) {
-			if (hit.hurtTime > pendingHurt) {
-				combo++;
-				lastLanded = now;
-				pending = null;
-			} else if (now - pendingAt > LAND_WINDOW_MS || hit.isDead) {
+			if (now - pendingAt > LAND_WINDOW_MS || hit.isDead) {
 				pending = null;
 			} else {
 				pendingHurt = hit.hurtTime;
