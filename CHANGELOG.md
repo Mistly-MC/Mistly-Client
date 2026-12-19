@@ -2,6 +2,9 @@
 
 What changes in game with each release of Mistly Client.
 
+## Unreleased
+- Fixed: on Minecraft 1.19 to 1.21.10, the game crashed as soon as the Mistly main menu opened
+
 ## 1.0.47
 - Fixed: on Minecraft 1.21.11 and 26.x, every Mistly player around with mist wings or a Minime moved the same way (all the wings beating together, every Minime sitting like the last player drawn): each player's cosmetics now move on their own
 - Older versions (Fabric 1.14.4/1.15.2, Forge 1.12.2, 1.8.9 and 1.7.10): your official Minecraft capes in the wardrobe, the Minime in another player's skin, and the cosmetics locks, as on the newer versions

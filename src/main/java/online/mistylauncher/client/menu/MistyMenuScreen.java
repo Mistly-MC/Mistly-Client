@@ -87,7 +87,17 @@ public final class MistyMenuScreen extends Screen {
 	private static @Nullable Component multiplayerDisabled() {
 		//? if >=1.19 {
 		if (reasons == null) {
+			// before 1.21.11 a screen gets the client only when it opens, and this one never opens:
+			// given here, or asking it crashed the game as soon as the menu opened
+			//? if <1.21.11 {
+			/*reasons = new TitleScreen() {
+				{
+					this.minecraft = net.minecraft.client.Minecraft.getInstance();
+				}
+			};
+			*///?} else {
 			reasons = new TitleScreen();
+			//?}
 		}
 		return ((online.mistylauncher.client.mixin.TitleScreenAccessor)reasons).misty$multiplayerDisabled();
 		//?} else {
