@@ -17,7 +17,7 @@ import com.mojang.blaze3d.platform.InputConstants;
 import it.unimi.dsi.fastutil.longs.LongArrayFIFOQueue;
 import net.minecraft.util.Util;
 
-/** Mouse clicks of the last second, for the CPS module. */
+/** Mouse clicks of the last second, for the CPS module (the older ones dropped at each click, even with the module hidden). */
 public final class Clicks {
 	private static final long WINDOW_MS = 1000;
 	private static final LongArrayFIFOQueue LEFT = new LongArrayFIFOQueue();
@@ -33,8 +33,10 @@ public final class Clicks {
 	public static void pressed(final int button) {
 		if (button == InputConstants.MOUSE_BUTTON_LEFT) {
 			LEFT.enqueue(Util.getMillis());
+			count(LEFT);
 		} else if (button == InputConstants.MOUSE_BUTTON_RIGHT) {
 			RIGHT.enqueue(Util.getMillis());
+			count(RIGHT);
 		}
 	}
 

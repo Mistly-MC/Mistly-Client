@@ -163,6 +163,19 @@ public final class Sidebar {
 
 	/** A row's text (written with formatting codes) in its colours; where it has none, in the colour it is drawn with. */
 	public static net.minecraft.network.chat.Component text(final String formatted) {
+		net.minecraft.network.chat.Component known = TEXTS.get(formatted);
+		if (known != null) {
+			return known;
+		}
+		if (TEXTS.size() >= MAX_TEXTS) {
+			TEXTS.clear();
+		}
+		net.minecraft.network.chat.Component text = parseText(formatted);
+		TEXTS.put(formatted, text);
+		return text;
+	}
+
+	private static net.minecraft.network.chat.Component parseText(final String formatted) {
 		net.minecraft.network.chat.MutableComponent out = net.minecraft.network.chat.Component.empty();
 		for (String part : formatted.split("§r", -1)) {
 			net.minecraft.network.chat.Style style = net.minecraft.network.chat.Style.EMPTY;
@@ -197,8 +210,31 @@ public final class Sidebar {
 		return out;
 	}
 
-	/** The sidebar of the server played on, as rows. */
+	/** How long the rows read from the sidebar are kept: the server changes it at most once a tick (50 ms). */
+	private static final long ROWS_MS = 50L;
+	private static List<Row> cachedRows = List.of();
+	private static long cachedAt;
+	private static @org.jspecify.annotations.Nullable Object cachedLevel;
+	/** The texts of the rows, once turned into components (kept while they show: the HUD draws them each frame). */
+	private static final java.util.Map<String, net.minecraft.network.chat.Component> TEXTS = new java.util.HashMap<>();
+	private static final int MAX_TEXTS = 256;
+
+	/**
+	 * The sidebar of the server played on, as rows. Read again at most every {@link #ROWS_MS}: the
+	 * Leaderboard module asks for them several times a frame, and sorting and reading every score
+	 * that often cost frames, the more as a server's sidebar grows during the game.
+	 */
 	public static List<Row> rows(final Minecraft minecraft) {
+		long now = net.minecraft.util.Util.getMillis();
+		if (minecraft.level != cachedLevel || now - cachedAt >= ROWS_MS || now < cachedAt) {
+			cachedLevel = minecraft.level;
+			cachedAt = now;
+			cachedRows = read(minecraft);
+		}
+		return cachedRows;
+	}
+
+	private static List<Row> read(final Minecraft minecraft) {
 		List<Line> lines = components(minecraft);
 		List<String> names = new ArrayList<>();
 		for (Line line : lines) {
