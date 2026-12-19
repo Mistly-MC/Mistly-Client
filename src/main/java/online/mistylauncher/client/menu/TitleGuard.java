@@ -13,74 +13,73 @@
 
 package online.mistylauncher.client.menu;
 
-import java.util.HashMap;
 import java.util.Locale;
-import java.util.Map;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import online.mistylauncher.client.MistyClient;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Keeps the Mistly menu when a mod swaps its own main menu in for the game's.
+ * Puts the Mistly menu in place of every main menu while it is on, whatever the other mods do.
  *
- * <p>The Mistly menu is the game's own title screen, redrawn. Some modpacks replace that screen as
- * soon as it opens with a menu of theirs (PackCore, the menu of SkyBlock Enhanced: its
- * {@code SBETitleScreen}), and the Mistly menu was gone. While the Mistly menu is on, such a swap is
- * refused: the game's title screen, so the Mistly menu, stays. Turned off, the modpack's menu shows
- * as before.
+ * <p>The game's title screen, and a mod's main menu (a subclass of it, or a mod screen named like one:
+ * {@code …TitleScreen}, {@code …MainMenu…}: PackCore, SkyBlock Enhanced…), give way to
+ * {@link MistyMenuScreen}, the Mistly menu as a screen of its own. Being no title screen, the mods
+ * that change the title screen (buttons, FancyMenu layouts) or put their screen in place of each one
+ * (ForceCloseLoadingScreen) leave it alone: no endless swapping. The game's screens, Mistly's and the
+ * other mod screens (mod list, welcome wizard, settings…) open as usual. Turned off in the Mistly
+ * settings, the game's title screen and the modpacks' menus show as before.
  *
- * <p>A mod's main menu is a subclass of the game's title screen, or a screen of a mod whose class is
- * named like one ({@code …TitleScreen}, {@code …MainMenu…}). The game's screens, Mistly's and every
- * other mod screen (mod list, welcome wizard, settings…) open as usual.
- *
- * <p>Some mods put their own screen in place of every title screen that opens (ForceCloseLoadingScreen
- * and its {@code TitleBridgeScreen}): refusing it opened a new title screen, which the mod replaced
- * again, without end, and the game never left its loading screen. So nothing is refused while the
- * game loads, nor from inside a title screen opened here, and a menu refused three times is let
- * through for good: it shows with the Mistly buttons (see {@link MistyTitle#modMenuButtons}).
+ * <p>While the game loads (loading overlay), its first title screen is kept under the overlay, where
+ * some mods wait for it; {@link #tick} swaps it for the Mistly menu once the game is loaded.
  */
 public final class TitleGuard {
-	/**
-	 * How many times in a row each mod's menu was refused: past {@link #TRIES}, it is let through.
-	 * A refusal more than {@link #WINDOW_MS} after the last one starts again from one: going back to
-	 * the title screen later in the game is not a loop, and the Mistly menu stays.
-	 */
-	private static final Map<Class<?>, long[]> REFUSED = new HashMap<>();
-	private static final int TRIES = 3;
+	/** Swaps in a row: past {@link #LOOP}, something keeps replacing the Mistly menu, and it gives way. */
+	private static int swaps;
+	private static long lastSwap;
+	private static final int LOOP = 20;
 	private static final long WINDOW_MS = 2000L;
-	/** A title screen opened here, instead of a mod's menu, is being opened. */
+	/** A screen given by {@link #instead} is being opened: it is not guarded again. */
 	private static boolean opening;
 
 	private TitleGuard() {
 	}
 
 	/**
-	 * The screen to open instead of {@code next} while {@code current} is shown: {@code next} itself
-	 * when nothing changes; {@code null} to stay on the game's title screen; a new game's title
-	 * screen when a mod's menu would come from somewhere else (after its welcome wizard).
+	 * The screen to open instead of {@code next}: {@code next} itself when nothing changes, the
+	 * Mistly menu in place of a main menu, {@code null} to stay on the Mistly menu already shown.
 	 */
 	public static @Nullable Screen instead(final @Nullable Screen current, final @Nullable Screen next) {
-		if (next == null || opening || !MistyClient.config().customMenu || !modMainMenu(next)
-			|| online.mistylauncher.client.compat.Versions.overlay() != null) {
+		if (next == null || opening || !MistyClient.config().customMenu || !mainMenu(next)
+			|| online.mistylauncher.client.compat.Versions.overlay() != null || looping()) {
 			return next;
 		}
-		long now = System.currentTimeMillis();
-		long[] last = REFUSED.computeIfAbsent(next.getClass(), type -> new long[2]);
-		last[0] = now - last[1] > WINDOW_MS ? 1 : last[0] + 1;
-		last[1] = now;
-		long refused = last[0];
-		if (refused > TRIES) {
-			if (refused == TRIES + 1) {
-				MistyClient.LOG.info("Mistly menu gives way to {}: it keeps coming back", next.getClass().getName());
-			}
-			return next;
-		}
-		MistyClient.LOG.info("Mistly menu kept: {} would replace it", next.getClass().getName());
-		return current instanceof TitleScreen && current.getClass() == TitleScreen.class ? null : new TitleScreen();
+		MistyClient.LOG.info("Mistly menu in place of {}", next.getClass().getName());
+		return current instanceof MistyMenuScreen ? null : new MistyMenuScreen();
 	}
 
-	/** Opens {@code screen}, a title screen given by {@link #instead}, without guarding it again. */
+	/** Once the game is loaded: a main menu on screen (the first one, or one opened another way) becomes the Mistly menu. */
+	public static void tick() {
+		Screen screen = online.mistylauncher.client.compat.Versions.screen();
+		if (screen == null || !MistyClient.config().customMenu || !mainMenu(screen)
+			|| online.mistylauncher.client.compat.Versions.overlay() != null || looping()) {
+			return;
+		}
+		open(new MistyMenuScreen());
+	}
+
+	/** Counts a swap; true when the Mistly menu keeps being replaced (a mod fighting it): it gives way, once logged. */
+	private static boolean looping() {
+		long now = System.currentTimeMillis();
+		swaps = now - lastSwap > WINDOW_MS ? 1 : swaps + 1;
+		lastSwap = now;
+		if (swaps == LOOP + 1) {
+			MistyClient.LOG.warn("Mistly menu gives way: another mod keeps replacing it");
+		}
+		return swaps > LOOP;
+	}
+
+	/** Opens {@code screen}, given by this guard, without guarding it again. */
 	public static void open(final Screen screen) {
 		opening = true;
 		try {
@@ -88,6 +87,11 @@ public final class TitleGuard {
 		} finally {
 			opening = false;
 		}
+	}
+
+	/** A main menu: the game's title screen, or a mod's. */
+	public static boolean mainMenu(final Screen screen) {
+		return screen instanceof TitleScreen || modMainMenu(screen);
 	}
 
 	/** A main menu of a mod, rather than of the game. */

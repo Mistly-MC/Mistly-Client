@@ -49,6 +49,7 @@
 		"ServerJoinRetryMixin",
 		"TntRendererMixin",
 		"ScreenMixin",
+		"TitleScreenAccessor",
 		"TitleScreenMixin"
 	],
 	"injectors": {
