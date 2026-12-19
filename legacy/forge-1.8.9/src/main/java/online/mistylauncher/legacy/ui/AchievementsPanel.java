@@ -28,8 +28,8 @@ import online.mistylauncher.legacy.net.MistyNetwork;
  * The Achievements category of the settings: the Minecraft advancements and achievements got in
  * any version, tab by tab as in the game, each with the versions it was got in (and when, and
  * where, under the mouse). Those the version played does not have are shown too, with the versions
- * that have them. The last button turns to the other kind (achievements of 1.7 to 1.11,
- * advancements of 1.12 and later) and back.
+ * that have them. The last button turns to the achievements (of 1.7 to 1.11); with them, the
+ * first one turns back to the advancements (of 1.12 and later).
  */
 final class AchievementsPanel {
 	private static final int TABS_H = 16;
@@ -66,8 +66,17 @@ final class AchievementsPanel {
 		int last = w - otherW;
 		int tabW = (last - tabs * 2) / tabs;
 		if (old) {
-			// the achievements are one list: one tab over the five of the advancements
-			buttons.add(new MistyButton(x, y, last - 2, TABS_H, I18n.format("misty.achievements.mode.achievements"), new Runnable() {
+			// the achievements are one list: back to the advancements on the left, the achievements
+			// chosen on the right, where their button always is
+			buttons.add(new MistyButton(x, y, otherW, TABS_H, other, new Runnable() {
+				@Override
+				public void run() {
+					tab = Catalog.TABS.get(0);
+					scroll = 0;
+					rebuild.run();
+				}
+			}));
+			buttons.add(new MistyButton(x + last, y, otherW, TABS_H, I18n.format("misty.achievements.mode.achievements"), new Runnable() {
 				@Override
 				public void run() {
 				}
@@ -95,15 +104,15 @@ final class AchievementsPanel {
 					}
 				}));
 			}
+			buttons.add(new MistyButton(x + last, y, otherW, TABS_H, other, new Runnable() {
+				@Override
+				public void run() {
+					tab = Catalog.ACHIEVEMENTS;
+					scroll = 0;
+					rebuild.run();
+				}
+			}));
 		}
-		buttons.add(new MistyButton(x + last, y, otherW, TABS_H, other, new Runnable() {
-			@Override
-			public void run() {
-				tab = old ? Catalog.TABS.get(0) : Catalog.ACHIEVEMENTS;
-				scroll = 0;
-				rebuild.run();
-			}
-		}));
 		int rows = (Catalog.tab(tab).size() + 1) / 2;
 		this.maxScroll = Math.max(0, rows * (CARD_H + GAP) - GAP - this.listH);
 		scroll = Ui.clamp(scroll, 0, this.maxScroll);

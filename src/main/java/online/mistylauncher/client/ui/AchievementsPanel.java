@@ -79,8 +79,14 @@ final class AchievementsPanel {
 		int last = w - otherW;
 		int tabW = (last - Catalog.TABS.size() * 2) / Catalog.TABS.size();
 		if (old) {
-			// the achievements are one list: one tab over the five of the advancements
-			buttons.add(new MistyButton(x, y, last - 2, TABS_H, Component.translatable("misty.achievements.mode.achievements"), () -> {
+			// the achievements are one list: back to the advancements on the left, the achievements
+			// chosen on the right, where their button always is
+			buttons.add(new MistyButton(x, y, otherW, TABS_H, other, () -> {
+				tab = Catalog.TABS.get(0);
+				scroll = 0;
+				rebuild.run();
+			}));
+			buttons.add(new MistyButton(x + last, y, otherW, TABS_H, Component.translatable("misty.achievements.mode.achievements"), () -> {
 			}).selectedWhen(() -> true));
 		} else {
 			for (int i = 0; i < Catalog.TABS.size(); i++) {
@@ -92,12 +98,12 @@ final class AchievementsPanel {
 					rebuild.run();
 				}).selectedWhen(() -> tab.equals(name)));
 			}
+			buttons.add(new MistyButton(x + last, y, otherW, TABS_H, other, () -> {
+				tab = Catalog.ACHIEVEMENTS;
+				scroll = 0;
+				rebuild.run();
+			}));
 		}
-		buttons.add(new MistyButton(x + last, y, otherW, TABS_H, other, () -> {
-			tab = old ? Catalog.TABS.get(0) : Catalog.ACHIEVEMENTS;
-			scroll = 0;
-			rebuild.run();
-		}));
 		int rows = (Catalog.tab(tab).size() + 1) / 2;
 		this.maxScroll = Math.max(0, rows * (CARD_H + GAP) - GAP - this.listH);
 		scroll = Mth.clamp(scroll, 0, this.maxScroll);
