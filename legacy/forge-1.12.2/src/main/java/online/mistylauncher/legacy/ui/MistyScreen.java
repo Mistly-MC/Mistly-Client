@@ -45,8 +45,35 @@ public abstract class MistyScreen extends GuiScreen {
 
 	/** Builds the screen again (a category chosen, a setting that changes the layout). */
 	protected void rebuild() {
+		if (this.clicking) {
+			this.rebuildLater = true;
+			return;
+		}
 		this.buttonList.clear();
 		this.initGui();
+	}
+
+	/** Set while the game goes through the buttons under a click. */
+	private boolean clicking;
+	private boolean rebuildLater;
+
+	/**
+	 * The game goes on through the button list after a press: a screen built again at once would
+	 * have its new button under the mouse pressed too (a tab that sends straight back). It is built
+	 * again once the click is over.
+	 */
+	@Override
+	protected void mouseClicked(final int mouseX, final int mouseY, final int button) throws IOException {
+		this.clicking = true;
+		try {
+			super.mouseClicked(mouseX, mouseY, button);
+		} finally {
+			this.clicking = false;
+		}
+		if (this.rebuildLater) {
+			this.rebuildLater = false;
+			this.rebuild();
+		}
 	}
 
 	protected void drawBackground() {
