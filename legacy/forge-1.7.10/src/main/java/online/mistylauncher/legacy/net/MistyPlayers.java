@@ -65,7 +65,7 @@ public final class MistyPlayers {
 	/** What a player wears on the back (yourself: what the launcher or the wardrobe chose). */
 	public static String back(final UUID id) {
 		if (isSelf(id)) {
-			return Outfit.back();
+			return online.mistylauncher.legacy.features.Allowed.filter(Outfit.back());
 		}
 		Entry entry = KNOWN.get(id);
 		return entry != null && entry.misty ? entry.back : Outfit.NONE;
@@ -74,7 +74,7 @@ public final class MistyPlayers {
 	/** What a player wears on the head. */
 	public static String hat(final UUID id) {
 		if (isSelf(id)) {
-			return Outfit.hat();
+			return online.mistylauncher.legacy.features.Allowed.filter(Outfit.hat());
 		}
 		Entry entry = KNOWN.get(id);
 		return entry != null && entry.misty ? entry.hat : Outfit.NONE;

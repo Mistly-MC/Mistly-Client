@@ -107,7 +107,7 @@ public final class Outfit {
 
 	/** The cape's texture on the back, null for none (the Misty elytra have no 1.8.9 version: their cape). */
 	public static ResourceLocation capeTexture() {
-		return capeTexture(back());
+		return capeTexture(Allowed.filter(back()));
 	}
 
 	/** The texture of a cosmetic worn on the back, null for none. */

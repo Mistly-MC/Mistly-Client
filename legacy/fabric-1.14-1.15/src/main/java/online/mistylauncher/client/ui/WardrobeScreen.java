@@ -68,8 +68,26 @@ public final class WardrobeScreen extends MistyScreen {
 
 	/** The early player cape is for the accounts the Misty site counts among the first players. */
 	private static boolean locked(final Cosmetic cosmetic) {
-		return cosmetic == Cosmetic.EARLY_CAPE && !online.mistylauncher.client.net.MistyNetwork.early();
+		return cosmetic == Cosmetic.EARLY_CAPE && !online.mistylauncher.client.net.MistyNetwork.early()
+			|| !online.mistylauncher.client.cosmetics.Allowed.has(cosmetic);
 	}
+
+	/** The cosmetics of a category the Misty team has not disabled. */
+	private static Cosmetic[] offered(final Cosmetic[] items) {
+		return java.util.Arrays.stream(items).filter(online.mistylauncher.client.cosmetics.Allowed::offered).toArray(Cosmetic[]::new);
+	}
+
+	/** The official capes' cards: small, under the Misty ones. */
+	private static final int OFFICIAL_W = 28;
+	private static final int OFFICIAL_H = 40;
+	/** The official capes: the first row shown (they scroll when the account has many). */
+	private static int officialScroll;
+	private int officialRows;
+	/** The rows of official capes shown (the note goes under them). */
+	private int officialShown;
+	private int officialMaxScroll;
+	/** The Minime's skin: a player's name (empty: yours). */
+	private net.minecraft.client.gui.components.@org.jspecify.annotations.Nullable EditBox minimeSkin;
 
 	// development: -Dmisty.debug.category=HATS opens on that category
 	private Category category = "HATS".equals(System.getProperty("misty.debug.category")) ? Category.HATS : Category.CAPES;
@@ -126,6 +144,7 @@ public final class WardrobeScreen extends MistyScreen {
 
 	@Override
 	protected void init() {
+		this.minimeSkin = null;
 		int fy = this.frameY();
 		int fh = this.frameH();
 
@@ -138,10 +157,12 @@ public final class WardrobeScreen extends MistyScreen {
 		// the cosmetics of the chosen category
 		if (this.category.open) {
 			int room = this.middleW() - 2 * 10;
-			int cardW = Math.min(76, (room - GAP) / 2);
-			int cardH = Math.min(96, fh - HEADER - 50);
+			boolean capes = this.category == Category.CAPES;
+			int cardW = capes ? Math.min(76, (room - 2 * GAP) / 3) : Math.min(76, (room - GAP) / 2);
+			// the capes leave room under them for the official ones
+			int cardH = Math.min(capes ? 80 : 96, fh - HEADER - (capes ? 130 : 50));
 			int columns = Math.max(1, (room + GAP) / (cardW + GAP));
-			Cosmetic[] items = this.category.items;
+			Cosmetic[] items = offered(this.category.items);
 			int rows = (items.length + columns - 1) / columns;
 			// cards smaller when they need more than one row
 			int fitH = (fh - HEADER - 34 - (rows - 1) * GAP) / Math.max(1, rows);
@@ -160,6 +181,10 @@ public final class WardrobeScreen extends MistyScreen {
 				for (int i = 0; i < Extras.TINTS.length; i++) {
 					this.addButton(new Swatch(startX + i * (size + 4), below + 12, size, i));
 				}
+			} else if (capes) {
+				// the account's official capes, small, under the Misty ones
+				online.mistylauncher.client.cosmetics.OfficialCapes.load();
+				this.official(below + 12, fy + fh - 34);
 			} else if (this.category == Category.PETS) {
 				// the shoulder the Minime sits on
 				this.addButton(new MistyButton(this.middleX() + 10, below + 12, Math.min(140, room), 18, shoulder(), () -> {
@@ -167,6 +192,17 @@ public final class WardrobeScreen extends MistyScreen {
 					MistyClient.config().save();
 					this.init(this.minecraft, this.width, this.height);
 				}));
+				// its skin: the one of a player chosen by name (empty: yours)
+				net.minecraft.client.gui.components.EditBox name = new net.minecraft.client.gui.components.EditBox(this.font, this.middleX() + 11, below + 37,
+					Math.min(140, room) - 2, 16, online.mistylauncher.client.compat.Texts.str(new net.minecraft.network.chat.TranslatableComponent("misty.wardrobe.minimeSkin")));
+				name.setMaxLength(16);
+				name.setValue(MistyClient.config().minimeSkin);
+				name.setResponder(value -> {
+					MistyClient.config().minimeSkin = online.mistylauncher.client.cosmetics.MinimeSkin.clean(value);
+					MistyClient.config().save();
+				});
+				this.minimeSkin = name;
+				this.addButton(name);
 			}
 		}
 
@@ -176,6 +212,48 @@ public final class WardrobeScreen extends MistyScreen {
 		this.addButton(new PlayerPreview(this.rightX() + (this.rightW() - previewW) / 2, fy + HEADER + 12, previewW, previewH, Extras::outfit)
 			.sideRoom((this.rightW() - previewW) / 2 - 2));
 		this.addButton(new MistyButton(this.rightX() + 10, fy + fh - 26, this.rightW() - 20, 18, new net.minecraft.network.chat.TranslatableComponent("gui.done"), this::onClose).primary());
+	}
+
+	/** The cards of the official capes (and "none"), in rows from {@code top} to {@code bottom}. */
+	private void official(final int top, final int bottom) {
+		int room = this.middleW() - 2 * 10;
+		int columns = Math.max(1, (room + 4) / (OFFICIAL_W + 4));
+		java.util.List<online.mistylauncher.client.cosmetics.OfficialCapes.Cape> capes = online.mistylauncher.client.cosmetics.OfficialCapes.capes();
+		int count = capes.isEmpty() ? 0 : capes.size() + 1;
+		int total = (count + columns - 1) / columns;
+		this.officialRows = Math.max(1, (bottom - top + 4) / (OFFICIAL_H + 4));
+		this.officialMaxScroll = Math.max(0, total - this.officialRows);
+		officialScroll = Math.min(officialScroll, this.officialMaxScroll);
+		this.officialShown = Math.min(total, this.officialRows);
+		for (int i = 0; i < count; i++) {
+			int row = i / columns - officialScroll;
+			if (row < 0 || row >= this.officialRows) {
+				continue;
+			}
+			int x = this.middleX() + 10 + i % columns * (OFFICIAL_W + 4);
+			int y = top + row * (OFFICIAL_H + 4);
+			this.addButton(i == 0 ? new OfficialCard(x, y, online.mistylauncher.client.cosmetics.OfficialCapes.NONE,
+					online.mistylauncher.client.compat.Texts.str(new net.minecraft.network.chat.TranslatableComponent("misty.wardrobe.official.none")))
+				: new OfficialCard(x, y, capes.get(i - 1).id(), capes.get(i - 1).name()));
+		}
+	}
+
+	@Override
+	public boolean mouseScrolled(final double mouseX, final double mouseY, final double scrollY) {
+		if (this.category == Category.CAPES && this.officialMaxScroll > 0 && scrollY != 0) {
+			int scrolled = net.minecraft.util.Mth.clamp(officialScroll - (int)Math.signum(scrollY), 0, this.officialMaxScroll);
+			if (scrolled != officialScroll) {
+				officialScroll = scrolled;
+				this.init(this.minecraft, this.width, this.height);
+			}
+			return true;
+		}
+		return super.mouseScrolled(mouseX, mouseY, scrollY);
+	}
+
+	/** The official capes came from Mojang while the wardrobe is open: their cards are laid out again. */
+	public void capesChanged() {
+		this.init(this.minecraft, this.width, this.height);
 	}
 
 	private static Component shoulder() {
@@ -238,13 +316,20 @@ public final class WardrobeScreen extends MistyScreen {
 		graphics.drawString(font, name, this.middleX() + 10, textY, Ui.TEXT, false);
 		if (this.category.open) {
 			int owned = 0;
-			for (Cosmetic item : this.category.items) {
+			Cosmetic[] offered = offered(this.category.items);
+			for (Cosmetic item : offered) {
 				owned += locked(item) ? 0 : 1;
 			}
-			String count = " [" + owned + "/" + this.category.items.length + "]";
+			String count = " [" + owned + "/" + offered.length + "]";
 			graphics.drawString(font, count, this.middleX() + 10 + online.mistylauncher.client.compat.Texts.width(font, name), textY, Ui.DIM, false);
 			if (this.category == Category.WINGS) {
 				graphics.drawString(font, new net.minecraft.network.chat.TranslatableComponent("misty.wings.colour"), this.middleX() + 10, this.optionsY, Ui.MUTED, false);
+			}
+			if (this.category == Category.CAPES) {
+				this.drawOfficial(graphics, font);
+			}
+			if (this.minimeSkin != null && this.minimeSkin.getValue().isEmpty() && !this.minimeSkin.isFocused()) {
+				graphics.drawString(font, new net.minecraft.network.chat.TranslatableComponent("misty.wardrobe.minimeSkin"), this.middleX() + 15, this.optionsY + 41, Ui.DIM, false);
 			}
 			if (!MistyClient.config().cosmetics) {
 				graphics.drawString(font, new net.minecraft.network.chat.TranslatableComponent("misty.wardrobe.off"), this.middleX() + 10, fy + fh - 16, 0xFFFFB46B, false);
@@ -271,6 +356,94 @@ public final class WardrobeScreen extends MistyScreen {
 		int center = this.rightX() + this.rightW() / 2;
 		Ui.centered(graphics, font, new net.minecraft.network.chat.TranslatableComponent("misty.wardrobe.outfit"), center, textY, Ui.ACCENT);
 		Ui.centered(graphics, font, new net.minecraft.network.chat.TextComponent(Minecraft.getInstance().getUser().getName()), center, fy + fh - 38, Ui.MUTED);
+	}
+
+	/** Under the Misty capes: the title of the official ones, why there are none, the note and where the list is. */
+	private void drawOfficial(final GuiGraphics graphics, final Font font) {
+		graphics.drawString(font, new net.minecraft.network.chat.TranslatableComponent("misty.wardrobe.official"), this.middleX() + 10, this.optionsY, Ui.MUTED, false);
+		if (online.mistylauncher.client.cosmetics.OfficialCapes.capes().isEmpty()) {
+			String why = online.mistylauncher.client.cosmetics.OfficialCapes.loading() ? "misty.wardrobe.official.loading"
+				: online.mistylauncher.client.cosmetics.OfficialCapes.failed() ? "misty.wardrobe.official.failed" : "misty.wardrobe.official.empty";
+			// on several lines: in one, it ran over the outfit on the right
+			int whyY = this.optionsY + 14;
+			for (String line : online.mistylauncher.client.compat.Texts.split(font, new net.minecraft.network.chat.TranslatableComponent(why), this.middleW() - 20)) {
+				graphics.drawString(font, line, this.middleX() + 10, whyY, Ui.DIM, false);
+				whyY += 10;
+			}
+		} else {
+			// the new cape is seen in game once the game starts again
+			Component restart = new net.minecraft.network.chat.TranslatableComponent("misty.wardrobe.official.restart");
+			float scale = Math.min(1.0F, (this.middleW() - 20) / (float)online.mistylauncher.client.compat.Texts.width(font, restart));
+			Gui2D.push(graphics);
+			Gui2D.translate(graphics, this.middleX() + 10, this.optionsY + 14 + this.officialShown * (OFFICIAL_H + 4));
+			Gui2D.scale(graphics, scale, scale);
+			graphics.drawString(font, restart, 0, 0, online.mistylauncher.client.cosmetics.OfficialCapes.pending() ? Ui.ACCENT : Ui.DIM, false);
+			Gui2D.pop(graphics);
+		}
+		if (this.officialMaxScroll > 0) {
+			// where the list is: a thin bar on the right
+			int top = this.optionsY + 12;
+			int h = this.officialRows * (OFFICIAL_H + 4) - 4;
+			int x = this.middleX() + this.middleW() - 6;
+			graphics.fill(x, top, x + 2, top + h, Ui.alpha(Ui.BORDER, 0.6F));
+			int bar = Math.max(8, h * this.officialRows / (this.officialRows + this.officialMaxScroll));
+			int at = top + (h - bar) * officialScroll / this.officialMaxScroll;
+			graphics.fill(x, at, x + 2, at + bar, Ui.ACCENT);
+		}
+	}
+
+	/** An official cape of the account: its front, framed when it is the one worn. */
+	private static final class OfficialCard extends AbstractButton {
+		private final String id;
+
+		OfficialCard(final int x, final int y, final String id, final String name) {
+			super(x, y, OFFICIAL_W, OFFICIAL_H, name);
+			this.id = id;
+		}
+
+		@Override
+		public void onPress() {
+			online.mistylauncher.client.cosmetics.OfficialCapes.choose(this.id);
+			// a Misty cape stays on top of it: taken off so the official one shows (the rest is kept)
+			if (Extras.worn(Cosmetic.Slot.BACK) == Cosmetic.CAPE || Extras.worn(Cosmetic.Slot.BACK) == Cosmetic.EARLY_CAPE) {
+				Extras.equip(Cosmetic.Slot.BACK, Cosmetic.NONE);
+			}
+		}
+
+		@Override
+		public void renderButton(final int mouseX, final int mouseY, final float a) { GuiGraphics graphics = new GuiGraphics();
+			int x = this.x;
+			int y = this.y;
+			int w = this.getWidth();
+			int h = this.height;
+			boolean worn = this.id.equals(online.mistylauncher.client.cosmetics.OfficialCapes.worn());
+			boolean hot = this.isHovered();
+			Ui.card(graphics, x, y, w, h, worn ? 0xFF16223F : hot ? 0xFF131D36 : 0xFF0F172B, worn ? Ui.ACCENT : hot ? Ui.alpha(Ui.ACCENT, 0.6F) : Ui.BORDER);
+			int cx = x + w / 2;
+			if (this.id.equals(online.mistylauncher.client.cosmetics.OfficialCapes.NONE)) {
+				int s = 12;
+				int top = y + (h - s) / 2;
+				for (int i = 0; i < s; i++) {
+					graphics.fill(cx - s / 2 + i, top + i, cx - s / 2 + i + 1, top + i + 1, Ui.DIM);
+					graphics.fill(cx + s / 2 - i - 1, top + i, cx + s / 2 - i, top + i + 1, Ui.DIM);
+				}
+			} else {
+				ResourceLocation texture = online.mistylauncher.client.cosmetics.OfficialCapes.path(this.id);
+				if (texture != null) {
+					// front of the cape: 10 × 16 at (1, 1) on a 64 × 32 texture (bigger ones scale it all)
+					int tw = online.mistylauncher.client.cosmetics.OfficialCapes.width(this.id);
+					float k = tw / 64.0F;
+					Gui2D.blit(graphics, texture, cx - 10, y + (h - 32) / 2, k, k, 20, 32, Math.round(10 * k), Math.round(16 * k), tw, tw / 2);
+				}
+			}
+			if (hot) {
+				// its name, as a tooltip
+				Screen screen = Minecraft.getInstance().screen;
+				if (screen != null) {
+					screen.renderTooltip(this.getMessage(), mouseX, mouseY);
+				}
+			}
+		}
 	}
 
 	/** A category in the left column: its icon and its name, coloured; the coming ones dimmed. */

@@ -69,7 +69,7 @@ public final class Extras {
 
 	/** What you wear on the head: the bunny ears, else the launcher's hat. */
 	public static String hat() {
-		return Config.get().bunny ? BUNNY : Outfit.hat();
+		return Allowed.filter(Config.get().bunny ? BUNNY : Outfit.hat());
 	}
 
 	/** A hat made from a shape (the Christmas hat, the witch hat), seen on every Mistly player. */
@@ -137,13 +137,13 @@ public final class Extras {
 	/** The colour of your wings, null: you wear none (or the cosmetics are turned off). */
 	public static String wings() {
 		Config config = Config.get();
-		return config.cape && config.wings ? tint(config.wingsTint) : null;
+		return config.cape && config.wings && Allowed.has(WINGS) ? tint(config.wingsTint) : null;
 	}
 
 	/** The shoulder your Minime sits on: 1 the left, -1 the right, 0 none. */
 	public static int minime() {
 		Config config = Config.get();
-		return config.cape && config.minime ? (config.minimeRight ? -1 : 1) : 0;
+		return config.cape && config.minime && Allowed.has(MINIME) ? (config.minimeRight ? -1 : 1) : 0;
 	}
 
 	// ── drawing them ──
@@ -221,8 +221,10 @@ public final class Extras {
 			GlStateManager.popMatrix();
 		}
 		if (side != 0) {
-			// a mini you: your skin, wide or slim arms like it
-			ModelPlayer minime = minime(SelfSkin.slim());
+			// a mini you: your skin (or the player's chosen in the wardrobe), wide or slim arms like it
+			String skinName = Config.get().minimeSkin;
+			ResourceLocation otherSkin = MinimeSkin.texture(skinName);
+			ModelPlayer minime = minime(otherSkin != null ? MinimeSkin.slim(skinName) : SelfSkin.slim());
 			sit(minime, ageInTicks, side);
 			GlStateManager.pushMatrix();
 			body.postRender(unit);
@@ -230,7 +232,7 @@ public final class Extras {
 			GlStateManager.scale(MINIME_SCALE, MINIME_SCALE, MINIME_SCALE);
 			// its hips (the legs' pivot, 12 pixels under its neck) where it sits
 			GlStateManager.translate(0.0F, -12.0F / 16.0F, 0.0F);
-			minecraft.getTextureManager().bindTexture(SelfSkin.texture());
+			minecraft.getTextureManager().bindTexture(otherSkin != null ? otherSkin : SelfSkin.texture());
 			minime.bipedHead.render(unit);
 			minime.bipedBody.render(unit);
 			minime.bipedRightArm.render(unit);

@@ -128,6 +128,10 @@ public class PlayerPreview extends MistyButton {
 		}
 		boolean cosmetics = Config.get().cape;
 		ResourceLocation cape = cosmetics ? Outfit.capeTexture() : null;
+		if (cape == null) {
+			// the account's official cape, as the wardrobe chose it
+			cape = online.mistylauncher.legacy.features.OfficialCapes.preview();
+		}
 		boolean hat = cosmetics && Outfit.CLOUDLY.equals(Extras.hat());
 		boolean bunny = cosmetics && (Extras.BUNNY.equals(Extras.hat()) || Extras.shapedHat(Extras.hat()));
 		float ageInTicks = (now % 1_000_000L) / 50.0F;

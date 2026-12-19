@@ -53,6 +53,8 @@ public final class Config {
 	public String wingsTint = "misty";
 	public boolean minime = false;
 	public boolean minimeRight = false;
+	/** The Minime in this player's skin (empty: yours). */
+	public String minimeSkin = "";
 	/** The Mistly main menu in place of the game's. */
 	public boolean customMenu = true;
 	/** The HUD modules in game. */
