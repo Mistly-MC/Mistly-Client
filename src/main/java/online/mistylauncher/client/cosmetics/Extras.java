@@ -67,8 +67,11 @@ public final class Extras {
 		return TINTS[0];
 	}
 
+	/** The texture of each colour of wings, made once (asked for each frame for every player wearing them). */
+	private static final java.util.Map<String, Identifier> WINGS_TEXTURES = new java.util.concurrent.ConcurrentHashMap<>();
+
 	static Identifier wingsTexture(final String tint) {
-		return MistyClient.id("textures/entity/wings/" + tint(tint) + ".png");
+		return WINGS_TEXTURES.computeIfAbsent(tint(tint), known -> MistyClient.id("textures/entity/wings/" + known + ".png"));
 	}
 
 	/** What you wear on the back and the head, without what this account may not wear. */

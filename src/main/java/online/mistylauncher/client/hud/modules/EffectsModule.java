@@ -60,7 +60,23 @@ public final class EffectsModule extends HudModule {
 	private record Line(Identifier icon, Component name, Component duration, boolean ending, boolean ambient) {
 	}
 
+	/** The lines of the frame being drawn in game: its availability, size and drawing all ask for them. */
+	private long linesFrame = -1L;
+	private List<Line> frameLines = List.of();
+
 	private List<Line> lines(final Minecraft minecraft, final boolean preview) {
+		if (preview) {
+			return this.read(minecraft, true);
+		}
+		long frame = online.mistylauncher.client.hud.HudManager.frame();
+		if (this.linesFrame != frame) {
+			this.frameLines = this.read(minecraft, false);
+			this.linesFrame = frame;
+		}
+		return this.frameLines;
+	}
+
+	private List<Line> read(final Minecraft minecraft, final boolean preview) {
 		List<Line> lines = new ArrayList<>();
 		if (minecraft.player != null && minecraft.level != null) {
 			//? if >=1.20.3 {

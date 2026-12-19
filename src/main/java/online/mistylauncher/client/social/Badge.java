@@ -27,6 +27,8 @@ import org.jspecify.annotations.Nullable;
 
 /** The Misty cloud shown in front of the Misty players' names (player list and chat). */
 public final class Badge {
+	/** The font of the cloud (made once: a name tag is checked for it each frame). */
+	private static final net.minecraft.resources.Identifier ICONS = MistyClient.id("icons");
 	/** The cloud is a glyph of the font {@code misty:icons}: it flows with the text everywhere. */
 	private static final Component ICON = Component.literal("")
 		//? if >=1.21.9 {
@@ -52,9 +54,9 @@ public final class Badge {
 	/** Whether this style draws with the font of the cloud. */
 	private static boolean icons(final Style style) {
 		//? if >=1.21.9 {
-		return style.getFont() instanceof net.minecraft.network.chat.FontDescription.Resource font && font.id().equals(MistyClient.id("icons"));
+		return style.getFont() instanceof net.minecraft.network.chat.FontDescription.Resource font && font.id().equals(ICONS);
 		//?} else {
-		/*return MistyClient.id("icons").equals(style.getFont());
+		/*return ICONS.equals(style.getFont());
 		*///?}
 	}
 
