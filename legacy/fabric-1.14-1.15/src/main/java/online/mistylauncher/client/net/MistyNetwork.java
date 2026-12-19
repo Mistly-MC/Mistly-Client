@@ -196,11 +196,12 @@ public final class MistyNetwork {
 					return;
 				}
 			}
-			Outfit outfit = LauncherLink.outfit();
+			Outfit outfit = online.mistylauncher.client.cosmetics.Allowed.filter(LauncherLink.outfit());
 			if (now - lastPresence >= PRESENCE_EVERY_MS || !outfit.equals(sentOutfit)) {
 				presence(outfit);
 			}
 			lookup();
+			cosmetics(now);
 			achievements(now);
 		} catch (InterruptedException e) {
 			Thread.currentThread().interrupt();
@@ -261,6 +262,34 @@ public final class MistyNetwork {
 	/** Whether this account may wear the early player cape (the Misty site says so at sign-in). */
 	public static boolean early() {
 		return early;
+	}
+
+	/** The cosmetics this account may wear are read again this often. */
+	private static final long COSMETICS_EVERY_MS = 600_000;
+	private static long lastCosmetics;
+
+	/** The cosmetics this account may wear, and those the Misty team disabled (see cosmetics.Allowed). */
+	private static void cosmetics(final long now) throws IOException, InterruptedException {
+		if (now - lastCosmetics < COSMETICS_EVERY_MS) {
+			return;
+		}
+		lastCosmetics = now;
+		HttpResponse<String> response = get("/cosmetics/" + Minecraft.getInstance().getUser().getGameProfile().getId());
+		if (response.statusCode() != 200) {
+			return;
+		}
+		JsonObject lists = new com.google.gson.JsonParser().parse(response.body()).getAsJsonObject();
+		java.util.Set<String> ids = new java.util.HashSet<>();
+		for (var id : lists.getAsJsonArray("cosmetics")) {
+			ids.add(id.getAsString());
+		}
+		java.util.Set<String> off = new java.util.HashSet<>();
+		if (lists.has("disabled")) {
+			for (var id : lists.getAsJsonArray("disabled")) {
+				off.add(id.getAsString());
+			}
+		}
+		online.mistylauncher.client.cosmetics.Allowed.set(ids, off);
 	}
 
 	private static void loginFailed() {

@@ -156,6 +156,7 @@ public final class Events {
 		Visuals.tick(minecraft);
 		MistyNetwork.tick(minecraft);
 		online.mistylauncher.legacy.achievements.Fair.tick();
+		online.mistylauncher.legacy.features.OfficialCapes.tick();
 		if (minecraft.currentScreen == null && Keys.EDITOR.isPressed()) {
 			minecraft.displayGuiScreen(new HudEditor());
 		}

@@ -270,5 +270,12 @@
 	"misty.achievements.blocked.flat": "Got in a flat world",
 	"misty.achievements.blocked.command": "A cheat command was used for it",
 	"misty.achievements.blocked.mod": "A cheat mod is loaded",
-	"misty.achievements.blocked.flying": "Flying without being allowed to"
+	"misty.achievements.blocked.flying": "Flying without being allowed to",
+	"misty.wardrobe.minimeSkin": "Skin: a player's name",
+	"misty.wardrobe.official": "Minecraft capes",
+	"misty.wardrobe.official.none": "No Minecraft cape",
+	"misty.wardrobe.official.empty": "Your account has no Minecraft cape",
+	"misty.wardrobe.official.failed": "Mojang is not answering, try again later",
+	"misty.wardrobe.official.restart": "Restart the game to change your Minecraft cape",
+	"misty.wardrobe.official.loading": "Loading…"
 }

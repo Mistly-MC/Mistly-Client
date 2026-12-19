@@ -149,7 +149,8 @@ public final class ExtrasLayer extends RenderLayer<AbstractClientPlayer, PlayerM
 			pose.popPose();
 		}
 		if (side != 0) {
-			PlayerSkin skin = PlayerPreview.skin();
+			// your skin, or the one of the player chosen in the wardrobe
+			PlayerSkin skin = MinimeSkin.skin(MistyClient.config().minimeSkin, PlayerPreview.skin());
 			PlayerModel<LivingEntity> minime = posedMinime(skin, side, ageInTicks);
 			pose.pushPose();
 			body.translateAndRotate(pose);
@@ -223,14 +224,16 @@ public final class ExtrasLayer extends RenderLayer<AbstractClientPlayer, PlayerM
 			com.mojang.blaze3d.platform.GlStateManager.popMatrix();
 		}
 		if (side != 0) {
-			PlayerModel<LivingEntity> minime = posedMinime(skin, side, ageInTicks);
+			// your skin, or the one of the player chosen in the wardrobe
+			PlayerSkin minimeSkin = MinimeSkin.skin(MistyClient.config().minimeSkin, skin);
+			PlayerModel<LivingEntity> minime = posedMinime(minimeSkin, side, ageInTicks);
 			com.mojang.blaze3d.platform.GlStateManager.pushMatrix();
 			body.translateTo(unit);
 			com.mojang.blaze3d.platform.GlStateManager.translatef(side * Extras.MINIME_X / 16.0F, Extras.MINIME_Y / 16.0F, Extras.MINIME_Z / 16.0F);
 			com.mojang.blaze3d.platform.GlStateManager.scalef(Extras.MINIME_SCALE, Extras.MINIME_SCALE, Extras.MINIME_SCALE);
 			// its hips (the legs' pivot, 12 pixels under its neck) where it sits
 			com.mojang.blaze3d.platform.GlStateManager.translatef(0.0F, -12.0F / 16.0F, 0.0F);
-			textures.bind(skin.texture());
+			textures.bind(minimeSkin.texture());
 			for (ModelPart part : new ModelPart[] {minime.head, minime.body, minime.rightArm, minime.leftArm, minime.rightLeg, minime.leftLeg, minime.hat,
 				minime.jacket, minime.rightSleeve, minime.leftSleeve, minime.rightPants, minime.leftPants}) {
 				part.render(unit);

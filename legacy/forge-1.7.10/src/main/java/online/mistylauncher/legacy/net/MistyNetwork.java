@@ -215,6 +215,7 @@ public final class MistyNetwork {
 				presence(outfit);
 			}
 			lookup();
+			cosmetics(now);
 			achievements(now);
 		} catch (IOException | RuntimeException e) {
 			// site unreachable: the next step tries again
@@ -222,11 +223,40 @@ public final class MistyNetwork {
 	}
 
 	private static String shownBack() {
-		return Config.get().cape ? Outfit.back() : Outfit.NONE;
+		return Config.get().cape ? online.mistylauncher.legacy.features.Allowed.filter(Outfit.back()) : Outfit.NONE;
 	}
 
 	private static String shownHat() {
-		return Config.get().cape ? Outfit.hat() : Outfit.NONE;
+		return Config.get().cape ? online.mistylauncher.legacy.features.Allowed.filter(Outfit.hat()) : Outfit.NONE;
+	}
+
+	/** The cosmetics this account may wear are read again this often. */
+	private static final long COSMETICS_EVERY_MS = 600_000;
+	private static long lastCosmetics;
+
+	/** The cosmetics this account may wear, and those the Misty team disabled (see features.Allowed). */
+	private static void cosmetics(final long now) throws IOException {
+		String self = online.mistylauncher.legacy.achievements.Game.account();
+		if (self == null || now - lastCosmetics < COSMETICS_EVERY_MS) {
+			return;
+		}
+		lastCosmetics = now;
+		Response response = request("GET", "/cosmetics/" + self, null, TIMEOUT_MS);
+		if (response.status != 200) {
+			return;
+		}
+		JsonObject lists = new com.google.gson.JsonParser().parse(response.body).getAsJsonObject();
+		java.util.Set<String> ids = new java.util.HashSet<String>();
+		for (com.google.gson.JsonElement id : lists.getAsJsonArray("cosmetics")) {
+			ids.add(id.getAsString());
+		}
+		java.util.Set<String> off = new java.util.HashSet<String>();
+		if (lists.has("disabled")) {
+			for (com.google.gson.JsonElement id : lists.getAsJsonArray("disabled")) {
+				off.add(id.getAsString());
+			}
+		}
+		online.mistylauncher.legacy.features.Allowed.set(ids, off);
 	}
 
 	// ── the achievements got in every version (see achievements.Achievements) ──

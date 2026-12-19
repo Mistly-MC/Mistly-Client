@@ -78,9 +78,13 @@ public class PlayerPreview extends AbstractWidget {
 
 	/** The local player's skin (kept and asked again when Mojang refused it at start, see SelfSkin). */
 	public static PlayerSkin skin() {
+		return skin(online.mistylauncher.client.features.SelfSkin.profile());
+	}
+
+	/** The skin of this profile (with its textures), the default one while it is not loaded. */
+	public static PlayerSkin skin(final com.mojang.authlib.GameProfile profile) {
 		Minecraft minecraft = Minecraft.getInstance();
 		// before 1.20.2 the skin manager gives the textures one by one
-		com.mojang.authlib.GameProfile profile = online.mistylauncher.client.features.SelfSkin.profile();
 		var textures = minecraft.getSkinManager().getInsecureSkinInformation(profile);
 		var body = textures.get(com.mojang.authlib.minecraft.MinecraftProfileTexture.Type.SKIN);
 		var cape = textures.get(com.mojang.authlib.minecraft.MinecraftProfileTexture.Type.CAPE);
@@ -101,7 +105,9 @@ public class PlayerPreview extends AbstractWidget {
 		// what is worn: a Misty cape (its texture also holds the elytra), or the own Mojang cape;
 		// the Misty elytra alone mean no cape on the back; and the hat
 		Outfit worn = this.outfit.get();
-		PlayerSkin skin = worn.back() == Cosmetic.ELYTRA ? skin() : Cosmetics.wear(worn.back(), skin());
+		// your own official cape as chosen in the wardrobe, under a Misty cape
+		PlayerSkin own = online.mistylauncher.client.cosmetics.OfficialCapes.onSelf(skin());
+		PlayerSkin skin = worn.back() == Cosmetic.ELYTRA ? own : Cosmetics.wear(worn.back(), own);
 		boolean cape = worn.back() != Cosmetic.ELYTRA && Cosmetics.hasCape(skin);
 		float ageInTicks = (now % 1_000_000L) / 50.0F;
 		// the whole body turns; the head looks at the mouse (as in the inventory), as long as the

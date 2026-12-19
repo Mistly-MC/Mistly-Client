@@ -69,7 +69,7 @@ public final class Extras {
 	/** What you wear: the launcher's outfit, the bunny ears as your hat when you wear them. */
 	public static Outfit outfit() {
 		Outfit outfit = LauncherLink.outfit();
-		return MistyClient.config().bunny ? outfit.with(Cosmetic.Slot.HAT, Cosmetic.BUNNY) : outfit;
+		return Allowed.filter(MistyClient.config().bunny ? outfit.with(Cosmetic.Slot.HAT, Cosmetic.BUNNY) : outfit);
 	}
 
 	/** What you wear in {@code slot}. */
@@ -101,13 +101,13 @@ public final class Extras {
 	/** The colour of your wings, null: you wear none (or the cosmetics are turned off). */
 	public static @Nullable String wings() {
 		MistyConfig config = MistyClient.config();
-		return config.cosmetics && config.wings ? tint(config.wingsTint) : null;
+		return config.cosmetics && config.wings && Allowed.has(Cosmetic.WINGS) ? tint(config.wingsTint) : null;
 	}
 
 	/** The shoulder your Minime sits on: 1 the left, -1 the right, 0 none. */
 	public static int minime() {
 		MistyConfig config = MistyClient.config();
-		return config.cosmetics && config.minime ? (config.minimeRight ? -1 : 1) : 0;
+		return config.cosmetics && config.minime && Allowed.has(Cosmetic.MINIME) ? (config.minimeRight ? -1 : 1) : 0;
 	}
 
 	// ── how they move, as on the Misty site (its angles turned to the game's model space) ──

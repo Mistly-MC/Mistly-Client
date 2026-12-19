@@ -48,7 +48,8 @@ public final class Cosmetics {
 		if (!MistyClient.config().cosmetics) {
 			return skin;
 		}
-		return wear(MistyPlayers.cosmetic(player), skin);
+		boolean self = MistyPlayers.isSelf(player);
+		return wear(MistyPlayers.cosmetic(player), self ? OfficialCapes.onSelf(skin) : skin);
 	}
 
 	/** A skin with this cosmetic on the back. */
