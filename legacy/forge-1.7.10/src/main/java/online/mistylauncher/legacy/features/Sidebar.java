@@ -130,7 +130,28 @@ public final class Sidebar {
 	}
 
 	/** The sidebar's lines as rows, in their colours (labels and values written with formatting codes). */
+	/** How long the rows read from the sidebar are kept: the server changes it at most once a tick (50 ms). */
+	private static final long ROWS_MS = 50L;
+	private static List<Row> cachedRows = new ArrayList<Row>();
+	private static long cachedAt;
+	private static ScoreObjective cachedSidebar;
+
+	/**
+	 * The sidebar's rows. Read again at most every {@link #ROWS_MS}: the Leaderboard module asks for
+	 * them several times a frame, and reading and sorting every score that often cost frames, the
+	 * more as a server's sidebar grows during the game.
+	 */
 	public static List<Row> rows(final Minecraft minecraft, final ScoreObjective sidebar) {
+		long now = System.currentTimeMillis();
+		if (sidebar != cachedSidebar || now - cachedAt >= ROWS_MS || now < cachedAt) {
+			cachedSidebar = sidebar;
+			cachedAt = now;
+			cachedRows = read(minecraft, sidebar);
+		}
+		return cachedRows;
+	}
+
+	private static List<Row> read(final Minecraft minecraft, final ScoreObjective sidebar) {
 		List<String> lines = formattedLines(sidebar);
 		List<Row> rows = new ArrayList<Row>();
 		if (lines.isEmpty()) {

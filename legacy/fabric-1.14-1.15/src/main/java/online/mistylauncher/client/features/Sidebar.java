@@ -95,9 +95,25 @@ public final class Sidebar {
 		return line.getColoredString();
 	}
 
-	/** The sidebar of the server played on, as rows. */
+	/** How long the rows read from the sidebar are kept: the server changes it at most once a tick (50 ms). */
+	private static final long ROWS_MS = 50L;
+	private static List<Row> cachedRows = new ArrayList<Row>();
+	private static long cachedAt;
+	private static Object cachedLevel;
+
+	/**
+	 * The sidebar of the server played on, as rows. Read again at most every {@link #ROWS_MS}: the
+	 * Leaderboard module asks for them several times a frame, and reading and sorting every score
+	 * that often cost frames, the more as a server's sidebar grows during the game.
+	 */
 	public static List<Row> rows(final Minecraft minecraft) {
-		return rows(formattedLines(minecraft));
+		long now = System.currentTimeMillis();
+		if (minecraft.level != cachedLevel || now - cachedAt >= ROWS_MS || now < cachedAt) {
+			cachedLevel = minecraft.level;
+			cachedAt = now;
+			cachedRows = rows(formattedLines(minecraft));
+		}
+		return cachedRows;
 	}
 
 	/** {@code lines} (title first, written with formatting codes) as rows, in their colours. */

@@ -3,6 +3,7 @@
 What changes in game with each release of Mistly Client.
 
 ## Unreleased
+- Fixed: FPS could drop more and more during a game on servers with a leaderboard (sidebar). The Leaderboard module read and sorted the whole sidebar several times every frame; it now reads it at most 20 times a second, on every version (1.7.10 to 26.4)
 - The Mistly menu now shows in every modpack: the mods that change or replace the main menu (a modpack's own menu, FancyMenu, buttons added to the title screen) no longer take its place. Turn the Mistly menu off in the Mistly settings to get the modpack's menu back
 
 ## 1.0.46
