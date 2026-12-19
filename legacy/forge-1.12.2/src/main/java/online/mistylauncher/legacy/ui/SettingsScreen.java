@@ -55,7 +55,8 @@ public final class SettingsScreen extends MistyScreen {
 		FULLBRIGHT("misty.settings.fullbright", "fullbright"),
 		PVP("misty.settings.pvp", "pvp"),
 		COSMETICS("misty.settings.cosmetics", "network"),
-		PRESETS("misty.settings.presets", "presets");
+		PRESETS("misty.settings.presets", "presets"),
+		ACHIEVEMENTS("misty.settings.achievements", "achievements");
 
 		final String key;
 		final ResourceLocation icon;
@@ -82,6 +83,8 @@ public final class SettingsScreen extends MistyScreen {
 	private int presetsY;
 	private int presetsW;
 	private int presetsButtonW;
+	/** Achievements category: the advancements and achievements got in every version. */
+	private final AchievementsPanel achievements = new AchievementsPanel();
 
 	public SettingsScreen(final GuiScreen parent) {
 		super(parent);
@@ -166,6 +169,9 @@ public final class SettingsScreen extends MistyScreen {
 			case PRESETS:
 				rows = Presets.COUNT;
 				break;
+			case ACHIEVEMENTS:
+				rows = 0;
+				break;
 			default:
 				rows = 1;
 				break;
@@ -182,7 +188,8 @@ public final class SettingsScreen extends MistyScreen {
 		this.previewY = fy + HEADER + 26;
 		this.previewW = inner;
 		int left = space - optionsH - 8;
-		this.previewH = left < 30 ? 0 : Math.min(left, 130);
+		// the achievements take the whole room: no preview
+		this.previewH = left < 30 || category == Category.ACHIEVEMENTS ? 0 : Math.min(left, 130);
 		int y = this.previewH == 0 ? this.previewY : this.previewY + this.previewH + 8;
 		int half = (inner - GAP) / 2;
 
@@ -609,6 +616,16 @@ public final class SettingsScreen extends MistyScreen {
 				}
 				break;
 			}
+			case ACHIEVEMENTS:
+				for (MistyButton button : this.achievements.init(x, this.previewY, inner, footerY - 8 - this.previewY, new Runnable() {
+					@Override
+					public void run() {
+						SettingsScreen.this.rebuild();
+					}
+				})) {
+					this.add(button);
+				}
+				break;
 			default:
 				break;
 		}
@@ -718,6 +735,9 @@ public final class SettingsScreen extends MistyScreen {
 
 	@Override
 	protected boolean scrolled(final int mouseX, final int mouseY, final int direction) {
+		if (category == Category.ACHIEVEMENTS) {
+			return this.achievements.scrolled(mouseY, direction);
+		}
 		// the HUD grid scrolls by a row
 		if (category == Category.HUD && this.hudMaxScroll > 0) {
 			int scrolled = Math.max(0, Math.min(this.hudMaxScroll, hudScroll - direction));
@@ -768,6 +788,10 @@ public final class SettingsScreen extends MistyScreen {
 			int barY = this.hudGridY + (this.hudGridH - barH) * hudScroll / this.hudMaxScroll;
 			Ui.fill(barX, this.hudGridY, barX + 2, this.hudGridY + this.hudGridH, Ui.alpha(Ui.ACCENT, 0.2F));
 			Ui.fill(barX, barY, barX + 2, barY + barH, Ui.ACCENT);
+		}
+
+		if (category == Category.ACHIEVEMENTS) {
+			this.achievements.render(mouseX, mouseY);
 		}
 
 		// the presets' names and dates, before their buttons

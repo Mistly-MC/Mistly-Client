@@ -53,6 +53,7 @@ src/main/java/online/mistylauncher/legacy/
 ├── mixin/              the hooks into the game (mixins.mistlyclient.json; a hook that cannot apply, under OptiFine for example, only turns its feature off: defaultRequire 0)
 ├── hud/                HUD modules, their placement and the editor
 ├── menu/               the Mistly main menu and its landscape
+├── achievements/       the Minecraft achievements and advancements got (menu, cheat watch, kept on the site)
 ├── net/                the Mistly network and the badge
 └── ui/                 the Mistly screens and widgets
 src/main/resources/assets/misty/       textures (the same files as the Fabric mod's), shaders, translations

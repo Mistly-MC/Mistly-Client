@@ -29,21 +29,27 @@ import online.mistylauncher.client.compat.Versions;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Every Minecraft advancement of every version the mod runs on (assets/misty/achievements.json,
- * made from the game's own files): the same list in every version, so one got in 1.20.6 shows in
- * 26.3 too. Each has the version it came in and what a cheat command could give for it ("item",
- * "mob", "travel", "effect", "xp", "world").
+ * Every Minecraft advancement (1.12 and later) and every achievement (1.7 to 1.11) of the versions
+ * Mistly Client runs on (assets/misty/achievements.json, made from the game's own files): the same
+ * list in every version, so one got in 1.20.6 shows in 26.3 too. Each has the versions it exists
+ * in and what a cheat command could give for it ("item", "mob", "travel", "effect", "xp",
+ * "world"). Their texts are the game's where it has them, else the copy in
+ * assets/misty/achievements/<language>.json.
  */
 public final class Catalog {
 	/** The tabs, as the game's advancements screen has them. */
 	public static final List<String> TABS = List.of("story", "nether", "end", "adventure", "husbandry");
+	/** The tab of the achievements of 1.7 to 1.11 (ids "achievement/…"). */
+	public static final String ACHIEVEMENTS = "achievement";
 
 	/**
-	 * One advancement. {@code id} without "minecraft:" ({@code story/mine_stone}); {@code aliases}
-	 * the ids it had in older versions; {@code key} its text's key when it is not named after its id.
+	 * One advancement or achievement. {@code id} without "minecraft:" ({@code story/mine_stone},
+	 * {@code achievement/open_inventory}); {@code until} the last version that has it, when the game
+	 * dropped it; {@code aliases} the ids it had in older versions; {@code key} its text's key when it
+	 * is not named after its id.
 	 */
-	public record Entry(String id, String tab, String icon, String frame, String since, List<String> tags, boolean hidden, List<String> aliases,
-		@Nullable String key) {
+	public record Entry(String id, String tab, String icon, String frame, String since, @Nullable String until, List<String> tags, boolean hidden,
+		List<String> aliases, @Nullable String key) {
 		/** Its name: the game's own text, or the mod's copy where the game does not have it yet. */
 		public Component title() {
 			return this.text("title");
@@ -54,16 +60,34 @@ public final class Catalog {
 		}
 
 		private Component text(final String part) {
-			String own = (this.key != null ? this.key : "advancements." + this.id.replace('/', '.')) + "." + part;
-			if (net.minecraft.locale.Language.getInstance().has(own)) {
+			boolean title = part.equals("title");
+			String own;
+			if (this.achievement()) {
+				own = this.key + (title ? "" : ".desc");
+			} else {
+				own = (this.key != null ? this.key : "advancements." + this.id.replace('/', '.')) + "." + part;
+			}
+			if (this.here() && net.minecraft.locale.Language.getInstance().has(own)) {
 				return Component.translatable(own);
 			}
-			return Component.translatable("misty.adv." + this.id.replace('/', '.') + "." + (part.equals("title") ? "title" : "desc"));
+			String[] copy = texts().get(this.id);
+			return Component.literal(copy == null ? this.id : copy[title ? 0 : 1]);
 		}
 
 		/** Whether it exists in the version being played. */
 		public boolean here() {
-			return compare(Versions.minecraftVersion(), this.since) >= 0;
+			String version = Versions.minecraftVersion();
+			return compare(version, this.since) >= 0 && (this.until == null || compare(version, this.until + ".99") <= 0);
+		}
+
+		/** Gone from the version being played (the game dropped it before). */
+		public boolean gone() {
+			return this.until != null && compare(Versions.minecraftVersion(), this.until + ".99") > 0;
+		}
+
+		/** One of the achievements of 1.7 to 1.11. */
+		public boolean achievement() {
+			return this.tab.equals(ACHIEVEMENTS);
 		}
 
 		/** A challenge (purple frame in the game). */
@@ -73,6 +97,8 @@ public final class Catalog {
 	}
 
 	private static @Nullable List<Entry> entries;
+	private static @Nullable Map<String, String[]> texts;
+	private static String textsLanguage = "";
 	private static final Map<String, Entry> BY_ID = new HashMap<>();
 
 	private Catalog() {
@@ -92,6 +118,36 @@ public final class Catalog {
 		return id.contains(":") ? null : BY_ID.get(id);
 	}
 
+	/** The mod's copy of the texts, in the game's language (English for the others). */
+	private static synchronized Map<String, String[]> texts() {
+		String language = net.minecraft.client.Minecraft.getInstance().options.languageCode.toLowerCase(java.util.Locale.ROOT);
+		if (texts == null || !language.equals(textsLanguage)) {
+			textsLanguage = language;
+			texts = readTexts(language);
+			if (texts.isEmpty()) {
+				texts = readTexts("en_us");
+			}
+		}
+		return texts;
+	}
+
+	private static Map<String, String[]> readTexts(final String language) {
+		Map<String, String[]> map = new HashMap<>();
+		try (InputStream in = MistyClient.class.getResourceAsStream("/assets/misty/achievements/" + language + ".json")) {
+			if (in == null) {
+				return map;
+			}
+			JsonObject object = JsonParser.parseString(new String(in.readAllBytes(), StandardCharsets.UTF_8)).getAsJsonObject();
+			for (Map.Entry<String, JsonElement> e : object.entrySet()) {
+				JsonArray pair = e.getValue().getAsJsonArray();
+				map.put(e.getKey(), new String[] {pair.get(0).getAsString(), pair.get(1).getAsString()});
+			}
+		} catch (java.io.IOException | RuntimeException e) {
+			MistyClient.LOG.warn("Misty: achievement texts unreadable ({})", language, e);
+		}
+		return map;
+	}
+
 	/** The entries of a tab, in the game's order. */
 	public static List<Entry> tab(final String tab) {
 		return all().stream().filter(entry -> entry.tab().equals(tab)).toList();
@@ -108,7 +164,7 @@ public final class Catalog {
 				JsonObject o = element.getAsJsonObject();
 				String id = o.get("id").getAsString();
 				Entry entry = new Entry(id, id.substring(0, id.indexOf('/')), o.get("icon").getAsString(), o.get("frame").getAsString(),
-					o.get("since").getAsString(), strings(o.get("tags")), o.has("hidden") && o.get("hidden").getAsBoolean(), strings(o.get("aliases")),
+					o.get("since").getAsString(), o.has("until") ? o.get("until").getAsString() : null, strings(o.get("tags")), o.has("hidden") && o.get("hidden").getAsBoolean(), strings(o.get("aliases")),
 					o.has("key") ? o.get("key").getAsString() : null);
 				list.add(entry);
 				BY_ID.put(id, entry);

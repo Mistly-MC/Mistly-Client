@@ -8,6 +8,8 @@
     "defaultRequire": 0
   },
   "client": [
+    "ClientAdvancementManagerMixin",
+    "EntityPlayerSPMixin",
     "EntityRendererMixin",
     "FontRendererAccessor",
     "GuiButtonExtMixin",
