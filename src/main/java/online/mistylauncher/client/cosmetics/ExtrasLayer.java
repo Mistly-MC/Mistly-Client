@@ -31,17 +31,72 @@ import net.minecraft.world.entity.player.PlayerSkin;
  * Each is drawn where its part of the player is, so it follows every move of it.
  */
 public final class ExtrasLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
-	/** The hats, made into model parts the first time they are worn. */
-	private final java.util.Map<Cosmetic, Shapes.Baked> hats = new java.util.EnumMap<>(Cosmetic.class);
-	private final Shapes.Baked wings = Shapes.bake(Shapes.WINGS);
-	/** The Minime: the game's player model, with wide or slim arms like the skin. */
-	private final ModelPart wide;
-	private final ModelPart slim;
+	/**
+	 * The moving parts of one player's cosmetics: the hats (made the first time they are worn), the
+	 * wings and the Minime (the game's player model, wide or slim arms like the skin).
+	 *
+	 * <p>From 1.21.9 the game draws the parts given to it later in the frame, as they are then: parts
+	 * shared by all the players would all take the pose of the last one posed (every pair of wings
+	 * beating together, every Minime sitting the same way). Each player has its own from 1.21.9.
+	 */
+	private static final class Pieces {
+		final java.util.Map<Cosmetic, Shapes.Baked> hats = new java.util.EnumMap<>(Cosmetic.class);
+		Shapes.@org.jspecify.annotations.Nullable Baked wings;
+		@org.jspecify.annotations.Nullable ModelPart wide;
+		@org.jspecify.annotations.Nullable ModelPart slim;
+		long usedAt;
+
+		Shapes.Baked wings() {
+			if (this.wings == null) {
+				this.wings = Shapes.bake(Shapes.WINGS);
+			}
+			return this.wings;
+		}
+	}
+
+	/** The shared pieces (before 1.21.9, the parts are drawn at once: the next player can pose them again). */
+	private final Pieces shared = new Pieces();
+	//? if >=1.21.9 {
+	/** Each player's pieces, by entity id; forgotten a few seconds after the player was last drawn. */
+	private final java.util.Map<Integer, Pieces> players = new java.util.HashMap<>();
+	private long prunedAt;
+	private static final long FORGET_MS = 5000L;
+	//?}
 
 	public ExtrasLayer(final RenderLayerParent<AvatarRenderState, PlayerModel> parent, final ModelPart wide, final ModelPart slim) {
 		super(parent);
-		this.wide = wide;
-		this.slim = slim;
+		this.shared.wide = wide;
+		this.shared.slim = slim;
+	}
+
+	/** The pieces this player's cosmetics are posed and drawn with. */
+	private Pieces pieces(final AvatarRenderState state) {
+		//? if >=1.21.9 {
+		long now = net.minecraft.util.Util.getMillis();
+		if (now - this.prunedAt > FORGET_MS) {
+			this.prunedAt = now;
+			this.players.values().removeIf(pieces -> now - pieces.usedAt > FORGET_MS);
+		}
+		Pieces pieces = this.players.computeIfAbsent(state.id, id -> new Pieces());
+		pieces.usedAt = now;
+		return pieces;
+		//?} else {
+		/*return this.shared;
+		*///?}
+	}
+
+	/** The Minime's model of these pieces, with slim or wide arms. */
+	private static ModelPart minime(final Pieces pieces, final boolean slimArms) {
+		if (slimArms) {
+			if (pieces.slim == null) {
+				pieces.slim = net.minecraft.client.Minecraft.getInstance().getEntityModels().bakeLayer(net.minecraft.client.model.geom.ModelLayers.PLAYER_SLIM);
+			}
+			return pieces.slim;
+		}
+		if (pieces.wide == null) {
+			pieces.wide = net.minecraft.client.Minecraft.getInstance().getEntityModels().bakeLayer(net.minecraft.client.model.geom.ModelLayers.PLAYER);
+		}
+		return pieces.wide;
 	}
 
 	//? if >=1.21.9 {
@@ -58,11 +113,13 @@ public final class ExtrasLayer extends RenderLayer<AvatarRenderState, PlayerMode
 		}
 		HatHolder worn = (HatHolder)state;
 		PlayerModel player = this.getParentModel();
+		Pieces pieces = null;
 		int overlay = LivingEntityRenderer.getOverlayCoords(state, 0.0F);
 		Cosmetic hat = worn.misty$hat();
 		Shapes.Shape shape = Extras.hatShape(hat);
 		if (shape != null) {
-			Shapes.Baked baked = this.hats.computeIfAbsent(hat, h -> Shapes.bake(shape));
+			pieces = this.pieces(state);
+			Shapes.Baked baked = pieces.hats.computeIfAbsent(hat, h -> Shapes.bake(shape));
 			pose.pushPose();
 			player.head.translateAndRotate(pose);
 			if (hat == Cosmetic.BUNNY) {
@@ -73,12 +130,16 @@ public final class ExtrasLayer extends RenderLayer<AvatarRenderState, PlayerMode
 		}
 		String tint = worn.misty$wings();
 		if (tint != null) {
+			if (pieces == null) {
+				pieces = this.pieces(state);
+			}
+			Shapes.Baked wings = pieces.wings();
 			pose.pushPose();
 			player.body.translateAndRotate(pose);
 			// against the back, or a little further when a cape hangs there
 			pose.translate(0.0F, 0.0F, (state.showCape && Cosmetics.hasCape(state.skin) ? 1.5F : 0.4F) / 16.0F);
-			Extras.flap(this.wings, state.ageInTicks, state.isFallFlying);
-			draw(pose, out, this.wings.root(), Extras.wingsTexture(tint), light, overlay);
+			Extras.flap(wings, state.ageInTicks, state.isFallFlying);
+			draw(pose, out, wings.root(), Extras.wingsTexture(tint), light, overlay);
 			pose.popPose();
 		}
 		int side = worn.misty$minime();
@@ -87,7 +148,10 @@ public final class ExtrasLayer extends RenderLayer<AvatarRenderState, PlayerMode
 			// (the model type's name is the same in every version)
 			PlayerSkin minimeSkin = MinimeSkin.skin(((HatHolder)state).misty$minimeSkin(), state.skin);
 			boolean slimArms = "SLIM".equals(minimeSkin.model().name());
-			ModelPart minime = slimArms ? this.slim : this.wide;
+			if (pieces == null) {
+				pieces = this.pieces(state);
+			}
+			ModelPart minime = minime(pieces, slimArms);
 			pose.pushPose();
 			player.body.translateAndRotate(pose);
 			pose.translate(side * Extras.MINIME_X / 16.0F, Extras.MINIME_Y / 16.0F, Extras.MINIME_Z / 16.0F);
