@@ -70,7 +70,8 @@ public final class MistySettingsScreen extends MistyScreen {
 		PVP("misty.settings.pvp", "pvp"),
 		SERVER("misty.settings.server", "multiplayer"),
 		COSMETICS("misty.settings.cosmetics", "network"),
-		PRESETS("misty.settings.presets", "presets");
+		PRESETS("misty.settings.presets", "presets"),
+		ACHIEVEMENTS("misty.settings.achievements", "achievements");
 
 		final String key;
 		final ResourceLocation icon;
@@ -103,6 +104,8 @@ public final class MistySettingsScreen extends MistyScreen {
 	private int presetsY;
 	private int presetsW;
 	private int presetsButtonW;
+	/** Achievements category: the advancements got in every version. */
+	private final AchievementsPanel achievements = new AchievementsPanel();
 	/** HUD category: its grid scrolls when its rows do not all fit (kept while the screen comes back). */
 	private static int hudScroll;
 	private int hudMaxScroll;
@@ -179,6 +182,7 @@ public final class MistySettingsScreen extends MistyScreen {
 			case SERVER -> 1;
 			case PRESETS -> Presets.COUNT;
 			case COSMETICS -> 3;
+			case ACHIEVEMENTS -> 0;
 		};
 		// a tight HUD grid (small screen, 3 columns not enough): slimmer lines
 		boolean tight = category == Category.HUD && rows * (ROW + GAP) - GAP > space;
@@ -195,7 +199,8 @@ public final class MistySettingsScreen extends MistyScreen {
 		this.previewY = fy + HEADER + 26;
 		this.previewW = inner;
 		int left = space - optionsH - 8;
-		this.previewH = left < 30 ? 0 : Math.min(left, 130);
+		// the achievements take the whole room: no preview
+		this.previewH = left < 30 || category == Category.ACHIEVEMENTS ? 0 : Math.min(left, 130);
 		int y = this.previewH == 0 ? this.previewY : this.previewY + this.previewH + 8;
 
 		switch (category) {
@@ -331,6 +336,8 @@ public final class MistySettingsScreen extends MistyScreen {
 					}).primary());
 				}
 			}
+			case ACHIEVEMENTS -> this.achievements.init(x, this.previewY, inner, footerY - 8 - this.previewY, () -> this.init(this.minecraft, this.width, this.height))
+				.forEach(this::addButton);
 			case COSMETICS -> {
 				int half = (inner - GAP) / 2;
 				this.option(x, y, half, "cosmetics", () -> config.cosmetics, value -> config.cosmetics = value);
@@ -366,6 +373,9 @@ public final class MistySettingsScreen extends MistyScreen {
 
 	@Override
 	public boolean mouseScrolled(final double mouseX, final double mouseY, final double scrollY) {
+		if (category == Category.ACHIEVEMENTS && scrollY != 0 && this.achievements.scrolled(mouseY, scrollY)) {
+			return true;
+		}
 		// the HUD grid scrolls by a row
 		if (category == Category.HUD && this.hudMaxScroll > 0 && scrollY != 0) {
 			int scrolled = Mth.clamp(hudScroll - (int)Math.signum(scrollY), 0, this.hudMaxScroll);
@@ -430,6 +440,10 @@ public final class MistySettingsScreen extends MistyScreen {
 			graphics.fill(barX, barY, barX + 2, barY + barH, Ui.ACCENT);
 		}
 
+		if (category == Category.ACHIEVEMENTS) {
+			this.achievements.render(graphics, font, mouseX, mouseY);
+		}
+
 		// the presets' names and dates, before their buttons
 		if (category == Category.PRESETS) {
 			for (int slot = 1; slot <= Presets.COUNT; slot++) {
@@ -471,7 +485,7 @@ public final class MistySettingsScreen extends MistyScreen {
 			case ZOOM -> this.previewZoom(graphics, font, x, y, w, h, seconds);
 			case FULLBRIGHT -> this.previewFullbright(graphics, font, x, y, w, h, seconds);
 			case PVP -> this.previewPvp(graphics, x, y, w, h, seconds);
-			case SERVER, PRESETS -> MistyBackground.drawIn(graphics, x, y, w, h, 1.0F);
+			case SERVER, PRESETS, ACHIEVEMENTS -> MistyBackground.drawIn(graphics, x, y, w, h, 1.0F);
 			case COSMETICS -> this.previewCosmetics(graphics, font, x, y, w, h, seconds);
 		}
 		graphics.disableScissor();

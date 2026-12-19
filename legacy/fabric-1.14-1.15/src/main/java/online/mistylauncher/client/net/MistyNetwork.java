@@ -44,6 +44,7 @@ import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import online.mistylauncher.client.compat.Versions;
 import online.mistylauncher.client.MistyClient;
+import online.mistylauncher.client.achievements.Achievements;
 import online.mistylauncher.client.config.LauncherLink;
 import online.mistylauncher.client.cosmetics.Outfit;
 
@@ -94,7 +95,7 @@ public final class MistyNetwork {
 	private static boolean connected;
 
 	// state of the background thread
-	private static String token;
+	private static volatile String token;
 	private static long loggedInAt;
 	private static long nextLogin;
 	private static long loginDelay = LOGIN_RETRY_MIN_MS;
@@ -200,12 +201,61 @@ public final class MistyNetwork {
 				presence(outfit);
 			}
 			lookup();
+			achievements(now);
 		} catch (InterruptedException e) {
 			Thread.currentThread().interrupt();
 		} catch (IOException | RuntimeException e) {
 			// site unreachable: the next step tries again
 			MistyClient.LOG.debug("Misty network", e);
 		}
+	}
+
+	/** The achievements are read again this often (and right after one is got, or their list opened). */
+	private static final long ACHIEVEMENTS_EVERY_MS = 600_000;
+	private static long lastAchievements;
+	private static volatile boolean achievementsWanted = true;
+	/** The account of the last list asked: another one asks again right away. */
+	private static UUID achievementsOf;
+
+	/**
+	 * The advancements got in every version ({@code /achievements}): what waits is sent, and the
+	 * site answers with the whole list, kept by {@link Achievements}.
+	 */
+	private static void achievements(final long now) throws IOException, InterruptedException {
+		UUID self = minecraft.getUser().getGameProfile().getId();
+		if (self == null) {
+			return;
+		}
+		if (!self.equals(achievementsOf)) {
+			achievementsOf = self;
+			achievementsWanted = true;
+		}
+		JsonObject send = Achievements.toSend(self.toString());
+		if (send == null && !achievementsWanted && now - lastAchievements < ACHIEVEMENTS_EVERY_MS) {
+			return;
+		}
+		lastAchievements = now;
+		achievementsWanted = false;
+		HttpResponse<String> response = send == null ? get("/achievements") : post("/achievements", send, TIMEOUT);
+		if (expired(response) || response.statusCode() != 200) {
+			return;
+		}
+		Achievements.answered(self.toString(), new com.google.gson.JsonParser().parse(response.body()).getAsJsonObject(), send);
+	}
+
+	/** The achievements are sent or read again at the next step (one was got, or their list opened). */
+	public static void refreshAchievements() {
+		achievementsWanted = true;
+	}
+
+	/** Signed in to the Mistly network. */
+	public static boolean signedIn() {
+		return token != null;
+	}
+
+	/** Not signed in yet, but it may come: the network is on and no proof failed (an offline account can't be proven). */
+	public static boolean signingIn() {
+		return token == null && loginDelay == LOGIN_RETRY_MIN_MS && MistyClient.config().network;
 	}
 
 	/** Whether this account may wear the early player cape (the Misty site says so at sign-in). */
@@ -378,6 +428,19 @@ public final class MistyNetwork {
 		} catch (IOException e) {
 			MistyClient.LOG.debug("Misty network: token not deleted", e);
 		}
+	}
+
+	private static HttpResponse<String> get(final String path) throws IOException, InterruptedException {
+		HttpRequest.Builder request = HttpRequest.newBuilder(URI.create(API + path))
+			.timeout(TIMEOUT)
+			.header("User-Agent", "MistyClient/" + MistyClient.version())
+			.GET();
+		if (token != null) {
+			request.header("Authorization", "Bearer " + token);
+		}
+		HttpResponse<String> response = HTTP.send(request.build(), Limits.text(1024 * 1024));
+		Limits.body(response);
+		return response;
 	}
 
 	private static HttpResponse<String> post(final String path, final JsonObject body, final Duration timeout) throws IOException, InterruptedException {

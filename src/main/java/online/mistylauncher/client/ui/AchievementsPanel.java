@@ -39,10 +39,10 @@ import online.mistylauncher.client.net.MistyNetwork;
  * The Achievements category of the settings: the Minecraft advancements got in any version, tab
  * by tab as in the game, each with the versions it was got in (and when, and where, under the
  * mouse). The advancements the version played does not have are shown too, with the version they
- * came in. A Mistly tab waits for the Mistly achievements.
+ * came in. The last button turns to the achievements of 1.7 to 1.11 (and back): they are shown,
+ * but can only be got in those versions.
  */
 final class AchievementsPanel {
-	private static final String MISTLY = "mistly";
 	private static final int TABS_H = 16;
 	private static final int CARD_H = 30;
 	private static final int GAP = 4;
@@ -70,19 +70,34 @@ final class AchievementsPanel {
 		this.w = w;
 		this.listY = y + TABS_H + 18;
 		this.listH = y + h - this.listY;
-		List<String> tabs = new ArrayList<>(Catalog.TABS);
-		tabs.add(MISTLY);
+		boolean old = tab.equals(Catalog.ACHIEVEMENTS);
 		List<AbstractWidget> buttons = new ArrayList<>();
-		int tabW = (w - (tabs.size() - 1) * 2) / tabs.size();
-		for (int i = 0; i < tabs.size(); i++) {
-			String name = tabs.get(i);
-			Component label = name.equals(MISTLY) ? Component.literal("Mistly") : Component.translatable("advancements." + name + ".root.title");
-			buttons.add(new MistyButton(x + i * (tabW + 2), y, i == tabs.size() - 1 ? w - i * (tabW + 2) : tabW, TABS_H, label, () -> {
-				tab = name;
-				scroll = 0;
-				rebuild.run();
-			}).selectedWhen(() -> tab.equals(name)));
+		// the button to the other kind, as wide as its name needs; the tabs share the rest
+		Font font = Minecraft.getInstance().font;
+		Component other = Component.translatable(old ? "misty.achievements.mode.progress" : "misty.achievements.mode.achievements");
+		int otherW = Math.max((w - Catalog.TABS.size() * 2) / (Catalog.TABS.size() + 1), font.width(other) + 14);
+		int last = w - otherW;
+		int tabW = (last - Catalog.TABS.size() * 2) / Catalog.TABS.size();
+		if (old) {
+			// the achievements are one list: one tab over the five of the advancements
+			buttons.add(new MistyButton(x, y, last - 2, TABS_H, Component.translatable("misty.achievements.mode.achievements"), () -> {
+			}).selectedWhen(() -> true));
+		} else {
+			for (int i = 0; i < Catalog.TABS.size(); i++) {
+				String name = Catalog.TABS.get(i);
+				int tw = i == Catalog.TABS.size() - 1 ? last - 2 - i * (tabW + 2) : tabW;
+				buttons.add(new MistyButton(x + i * (tabW + 2), y, tw, TABS_H, Component.translatable("advancements." + name + ".root.title"), () -> {
+					tab = name;
+					scroll = 0;
+					rebuild.run();
+				}).selectedWhen(() -> tab.equals(name)));
+			}
 		}
+		buttons.add(new MistyButton(x + last, y, otherW, TABS_H, other, () -> {
+			tab = old ? Catalog.TABS.get(0) : Catalog.ACHIEVEMENTS;
+			scroll = 0;
+			rebuild.run();
+		}));
 		int rows = (Catalog.tab(tab).size() + 1) / 2;
 		this.maxScroll = Math.max(0, rows * (CARD_H + GAP) - GAP - this.listH);
 		scroll = Mth.clamp(scroll, 0, this.maxScroll);
@@ -101,22 +116,23 @@ final class AchievementsPanel {
 	void render(final GuiGraphicsExtractor graphics, final Font font, final int mouseX, final int mouseY) {
 		Map<String, List<Achievements.Got>> mine = Achievements.mine();
 
-		// the progress over every tab, and whether the site has it
-		int total = Catalog.all().size();
-		int got = (int)Catalog.all().stream().filter(entry -> mine.containsKey(entry.id())).count();
+		// the progress over every tab (advancements or achievements), and whether the site has it
+		boolean old = tab.equals(Catalog.ACHIEVEMENTS);
+		List<Catalog.Entry> kind = Catalog.all().stream().filter(entry -> entry.achievement() == old).toList();
+		int total = kind.size();
+		int got = (int)kind.stream().filter(entry -> mine.containsKey(entry.id())).count();
 		int lineY = this.y + TABS_H + 5;
-		Component count = Component.translatable("misty.achievements.count", got, total);
+		Component count = Component.translatable(old ? "misty.achievements.countOld" : "misty.achievements.count", got, total);
 		graphics.text(font, count, this.x, lineY, Ui.TEXT, false);
-		int barX = this.x + font.width(count) + 8;
-		int barW = Math.min(120, this.w / 4);
-		graphics.fill(barX, lineY + 3, barX + barW, lineY + 5, Ui.TRACK);
-		graphics.fill(barX, lineY + 3, barX + barW * got / Math.max(1, total), lineY + 5, Ui.ACCENT);
 		Component status = this.status();
-		graphics.text(font, status, this.x + this.w - font.width(status), lineY, Ui.DIM, false);
-
-		if (tab.equals(MISTLY)) {
-			Ui.centered(graphics, font, Component.translatable("misty.achievements.mistlySoon"), this.x + this.w / 2, this.listY + this.listH / 2 - 4, Ui.MUTED);
-			return;
+		int statusX = this.x + this.w - font.width(status);
+		graphics.text(font, status, statusX, lineY, Ui.DIM, false);
+		// the bar, between the two texts when there is room for it
+		int barX = this.x + font.width(count) + 8;
+		int barW = Math.min(Math.min(120, this.w / 4), statusX - 8 - barX);
+		if (barW >= 20) {
+			graphics.fill(barX, lineY + 3, barX + barW, lineY + 5, Ui.TRACK);
+			graphics.fill(barX, lineY + 3, barX + barW * got / Math.max(1, total), lineY + 5, Ui.ACCENT);
 		}
 
 		List<Catalog.Entry> entries = Catalog.tab(tab);
@@ -193,6 +209,9 @@ final class AchievementsPanel {
 			where.forEach(g -> versions.add(g.version()));
 			second = Component.translatable("misty.achievements.got", String.join(", ", versions));
 			color = GOT;
+		} else if (entry.gone()) {
+			second = Component.translatable("misty.achievements.until", entry.until());
+			color = LATER;
 		} else if (!here) {
 			second = Component.translatable("misty.achievements.since", entry.since());
 			color = LATER;
@@ -253,6 +272,9 @@ final class AchievementsPanel {
 					colors.add(GOT);
 				}
 			}
+		} else if (entry.gone()) {
+			lines.add(Component.translatable("misty.achievements.notHereOld", entry.until()).getVisualOrderText());
+			colors.add(LATER);
 		} else if (!entry.here()) {
 			lines.add(Component.translatable("misty.achievements.notHere", entry.since()).getVisualOrderText());
 			colors.add(LATER);

@@ -215,6 +215,7 @@ public final class MistyNetwork {
 				presence(outfit);
 			}
 			lookup();
+			achievements(now);
 		} catch (IOException | RuntimeException e) {
 			// site unreachable: the next step tries again
 		}
@@ -226,6 +227,52 @@ public final class MistyNetwork {
 
 	private static String shownHat() {
 		return Config.get().cape ? Outfit.hat() : Outfit.NONE;
+	}
+
+	// ── the achievements got in every version (see achievements.Achievements) ──
+
+	/** The achievements are read again this often (and right after one is got, or their list opened). */
+	private static final long ACHIEVEMENTS_EVERY_MS = 600_000;
+	private static long lastAchievements;
+	private static volatile boolean achievementsWanted = true;
+	/** The account of the last list asked: another one asks again right away. */
+	private static String achievementsOf;
+
+	private static void achievements(final long now) throws IOException {
+		String self = online.mistylauncher.legacy.achievements.Game.account();
+		if (self == null) {
+			return;
+		}
+		if (!self.equals(achievementsOf)) {
+			achievementsOf = self;
+			achievementsWanted = true;
+		}
+		JsonObject send = online.mistylauncher.legacy.achievements.Achievements.toSend(self);
+		if (send == null && !achievementsWanted && now - lastAchievements < ACHIEVEMENTS_EVERY_MS) {
+			return;
+		}
+		lastAchievements = now;
+		achievementsWanted = false;
+		Response response = send == null ? request("GET", "/achievements", null, TIMEOUT_MS) : post("/achievements", send, TIMEOUT_MS);
+		if (expired(response) || response.status != 200) {
+			return;
+		}
+		online.mistylauncher.legacy.achievements.Achievements.answered(self, response.body, send != null);
+	}
+
+	/** The achievements are sent or read again at the next step (one was got, or their list opened). */
+	public static void refreshAchievements() {
+		achievementsWanted = true;
+	}
+
+	/** Signed in to the Mistly network. */
+	public static boolean signedIn() {
+		return token != null;
+	}
+
+	/** Not signed in yet, but it may come: the network is on and no proof failed (an offline account can't be proven). */
+	public static boolean signingIn() {
+		return token == null && loginDelay == LOGIN_RETRY_MIN_MS && Config.get().network;
 	}
 
 	private static void loginFailed() {
@@ -416,23 +463,31 @@ public final class MistyNetwork {
 	}
 
 	private static Response post(final String path, final JsonObject body, final int timeout) throws IOException {
+		return request("POST", path, body, timeout);
+	}
+
+	private static Response request(final String method, final String path, final JsonObject body, final int timeout) throws IOException {
 		HttpURLConnection connection = (HttpURLConnection)new URL(API + path).openConnection();
 		try {
 			connection.setConnectTimeout(timeout);
 			connection.setReadTimeout(timeout);
-			connection.setRequestMethod("POST");
-			connection.setDoOutput(true);
-			connection.setRequestProperty("Content-Type", "application/json");
+			connection.setRequestMethod(method);
+			if (body != null) {
+				connection.setDoOutput(true);
+				connection.setRequestProperty("Content-Type", "application/json");
+			}
 			connection.setRequestProperty("User-Agent", "MistyClient/" + MistlyClient.version() + "+mc1.12.2");
 			String bearer = token;
 			if (bearer != null) {
 				connection.setRequestProperty("Authorization", "Bearer " + bearer);
 			}
-			OutputStream out = connection.getOutputStream();
-			try {
-				out.write(body.toString().getBytes(StandardCharsets.UTF_8));
-			} finally {
-				out.close();
+			if (body != null) {
+				OutputStream out = connection.getOutputStream();
+				try {
+					out.write(body.toString().getBytes(StandardCharsets.UTF_8));
+				} finally {
+					out.close();
+				}
 			}
 			int status = connection.getResponseCode();
 			InputStream in = status >= 400 ? connection.getErrorStream() : connection.getInputStream();

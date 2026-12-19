@@ -5,6 +5,8 @@
 	"compatibilityLevel": "${java}",
 	"client": [
 		"ClientBrandMixin",
+		"ClientAdvancementsMixin",
+		"LocalPlayerChatMixin",
 		"AvatarRendererMixin",
 		"PlayerModelMixin",
 		"CapeMixin",
