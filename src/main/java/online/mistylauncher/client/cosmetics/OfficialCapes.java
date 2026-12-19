@@ -201,8 +201,34 @@ public final class OfficialCapes {
 		if (id.equals(NONE)) {
 			return Cosmetics.withCape(skin, null);
 		}
-		return WIDTHS.containsKey(id) ? Cosmetics.withCape(skin, Cosmetics.asset(MistyClient.id("cape/official/" + id))) : skin;
+		if (!WIDTHS.containsKey(id)) {
+			return skin;
+		}
+		// asked for each frame: the cape and the skin made with it are kept while nothing changes
+		var cape = selfCape;
+		if (cape == null || !id.equals(selfCapeId)) {
+			cape = Cosmetics.asset(MistyClient.id("cape/official/" + id));
+			selfCape = cape;
+			selfCapeId = id;
+		}
+		if (skin != selfSkinFrom || cape != selfSkinCape) {
+			selfSkin = Cosmetics.withCape(skin, cape);
+			selfSkinFrom = skin;
+			selfSkinCape = cape;
+		}
+		return selfSkin;
 	}
+
+	//? if >=1.21.9 {
+	private static net.minecraft.core.ClientAsset.@Nullable Texture selfCape;
+	private static net.minecraft.core.ClientAsset.@Nullable Texture selfSkinCape;
+	//?} else {
+	/*private static net.minecraft.resources.@Nullable Identifier selfCape;
+	private static net.minecraft.resources.@Nullable Identifier selfSkinCape;
+	*///?}
+	private static @Nullable String selfCapeId;
+	private static @Nullable PlayerSkin selfSkinFrom;
+	private static @Nullable PlayerSkin selfSkin;
 
 	/**
 	 * Where a cape's picture is fetched: only from Mojang's texture server, as the URL comes from an

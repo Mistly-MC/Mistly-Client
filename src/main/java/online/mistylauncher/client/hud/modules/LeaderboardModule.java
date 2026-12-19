@@ -49,8 +49,24 @@ public final class LeaderboardModule extends HudModule {
 		return !Sidebar.rows(minecraft).isEmpty();
 	}
 
+	/** The width of the frame being drawn in game (its place and its drawing both ask for it). */
+	private long widthFrame = -1L;
+	private int frameWidth;
+
 	@Override
 	public int width(final Minecraft minecraft, final boolean preview) {
+		if (preview) {
+			return measure(minecraft, true);
+		}
+		long frame = online.mistylauncher.client.hud.HudManager.frame();
+		if (this.widthFrame != frame) {
+			this.frameWidth = measure(minecraft, false);
+			this.widthFrame = frame;
+		}
+		return this.frameWidth;
+	}
+
+	private static int measure(final Minecraft minecraft, final boolean preview) {
 		Font font = minecraft.font;
 		int width = 60;
 		for (Sidebar.Row row : rows(minecraft, preview)) {

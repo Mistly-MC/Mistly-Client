@@ -57,7 +57,18 @@ public final class HudManager {
 		}
 	}
 
+	/** Frames drawn in game: the modules keep what they worked out for one frame (see {@link #frame()}). */
+	private static long frame;
+
 	private HudManager() {
+	}
+
+	/**
+	 * The frame the HUD is drawing in game. A module asked for its size, then drawn, in the same
+	 * frame works out its text once: the place, the size and the drawing each ask for it.
+	 */
+	public static long frame() {
+		return frame;
 	}
 
 	public static void init(final MistyConfig config) {
@@ -160,6 +171,7 @@ public final class HudManager {
 		if (!MistyClient.config().hud || Versions.screen() instanceof HudEditorScreen || Versions.debugScreen()) {
 			return;
 		}
+		frame++;
 		int width = graphics.guiWidth();
 		int height = graphics.guiHeight();
 		for (HudModule module : MODULES) {
