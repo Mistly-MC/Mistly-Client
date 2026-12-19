@@ -1,0 +1,97 @@
+//  ███╗   ███╗██╗███████╗████████╗██╗     ██╗   ██╗
+//  ████╗ ████║██║██╔════╝╚══██╔══╝██║     ╚██╗ ██╔╝
+//  ██╔████╔██║██║███████╗   ██║   ██║      ╚████╔╝
+//  ██║╚██╔╝██║██║╚════██║   ██║   ██║       ╚██╔╝
+//  ██║ ╚═╝ ██║██║███████║   ██║   ███████╗   ██║
+//  ╚═╝     ╚═╝╚═╝╚══════╝   ╚═╝   ╚══════╝   ╚═╝
+//
+//  Mistly Client · https://mistly.cc
+//  Code : https://github.com/Mistly-MC/Mistly-Client
+//  Discord : https://discord.mistly.cc
+//  Contact : hi@mistly.cc
+//  Misty License 1.0 : free to use, modify and share, not to sell (LICENSE.txt)
+
+package online.mistylauncher.client.menu;
+
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.network.chat.Component;
+import online.mistylauncher.client.MistyClient;
+import org.jspecify.annotations.Nullable;
+
+/**
+ * The Mistly menu, as a screen of its own. It is not the game's title screen, so the mods that change
+ * or replace the title screen (a modpack's menu, FancyMenu layouts, buttons added to the title
+ * screen…) never touch it: while the Mistly menu is on, it shows in every modpack, whatever other
+ * mods do (see {@link TitleGuard}). Turned off, the game's title screen comes back, with what the
+ * other mods put on it.
+ */
+public final class MistyMenuScreen extends Screen {
+	/** A title screen of the game, never shown, to ask it why multiplayer is off (account banned…). */
+	private static @Nullable TitleScreen reasons;
+
+	public MistyMenuScreen() {
+		super(Component.translatable("narrator.screen.title"));
+	}
+
+	@Override
+	protected void init() {
+		MistyTitle.init(this, this.width, this.height, multiplayerDisabled(), this::addRenderableWidget);
+	}
+
+	@Override
+	public void tick() {
+		super.tick();
+		// the Mistly menu turned off in its settings: the game's title screen comes back
+		if (!MistyClient.config().customMenu) {
+			TitleGuard.open(new TitleScreen());
+		}
+	}
+
+	@Override
+	public void extractRenderState(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final float a) {
+		// the launcher's landscape instead of the Minecraft panorama
+		MistyTitle.background(graphics, this.width, this.height);
+		MistyTitle.accountSwitcher(this, this.width);
+		super.extractRenderState(graphics, mouseX, mouseY, a);
+		MistyTitle.foreground(graphics, this.font, this.width, this.height);
+	}
+
+	// the emote key opens the emote wheel over the menu
+	//? if >=1.21.9 {
+	@Override
+	public boolean keyPressed(final net.minecraft.client.input.KeyEvent event) {
+		if (online.mistylauncher.client.features.Emotes.menuKey(this, event)) {
+			return true;
+		}
+		return super.keyPressed(event);
+	}
+	//?} else {
+	/*@Override
+	public boolean keyPressed(final int keyCode, final int scanCode, final int modifiers) {
+		if (online.mistylauncher.client.features.Emotes.menuKey(this, keyCode, scanCode)) {
+			return true;
+		}
+		return super.keyPressed(keyCode, scanCode, modifiers);
+	}
+	*///?}
+
+	/** Like the title screen, Escape does not close it (there is nothing under it). */
+	@Override
+	public boolean shouldCloseOnEsc() {
+		return false;
+	}
+
+	/** Why multiplayer is off (account banned from multiplayer…), as the game's title screen says it; null: it is on. */
+	private static @Nullable Component multiplayerDisabled() {
+		//? if >=1.19 {
+		if (reasons == null) {
+			reasons = new TitleScreen();
+		}
+		return ((online.mistylauncher.client.mixin.TitleScreenAccessor)reasons).misty$multiplayerDisabled();
+		//?} else {
+		/*return net.minecraft.client.Minecraft.getInstance().allowsMultiplayer() ? null : Component.translatable("title.multiplayer.disabled");
+		*///?}
+	}
+}

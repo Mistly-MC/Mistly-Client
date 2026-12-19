@@ -27,7 +27,6 @@ import net.minecraft.client.gui.components.PlayerFaceExtractor;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.screens.CreditsAndAttributionScreen;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen;
 import net.minecraft.client.gui.screens.multiplayer.SafetyScreen;
 import net.minecraft.client.gui.screens.options.AccessibilityOptionsScreen;
@@ -123,7 +122,7 @@ public final class MistyTitle {
 	/** The Minecraft versions Realms runs on (only the latest release's): Realms shows there, Mods elsewhere. */
 	private static final java.util.Set<String> REALMS = java.util.Set.of("26.2");
 
-	public static void init(final TitleScreen screen, final int width, final int height, final @Nullable Component multiplayerDisabled, final Consumer<AbstractWidget> add) {
+	public static void init(final Screen screen, final int width, final int height, final @Nullable Component multiplayerDisabled, final Consumer<AbstractWidget> add) {
 		Minecraft minecraft = Minecraft.getInstance();
 		int top = entriesTop(height);
 		int step = step(height);

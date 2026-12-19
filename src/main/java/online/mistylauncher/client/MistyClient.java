@@ -143,6 +143,7 @@ public final class MistyClient implements ClientModInitializer {
 
 	private static void tick(final Minecraft minecraft) {
 		LauncherLink.tick();
+		online.mistylauncher.client.menu.TitleGuard.tick();
 		MistyNetwork.tick(minecraft);
 		online.mistylauncher.client.cosmetics.OfficialCapes.tick(minecraft);
 		online.mistylauncher.client.hud.Ping.tick(minecraft);

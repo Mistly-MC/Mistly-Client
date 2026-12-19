@@ -2,6 +2,9 @@
 
 What changes in game with each release of Mistly Client.
 
+## Unreleased
+- The Mistly menu now shows in every modpack: the mods that change or replace the main menu (a modpack's own menu, FancyMenu, buttons added to the title screen) no longer take its place. Turn the Mistly menu off in the Mistly settings to get the modpack's menu back
+
 ## 1.0.46
 - Minecraft 26.4.1 support (the 26.4 jar now runs on 26.4 and 26.4.1)
 - Fixed: Change account on Minecraft 26.4 failed ("the session could not be changed"): the game's account services are now created the way 26.4 does
