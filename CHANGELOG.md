@@ -2,7 +2,9 @@
 
 What changes in game with each release of Mistly Client.
 
-## Unreleased
+## 1.0.47
+- Fixed: on Minecraft 1.21.11 and 26.x, every Mistly player around with mist wings or a Minime moved the same way (all the wings beating together, every Minime sitting like the last player drawn): each player's cosmetics now move on their own
+- Older versions (Fabric 1.14.4/1.15.2, Forge 1.12.2, 1.8.9 and 1.7.10): your official Minecraft capes in the wardrobe, the Minime in another player's skin, and the cosmetics locks, as on the newer versions
 - Smoother FPS in fights: the HUD modules now work out their text once a frame instead of three to six times (the Effects module rebuilt every effect line about six times a frame, so the more effects you had, the more FPS it took), and the name tags, wings and official cape no longer rebuild their textures' names every frame
 - Fixed: FPS could drop more and more during a game on servers with a leaderboard (sidebar). The Leaderboard module read and sorted the whole sidebar several times every frame; it now reads it at most 20 times a second, on every version (1.7.10 to 26.4)
 - The Mistly menu now shows in every modpack: the mods that change or replace the main menu (a modpack's own menu, FancyMenu, buttons added to the title screen) no longer take its place. Turn the Mistly menu off in the Mistly settings to get the modpack's menu back
