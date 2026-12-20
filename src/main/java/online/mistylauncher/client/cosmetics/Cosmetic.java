@@ -22,6 +22,8 @@ public enum Cosmetic {
 	ELYTRA("misty_elytra", Slot.BACK),
 	/** Cape of the first Misty players (and its elytra): the Misty site says who may wear it. */
 	EARLY_CAPE("early_cape", Slot.BACK),
+	/** Cape of the Mistly team (and its elytra): ミストリー in blue flames, animated; only the accounts the Misty site counts in the team. */
+	TEAM_CAPE("team_cape", Slot.BACK),
 	/** A little cloud floating over the head. */
 	CLOUDLY("cloudly", Slot.HAT),
 	/** Bunny ears on the head. */

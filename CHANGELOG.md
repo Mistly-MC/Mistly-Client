@@ -3,6 +3,7 @@
 What changes in game with each release of Mistly Client.
 
 ## Unreleased
+- New animated cape for the Mistly team: « Mistly » written down it in Japanese (ミストリー), in blue flames that rise along the cape and its elytra. Only the accounts the Mistly site counts in the team can wear it; the others see it locked in the wardrobe
 - Fixed: on Minecraft 1.19 to 1.21.10, the game crashed as soon as the Mistly main menu opened
 
 ## 1.0.47

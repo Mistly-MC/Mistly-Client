@@ -30,10 +30,31 @@ public final class Cosmetics {
 	private static final net.minecraft.core.ClientAsset.Texture MISTY = new net.minecraft.core.ClientAsset.ResourceTexture(MistyClient.id("cape/misty"));
 	/** {@code assets/misty/textures/cape/early.png}: the early player cape and its elytra. */
 	private static final net.minecraft.core.ClientAsset.Texture EARLY = new net.minecraft.core.ClientAsset.ResourceTexture(MistyClient.id("cape/early"));
+	/**
+	 * {@code assets/misty/textures/cape/team/frame_NN.png}: the frames of the Mistly team cape, at
+	 * four times the size of the others (256 × 128) for its writing and flames.
+	 */
+	private static final net.minecraft.core.ClientAsset.Texture[] TEAM = new net.minecraft.core.ClientAsset.Texture[Cosmetics.TEAM_FRAMES];
 	//?} else {
 	/*private static final net.minecraft.resources.Identifier MISTY = MistyClient.id("textures/cape/misty.png");
 	private static final net.minecraft.resources.Identifier EARLY = MistyClient.id("textures/cape/early.png");
+	private static final net.minecraft.resources.Identifier[] TEAM = new net.minecraft.resources.Identifier[Cosmetics.TEAM_FRAMES];
 	*///?}
+
+	/** The Mistly team cape is animated: this many frames, each shown this long. */
+	private static final int TEAM_FRAMES = 24;
+	private static final long TEAM_FRAME_MS = 70L;
+
+	static {
+		for (int i = 0; i < TEAM_FRAMES; i++) {
+			String frame = "cape/team/frame_" + (i < 10 ? "0" : "") + i;
+			//? if >=1.21.9 {
+			TEAM[i] = new net.minecraft.core.ClientAsset.ResourceTexture(MistyClient.id(frame));
+			//?} else {
+			/*TEAM[i] = MistyClient.id("textures/" + frame + ".png");
+			*///?}
+		}
+	}
 
 	private Cosmetics() {
 	}
@@ -56,6 +77,8 @@ public final class Cosmetics {
 		return switch (cosmetic) {
 			case CAPE, ELYTRA -> MISTY;
 			case EARLY_CAPE -> EARLY;
+			// the frame of now: every player wearing it burns in step
+			case TEAM_CAPE -> TEAM[(int)(net.minecraft.util.Util.getMillis() / TEAM_FRAME_MS % TEAM_FRAMES)];
 			case NONE, CLOUDLY, BUNNY, CHRISTMAS_HAT, WITCH_HAT, WINGS, MINIME -> null;
 		};
 	}
