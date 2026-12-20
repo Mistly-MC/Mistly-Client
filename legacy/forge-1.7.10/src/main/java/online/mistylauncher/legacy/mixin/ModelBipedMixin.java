@@ -48,12 +48,26 @@ abstract class ModelBipedMixin {
 	private void misty$emote(final float limbSwing, final float limbSwingAmount, final float ageInTicks, final float headYaw, final float headPitch,
 		final float scale, final Entity entity, final CallbackInfo ci) {
 		Minecraft minecraft = Minecraft.getMinecraft();
-		// yours only; your arm in first person is posed by this model too: left as it is
-		if (entity == null || entity != minecraft.thePlayer || minecraft.gameSettings.thirdPersonView == 0 || this.misty$rest == null) {
+		if (entity == null || this.misty$rest == null) {
 			return;
 		}
 		ModelBiped model = (ModelBiped)(Object)this;
-		if (Emotes.animate(model.bipedHead, model.bipedBody, model.bipedRightArm, model.bipedLeftArm, model.bipedRightLeg, model.bipedLeftLeg)) {
+		boolean moved;
+		if (entity == minecraft.thePlayer) {
+			// yours; your arm in first person is posed by this model too: left as it is
+			if (minecraft.gameSettings.thirdPersonView == 0) {
+				return;
+			}
+			moved = Emotes.animate(model.bipedHead, model.bipedBody, model.bipedRightArm, model.bipedLeftArm, model.bipedRightLeg, model.bipedLeftLeg);
+		} else if (entity instanceof net.minecraft.entity.player.EntityPlayer && online.mistylauncher.legacy.Config.get().cape) {
+			// the emote another Mistly player plays, as the site tells it
+			online.mistylauncher.legacy.net.MistyPlayers.Emote emote = online.mistylauncher.legacy.net.MistyPlayers.emote(entity.getUniqueID());
+			moved = emote != null && Emotes.animate(Emotes.find(emote.id), (System.currentTimeMillis() - emote.startedAt) / 1000.0F,
+				model.bipedHead, model.bipedBody, model.bipedRightArm, model.bipedLeftArm, model.bipedRightLeg, model.bipedLeftLeg);
+		} else {
+			return;
+		}
+		if (moved) {
 			this.misty$rest.moved();
 			Emotes.bodyMoved = true;
 			Emotes.copy(model.bipedHead, model.bipedHeadwear);

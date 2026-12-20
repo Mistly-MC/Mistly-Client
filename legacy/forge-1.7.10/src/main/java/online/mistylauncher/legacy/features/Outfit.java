@@ -33,10 +33,31 @@ public final class Outfit {
 	public static final String CAPE = "misty_cape";
 	public static final String ELYTRA = "misty_elytra";
 	public static final String EARLY_CAPE = "early_cape";
+	/** The Mistly team's cape, moving (24 pictures): only the accounts the site lists in the team. */
+	public static final String TEAM_CAPE = "team_cape";
 	public static final String CLOUDLY = "cloudly";
 
 	public static final ResourceLocation MISTY_TEXTURE = new ResourceLocation("misty", "textures/cape/misty.png");
 	public static final ResourceLocation EARLY_TEXTURE = new ResourceLocation("misty", "textures/cape/early.png");
+	/** The team cape's pictures (256 × 128: four times the usual size), one after another. */
+	private static final ResourceLocation[] TEAM_TEXTURES = new ResourceLocation[24];
+	private static final long TEAM_FRAME_MS = 70L;
+
+	static {
+		for (int i = 0; i < TEAM_TEXTURES.length; i++) {
+			TEAM_TEXTURES[i] = new ResourceLocation("misty", String.format("textures/cape/team/frame_%02d.png", i));
+		}
+	}
+
+	/** The team cape's picture now. */
+	public static ResourceLocation teamTexture() {
+		return TEAM_TEXTURES[(int)(System.currentTimeMillis() / TEAM_FRAME_MS % TEAM_TEXTURES.length)];
+	}
+
+	/** A cape of Mistly (taken off when an official cape is chosen). */
+	public static boolean mistlyCape(final String worn) {
+		return CAPE.equals(worn) || EARLY_CAPE.equals(worn) || TEAM_CAPE.equals(worn);
+	}
 	private static final long REFRESH_MS = 2000;
 
 	private static String back = NONE;
@@ -93,7 +114,7 @@ public final class Outfit {
 		return json.has(key) && json.get(key).isJsonPrimitive() ? json.get(key).getAsString() : NONE;
 	}
 
-	/** What is worn on the back: {@link #CAPE}, {@link #ELYTRA}, {@link #EARLY_CAPE} or {@link #NONE}. */
+	/** What is worn on the back: {@link #CAPE}, {@link #ELYTRA}, {@link #EARLY_CAPE}, {@link #TEAM_CAPE} or {@link #NONE}. */
 	public static String back() {
 		refresh();
 		return back;
@@ -114,6 +135,9 @@ public final class Outfit {
 	public static ResourceLocation capeTexture(final String worn) {
 		if (CAPE.equals(worn) || ELYTRA.equals(worn)) {
 			return MISTY_TEXTURE;
+		}
+		if (TEAM_CAPE.equals(worn)) {
+			return teamTexture();
 		}
 		return EARLY_CAPE.equals(worn) ? EARLY_TEXTURE : null;
 	}

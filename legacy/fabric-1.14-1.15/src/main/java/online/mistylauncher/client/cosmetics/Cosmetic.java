@@ -22,17 +22,19 @@ public enum Cosmetic {
 	ELYTRA("misty_elytra", Slot.BACK),
 	/** Cape of the first Misty players (and its elytra): the Misty site says who may wear it. */
 	EARLY_CAPE("early_cape", Slot.BACK),
+	/** The Mistly team's cape, moving: only the accounts the site lists in the team. */
+	TEAM_CAPE("team_cape", Slot.BACK),
 	/** A little cloud floating over the head. */
 	CLOUDLY("cloudly", Slot.HAT),
-	/** Bunny ears on the head. Only in Mistly Client for now: seen by yourself only (see Extras). */
+	/** Bunny ears on the head. Only in Mistly Client: seen by the Mistly players (see Extras). */
 	BUNNY("bunny", Slot.HAT),
 	/** A Christmas hat (seen on every Mistly player). */
 	CHRISTMAS_HAT("christmas_hat", Slot.HAT),
 	/** A witch hat (seen on every Mistly player). */
 	WITCH_HAT("witch_hat", Slot.HAT),
-	/** Mist wings, worn with a cape or without; in the colours chosen. Seen by yourself only (see Extras). */
+	/** Mist wings, worn with a cape or without; in the colours chosen. Seen by the Mistly players (see Extras). */
 	WINGS("mist_wings", Slot.WINGS),
-	/** Minime: a mini you sitting on your shoulder. Seen by yourself only (see Extras). */
+	/** Minime: a mini you sitting on your shoulder. Seen by the Mistly players (see Extras). */
 	MINIME("minime", Slot.PET);
 
 	/** Where a cosmetic is worn: one cosmetic per place. */

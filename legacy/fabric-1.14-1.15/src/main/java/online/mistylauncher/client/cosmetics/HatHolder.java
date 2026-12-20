@@ -17,7 +17,7 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * Added to the game's player render state: the Misty hat the player wears ({@link CloudHatLayer},
- * {@link ExtrasLayer}), and the cosmetics only Mistly Client has (on yourself only, see {@link Extras}).
+ * {@link ExtrasLayer}), and the cosmetics only Mistly Client has (on every Mistly player, see {@link Extras}).
  */
 public interface HatHolder {
 	Cosmetic misty$hat();

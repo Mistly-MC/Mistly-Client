@@ -42,7 +42,7 @@ public final class MistyConfig {
 	public boolean cosmetics = true;
 	/**
 	 * The cosmetics only Mistly Client has for now (the launcher and the Misty network do not know
-	 * them yet: seen by yourself only, see Extras): bunny ears (the hat worn), the mist wings and
+	 * them yet; the Mistly network carries them, see Extras): bunny ears (the hat worn), the mist wings and
 	 * their colours, the Minime and its shoulder.
 	 */
 	public boolean bunny = false;

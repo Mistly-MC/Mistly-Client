@@ -41,7 +41,7 @@ public final class WardrobeScreen extends MistyScreen {
 
 	/** The categories: capes, hats, wings and pets; the emotes are shown as coming. */
 	private enum Category {
-		CAPES("misty.wardrobe.capes", "cape", 0xFF9CC0FF, Cosmetic.Slot.BACK, Cosmetic.NONE, Cosmetic.CAPE, Cosmetic.EARLY_CAPE),
+		CAPES("misty.wardrobe.capes", "cape", 0xFF9CC0FF, Cosmetic.Slot.BACK, Cosmetic.NONE, Cosmetic.CAPE, Cosmetic.EARLY_CAPE, Cosmetic.TEAM_CAPE),
 		HATS("misty.wardrobe.hats", "hats", 0xFF8FE3C8, Cosmetic.Slot.HAT, Cosmetic.NONE, Cosmetic.CLOUDLY, Cosmetic.BUNNY, Cosmetic.CHRISTMAS_HAT, Cosmetic.WITCH_HAT),
 		WINGS("misty.wardrobe.wings", "wings", 0xFFC9A8FF, Cosmetic.Slot.WINGS, Cosmetic.NONE, Cosmetic.WINGS),
 		PETS("misty.wardrobe.pets", "pets", 0xFFFFC46B, Cosmetic.Slot.PET, Cosmetic.NONE, Cosmetic.MINIME),
@@ -405,7 +405,8 @@ public final class WardrobeScreen extends MistyScreen {
 		public void onPress() {
 			online.mistylauncher.client.cosmetics.OfficialCapes.choose(this.id);
 			// a Misty cape stays on top of it: taken off so the official one shows (the rest is kept)
-			if (Extras.worn(Cosmetic.Slot.BACK) == Cosmetic.CAPE || Extras.worn(Cosmetic.Slot.BACK) == Cosmetic.EARLY_CAPE) {
+			if (Extras.worn(Cosmetic.Slot.BACK) == Cosmetic.CAPE || Extras.worn(Cosmetic.Slot.BACK) == Cosmetic.EARLY_CAPE
+				|| Extras.worn(Cosmetic.Slot.BACK) == Cosmetic.TEAM_CAPE) {
 				Extras.equip(Cosmetic.Slot.BACK, Cosmetic.NONE);
 			}
 		}
@@ -546,6 +547,7 @@ public final class WardrobeScreen extends MistyScreen {
 			switch (this.cosmetic) {
 				// front of the cape: 10 × 16 at (1, 1) of the 64 × 32 texture
 				case CAPE -> Gui2D.blit(graphics, misty, cx - 5 * zoom, y + (pictureH - 16 * zoom) / 2, 1.0F, 1.0F, 10 * zoom, 16 * zoom, 10, 16, 64, 32);
+				case TEAM_CAPE -> Gui2D.blit(graphics, Cosmetics.texturePath(Cosmetic.TEAM_CAPE), cx - 5 * zoom, y + (pictureH - 16 * zoom) / 2, 4.0F, 4.0F, 10 * zoom, 16 * zoom, 40, 64, 256, 128, locked ? 0xFF6F7C99 : 0xFFFFFFFF);
 				case EARLY_CAPE -> Gui2D.blit(graphics, Cosmetics.texturePath(Cosmetic.EARLY_CAPE), cx - 5 * zoom, y + (pictureH - 16 * zoom) / 2, 1.0F, 1.0F, 10 * zoom, 16 * zoom, 10, 16, 64, 32, locked ? 0xFF6F7C99 : 0xFFFFFFFF);
 				case CLOUDLY -> cloud(graphics, cx, y + pictureH / 2, net.minecraft.util.Mth.clamp(pictureH / 18, 1, 3));
 				// the new ones: the icon of their category, big
@@ -583,7 +585,7 @@ public final class WardrobeScreen extends MistyScreen {
 
 			float nameScale = Math.min(1.0F, (w - 6) / (float)online.mistylauncher.client.compat.Texts.width(font, this.getMessage()));
 			Ui.centeredScaled(graphics, font, this.getMessage(), cx, y + h - 24, nameScale, worn ? 0xFFFFFFFF : Ui.TEXT, false);
-			Component state = locked ? new net.minecraft.network.chat.TranslatableComponent("misty.wardrobe.locked")
+			Component state = locked ? new net.minecraft.network.chat.TranslatableComponent(this.cosmetic == Cosmetic.TEAM_CAPE ? "misty.wardrobe.locked.team" : "misty.wardrobe.locked")
 				: worn ? new net.minecraft.network.chat.TranslatableComponent("misty.wardrobe.equipped") : new net.minecraft.network.chat.TranslatableComponent("misty.wardrobe.equip");
 			Gui2D.push(graphics);
 			Gui2D.translate(graphics, cx, y + h - 12);

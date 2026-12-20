@@ -28,8 +28,8 @@ import online.mistylauncher.legacy.ui.SelfSkin;
 /**
  * The cosmetics only Mistly Client has for now, made for the Misty site: bunny ears, the mist
  * wings and the Minime, moving as there. The launcher and the Misty network do not know them yet,
- * so they are kept in Mistly's own settings and seen by yourself only (on you, in the menu and in
- * the wardrobe). Their shapes are the site's Blockbench models, in the game's model space.
+ * so they are kept in Mistly's own settings and seen by every Mistly player
+ * (the Mistly network carries them). Their shapes are the site's Blockbench models, in the game's model space.
  */
 public final class Extras {
 	public static final String BUNNY = "bunny";
@@ -146,6 +146,54 @@ public final class Extras {
 		return config.cape && config.minime && Allowed.has(MINIME) ? (config.minimeRight ? -1 : 1) : 0;
 	}
 
+	/** What one player wears that is drawn here: yours, or another Mistly player's as the site tells it. */
+	public static final class Look {
+		static final Look NOTHING = new Look(Outfit.NONE, null, 0, "", null, false);
+
+		final String hat;
+		/** The wings' colour, null: none. */
+		final String wings;
+		/** The Minime's shoulder: 1 the left, -1 the right, 0 none. */
+		final int minime;
+		/** The player whose skin the Minime wears ("": the wearer's own). */
+		final String minimeSkin;
+		/** The wearer's own skin (null: yours) and its arms. */
+		final ResourceLocation skin;
+		final boolean slim;
+
+		Look(final String hat, final String wings, final int minime, final String minimeSkin, final ResourceLocation skin, final boolean slim) {
+			this.hat = hat;
+			this.wings = wings;
+			this.minime = minime;
+			this.minimeSkin = minimeSkin;
+			this.skin = skin;
+			this.slim = slim;
+		}
+
+		/** What you wear (the menus' preview too). */
+		public static Look self() {
+			return Config.get().cape ? new Look(hat(), wings(), minime(), Config.get().minimeSkin, null, false) : NOTHING;
+		}
+
+		/** What another player wears: nothing unless a Mistly player (and the cosmetics are shown). */
+		public static Look of(final AbstractClientPlayer player) {
+			if (!Config.get().cape) {
+				return NOTHING;
+			}
+			java.util.UUID id = player.getUniqueID();
+			if (!online.mistylauncher.legacy.net.MistyPlayers.isMisty(id)) {
+				return NOTHING;
+			}
+			return new Look(online.mistylauncher.legacy.net.MistyPlayers.hat(id), online.mistylauncher.legacy.net.MistyPlayers.wings(id),
+				online.mistylauncher.legacy.net.MistyPlayers.minime(id), online.mistylauncher.legacy.net.MistyPlayers.minimeSkin(id),
+				player.getLocationSkin(), "slim".equals(player.getSkinType()));
+		}
+
+		boolean empty() {
+			return !BUNNY.equals(this.hat) && !shapedHat(this.hat) && this.wings == null && this.minime == 0;
+		}
+	}
+
 	// ── drawing them ──
 
 	/**
@@ -173,11 +221,17 @@ public final class Extras {
 	 * its layers are drawn), also by the menus' player preview.
 	 */
 	public static void draw(final ModelRenderer head, final ModelRenderer body, final float ageInTicks, final boolean flying, final boolean cape) {
+		draw(head, body, ageInTicks, flying, cape, Look.self());
+	}
+
+	/** {@code look}'s cosmetics on this head and body (yours, or another Mistly player's). */
+	public static void draw(final ModelRenderer head, final ModelRenderer body, final float ageInTicks, final boolean flying, final boolean cape,
+		final Look look) {
 		float unit = 0.0625F;
-		String tint = wings();
-		int side = minime();
-		boolean bunny = Config.get().cape && BUNNY.equals(hat());
-		String shaped = Config.get().cape && shapedHat(hat()) ? hat() : null;
+		String tint = look.wings;
+		int side = look.minime;
+		boolean bunny = BUNNY.equals(look.hat);
+		String shaped = shapedHat(look.hat) ? look.hat : null;
 		if (!bunny && shaped == null && tint == null && side == 0) {
 			return;
 		}
@@ -222,9 +276,9 @@ public final class Extras {
 		}
 		if (side != 0) {
 			// a mini you: your skin (or the player's chosen in the wardrobe), wide or slim arms like it
-			String skinName = Config.get().minimeSkin;
+			String skinName = look.minimeSkin;
 			ResourceLocation otherSkin = MinimeSkin.texture(skinName);
-			ModelPlayer minime = minime(otherSkin != null ? MinimeSkin.slim(skinName) : SelfSkin.slim());
+			ModelPlayer minime = minime(otherSkin != null ? MinimeSkin.slim(skinName) : look.skin != null ? look.slim : SelfSkin.slim());
 			sit(minime, ageInTicks, side);
 			GlStateManager.pushMatrix();
 			body.postRender(unit);
@@ -232,7 +286,7 @@ public final class Extras {
 			GlStateManager.scale(MINIME_SCALE, MINIME_SCALE, MINIME_SCALE);
 			// its hips (the legs' pivot, 12 pixels under its neck) where it sits
 			GlStateManager.translate(0.0F, -12.0F / 16.0F, 0.0F);
-			minecraft.getTextureManager().bindTexture(otherSkin != null ? otherSkin : SelfSkin.texture());
+			minecraft.getTextureManager().bindTexture(otherSkin != null ? otherSkin : look.skin != null ? look.skin : SelfSkin.texture());
 			minime.bipedHead.render(unit);
 			minime.bipedBody.render(unit);
 			minime.bipedRightArm.render(unit);
@@ -307,7 +361,7 @@ public final class Extras {
 		to.rotationPointZ = from.rotationPointZ;
 	}
 
-	/** Drawn after the player's model, on yourself (the other players see only the hats made from a shape). */
+	/** Drawn after the player's model, on every Mistly player. */
 	public static final class Layer implements LayerRenderer<AbstractClientPlayer> {
 		private final RenderPlayer renderer;
 
@@ -321,10 +375,10 @@ public final class Extras {
 			if (player.isInvisible()) {
 				return;
 			}
-			// the others: only the hats made from a shape (the rest is still yours alone)
+			// every Mistly player's cosmetics (yours, the others' as the site tells them)
 			boolean self = player == Minecraft.getMinecraft().player;
-			String other = self || !Config.get().cape ? Outfit.NONE : online.mistylauncher.legacy.net.MistyPlayers.hat(player.getUniqueID());
-			if (!self && !shapedHat(other)) {
+			Look look = self ? Look.self() : Look.of(player);
+			if (look.empty()) {
 				return;
 			}
 			GlStateManager.pushMatrix();
@@ -332,11 +386,8 @@ public final class Extras {
 				GlStateManager.translate(0.0F, 0.2F, 0.0F);
 			}
 			ModelPlayer model = this.renderer.getMainModel();
-			if (self) {
-				draw(model.bipedHead, model.bipedBody, ageInTicks, player.isElytraFlying(), Outfit.capeTexture() != null || player.getLocationCape() != null);
-			} else {
-				drawHat(model.bipedHead, other);
-			}
+			// the wings stand off the back when a cape hangs there
+			draw(model.bipedHead, model.bipedBody, ageInTicks, player.isElytraFlying(), Cape.mistlyCape(player) || player.getLocationCape() != null, look);
 			GlStateManager.popMatrix();
 		}
 

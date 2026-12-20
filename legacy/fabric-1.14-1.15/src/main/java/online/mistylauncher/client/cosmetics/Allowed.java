@@ -43,6 +43,10 @@ public final class Allowed {
 
 	public static boolean has(final Cosmetic cosmetic) {
 		Set<String> allowed = ids;
+		// the Mistly team cape: only when the site says this account is in the team, never by default
+		if (cosmetic == Cosmetic.TEAM_CAPE) {
+			return allowed != null && allowed.contains(cosmetic.id());
+		}
 		return cosmetic == Cosmetic.NONE || allowed == null || allowed.contains(cosmetic.id());
 	}
 
