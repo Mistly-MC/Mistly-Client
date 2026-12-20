@@ -27,6 +27,15 @@ import org.jspecify.annotations.Nullable;
 public final class Cosmetics {
 	private static final net.minecraft.resources.ResourceLocation MISTY = MistyClient.id("textures/cape/misty.png");
 	private static final net.minecraft.resources.ResourceLocation EARLY = MistyClient.id("textures/cape/early.png");
+	/** The team cape's pictures (256 × 128: four times the usual size), one after another. */
+	private static final net.minecraft.resources.ResourceLocation[] TEAM = new net.minecraft.resources.ResourceLocation[24];
+	private static final long TEAM_FRAME_MS = 70L;
+
+	static {
+		for (int i = 0; i < TEAM.length; i++) {
+			TEAM[i] = MistyClient.id(String.format("textures/cape/team/frame_%02d.png", i));
+		}
+	}
 
 	private Cosmetics() {
 	}
@@ -39,6 +48,7 @@ public final class Cosmetics {
 		return switch (cosmetic) {
 			case CAPE, ELYTRA -> MISTY;
 			case EARLY_CAPE -> EARLY;
+			case TEAM_CAPE -> TEAM[(int)(net.minecraft.Util.getMillis() / TEAM_FRAME_MS % TEAM.length)];
 			case NONE, CLOUDLY, BUNNY, CHRISTMAS_HAT, WITCH_HAT, WINGS, MINIME -> null;
 		};
 	}

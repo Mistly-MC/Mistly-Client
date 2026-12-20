@@ -67,14 +67,15 @@ abstract class PlayerModelMixin {
 	private void misty$emote(final LivingEntity entity, final float limbSwing, final float limbSwingAmount, final float ageInTicks, final float headYaw,
 		final float headPitch, final float scale, final CallbackInfo ci) {
 	*///?}
-		if (!(entity instanceof Player) || !MistyPlayers.isSelf(entity.getUUID())) {
+		if (!(entity instanceof Player)) {
 			return;
 		}
 		// your arm in first person is posed by this model too: left as it is
 		if (Minecraft.getInstance().options.thirdPersonView == 0 && Minecraft.getInstance().getCameraEntity() == entity) {
 			return;
 		}
-		Emotes.Playing emote = Emotes.playing();
+		// yours, or the one another Mistly player plays (as the network says it)
+		Emotes.Playing emote = MistyPlayers.isSelf(entity.getUUID()) ? Emotes.playing() : Emotes.of(entity.getUUID());
 		if (emote == null || this.misty$rest == null) {
 			return;
 		}

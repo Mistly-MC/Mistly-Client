@@ -46,6 +46,7 @@ import online.mistylauncher.client.compat.Versions;
 import online.mistylauncher.client.MistyClient;
 import online.mistylauncher.client.achievements.Achievements;
 import online.mistylauncher.client.config.LauncherLink;
+import online.mistylauncher.client.cosmetics.Cosmetic;
 import online.mistylauncher.client.cosmetics.Outfit;
 
 /**
@@ -100,7 +101,8 @@ public final class MistyNetwork {
 	private static long nextLogin;
 	private static long loginDelay = LOGIN_RETRY_MIN_MS;
 	private static long lastPresence;
-	private static Outfit sentOutfit;
+	/** What you wear, as sent last (null: not sent yet). */
+	private static String sentOutfit;
 	/** The Misty site counts this account among the first Misty players (early player cape). */
 	private static volatile boolean early;
 
@@ -116,6 +118,8 @@ public final class MistyNetwork {
 			return thread;
 		});
 		worker.scheduleWithFixedDelay(MistyNetwork::step, 2, 3, TimeUnit.SECONDS);
+		// the emotes: yours sent as soon as they start or end, the others' asked each second
+		worker.scheduleWithFixedDelay(MistyNetwork::emotes, 3, 1, TimeUnit.SECONDS);
 	}
 
 	/** Game thread, every tick: once a second, notes who is in the player list. */
@@ -196,9 +200,9 @@ public final class MistyNetwork {
 					return;
 				}
 			}
-			Outfit outfit = online.mistylauncher.client.cosmetics.Allowed.filter(LauncherLink.outfit());
-			if (now - lastPresence >= PRESENCE_EVERY_MS || !outfit.equals(sentOutfit)) {
-				presence(outfit);
+			JsonObject look = look();
+			if (now - lastPresence >= PRESENCE_EVERY_MS || !look.toString().equals(sentOutfit)) {
+				presence(look);
 			}
 			lookup();
 			cosmetics(now);
@@ -331,11 +335,27 @@ public final class MistyNetwork {
 		sentOutfit = null;
 	}
 
-	private static void presence(final Outfit outfit) throws IOException, InterruptedException {
+	/**
+	 * What you wear, for the others: the back and the hat (the bunny ears too), the wings and
+	 * their colour, the Minime and its shoulder, as the newer versions send them.
+	 */
+	private static JsonObject look() {
 		JsonObject body = new JsonObject();
 		boolean shown = MistyClient.config().cosmetics;
+		Outfit outfit = online.mistylauncher.client.cosmetics.Extras.outfit();
+		String tint = online.mistylauncher.client.cosmetics.Extras.wings();
+		int side = online.mistylauncher.client.cosmetics.Extras.minime();
 		body.addProperty("cosmetic", shown ? outfit.back().id() : "");
 		body.addProperty("hat", shown ? outfit.hat().id() : "");
+		body.addProperty("wings", tint != null ? Cosmetic.WINGS.id() : "");
+		body.addProperty("wingsTint", tint != null ? tint : "");
+		body.addProperty("pet", side != 0 ? Cosmetic.MINIME.id() : "");
+		body.addProperty("petSide", side < 0 ? "right" : side > 0 ? "left" : "");
+		body.addProperty("petSkin", side != 0 ? online.mistylauncher.client.cosmetics.MinimeSkin.clean(MistyClient.config().minimeSkin) : "");
+		return body;
+	}
+
+	private static void presence(final JsonObject body) throws IOException, InterruptedException {
 		HttpResponse<String> response = post("/presence", body, TIMEOUT);
 		if (expired(response)) {
 			return;
@@ -345,7 +365,67 @@ public final class MistyNetwork {
 		if (lastPresence - loggedInAt > FRESH_TOKEN_MS) {
 			loginDelay = LOGIN_RETRY_MIN_MS;
 		}
-		sentOutfit = outfit;
+		sentOutfit = body.toString();
+	}
+
+	/** The emote you play in a world, as sent last ("" none; null: not sent yet). */
+	private static String sentEmote;
+
+	/**
+	 * Each second: the emote you play goes to the site when it changed, and the emotes of the
+	 * Mistly players around are asked (only when there are some).
+	 */
+	private static void emotes() {
+		try {
+			if (token == null || !MistyClient.config().network) {
+				sentEmote = null;
+				return;
+			}
+			String playing = online.mistylauncher.client.features.Emotes.inWorld();
+			if (!playing.equals(sentEmote)) {
+				JsonObject body = new JsonObject();
+				body.addProperty("emote", playing);
+				HttpResponse<String> response = post("/emote", body, TIMEOUT);
+				if (!expired(response) && response.statusCode() / 100 == 2) {
+					sentEmote = playing;
+				}
+			}
+			List<UUID> ask = MistyPlayers.mistyAround(around);
+			if (ask.isEmpty()) {
+				return;
+			}
+			JsonArray uuids = new JsonArray();
+			ask.forEach(id -> uuids.add(id.toString()));
+			JsonObject body = new JsonObject();
+			body.add("uuids", uuids);
+			HttpResponse<String> response = post("/emotes", body, TIMEOUT);
+			if (expired(response) || response.statusCode() != 200) {
+				return;
+			}
+			long now = System.currentTimeMillis();
+			Map<UUID, MistyPlayers.Emote> found = new java.util.HashMap<>();
+			JsonObject emotes = new com.google.gson.JsonParser().parse(response.body()).getAsJsonObject().getAsJsonObject("emotes");
+			for (Map.Entry<String, JsonElement> entry : emotes.entrySet()) {
+				JsonObject data = entry.getValue().getAsJsonObject();
+				String id = text(data, "emote");
+				long age = data.has("age") ? data.get("age").getAsLong() : 0L;
+				// only the emotes this version has (an emote for two is played alone)
+				if (online.mistylauncher.client.features.Emotes.find(id) == null) {
+					continue;
+				}
+				found.put(UUID.fromString(entry.getKey()), new MistyPlayers.Emote(id, now - Math.max(0L, age)));
+			}
+			MistyPlayers.emotes(ask, found);
+		} catch (InterruptedException e) {
+			Thread.currentThread().interrupt();
+		} catch (IOException | RuntimeException e) {
+			MistyClient.LOG.debug("Misty network emotes", e);
+		}
+	}
+
+	private static String text(final JsonObject data, final String key) {
+		JsonElement value = data.get(key);
+		return value != null && value.isJsonPrimitive() ? value.getAsString() : "";
 	}
 
 	private static void lookup() throws IOException, InterruptedException {
@@ -373,13 +453,17 @@ public final class MistyNetwork {
 		}
 		JsonObject players = new com.google.gson.JsonParser().parse(response.body()).getAsJsonObject().getAsJsonObject("players");
 		for (UUID id : ask) {
-			MistyPlayers.put(id, false, Outfit.NONE);
+			MistyPlayers.put(id, false, Outfit.NONE, null, 0, "");
 		}
 		for (Map.Entry<String, JsonElement> player : players.entrySet()) {
 			JsonObject data = player.getValue().getAsJsonObject();
 			String cosmetic = data.has("cosmetic") ? data.get("cosmetic").getAsString() : "";
 			String hat = data.has("hat") ? data.get("hat").getAsString() : "";
-			MistyPlayers.put(UUID.fromString(player.getKey()), true, Outfit.of(cosmetic, hat));
+			// the wings (and their colour) and the Minime (its shoulder and skin)
+			String wings = text(data, "wings").equals(Cosmetic.WINGS.id()) ? online.mistylauncher.client.cosmetics.Extras.tint(text(data, "wingsTint")) : null;
+			int minime = text(data, "pet").equals(Cosmetic.MINIME.id()) ? "right".equals(text(data, "petSide")) ? -1 : 1 : 0;
+			String minimeSkin = minime != 0 ? online.mistylauncher.client.cosmetics.MinimeSkin.clean(text(data, "petSkin")) : "";
+			MistyPlayers.put(UUID.fromString(player.getKey()), true, Outfit.of(cosmetic, hat), wings, minime, minimeSkin);
 		}
 	}
 

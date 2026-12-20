@@ -15,18 +15,25 @@ package online.mistylauncher.legacy.mixin;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.AbstractClientPlayer;
 import net.minecraft.util.ResourceLocation;
+import online.mistylauncher.legacy.features.Cape;
 import online.mistylauncher.legacy.features.OfficialCapes;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/** On yourself, the official cape chosen in the wardrobe this session (Mojang's copy of your skin is not asked again). */
+/**
+ * A player wearing the Mistly cape has no cape of the game's (Mistly draws its own: see Cape). On
+ * yourself, else, the official cape chosen in the wardrobe this session (Mojang's copy of your skin
+ * is not asked again).
+ */
 @Mixin(AbstractClientPlayer.class)
 abstract class AbstractClientPlayerMixin {
 	@Inject(method = "getLocationCape", at = @At("HEAD"), cancellable = true)
 	private void misty$officialCape(final CallbackInfoReturnable<ResourceLocation> cir) {
-		if ((Object)this == Minecraft.getMinecraft().player && OfficialCapes.decides()) {
+		if (Cape.mistlyCape((AbstractClientPlayer)(Object)this)) {
+			cir.setReturnValue(null);
+		} else if ((Object)this == Minecraft.getMinecraft().player && OfficialCapes.decides()) {
 			cir.setReturnValue(OfficialCapes.onSelf());
 		}
 	}

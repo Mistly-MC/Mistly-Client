@@ -24,8 +24,8 @@ import online.mistylauncher.legacy.ui.EmoteWheelScreen;
 /**
  * The Mistly emotes, the same as the launcher's and the Fabric versions' (from the Misty site's
  * emotes.bbmodel): picked with the emote wheel ({@link EmoteWheelScreen}, held key, B by
- * default), in game and in the menus. The emote moves your player (seen by yourself only for
- * now) and the one in the menus' preview.
+ * default), in game and in the menus. The emote moves your player (seen by the other Mistly
+ * players too, through the Mistly network) and the one in the menus' preview.
  *
  * <p>In game it loops until you move, jump, sneak or hit, the camera behind you meanwhile (put
  * back as it was after); in the menus it plays twice.
@@ -84,6 +84,22 @@ public final class Emotes {
 		}
 		Minecraft.getMinecraft().displayGuiScreen(new EmoteWheelScreen(screen));
 		return true;
+	}
+
+	/** The emote you play in a world, for the other players ("" none; in the menus: none). */
+	public static String inWorld() {
+		int playing = current;
+		return playing >= 0 && startedFrom != null ? IDS[playing] : "";
+	}
+
+	/** An emote's index by its id, -1: this version does not have it. */
+	public static int find(final String id) {
+		for (int i = 0; i < IDS.length; i++) {
+			if (IDS[i].equals(id)) {
+				return i;
+			}
+		}
+		return -1;
 	}
 
 	/** The emote's name, in the game's language. */
@@ -185,7 +201,16 @@ public final class Emotes {
 		if (seconds < 0.0F) {
 			return false;
 		}
-		EmoteAnimations.Animation animation = animation(current);
+		return animate(current, seconds, head, body, rightArm, leftArm, rightLeg, leftLeg);
+	}
+
+	/** Moves the parts of a player model as {@code emote} does {@code seconds} after it started (it loops). */
+	public static boolean animate(final int emote, final float seconds, final ModelRenderer head, final ModelRenderer body,
+		final ModelRenderer rightArm, final ModelRenderer leftArm, final ModelRenderer rightLeg, final ModelRenderer leftLeg) {
+		if (emote < 0 || seconds < 0.0F) {
+			return false;
+		}
+		EmoteAnimations.Animation animation = animation(emote);
 		float t = seconds % animation.length;
 		float[] rootRotation = sample(animation, "joueur", true, t);
 		float[] rootMove = sample(animation, "joueur", false, t);

@@ -25,7 +25,7 @@ import online.mistylauncher.client.net.MistyPlayers;
 import online.mistylauncher.client.ui.PlayerPreview;
 
 /**
- * The cosmetics only Mistly Client has (see {@link Extras}), on yourself: the bunny ears on the
+ * The cosmetics only Mistly Client has (see {@link Extras}), on every Mistly player: the bunny ears on the
  * head, the mist wings on the back (behind the cape when one is worn), the Minime on a shoulder.
  * The layer looks at the player itself (no player render state before 1.21.2); the menus' player
  * preview draws them too ({@code draw}).
@@ -41,17 +41,19 @@ public final class ExtrasLayer extends RenderLayer<AbstractClientPlayer, PlayerM
 		super(parent);
 	}
 
+	/** Whether this player's cosmetics are drawn: yours and every Mistly player's (as the network says them). */
 	private static boolean worn(final AbstractClientPlayer player) {
-		return MistyClient.config().cosmetics && !player.isInvisible() && MistyPlayers.isSelf(player.getUUID());
+		return MistyClient.config().cosmetics && !player.isInvisible() && MistyPlayers.isMisty(player.getUUID());
 	}
 
-	/** Another Mistly player's hat seen by everyone (the rest is still yours alone), else NONE. */
-	private static Cosmetic otherHat(final AbstractClientPlayer player) {
-		if (!MistyClient.config().cosmetics || player.isInvisible() || MistyPlayers.isSelf(player.getUUID())) {
-			return Cosmetic.NONE;
-		}
-		Cosmetic hat = MistyPlayers.outfit(player.getUUID()).hat();
-		return Extras.sharedHat(hat) != null ? hat : Cosmetic.NONE;
+	/** This player's own skin (yours: the one of your account). */
+	private static PlayerSkin own(final AbstractClientPlayer player) {
+		return MistyPlayers.isSelf(player.getUUID()) ? PlayerPreview.skin() : PlayerPreview.skin(player.getGameProfile());
+	}
+
+	/** The skin this player's Minime wears (null: no Minime). */
+	private static PlayerSkin minimeSkin(final AbstractClientPlayer player) {
+		return MistyPlayers.minime(player.getUUID()) == 0 ? null : MinimeSkin.skin(MistyPlayers.minimeSkin(player.getUUID()), own(player));
 	}
 
 	private static Shapes.Baked hat(final Cosmetic hat) {
@@ -60,7 +62,7 @@ public final class ExtrasLayer extends RenderLayer<AbstractClientPlayer, PlayerM
 
 	private static boolean cape(final AbstractClientPlayer player) {
 		return player.isModelPartShown(net.minecraft.world.entity.player.PlayerModelPart.CAPE)
-			&& Cosmetics.hasCape(Cosmetics.dress(player.getUUID(), PlayerPreview.skin()));
+			&& Cosmetics.hasCape(Cosmetics.dress(player.getUUID(), own(player)));
 	}
 
 	private static void bake() {
@@ -108,23 +110,19 @@ public final class ExtrasLayer extends RenderLayer<AbstractClientPlayer, PlayerM
 	public void render(final com.mojang.blaze3d.vertex.PoseStack pose, final net.minecraft.client.renderer.MultiBufferSource buffers, final int light,
 		final AbstractClientPlayer player, final float limbSwing, final float limbSwingAmount, final float partialTicks, final float ageInTicks,
 		final float headYaw, final float headPitch) {
-		PlayerModel<AbstractClientPlayer> model = this.getParentModel();
 		if (!worn(player)) {
-			Cosmetic other = otherHat(player);
-			if (other != Cosmetic.NONE) {
-				draw(pose, buffers, model.head, model.body, other, null, 0, ageInTicks, false, false,
-					light, net.minecraft.client.renderer.entity.LivingEntityRenderer.getOverlayCoords(player, 0.0F));
-			}
 			return;
 		}
-		draw(pose, buffers, model.head, model.body, Extras.outfit().hat(), Extras.wings(), Extras.minime(), ageInTicks, player.isFallFlying(), cape(player),
-			light, net.minecraft.client.renderer.entity.LivingEntityRenderer.getOverlayCoords(player, 0.0F));
+		PlayerModel<AbstractClientPlayer> model = this.getParentModel();
+		java.util.UUID id = player.getUUID();
+		draw(pose, buffers, model.head, model.body, MistyPlayers.outfit(id).hat(), MistyPlayers.wings(id), MistyPlayers.minime(id), ageInTicks,
+			player.isFallFlying(), cape(player), light, net.minecraft.client.renderer.entity.LivingEntityRenderer.getOverlayCoords(player, 0.0F), minimeSkin(player));
 	}
 
 	// the cosmetics on this head and body (also drawn by the player preview of the menus)
 	public static void draw(final com.mojang.blaze3d.vertex.PoseStack pose, final net.minecraft.client.renderer.MultiBufferSource buffers, final ModelPart head,
 		final ModelPart body, final Cosmetic hat, final String tint, final int side, final float ageInTicks, final boolean flying, final boolean cape,
-		final int light, final int overlay) {
+		final int light, final int overlay, final PlayerSkin minimeSkin) {
 		bake();
 		if (hat == Cosmetic.BUNNY) {
 			pose.pushPose();
@@ -149,8 +147,8 @@ public final class ExtrasLayer extends RenderLayer<AbstractClientPlayer, PlayerM
 			pose.popPose();
 		}
 		if (side != 0) {
-			// your skin, or the one of the player chosen in the wardrobe
-			PlayerSkin skin = MinimeSkin.skin(MistyClient.config().minimeSkin, PlayerPreview.skin());
+			// the wearer's skin, or the one of the player chosen in the wardrobe
+			PlayerSkin skin = minimeSkin;
 			PlayerModel<LivingEntity> minime = posedMinime(skin, side, ageInTicks);
 			pose.pushPose();
 			body.translateAndRotate(pose);
@@ -167,21 +165,18 @@ public final class ExtrasLayer extends RenderLayer<AbstractClientPlayer, PlayerM
 	/*@Override
 	public void render(final AbstractClientPlayer player, final float limbSwing, final float limbSwingAmount, final float partialTicks, final float ageInTicks,
 		final float headYaw, final float headPitch, final float scale) {
-		Cosmetic other = otherHat(player);
-		if (!worn(player) && other == Cosmetic.NONE) {
+		if (!worn(player)) {
 			return;
 		}
+		java.util.UUID id = player.getUUID();
 		PlayerModel<AbstractClientPlayer> model = this.getParentModel();
 		com.mojang.blaze3d.platform.GlStateManager.pushMatrix();
 		// crouching, the game's model is drawn a little lower (its layers are not)
 		if (player.getPose() == net.minecraft.world.entity.Pose.SNEAKING) {
 			com.mojang.blaze3d.platform.GlStateManager.translatef(0.0F, 0.2F, 0.0F);
 		}
-		if (other != Cosmetic.NONE) {
-			draw(model.head, model.body, other, null, 0, ageInTicks, false, false, PlayerPreview.skin());
-		} else {
-			draw(model.head, model.body, Extras.outfit().hat(), Extras.wings(), Extras.minime(), ageInTicks, player.isFallFlying(), cape(player), PlayerPreview.skin());
-		}
+		draw(model.head, model.body, MistyPlayers.outfit(id).hat(), MistyPlayers.wings(id), MistyPlayers.minime(id), ageInTicks, player.isFallFlying(), cape(player),
+			minimeSkin(player));
 		com.mojang.blaze3d.platform.GlStateManager.popMatrix();
 	}
 
@@ -225,7 +220,7 @@ public final class ExtrasLayer extends RenderLayer<AbstractClientPlayer, PlayerM
 		}
 		if (side != 0) {
 			// your skin, or the one of the player chosen in the wardrobe
-			PlayerSkin minimeSkin = MinimeSkin.skin(MistyClient.config().minimeSkin, skin);
+			PlayerSkin minimeSkin = skin;
 			PlayerModel<LivingEntity> minime = posedMinime(minimeSkin, side, ageInTicks);
 			com.mojang.blaze3d.platform.GlStateManager.pushMatrix();
 			body.translateTo(unit);

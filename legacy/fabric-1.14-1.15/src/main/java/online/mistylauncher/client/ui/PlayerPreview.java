@@ -185,7 +185,8 @@ public class PlayerPreview extends AbstractWidget {
 			online.mistylauncher.client.cosmetics.CloudHatLayer.draw(stack, buffers, model.head, ageInTicks, overlay);
 		}
 		online.mistylauncher.client.cosmetics.ExtrasLayer.draw(stack, buffers, model.head, model.body, worn.hat(), online.mistylauncher.client.cosmetics.Extras.wings(),
-			online.mistylauncher.client.cosmetics.Extras.minime(), ageInTicks, false, cape, light, overlay);
+			online.mistylauncher.client.cosmetics.Extras.minime(), ageInTicks, false, cape, light, overlay,
+			online.mistylauncher.client.cosmetics.MinimeSkin.skin(online.mistylauncher.client.MistyClient.config().minimeSkin, skin));
 		graphics.flush();
 		com.mojang.blaze3d.platform.Lighting.setupFor3DItems();
 		stack.popPose();
@@ -231,7 +232,8 @@ public class PlayerPreview extends AbstractWidget {
 			com.mojang.blaze3d.platform.GlStateManager.popMatrix();
 		}
 		online.mistylauncher.client.cosmetics.ExtrasLayer.draw(model.head, model.body, worn.hat(), online.mistylauncher.client.cosmetics.Extras.wings(),
-			online.mistylauncher.client.cosmetics.Extras.minime(), ageInTicks, false, cape, skin);
+			online.mistylauncher.client.cosmetics.Extras.minime(), ageInTicks, false, cape,
+			online.mistylauncher.client.cosmetics.MinimeSkin.skin(online.mistylauncher.client.MistyClient.config().minimeSkin, skin));
 		com.mojang.blaze3d.platform.GlStateManager.disableRescaleNormal();
 		com.mojang.blaze3d.platform.Lighting.turnOff();
 		com.mojang.blaze3d.platform.GlStateManager.disableDepthTest();

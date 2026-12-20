@@ -26,10 +26,15 @@ import online.mistylauncher.client.cosmetics.Outfit;
  */
 public final class MistyPlayers {
 	/** An answer of the Misty network about one player ({@code misty} false: not a Misty player). */
-	record Entry(boolean misty, Outfit outfit, long fetchedAt) {
+	record Entry(boolean misty, Outfit outfit, String wings, int minime, String minimeSkin, long fetchedAt) {
+	}
+
+	/** An emote another Mistly player plays: its id and when it started (System.currentTimeMillis()). */
+	public record Emote(String id, long startedAt) {
 	}
 
 	private static final Map<UUID, Entry> KNOWN = new ConcurrentHashMap<>();
+	private static final Map<UUID, Emote> EMOTES = new ConcurrentHashMap<>();
 
 	private MistyPlayers() {
 	}
@@ -65,11 +70,67 @@ public final class MistyPlayers {
 		return KNOWN.get(id);
 	}
 
-	static void put(final UUID id, final boolean misty, final Outfit outfit) {
-		KNOWN.put(id, new Entry(misty, outfit, System.currentTimeMillis()));
+	/** The colour of a player's mist wings, null: none (or the cosmetics are turned off). */
+	public static String wings(final UUID id) {
+		if (isSelf(id)) {
+			return online.mistylauncher.client.cosmetics.Extras.wings();
+		}
+		Entry entry = KNOWN.get(id);
+		return entry != null && entry.misty() && online.mistylauncher.client.MistyClient.config().cosmetics ? entry.wings() : null;
+	}
+
+	/** The shoulder a player's Minime sits on: 1 the left, -1 the right, 0 none. */
+	public static int minime(final UUID id) {
+		if (isSelf(id)) {
+			return online.mistylauncher.client.cosmetics.Extras.minime();
+		}
+		Entry entry = KNOWN.get(id);
+		return entry != null && entry.misty() && online.mistylauncher.client.MistyClient.config().cosmetics ? entry.minime() : 0;
+	}
+
+	/** The name of the player whose skin a player's Minime wears ("": their own). */
+	public static String minimeSkin(final UUID id) {
+		if (isSelf(id)) {
+			return online.mistylauncher.client.cosmetics.MinimeSkin.clean(online.mistylauncher.client.MistyClient.config().minimeSkin);
+		}
+		Entry entry = KNOWN.get(id);
+		return entry != null && entry.misty() ? entry.minimeSkin() : "";
+	}
+
+	/** The emote another Mistly player plays, null: none (or the cosmetics are turned off). */
+	public static Emote emote(final UUID id) {
+		Entry entry = KNOWN.get(id);
+		return entry != null && entry.misty() && online.mistylauncher.client.MistyClient.config().cosmetics ? EMOTES.get(id) : null;
+	}
+
+	/** The Mistly players around (yourself left out): the ones whose emotes are asked. */
+	static java.util.List<UUID> mistyAround(final java.util.List<UUID> around) {
+		return around.stream().filter(id -> {
+			Entry entry = KNOWN.get(id);
+			return entry != null && entry.misty();
+		}).collect(java.util.stream.Collectors.toList());
+	}
+
+	/** The emotes of these players, as the network says them now (the others play none). */
+	static void emotes(final java.util.List<UUID> asked, final Map<UUID, Emote> playing) {
+		for (UUID id : asked) {
+			Emote now = playing.get(id);
+			Emote before = EMOTES.get(id);
+			if (now == null) {
+				EMOTES.remove(id);
+			} else if (before == null || !before.id().equals(now.id()) || Math.abs(before.startedAt() - now.startedAt()) > 1500) {
+				// the same emote keeps its start (the answers' times differ a little)
+				EMOTES.put(id, now);
+			}
+		}
+	}
+
+	static void put(final UUID id, final boolean misty, final Outfit outfit, final String wings, final int minime, final String minimeSkin) {
+		KNOWN.put(id, new Entry(misty, outfit, wings, minime, minimeSkin, System.currentTimeMillis()));
 	}
 
 	static void clear() {
 		KNOWN.clear();
+		EMOTES.clear();
 	}
 }

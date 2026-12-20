@@ -75,6 +75,15 @@ public final class Cape {
 	}
 
 	/** Drawn with the player's equipment, where the game draws its own cape (no layers on 1.7.10). */
+	/**
+	 * Whether the Mistly cape is drawn on this player: the game's cape (a Mojang or OptiFine one) is
+	 * then not, as on the newer versions where the Mistly cape takes its place (two capes otherwise,
+	 * apart when the player sneaks).
+	 */
+	public static boolean mistlyCape(final net.minecraft.client.entity.AbstractClientPlayer player) {
+		return !player.isInvisible() && Config.get().cape && Outfit.capeTexture(MistyPlayers.back(player.getUniqueID())) != null;
+	}
+
 	public static final class CapeLayer {
 		private CapeLayer() {
 		}

@@ -44,6 +44,7 @@ import net.minecraft.client.network.NetHandlerPlayClient;
 import net.minecraft.client.network.NetworkPlayerInfo;
 import online.mistylauncher.legacy.Config;
 import online.mistylauncher.legacy.MistlyClient;
+import online.mistylauncher.legacy.features.Extras;
 import online.mistylauncher.legacy.features.Outfit;
 
 /**
@@ -122,6 +123,13 @@ public final class MistyNetwork {
 				step();
 			}
 		}, 2, 3, TimeUnit.SECONDS);
+		// the emotes: yours sent as soon as they start or end, the others' asked each second
+		worker.scheduleWithFixedDelay(new Runnable() {
+			@Override
+			public void run() {
+				emotes();
+			}
+		}, 3, 1, TimeUnit.SECONDS);
 		// when the game closes: the other players stop seeing you right away
 		Runtime.getRuntime().addShutdownHook(new Thread(new Runnable() {
 			@Override
@@ -210,7 +218,7 @@ public final class MistyNetwork {
 					return;
 				}
 			}
-			String outfit = shownBack() + "|" + shownHat();
+			String outfit = shownBack() + "|" + shownHat() + "|" + Extras.wings() + "|" + Extras.minime() + "|" + Config.get().minimeSkin;
 			if (now - lastPresence >= PRESENCE_EVERY_MS || !outfit.equals(sentOutfit)) {
 				presence(outfit);
 			}
@@ -354,6 +362,14 @@ public final class MistyNetwork {
 		JsonObject body = new JsonObject();
 		body.addProperty("cosmetic", shownBack());
 		body.addProperty("hat", shownHat());
+		// the wings (and their colour) and the Minime (its shoulder and skin), as the newer versions send them
+		String tint = Extras.wings();
+		int side = Extras.minime();
+		body.addProperty("wings", tint != null ? Extras.WINGS : "");
+		body.addProperty("wingsTint", tint != null ? tint : "");
+		body.addProperty("pet", side != 0 ? Extras.MINIME : "");
+		body.addProperty("petSide", side < 0 ? "right" : side > 0 ? "left" : "");
+		body.addProperty("petSkin", side != 0 ? online.mistylauncher.legacy.features.MinimeSkin.clean(Config.get().minimeSkin) : "");
 		Response response = post("/presence", body, TIMEOUT_MS);
 		if (expired(response)) {
 			return;
@@ -397,15 +413,79 @@ public final class MistyNetwork {
 			JsonObject data = player.getValue().getAsJsonObject();
 			String cosmetic = data.has("cosmetic") ? data.get("cosmetic").getAsString() : "";
 			String hat = data.has("hat") ? data.get("hat").getAsString() : "";
+			// the wings (and their colour) and the Minime (its shoulder and skin)
+			String wings = text(data, "wings").equals(Extras.WINGS) ? Extras.tint(text(data, "wingsTint")) : null;
+			int minime = text(data, "pet").equals(Extras.MINIME) ? "right".equals(text(data, "petSide")) ? -1 : 1 : 0;
+			String minimeSkin = minime != 0 ? online.mistylauncher.legacy.features.MinimeSkin.clean(text(data, "petSkin")) : "";
 			UUID id = UUID.fromString(player.getKey());
 			found.add(id);
-			MistyPlayers.put(id, true, cosmetic, hat);
+			MistyPlayers.put(id, true, cosmetic, hat, wings, minime, minimeSkin);
 		}
 		for (UUID id : ask) {
 			if (!found.contains(id)) {
-				MistyPlayers.put(id, false, Outfit.NONE, Outfit.NONE);
+				MistyPlayers.put(id, false, Outfit.NONE, Outfit.NONE, null, 0, "");
 			}
 		}
+	}
+
+	/** The emote you play in a world, as sent last ("" none; null: not sent yet). */
+	private static String sentEmote;
+
+	/**
+	 * Each second: the emote you play goes to the site when it changed, and the emotes of the
+	 * Mistly players around are asked (only when there are some), so that they see yours and you theirs.
+	 */
+	private static void emotes() {
+		try {
+			if (token == null || !Config.get().network) {
+				sentEmote = null;
+				return;
+			}
+			String playing = online.mistylauncher.legacy.features.Emotes.inWorld();
+			if (!playing.equals(sentEmote)) {
+				JsonObject body = new JsonObject();
+				body.addProperty("emote", playing);
+				Response response = post("/emote", body, TIMEOUT_MS);
+				if (!expired(response) && response.status / 100 == 2) {
+					sentEmote = playing;
+				}
+			}
+			List<UUID> ask = MistyPlayers.mistyAround(around);
+			if (ask.isEmpty()) {
+				return;
+			}
+			JsonArray uuids = new JsonArray();
+			for (UUID id : ask) {
+				uuids.add(new com.google.gson.JsonPrimitive(id.toString()));
+			}
+			JsonObject body = new JsonObject();
+			body.add("uuids", uuids);
+			Response response = post("/emotes", body, TIMEOUT_MS);
+			if (expired(response) || response.status != 200) {
+				return;
+			}
+			long now = System.currentTimeMillis();
+			Map<UUID, MistyPlayers.Emote> found = new java.util.HashMap<UUID, MistyPlayers.Emote>();
+			JsonObject emotes = new JsonParser().parse(response.body).getAsJsonObject().getAsJsonObject("emotes");
+			for (Map.Entry<String, JsonElement> entry : emotes.entrySet()) {
+				JsonObject data = entry.getValue().getAsJsonObject();
+				String id = text(data, "emote");
+				long age = data.has("age") ? data.get("age").getAsLong() : 0L;
+				// only the emotes this version has (an emote for two is played alone)
+				if (online.mistylauncher.legacy.features.Emotes.find(id) < 0) {
+					continue;
+				}
+				found.put(UUID.fromString(entry.getKey()), new MistyPlayers.Emote(id, now - Math.max(0L, age)));
+			}
+			MistyPlayers.emotes(ask, found);
+		} catch (IOException | RuntimeException e) {
+			// site unreachable: asked again in a second
+		}
+	}
+
+	private static String text(final JsonObject data, final String key) {
+		JsonElement value = data.get(key);
+		return value != null && value.isJsonPrimitive() ? value.getAsString() : "";
 	}
 
 	/** The site no longer knows our token (it restarted, or we were away too long): sign in again. */

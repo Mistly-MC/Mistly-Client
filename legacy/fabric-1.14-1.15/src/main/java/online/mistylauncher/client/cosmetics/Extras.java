@@ -23,7 +23,7 @@ import org.jspecify.annotations.Nullable;
 /**
  * The cosmetics only Mistly Client has for now, made for the Misty site: bunny ears, the mist
  * wings and the Minime. The launcher and the Misty network do not know them yet, so they are kept
- * in Mistly's own settings and seen by yourself only (on you, in the menu and in the wardrobe).
+ * in Mistly's own settings and seen by every Mistly player (the Mistly network carries them).
  * They move as on the site ({@link ExtrasLayer} draws them).
  */
 public final class Extras {
