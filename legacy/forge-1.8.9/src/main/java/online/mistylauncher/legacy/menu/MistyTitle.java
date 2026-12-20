@@ -172,6 +172,18 @@ public final class MistyTitle extends GuiScreen {
 				MistyTitle.this.mc.displayGuiScreen(new SettingsScreen(self));
 			}
 		}).cloud());
+		// under the cloud: the Mistly conversations, a red dot when a friend wrote
+		this.buttonList.add(new MistyButton(iconX + ICON + 4, iconY + ICON + 4, ICON, ICON, I18n.format("misty.chats.title"), new Runnable() {
+			@Override
+			public void run() {
+				MistyTitle.this.mc.displayGuiScreen(new online.mistylauncher.legacy.ui.ConversationsScreen(null, self));
+			}
+		}).texture(Ui.icon("messages")).badge(new MistyButton.Selected() {
+			@Override
+			public boolean get() {
+				return online.mistylauncher.legacy.net.MistyNetwork.hasUnread();
+			}
+		}));
 	}
 
 	@Override

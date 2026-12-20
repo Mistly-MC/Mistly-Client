@@ -14,9 +14,7 @@
 package online.mistylauncher.client.features;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.Util;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -63,6 +61,7 @@ public final class KillSound {
 
 	/** Each client tick: the health of what you hit, synced by the server, reached 0. */
 	public static void tick(final Minecraft minecraft) {
+		KillSounds.tick();
 		LivingEntity last = current();
 		if (last != null && last.getHealth() <= 0.0F) {
 			kill();
@@ -102,8 +101,8 @@ public final class KillSound {
 		}
 	}
 
-	/** The ting: the experience orb sound, a little high. */
+	/** The ting: the sound chosen behind the gear (the experience orb sound, a little high, at first). */
 	public static void ting() {
-		Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.EXPERIENCE_ORB_PICKUP, 1.5F, 1.0F));
+		KillSounds.play(MistyClient.config().killSoundChoice);
 	}
 }

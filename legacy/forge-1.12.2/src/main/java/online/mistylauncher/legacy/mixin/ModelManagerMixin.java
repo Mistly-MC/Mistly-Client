@@ -25,7 +25,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Short swords: once the models are made, the swords' get their hand size from the setting. */
+/** Short swords and low shield: once the models are made, the swords and the shield get their place in hand from the settings. */
 @Mixin(ModelManager.class)
 abstract class ModelManagerMixin {
 	@Shadow

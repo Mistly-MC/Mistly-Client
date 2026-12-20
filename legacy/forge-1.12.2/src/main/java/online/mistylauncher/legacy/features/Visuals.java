@@ -55,6 +55,8 @@ public final class Visuals {
 	private static final float FIRE_DROP = 0.3F;
 	/** Size of a sword in hand. */
 	private static final float SWORD_SCALE = 0.75F;
+	/** How far the shield goes down in the hand. */
+	private static final float SHIELD_DROP = 0.25F;
 
 	private static final ResourceLocation GLINT = new ResourceLocation("textures/misc/enchanted_item_glint.png");
 	/** The glint is drawn tinted purple by the game: its texture is recoloured through that tint. */
@@ -228,30 +230,41 @@ public final class Visuals {
 		return true;
 	}
 
-	// ── short swords ──
+	// ── short swords, low shield ──
 
 	private static final String[] SWORDS = {"wooden_sword", "stone_sword", "iron_sword", "golden_sword", "diamond_sword"};
 
-	/** Once the item models are made: the swords' get their hand size from the setting. */
+	/** Once the item models are made: the swords' get their hand size from the setting, the shield its height. */
 	public static void models(final IRegistry<ModelResourceLocation, IBakedModel> registry) {
 		for (String sword : SWORDS) {
 			ModelResourceLocation location = new ModelResourceLocation("minecraft:" + sword, "inventory");
 			IBakedModel model = registry.getObject(location);
 			if (model != null) {
-				registry.putObject(location, new Sword(model));
+				registry.putObject(location, new Sword(model, false));
 			}
+		}
+		ModelResourceLocation shield = new ModelResourceLocation("minecraft:shield", "inventory");
+		IBakedModel model = registry.getObject(shield);
+		if (model != null) {
+			registry.putObject(shield, new Sword(model, true));
 		}
 	}
 
 	/**
 	 * A sword's model: everything as the model says, how it is held too; only in first person with
 	 * short swords, scaled down around its middle (every item model says how it is held in 1.12.2).
+	 * The shield's (also when raised to block, a model of its own): with low shield, held lower.
 	 */
 	private static final class Sword implements IBakedModel {
 		private final IBakedModel model;
+		private final boolean shield;
+		// the model an override chose last (the raised shield) and its wrapper, made once
+		private IBakedModel chosen;
+		private Sword wrapped;
 
-		Sword(final IBakedModel model) {
+		Sword(final IBakedModel model, final boolean shield) {
 			this.model = model;
+			this.shield = shield;
 		}
 
 		@Override
@@ -259,6 +272,19 @@ public final class Visuals {
 			Pair<? extends IBakedModel, Matrix4f> held = this.model.handlePerspective(type);
 			boolean firstPerson = type == ItemCameraTransforms.TransformType.FIRST_PERSON_RIGHT_HAND
 				|| type == ItemCameraTransforms.TransformType.FIRST_PERSON_LEFT_HAND;
+			if (this.shield) {
+				if (!Config.get().lowShield || !firstPerson) {
+					return held;
+				}
+				// lowered first, then held as the model says
+				Matrix4f drop = new Matrix4f();
+				drop.setIdentity();
+				drop.setTranslation(new javax.vecmath.Vector3f(0.0F, -SHIELD_DROP, 0.0F));
+				if (held.getRight() != null) {
+					drop.mul(held.getRight());
+				}
+				return Pair.of(held.getLeft(), drop);
+			}
 			if (!Config.get().shortSword || !firstPerson) {
 				return held;
 			}
@@ -306,7 +332,26 @@ public final class Visuals {
 
 		@Override
 		public ItemOverrideList getOverrides() {
-			return this.model.getOverrides();
+			if (!this.shield) {
+				return this.model.getOverrides();
+			}
+			// the raised shield is another model, chosen by an override: wrapped too
+			final ItemOverrideList overrides = this.model.getOverrides();
+			return new ItemOverrideList(java.util.Collections.<net.minecraft.client.renderer.block.model.ItemOverride>emptyList()) {
+				@Override
+				public IBakedModel handleItemState(final IBakedModel original, final net.minecraft.item.ItemStack stack,
+					final net.minecraft.world.World world, final net.minecraft.entity.EntityLivingBase entity) {
+					IBakedModel model = overrides.handleItemState(Sword.this.model, stack, world, entity);
+					if (model == Sword.this.model || model == null) {
+						return Sword.this;
+					}
+					if (model != Sword.this.chosen) {
+						Sword.this.chosen = model;
+						Sword.this.wrapped = new Sword(model, true);
+					}
+					return Sword.this.wrapped;
+				}
+			};
 		}
 	}
 }

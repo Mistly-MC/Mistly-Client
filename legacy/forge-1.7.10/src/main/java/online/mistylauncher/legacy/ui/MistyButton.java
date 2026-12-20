@@ -25,6 +25,7 @@ public class MistyButton extends GuiButton {
 	private ResourceLocation texture;
 	private boolean cloud;
 	private Selected selected;
+	private Selected badge;
 	/** Shown under the mouse by the screen (null: none). */
 	public String tooltip;
 
@@ -69,6 +70,12 @@ public class MistyButton extends GuiButton {
 		return this;
 	}
 
+	/** A red dot in the corner while {@code shown} says so (a friend wrote). */
+	public MistyButton badge(final Selected shown) {
+		this.badge = shown;
+		return this;
+	}
+
 	public MistyButton tooltip(final String text) {
 		this.tooltip = text;
 		return this;
@@ -89,6 +96,12 @@ public class MistyButton extends GuiButton {
 		}
 		this.field_146123_n = this.hovered(mouseX, mouseY);
 		this.drawContents(mouseX, mouseY);
+		if (this.badge != null && this.badge.get()) {
+			int bx = this.xPosition + this.width - 6;
+			int by = this.yPosition + 1;
+			Ui.fill(bx + 1, by, bx + 4, by + 5, 0xFFFF4D5E);
+			Ui.fill(bx, by + 1, bx + 5, by + 4, 0xFFFF4D5E);
+		}
 	}
 
 	/** What the button looks like; a subclass may draw nothing (an area that only reacts). */

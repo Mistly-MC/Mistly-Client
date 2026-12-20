@@ -112,6 +112,23 @@ public final class Events {
 		}).cloud();
 	}
 
+	/** Next to it: the Mistly conversations, a red dot when a friend wrote. */
+	public static MistyButton chatsButton(final GuiIngameMenu menu) {
+		String label = net.minecraft.client.resources.I18n.format("misty.chats.button");
+		int width = online.mistylauncher.legacy.ui.Ui.width(label) + 16;
+		return new MistyButton(menu.width - 30 - 4 - width, 8, width, 22, label, new Runnable() {
+			@Override
+			public void run() {
+				Minecraft.getMinecraft().displayGuiScreen(new online.mistylauncher.legacy.ui.ConversationsScreen(null, menu));
+			}
+		}).badge(new MistyButton.Selected() {
+			@Override
+			public boolean get() {
+				return MistyNetwork.hasUnread();
+			}
+		});
+	}
+
 	/**
 	 * The game's menus outside a world (options, worlds, servers…), as in the Fabric versions: over
 	 * the launcher's landscape instead of the dirt. True: drawn. With the Mistly menu turned off,
@@ -159,6 +176,11 @@ public final class Events {
 		online.mistylauncher.legacy.features.OfficialCapes.tick();
 		if (minecraft.currentScreen == null && Keys.EDITOR.isPressed()) {
 			minecraft.displayGuiScreen(new HudEditor());
+		}
+		// the Mistly conversations, on the last friend who wrote
+		if (minecraft.currentScreen == null && Keys.REPLY.isPressed()) {
+			online.mistylauncher.legacy.net.Chat.Last last = MistyNetwork.lastFriendMessage();
+			online.mistylauncher.legacy.ui.ConversationsScreen.open(last == null ? null : last.uuid);
 		}
 		if (minecraft.currentScreen == null && Keys.FULLBRIGHT.isPressed() && minecraft.thePlayer != null) {
 			Config config = Config.get();

@@ -57,12 +57,18 @@ public final class Config {
 	public String minimeSkin = "";
 	/** The Mistly main menu in place of the game's. */
 	public boolean customMenu = true;
+	/** The multiplayer screen's servers in up to three columns (see ServerGrid). */
+	public boolean serverColumns = false;
 	/** The HUD modules in game. */
 	public boolean hud = true;
 	/** The launcher equipped the early player cape once: it can be worn from the wardrobe. */
 	public boolean earlyCape;
 	/** The Mistly network: the other Mistly players see you, and you see them (their cosmetics, their badge). */
 	public boolean network = true;
+	/** A notification when a Mistly friend comes online. */
+	public boolean friendOnline = true;
+	/** A notification when a Mistly friend writes to you or asks to be your friend. */
+	public boolean friendMessages = true;
 	/** The Mistly cloud before the Mistly players' names above their head. */
 	public boolean nametagBadge = true;
 	/** Your own name above your head in third person (F5). */
@@ -75,6 +81,8 @@ public final class Config {
 	public int particleMultiplier = 200;
 	/** The server's leaderboard (sidebar) hidden. */
 	public boolean hideScoreboard = false;
+	/** Network Bars: the connection bars of the player and server lists in colours (see NetworkBars). */
+	public boolean networkBars = false;
 	/** Low fire: the flames over the screen when burning cover less of it. */
 	public boolean lowFire = false;
 	/** Short swords: swords drawn smaller in hand. */
@@ -95,6 +103,8 @@ public final class Config {
 	/** Behind its gear: the ting for the players you kill, and for the mobs. */
 	public boolean killSoundPlayers = true;
 	public boolean killSoundMobs = false;
+	/** The kill sound, typed: a game sound's identifier (mob.zombie.death) or an .ogg of config/mistly-sounds; empty: the ting (see KillSounds). */
+	public String killSoundChoice = "";
 	/** Chunk borders always shown, and their colours (border, grid). */
 	public boolean chunkViewer = false;
 	public int chunkBorderColor = 5;

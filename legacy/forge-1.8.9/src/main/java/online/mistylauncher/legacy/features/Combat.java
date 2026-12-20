@@ -206,9 +206,9 @@ public final class Combat {
 		}
 	}
 
-	/** The ting: the experience orb sound, a little high. */
+	/** The ting: the sound chosen behind the gear (the experience orb sound, a little high, at first). */
 	public static void ting() {
-		Minecraft.getMinecraft().getSoundHandler().playSound(PositionedSoundRecord.create(new ResourceLocation("random.orb"), 1.5F));
+		KillSounds.play(Config.get().killSoundChoice);
 	}
 
 	// ── hit particles ──

@@ -42,8 +42,18 @@ public final class MistyPlayers {
 	private MistyPlayers() {
 	}
 
+	/**
+	 * True for your account's id, and for the offline id of your name: the one an offline-mode
+	 * server gives you (made from "OfflinePlayer:" and the name).
+	 */
 	public static boolean isSelf(final UUID id) {
-		return id.equals(Minecraft.getInstance().getUser().getProfileId());
+		net.minecraft.client.User user = Minecraft.getInstance().getUser();
+		return id.equals(user.getProfileId()) || id.version() == 3 && id.equals(offlineId(user.getName()));
+	}
+
+	/** The id an offline-mode server gives this name. */
+	public static UUID offlineId(final String name) {
+		return UUID.nameUUIDFromBytes(("OfflinePlayer:" + name).getBytes(java.nio.charset.StandardCharsets.UTF_8));
 	}
 
 	/** True for yourself and for the players the Misty network reports as online with Misty. */

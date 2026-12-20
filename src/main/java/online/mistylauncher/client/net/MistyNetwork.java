@@ -96,6 +96,11 @@ public final class MistyNetwork {
 	private static Minecraft minecraft;
 	/** Players in the player list of the current server (written by the game thread). */
 	private static volatile List<UUID> around = List.of();
+	/**
+	 * The players around with an offline id (an offline-mode server makes it from the name) and
+	 * the id of the Minecraft account of their name: a Mistly player is known by the latter.
+	 */
+	private static volatile Map<UUID, UUID> accounts = Map.of();
 	private static int ticks;
 	/** When the game last started joining a server (game thread). */
 	private static volatile long connectedAt;
@@ -159,16 +164,21 @@ public final class MistyNetwork {
 			}
 			return;
 		}
-		UUID self = client.getUser().getProfileId();
 		List<UUID> ids = new ArrayList<>();
+		Map<UUID, UUID> named = new java.util.HashMap<>();
 		for (PlayerInfo info : connection.getOnlinePlayers()) {
 			UUID id = Versions.id(info.getProfile());
 			// real accounts (version 4) and offline accounts (version 3, those linked to a Mist ID); NPC ids are other versions
-			if (!id.equals(self) && (id.version() == 4 || id.version() == 3)) {
+			if (!MistyPlayers.isSelf(id) && (id.version() == 4 || id.version() == 3)) {
 				ids.add(id);
+				UUID account = id.version() == 3 ? online.mistylauncher.client.cosmetics.SkinsByName.id(Versions.name(info.getProfile())) : null;
+				if (account != null) {
+					named.put(id, account);
+				}
 			}
 		}
 		around = ids;
+		accounts = named;
 	}
 
 	/** When the game closes: the other players stop seeing you right away. */
@@ -407,20 +417,26 @@ public final class MistyNetwork {
 	private static void lookup() throws IOException, InterruptedException {
 		long now = System.currentTimeMillis();
 		List<UUID> ask = new ArrayList<>();
+		Map<UUID, UUID> named = accounts;
+		int sent = 0;
 		for (UUID id : around) {
 			MistyPlayers.Entry entry = MistyPlayers.get(id);
 			if (entry == null || now - entry.fetchedAt() >= LOOKUP_FRESH_MS) {
-				ask.add(id);
-				if (ask.size() == LOOKUP_BATCH) {
+				// an offline player is asked by two ids (see asked)
+				int cost = named.containsKey(id) ? 2 : 1;
+				if (sent + cost > LOOKUP_BATCH) {
 					break;
 				}
+				ask.add(id);
+				sent += cost;
 			}
 		}
 		if (ask.isEmpty()) {
 			return;
 		}
+		Map<String, UUID> asked = asked(ask);
 		JsonArray uuids = new JsonArray();
-		ask.forEach(id -> uuids.add(id.toString()));
+		asked.keySet().forEach(uuids::add);
 		JsonObject body = new JsonObject();
 		body.add("uuids", uuids);
 		HttpResponse<String> response = post("/players", body, TIMEOUT);
@@ -439,8 +455,27 @@ public final class MistyNetwork {
 			String wings = text(data, "wings").equals(Cosmetic.WINGS.id()) ? online.mistylauncher.client.cosmetics.Extras.tint(text(data, "wingsTint")) : null;
 			int minime = text(data, "pet").equals(Cosmetic.MINIME.id()) ? "right".equals(text(data, "petSide")) ? -1 : 1 : 0;
 			String minimeSkin = minime != 0 ? online.mistylauncher.client.cosmetics.MinimeSkin.clean(text(data, "petSkin")) : "";
-			MistyPlayers.put(UUID.fromString(player.getKey()), true, Outfit.of(cosmetic, hat), wings, minime, minimeSkin);
+			UUID local = asked.get(player.getKey());
+			MistyPlayers.put(local != null ? local : UUID.fromString(player.getKey()), true, Outfit.of(cosmetic, hat), wings, minime, minimeSkin);
 		}
+	}
+
+	/**
+	 * The ids to send for these players, each with the player it is for: their own, and for an
+	 * offline player also the id of the account of their name (a Mistly player on an offline-mode
+	 * server is known by it).
+	 */
+	private static Map<String, UUID> asked(final List<UUID> players) {
+		Map<UUID, UUID> named = accounts;
+		Map<String, UUID> asked = new java.util.LinkedHashMap<>();
+		for (UUID id : players) {
+			asked.put(id.toString(), id);
+			UUID account = named.get(id);
+			if (account != null) {
+				asked.putIfAbsent(account.toString(), id);
+			}
+		}
+		return asked;
 	}
 
 	private static long lastFriends;
@@ -542,8 +577,9 @@ public final class MistyNetwork {
 			if (ask.isEmpty()) {
 				return;
 			}
+			Map<String, UUID> asked = asked(ask);
 			JsonArray uuids = new JsonArray();
-			ask.forEach(id -> uuids.add(id.toString()));
+			asked.keySet().forEach(uuids::add);
 			JsonObject body = new JsonObject();
 			body.add("uuids", uuids);
 			HttpResponse<String> response = post("/emotes", body, TIMEOUT);
@@ -569,7 +605,8 @@ public final class MistyNetwork {
 						continue;
 					}
 				}
-				found.put(UUID.fromString(entry.getKey()), new MistyPlayers.Emote(id, now - Math.max(0L, age), partner));
+				UUID local = asked.get(entry.getKey());
+				found.put(local != null ? local : UUID.fromString(entry.getKey()), new MistyPlayers.Emote(id, now - Math.max(0L, age), partner));
 			}
 			MistyPlayers.emotes(ask, found);
 		} catch (InterruptedException e) {

@@ -43,6 +43,13 @@ abstract class GuiIngameForgeMixin {
 		return Badge.listLine(line);
 	}
 
+	// Network Bars: the bars of the player list are drawn from the game's icons, the first texture it binds
+	@ModifyArg(method = "renderPlayerList", index = 0, remap = false, at = @At(value = "INVOKE", remap = true,
+		target = "Lnet/minecraft/client/renderer/texture/TextureManager;bindTexture(Lnet/minecraft/util/ResourceLocation;)V", ordinal = 0))
+	private net.minecraft.util.ResourceLocation misty$bars(final net.minecraft.util.ResourceLocation icons) {
+		return online.mistylauncher.legacy.features.NetworkBars.icons(icons);
+	}
+
 	@Inject(method = "renderFood", at = @At("TAIL"), remap = false)
 	private void misty$food(final int width, final int height, final CallbackInfo ci) {
 		Events.food(width, height);

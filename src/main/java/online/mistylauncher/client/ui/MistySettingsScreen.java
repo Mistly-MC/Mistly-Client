@@ -183,7 +183,7 @@ public final class MistySettingsScreen extends MistyScreen {
 		int space = footerY - 8 - (fy + HEADER + 26);
 		int hudColumns = HUD_COLUMNS;
 		int rows = switch (category) {
-			case GENERAL -> 1;
+			case GENERAL -> 2;
 			case HUD -> (hudItems + hudColumns - 1) / hudColumns;
 			case ZOOM -> 4;
 			case FULLBRIGHT -> 1;
@@ -222,6 +222,8 @@ public final class MistySettingsScreen extends MistyScreen {
 					config.clips = value;
 					online.mistylauncher.client.features.Clips.changed();
 				}).gear(() -> Versions.setScreen(new ClipSettingsScreen(this)));
+				this.option(x, y + ROW + GAP, half, "serverColumns", () -> config.serverColumns, value -> config.serverColumns = value);
+				this.option(x + half + GAP, y + ROW + GAP, inner - half - GAP, "offlineSkins", () -> config.offlineSkins, value -> config.offlineSkins = value);
 			}
 			case HUD -> {
 				int column = (inner - (hudColumns - 1) * GAP) / hudColumns;
@@ -318,11 +320,9 @@ public final class MistySettingsScreen extends MistyScreen {
 				this.option(x, y, half, "lowFire", () -> config.lowFire, value -> config.lowFire = value);
 				this.option(x + half + GAP, y, inner - half - GAP, "lowShield", () -> config.lowShield, value -> config.lowShield = value);
 				this.option(x, y + ROW + GAP, half, "shortSword", () -> config.shortSword, value -> config.shortSword = value);
-				// behind its gear: the ting for players (on at first) and for mobs
+				// behind its gear: the ting for players (on at first) and for mobs, and its sound
 				this.option(x + half + GAP, y + ROW + GAP, inner - half - GAP, "killSound", () -> config.killSound, value -> config.killSound = value)
-					.gear(() -> Versions.setScreen(new ServerSettingsScreen(Component.translatable("misty.option.killSound"), List.of(
-						new ServerSettingsScreen.Option("killSoundPlayers", () -> config.killSoundPlayers, value -> config.killSoundPlayers = value),
-						new ServerSettingsScreen.Option("killSoundMobs", () -> config.killSoundMobs, value -> config.killSoundMobs = value)), this)));
+					.gear(() -> Versions.setScreen(new KillSoundScreen(this)));
 			}
 			// one line per server: its options open on a click
 			case SERVER -> {

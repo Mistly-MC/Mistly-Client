@@ -23,12 +23,13 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** The pause menu: a way into the Mistly settings in its top-right corner. */
+/** The pause menu: a way into the Mistly settings and conversations in its top-right corner. */
 @Mixin(GuiIngameMenu.class)
 abstract class GuiIngameMenuMixin extends GuiScreen {
 	@Inject(method = "initGui", at = @At("TAIL"))
 	private void misty$settings(final CallbackInfo ci) {
 		this.buttonList.add(Events.pauseButton((GuiIngameMenu)(Object)this));
+		this.buttonList.add(Events.chatsButton((GuiIngameMenu)(Object)this));
 	}
 
 	/** The Mistly button runs its own action (the menu would take it for one of its own). */
