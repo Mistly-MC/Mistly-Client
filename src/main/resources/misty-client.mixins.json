@@ -13,6 +13,8 @@
 		"PlayerModelMixin",
 		"PlayerPingBarsMixin",
 		"ServerPingBarsMixin",
+		"ServerColumnsMixin",
+		"ServerColumnsEntryMixin",
 		"CapeMixin",
 		"AvatarRenderStateMixin",
 		"AutoGGChatMixin",

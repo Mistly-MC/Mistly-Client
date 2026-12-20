@@ -31,6 +31,10 @@ public final class MistyConfig {
 
 	/** Misty main menu instead of the Minecraft one. */
 	public boolean customMenu = true;
+	/** The multiplayer screen's servers in up to three columns (see ServerGrid). */
+	public boolean serverColumns = false;
+	/** On the servers that give no skin (offline mode): each player in the skin of the account of their name (see OfflineSkins). */
+	public boolean offlineSkins = true;
 	/** HUD modules shown in game. */
 	public boolean hud = true;
 	/**
@@ -109,6 +113,8 @@ public final class MistyConfig {
 	/** Behind its gear: the ting for the players you kill, and for the mobs. */
 	public boolean killSoundPlayers = true;
 	public boolean killSoundMobs = false;
+	/** The kill sound, typed: a game sound's identifier (entity.zombie.death) or an .ogg of config/mistly-sounds; empty: the ting (see KillSounds). */
+	public String killSoundChoice = "";
 	/** Chunk viewer colours: the chunk's border and the grid inside (indexes in Palette.COLORS). */
 	public int chunkBorderColor = 5;
 	public int chunkGridColor = 3;

@@ -88,7 +88,7 @@ public final class Cosmetics {
 		if (!MistyClient.config().cosmetics) {
 			return skin;
 		}
-		boolean self = player.equals(net.minecraft.client.Minecraft.getInstance().getUser().getProfileId());
+		boolean self = online.mistylauncher.client.net.MistyPlayers.isSelf(player);
 		return wear(MistyPlayers.cosmetic(player), self ? OfficialCapes.onSelf(skin) : skin);
 	}
 
