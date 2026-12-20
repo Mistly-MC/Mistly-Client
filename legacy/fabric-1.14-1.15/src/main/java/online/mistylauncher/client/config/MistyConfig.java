@@ -31,6 +31,8 @@ public final class MistyConfig {
 
 	/** Misty main menu instead of the Minecraft one. */
 	public boolean customMenu = true;
+	/** The multiplayer screen's servers in up to three columns (see ServerGrid). */
+	public boolean serverColumns = false;
 	/** HUD modules shown in game. */
 	public boolean hud = true;
 	/**
@@ -38,6 +40,10 @@ public final class MistyConfig {
 	 * Off: nothing is sent and nothing is fetched.
 	 */
 	public boolean network = true;
+	/** A notification when a Mistly friend comes online, in game or in the launcher. */
+	public boolean friendOnline = true;
+	/** A notification when a Mistly friend writes to you, or a player asks to be your friend. */
+	public boolean friendMessages = true;
 	/** Misty capes and elytra are drawn (yours and the other players'). */
 	public boolean cosmetics = true;
 	/**
@@ -80,6 +86,8 @@ public final class MistyConfig {
 	public boolean shulkerPreview = true;
 	/** The sidebar of the servers (the leaderboard on the right of the screen) is not drawn. */
 	public boolean hideScoreboard = false;
+	/** Network Bars: the connection bars of the player and server lists in colours (see NetworkBars). */
+	public boolean networkBars = false;
 	/** Low fire: the flames over the screen when burning are drawn lower. */
 	public boolean lowFire = false;
 	/** Low shield: the shield in hand is held lower in first person. */
@@ -103,6 +111,8 @@ public final class MistyConfig {
 	/** Behind its gear: the ting for the players you kill, and for the mobs. */
 	public boolean killSoundPlayers = true;
 	public boolean killSoundMobs = false;
+	/** The kill sound, typed: a game sound's identifier (entity.zombie.death) or an .ogg of config/mistly-sounds; empty: the ting (see KillSounds). */
+	public String killSoundChoice = "";
 	/** Chunk viewer colours: the chunk's border and the grid inside (indexes in Palette.COLORS). */
 	public int chunkBorderColor = 5;
 	public int chunkGridColor = 3;

@@ -60,7 +60,7 @@ public final class MistySettingsScreen extends MistyScreen {
 	private static final int GAP = 4;
 	private static final int PAD = 10;
 	/** The switches of the HUD category before its modules: HUD, hitboxes, motion blur, particles, the leaderboard, the chunk viewer, the dropped items. */
-	private static final int HUD_SWITCHES = 9;
+	private static final int HUD_SWITCHES = 10;
 
 	private enum Category {
 		GENERAL("misty.settings.general", "options"),
@@ -174,7 +174,7 @@ public final class MistySettingsScreen extends MistyScreen {
 		int space = footerY - 8 - (fy + HEADER + 26);
 		int hudColumns = space - (hudItems + 1) / 2 * (ROW + GAP) - 8 < 54 ? 3 : 2;
 		int rows = switch (category) {
-			case GENERAL -> 1;
+			case GENERAL -> 2;
 			case HUD -> (hudItems + hudColumns - 1) / hudColumns;
 			case ZOOM -> 4;
 			case FULLBRIGHT -> 1;
@@ -208,6 +208,7 @@ public final class MistySettingsScreen extends MistyScreen {
 				int half = (inner - GAP) / 2;
 				this.option(x, y, half, "customMenu", () -> config.customMenu, value -> config.customMenu = value);
 				this.option(x + half + GAP, y, inner - half - GAP, "shulkerPreview", () -> config.shulkerPreview, value -> config.shulkerPreview = value);
+				this.option(x, y + ROW + GAP, half, "serverColumns", () -> config.serverColumns, value -> config.serverColumns = value);
 			}
 			case HUD -> {
 				int column = (inner - (hudColumns - 1) * GAP) / hudColumns;
@@ -239,6 +240,8 @@ public final class MistySettingsScreen extends MistyScreen {
 					.gear(() -> Versions.setScreen(new EffectSettingsScreen(new net.minecraft.network.chat.TranslatableComponent("misty.option.glintColor"), GlintSliders.all(), this)));
 				p = next.get();
 				this.option(p[0], p[1], p[2], p[3], "hideScoreboard", () -> config.hideScoreboard, value -> config.hideScoreboard = value);
+				p = next.get();
+				this.option(p[0], p[1], p[2], p[3], "networkBars", () -> config.networkBars, value -> config.networkBars = value);
 				// the world: the chunk viewer (its two colours behind the gear), the dropped items
 				p = next.get();
 				MistyToggle chunks = this.option(p[0], p[1], p[2], p[3], "chunkViewer", ChunkViewer::shown, ChunkViewer::show);
@@ -299,9 +302,7 @@ public final class MistySettingsScreen extends MistyScreen {
 				this.option(x, y + ROW + GAP, half, "shortSword", () -> config.shortSword, value -> config.shortSword = value);
 				// behind its gear: the ting for players (on at first) and for mobs
 				this.option(x + half + GAP, y + ROW + GAP, inner - half - GAP, "killSound", () -> config.killSound, value -> config.killSound = value)
-					.gear(() -> Versions.setScreen(new ServerSettingsScreen(new net.minecraft.network.chat.TranslatableComponent("misty.option.killSound"), List.of(
-						new ServerSettingsScreen.Option("killSoundPlayers", () -> config.killSoundPlayers, value -> config.killSoundPlayers = value),
-						new ServerSettingsScreen.Option("killSoundMobs", () -> config.killSoundMobs, value -> config.killSoundMobs = value)), this)));
+					.gear(() -> Versions.setScreen(new KillSoundScreen(this)));
 				this.option(x, y + 2 * (ROW + GAP), half, "tntCountdown", () -> config.tntCountdown, value -> config.tntCountdown = value);
 			}
 			// one line per server: its options open on a click
@@ -341,7 +342,11 @@ public final class MistySettingsScreen extends MistyScreen {
 			case COSMETICS -> {
 				int half = (inner - GAP) / 2;
 				this.option(x, y, half, "cosmetics", () -> config.cosmetics, value -> config.cosmetics = value);
-				this.option(x + half + GAP, y, half, "network", () -> config.network, value -> config.network = value);
+				// behind its gear: the notifications about your Mistly friends
+				this.option(x + half + GAP, y, half, "network", () -> config.network, value -> config.network = value)
+					.gear(() -> Versions.setScreen(new ServerSettingsScreen(new net.minecraft.network.chat.TranslatableComponent("misty.option.network"), List.of(
+						new ServerSettingsScreen.Option("friendOnline", () -> config.friendOnline, value -> config.friendOnline = value),
+						new ServerSettingsScreen.Option("friendMessages", () -> config.friendMessages, value -> config.friendMessages = value)), this)));
 				this.option(x, y + ROW + GAP, half, "nametagBadge", () -> config.nametagBadge, value -> config.nametagBadge = value);
 				this.option(x + half + GAP, y + ROW + GAP, half, "ownNametag", () -> config.ownNametag, value -> config.ownNametag = value);
 				this.addButton(new MistyButton(x, y + 2 * (ROW + GAP), inner, ROW, new net.minecraft.network.chat.TranslatableComponent("misty.wardrobe.open"),

@@ -46,7 +46,7 @@ public final class SettingsScreen extends MistyScreen {
 	private static final int GAP = 4;
 	private static final int PAD = 10;
 	/** The switches of the HUD category before its modules. */
-	private static final int HUD_SWITCHES = 9;
+	private static final int HUD_SWITCHES = 10;
 
 	private enum Category {
 		GENERAL("misty.settings.general", "options"),
@@ -172,6 +172,9 @@ public final class SettingsScreen extends MistyScreen {
 			case ACHIEVEMENTS:
 				rows = 0;
 				break;
+			case GENERAL:
+				rows = 2;
+				break;
 			default:
 				rows = 1;
 				break;
@@ -211,6 +214,15 @@ public final class SettingsScreen extends MistyScreen {
 
 					public void set(final boolean value) {
 						config.shulkerPreview = value;
+					}
+				});
+				this.option(x, y + ROW + GAP, half, ROW, "serverColumns", new Value() {
+					public boolean get() {
+						return config.serverColumns;
+					}
+
+					public void set(final boolean value) {
+						config.serverColumns = value;
 					}
 				});
 				break;
@@ -313,6 +325,15 @@ public final class SettingsScreen extends MistyScreen {
 
 					public void set(final boolean value) {
 						config.hideScoreboard = value;
+					}
+				}));
+				grid.add(this.toggle("networkBars", new Value() {
+					public boolean get() {
+						return config.networkBars;
+					}
+
+					public void set(final boolean value) {
+						config.networkBars = value;
 					}
 				}));
 				grid.add(this.toggle("chunkViewer", new Value() {
@@ -481,7 +502,7 @@ public final class SettingsScreen extends MistyScreen {
 						config.shortSword = value;
 					}
 				});
-				// behind its gear: the ting for players (on at first) and for mobs
+				// behind its gear: the ting for players (on at first) and for mobs, and its sound
 				MistyToggle killSound = this.toggle("killSound", new Value() {
 					public boolean get() {
 						return config.killSound;
@@ -496,25 +517,7 @@ public final class SettingsScreen extends MistyScreen {
 				}).gear(new Runnable() {
 					@Override
 					public void run() {
-						SettingsScreen.this.mc.displayGuiScreen(new ModuleSettingsScreen(I18n.format("misty.module.settings", I18n.format("misty.option.killSound")), Arrays.asList(
-							new ModuleSettingsScreen.Toggle(I18n.format("misty.option.killSoundPlayers"), I18n.format("misty.option.killSoundPlayers.tip"), new Value() {
-								public boolean get() {
-									return config.killSoundPlayers;
-								}
-
-								public void set(final boolean value) {
-									config.killSoundPlayers = value;
-								}
-							}),
-							new ModuleSettingsScreen.Toggle(I18n.format("misty.option.killSoundMobs"), I18n.format("misty.option.killSoundMobs.tip"), new Value() {
-								public boolean get() {
-									return config.killSoundMobs;
-								}
-
-								public void set(final boolean value) {
-									config.killSoundMobs = value;
-								}
-							})), java.util.Collections.<HudModule.Slider>emptyList(), SettingsScreen.this));
+						SettingsScreen.this.mc.displayGuiScreen(new KillSoundScreen(SettingsScreen.this));
 					}
 				});
 				killSound.x = x;
@@ -541,6 +544,15 @@ public final class SettingsScreen extends MistyScreen {
 						config.autoGG = value;
 					}
 				});
+				this.option(x + half + GAP, y + 2 * (ROW + GAP), inner - half - GAP, ROW, "lowShield", new Value() {
+					public boolean get() {
+						return config.lowShield;
+					}
+
+					public void set(final boolean value) {
+						config.lowShield = value;
+					}
+				});
 				break;
 			case COSMETICS:
 				this.option(x, y, half, ROW, "cosmetics", new Value() {
@@ -552,7 +564,8 @@ public final class SettingsScreen extends MistyScreen {
 						config.cape = value;
 					}
 				});
-				this.option(x + half + GAP, y, inner - half - GAP, ROW, "network", new Value() {
+				// behind its gear: the notifications about your Mistly friends
+				MistyToggle network = this.toggle("network", new Value() {
 					public boolean get() {
 						return config.network;
 					}
@@ -560,7 +573,35 @@ public final class SettingsScreen extends MistyScreen {
 					public void set(final boolean value) {
 						config.network = value;
 					}
+				}).gear(new Runnable() {
+					@Override
+					public void run() {
+						SettingsScreen.this.mc.displayGuiScreen(new ModuleSettingsScreen(I18n.format("misty.module.settings", I18n.format("misty.option.network")), Arrays.asList(
+							new ModuleSettingsScreen.Toggle(I18n.format("misty.option.friendOnline"), I18n.format("misty.option.friendOnline.tip"), new Value() {
+								public boolean get() {
+									return config.friendOnline;
+								}
+
+								public void set(final boolean value) {
+									config.friendOnline = value;
+								}
+							}),
+							new ModuleSettingsScreen.Toggle(I18n.format("misty.option.friendMessages"), I18n.format("misty.option.friendMessages.tip"), new Value() {
+								public boolean get() {
+									return config.friendMessages;
+								}
+
+								public void set(final boolean value) {
+									config.friendMessages = value;
+								}
+							})), java.util.Collections.<HudModule.Slider>emptyList(), SettingsScreen.this));
+					}
 				});
+				network.x = x + half + GAP;
+				network.y = y;
+				network.width = inner - half - GAP;
+				network.height = ROW;
+				this.add(network);
 				this.option(x, y + ROW + GAP, half, ROW, "nametagBadge", new Value() {
 					public boolean get() {
 						return config.nametagBadge;

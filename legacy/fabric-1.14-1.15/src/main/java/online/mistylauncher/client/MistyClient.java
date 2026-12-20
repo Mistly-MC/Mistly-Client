@@ -44,6 +44,7 @@ public final class MistyClient implements ClientModInitializer {
 	private static MistyConfig config = new MistyConfig();
 	private static KeyMapping editorKey;
 	private static KeyMapping fullbrightKey;
+	private static KeyMapping replyKey;
 
 	public static MistyConfig config() {
 		return config;
@@ -58,6 +59,11 @@ public final class MistyClient implements ClientModInitializer {
 	}
 
 	/** The fullbright switch key (shown in the settings). */
+	/** Opens the Mistly conversations, on the last friend who wrote. */
+	public static KeyMapping replyKey() {
+		return replyKey;
+	}
+
 	public static KeyMapping fullbrightKey() {
 		return fullbrightKey;
 	}
@@ -87,6 +93,7 @@ public final class MistyClient implements ClientModInitializer {
 		// zoom: held (C, like OptiFine); fullbright: a switch, no key until the player picks one
 		Zoom.bind(KeyBindingHelper.registerKeyBinding(new KeyMapping("key.misty.zoom", org.lwjgl.glfw.GLFW.GLFW_KEY_C, category)));
 		fullbrightKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.misty.fullbright", InputConstants.UNKNOWN.getValue(), category));
+		replyKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.misty.reply", org.lwjgl.glfw.GLFW.GLFW_KEY_R, category));
 		// the emote wheel: held (B)
 		online.mistylauncher.client.features.Emotes.bind(KeyBindingHelper.registerKeyBinding(new KeyMapping("key.misty.emotes", org.lwjgl.glfw.GLFW.GLFW_KEY_B, category)));
 
@@ -127,6 +134,10 @@ public final class MistyClient implements ClientModInitializer {
 			if (minecraft.player != null) {
 				Versions.overlayMessage(new net.minecraft.network.chat.TranslatableComponent(config.fullbright ? "misty.fullbright.on" : "misty.fullbright.off"));
 			}
+		}
+		while (replyKey.consumeClick()) {
+			online.mistylauncher.client.net.FriendMessage last = online.mistylauncher.client.net.MistyNetwork.lastFriendMessage();
+			online.mistylauncher.client.ui.ConversationsScreen.open(last == null ? null : last.uuid());
 		}
 		while (editorKey.consumeClick()) {
 			if (Versions.screen() == null) {

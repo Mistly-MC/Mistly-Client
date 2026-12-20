@@ -30,6 +30,9 @@ public final class Keys {
 	/** Opens the emote wheel (held: released, it plays the picked emote). */
 	public static final KeyBinding EMOTES = new KeyBinding("key.mistly.emotes", Keyboard.KEY_B, CATEGORY);
 
+	/** Opens the Mistly conversations (the last friend who wrote). */
+	public static final KeyBinding REPLY = new KeyBinding("key.mistly.reply", Keyboard.KEY_R, CATEGORY);
+
 	private Keys() {
 	}
 
@@ -38,5 +41,6 @@ public final class Keys {
 		ClientRegistry.registerKeyBinding(ZOOM);
 		ClientRegistry.registerKeyBinding(FULLBRIGHT);
 		ClientRegistry.registerKeyBinding(EMOTES);
+		ClientRegistry.registerKeyBinding(REPLY);
 	}
 }

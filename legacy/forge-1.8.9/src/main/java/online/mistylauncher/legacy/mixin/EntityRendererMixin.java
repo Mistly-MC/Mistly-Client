@@ -36,4 +36,10 @@ abstract class EntityRendererMixin {
 	private void misty$lines(final int pass, final float partialTicks, final long finishTimeNano, final CallbackInfo ci) {
 		WorldLines.draw(partialTicks);
 	}
+
+	// the frame drawn (the world, the HUD and the menu): the notifications over it
+	@Inject(method = "updateCameraAndRender", at = @At("TAIL"))
+	private void misty$toasts(final float partialTicks, final long nanoTime, final CallbackInfo ci) {
+		online.mistylauncher.legacy.ui.Toasts.draw();
+	}
 }

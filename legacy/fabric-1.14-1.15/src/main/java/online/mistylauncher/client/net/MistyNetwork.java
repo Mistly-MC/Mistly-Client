@@ -87,6 +87,8 @@ public final class MistyNetwork {
 	private static final SecureRandom RANDOM = new SecureRandom();
 
 	private static ScheduledExecutorService worker;
+	/** The conversations have their own thread: behind the network's steps, they waited for them. */
+	private static java.util.concurrent.ExecutorService chat;
 	private static Minecraft minecraft;
 	/** Players in the player list of the current server (written by the game thread). */
 	private static volatile List<UUID> around = List.of();
@@ -118,6 +120,11 @@ public final class MistyNetwork {
 			return thread;
 		});
 		worker.scheduleWithFixedDelay(MistyNetwork::step, 2, 3, TimeUnit.SECONDS);
+		chat = Executors.newSingleThreadExecutor(runnable -> {
+			Thread thread = new Thread(runnable, "Mistly conversations");
+			thread.setDaemon(true);
+			return thread;
+		});
 		// the emotes: yours sent as soon as they start or end, the others' asked each second
 		worker.scheduleWithFixedDelay(MistyNetwork::emotes, 3, 1, TimeUnit.SECONDS);
 	}
@@ -185,6 +192,7 @@ public final class MistyNetwork {
 					token = null;
 				}
 				MistyPlayers.clear();
+				Friends.reset();
 				return;
 			}
 			long now = System.currentTimeMillis();
@@ -207,6 +215,7 @@ public final class MistyNetwork {
 			lookup();
 			cosmetics(now);
 			achievements(now);
+			friends(now);
 		} catch (InterruptedException e) {
 			Thread.currentThread().interrupt();
 		} catch (IOException | RuntimeException e) {
@@ -465,6 +474,197 @@ public final class MistyNetwork {
 			String minimeSkin = minime != 0 ? online.mistylauncher.client.cosmetics.MinimeSkin.clean(text(data, "petSkin")) : "";
 			MistyPlayers.put(UUID.fromString(player.getKey()), true, Outfit.of(cosmetic, hat), wings, minime, minimeSkin);
 		}
+	}
+
+	private static long lastFriends;
+
+	/**
+	 * Every 20 seconds: your friends, their unread messages and requests ({@code GET /friends}),
+	 * then which of them are online ({@code POST /players}), for the notifications of {@link Friends}.
+	 */
+	private static void friends(final long now) throws IOException, InterruptedException {
+		if (now - lastFriends < Friends.EVERY_MS) {
+			return;
+		}
+		lastFriends = now;
+		HttpResponse<String> response = get("/friends");
+		if (expired(response) || response.statusCode() != 200) {
+			return;
+		}
+		JsonObject list = new JsonParser().parse(response.body()).getAsJsonObject();
+		java.util.Set<String> online = new java.util.HashSet<>();
+		JsonArray uuids = Friends.uuids(list, LOOKUP_BATCH);
+		if (uuids.size() > 0) {
+			JsonObject body = new JsonObject();
+			body.add("uuids", uuids);
+			HttpResponse<String> players = post("/players", body, TIMEOUT);
+			if (expired(players) || players.statusCode() != 200) {
+				return;
+			}
+			JsonObject answer = new JsonParser().parse(players.body()).getAsJsonObject();
+			for (String key : List.of("players", "launcher")) {
+				if (answer.has(key) && answer.get(key).isJsonObject()) {
+					answer.getAsJsonObject(key).entrySet().forEach(entry -> online.add(entry.getKey()));
+				}
+			}
+		}
+		Friends.update(list, online, now);
+	}
+
+	// ── replying to a friend ──
+
+	/** The longest message the site takes (the same as the launcher's Friends page). */
+	public static final int MAX_MESSAGE = 500;
+	/** A friend's uuid as the site gives it: nothing else may go in the address. */
+	private static final java.util.regex.Pattern FRIEND_UUID = java.util.regex.Pattern.compile("[0-9a-fA-F-]{32,36}");
+
+	/** What came of a message sent to a friend. */
+	public enum Sent {
+		SENT,
+		/** Not signed in to the Mistly network (offline account, network off), or no longer friends. */
+		REFUSED,
+		/** Written too fast: the site asks to wait (the seconds go with it). */
+		TOO_FAST,
+		/** The site could not be reached. */
+		FAILED
+	}
+
+	/** The last message a Mistly friend wrote to you (the conversations key opens it), null when none came. */
+	public static FriendMessage lastFriendMessage() {
+		return Friends.lastMessage();
+	}
+
+	/** Your Mistly friends as last read (every 20 seconds), unread first, then online. */
+	public static List<Chat.Friend> friends() {
+		return Friends.roster();
+	}
+
+	/** A Mistly friend wrote to you and you have not read it yet (the red dot of the Messages buttons). */
+	public static boolean hasUnread() {
+		return Friends.roster().stream().anyMatch(Chat.Friend::unread);
+	}
+
+	/** The friends list is read again at the next step (the conversations window just opened). */
+	public static void refreshFriends() {
+		if (worker != null) {
+			worker.execute(() -> lastFriends = 0);
+		}
+	}
+
+	/**
+	 * The messages with the friend {@code uuid} after the message {@code after} (0: the last ones),
+	 * read on the network thread as the launcher's Friends page reads them ({@code GET
+	 * /messages/<uuid>}: reading them marks them as read). {@code done} gets them on the game thread,
+	 * or null when they can't be read (not signed in to the Mistly network, no longer friends, site
+	 * unreachable).
+	 */
+	public static void messages(final String uuid, final long after, final java.util.function.Consumer<Chat.Conversation> done) {
+		if (chat == null || !FRIEND_UUID.matcher(uuid).matches()) {
+			done.accept(null);
+			return;
+		}
+		chat.execute(() -> {
+			Chat.Conversation conversation = null;
+			try {
+				if (token != null && MistyClient.config().network) {
+					HttpResponse<String> response = get("/messages/" + uuid + "?after=" + Math.max(0L, after) + "&receipts=1");
+					if (!expired(response) && response.statusCode() == 200) {
+						conversation = conversation(new JsonParser().parse(response.body()).getAsJsonObject());
+					}
+				}
+			} catch (InterruptedException e) {
+				Thread.currentThread().interrupt();
+			} catch (IOException | RuntimeException e) {
+				MistyClient.LOG.debug("Misty network: messages not read", e);
+			}
+			Chat.Conversation read = conversation;
+			minecraft.execute(() -> done.accept(read));
+		});
+	}
+
+	/** One answer of {@code GET /messages/<uuid>}: messages, the last one the friend read, the deleted ones. */
+	private static Chat.Conversation conversation(final JsonObject answer) {
+		List<Chat.Message> messages = new ArrayList<>();
+		if (answer.has("messages") && answer.get("messages").isJsonArray()) {
+			for (JsonElement element : answer.getAsJsonArray("messages")) {
+				if (!element.isJsonObject()) {
+					continue;
+				}
+				JsonObject m = element.getAsJsonObject();
+				String from = text(m, "from");
+				String said = text(m, "text").replaceAll("[\\p{Cntrl}§]", " ");
+				if (m.has("id") && !from.isEmpty()) {
+					long date = m.has("date") ? m.get("date").getAsLong() : 0L;
+					messages.add(new Chat.Message(m.get("id").getAsLong(), Chat.plain(from), said, date));
+				}
+			}
+		}
+		List<Long> deleted = new ArrayList<>();
+		if (answer.has("deleted") && answer.get("deleted").isJsonArray()) {
+			answer.getAsJsonArray("deleted").forEach(id -> deleted.add(id.getAsLong()));
+		}
+		long seen = answer.has("seen") && answer.get("seen").isJsonPrimitive() ? answer.get("seen").getAsLong() : 0L;
+		return new Chat.Conversation(messages, seen, deleted);
+	}
+
+	/**
+	 * Sends {@code text} to the friend {@code uuid} ({@code POST /messages/<uuid>}, as the launcher's
+	 * Friends page), on the network thread. {@code done} is then told on the game thread how it went,
+	 * with the seconds to wait when it was too fast.
+	 */
+	public static void sendMessage(final String uuid, final String text, final java.util.function.BiConsumer<Sent, Integer> done) {
+		String message = text.strip();
+		String body = message.length() > MAX_MESSAGE ? message.substring(0, MAX_MESSAGE) : message;
+		if (chat == null || body.isEmpty() || !FRIEND_UUID.matcher(uuid).matches()) {
+			done.accept(Sent.FAILED, 0);
+			return;
+		}
+		chat.execute(() -> {
+			Sent result = Sent.FAILED;
+			int wait = 0;
+			try {
+				if (token == null || !MistyClient.config().network) {
+					result = Sent.REFUSED;
+				} else {
+					JsonObject json = new JsonObject();
+					json.addProperty("text", body);
+					HttpResponse<String> response = post("/messages/" + uuid, json, TIMEOUT);
+					int status = response.statusCode();
+					if (expired(response) || status == 403) {
+						result = Sent.REFUSED;
+					} else if (status == 429) {
+						result = Sent.TOO_FAST;
+						wait = retryAfter(response);
+					} else if (status / 100 == 2) {
+						result = Sent.SENT;
+					}
+				}
+			} catch (InterruptedException e) {
+				Thread.currentThread().interrupt();
+			} catch (IOException | RuntimeException e) {
+				MistyClient.LOG.debug("Misty network: message not sent", e);
+			}
+			Sent sent = result;
+			int seconds = wait;
+			minecraft.execute(() -> done.accept(sent, seconds));
+		});
+	}
+
+	/** The seconds the site asks to wait: its Retry-After header, else {@code retry_after}, else 10. */
+	private static int retryAfter(final HttpResponse<String> response) {
+		try {
+			String header = response.headers().firstValue("Retry-After").orElse("").strip();
+			if (!header.isEmpty()) {
+				return Math.max(1, Math.min(600, Integer.parseInt(header)));
+			}
+			JsonObject answer = new JsonParser().parse(response.body()).getAsJsonObject();
+			if (answer.has("retry_after")) {
+				return Math.max(1, Math.min(600, answer.get("retry_after").getAsInt()));
+			}
+		} catch (RuntimeException e) {
+			// neither: the default
+		}
+		return 10;
 	}
 
 	/** The site no longer knows our token (it restarted, or we were away too long): sign in again. */

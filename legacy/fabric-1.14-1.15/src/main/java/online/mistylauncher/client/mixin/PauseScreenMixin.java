@@ -26,7 +26,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** A way into the Misty settings from the pause menu, in the top-right corner. */
+/** A way into the Misty settings and conversations from the pause menu, in the top-right corner. */
 @Mixin(PauseScreen.class)
 abstract class PauseScreenMixin extends Screen {
 	@Shadow
@@ -43,6 +43,12 @@ abstract class PauseScreenMixin extends Screen {
 			Component label = new net.minecraft.network.chat.TranslatableComponent("misty.settings.title");
 			int width = online.mistylauncher.client.compat.Texts.width(this.font, label) + 16;
 			this.addButton(new MistyButton(this.width - width - 8, 8, width, 18, label, () -> Versions.setScreen(new MistySettingsScreen(this))));
+			// the Mistly conversations, next to it
+			Component chats = new net.minecraft.network.chat.TranslatableComponent("misty.chats.button");
+			int chatsWidth = online.mistylauncher.client.compat.Texts.width(this.font, chats) + 16;
+			this.addButton(new MistyButton(this.width - width - 8 - 4 - chatsWidth, 8, chatsWidth, 18, chats,
+				() -> Versions.setScreen(new online.mistylauncher.client.ui.ConversationsScreen(null, this)))
+				.badge(online.mistylauncher.client.net.MistyNetwork::hasUnread));
 		}
 	}
 }

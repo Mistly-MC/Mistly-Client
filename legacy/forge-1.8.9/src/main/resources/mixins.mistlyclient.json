@@ -32,6 +32,10 @@
     "RenderEntityItemMixin",
     "RendererLivingEntityMixin",
     "RenderPlayerMixin",
-    "RenderTNTPrimedMixin"
+    "RenderTNTPrimedMixin",
+    "PlayerPingBarsMixin",
+    "ServerPingBarsMixin",
+    "ServerColumnsSlotMixin",
+    "ServerColumnsListMixin"
   ]
 }

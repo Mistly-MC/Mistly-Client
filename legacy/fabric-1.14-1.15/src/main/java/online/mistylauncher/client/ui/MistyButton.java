@@ -34,6 +34,7 @@ public class MistyButton extends AbstractButton {
 	private @Nullable ResourceLocation texture;
 	private boolean cloud;
 	private @Nullable BooleanSupplier selected;
+	private @Nullable BooleanSupplier badge;
 
 	public MistyButton(final int x, final int y, final int width, final int height, final Component message, final Runnable onPress) {
 		super(x, y, width, height, online.mistylauncher.client.compat.Texts.str(message));
@@ -71,6 +72,12 @@ public class MistyButton extends AbstractButton {
 	}
 
 	/** Drawn as chosen while this holds: tabs. */
+	/** A red dot in the corner while {@code shown} says so (a friend wrote). */
+	public MistyButton badge(final BooleanSupplier shown) {
+		this.badge = shown;
+		return this;
+	}
+
 	public MistyButton selectedWhen(final BooleanSupplier selected) {
 		this.selected = selected;
 		return this;
@@ -83,6 +90,16 @@ public class MistyButton extends AbstractButton {
 
 	@Override
 	public void renderButton(final int mouseX, final int mouseY, final float a) { GuiGraphics graphics = new GuiGraphics();
+		this.renderContents(graphics);
+		if (this.badge != null && this.badge.getAsBoolean()) {
+			int bx = this.x + this.getWidth() - 6;
+			int by = this.y + 1;
+			graphics.fill(bx + 1, by, bx + 4, by + 5, 0xFFFF4D5E);
+			graphics.fill(bx, by + 1, bx + 5, by + 4, 0xFFFF4D5E);
+		}
+	}
+
+	private void renderContents(final GuiGraphics graphics) {
 		Font font = Minecraft.getInstance().font;
 		int x = this.x;
 		int y = this.y;
