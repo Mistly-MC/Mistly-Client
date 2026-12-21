@@ -60,6 +60,8 @@ public final class Clips {
 	private static volatile boolean soundBroken;
 	private static final long SOUND_GRACE_NS = 5_000_000_000L;
 	private static volatile boolean saving;
+	/** Reading the frames slowed the game down (an integrated graphics card): stopped until turned on again. */
+	private static volatile boolean slow;
 
 	private Clips() {
 	}
@@ -122,6 +124,9 @@ public final class Clips {
 		if (!config.clips) {
 			return Component.translatable("misty.clips.status.off");
 		}
+		if (slow) {
+			return Component.translatable("misty.clips.status.slow");
+		}
 		if (broken) {
 			return Component.translatable("misty.clips.status.failed");
 		}
@@ -137,6 +142,7 @@ public final class Clips {
 	/** The clips turned on or off in the settings. */
 	public static void changed() {
 		broken = false;
+		slow = false;
 		soundBroken = false;
 		if (!MistyClient.config().clips) {
 			stop();
@@ -275,6 +281,24 @@ public final class Clips {
 		} catch (IOException | RuntimeException | LinkageError e) {
 			failed(e);
 		}
+	}
+
+	/**
+	 * Reading the frames takes the game too long (more than 10 % of each second): the clips stop
+	 * until they are turned on again, and the player is told why.
+	 */
+	static void tooSlow(final double msPerFrame) {
+		if (slow) {
+			return;
+		}
+		slow = true;
+		broken = true;
+		MistyClient.LOG.warn("Clips: stopped, reading a frame takes {} ms: too slow on this PC",
+			String.format(java.util.Locale.ROOT, "%.1f", msPerFrame));
+		Minecraft.getInstance().execute(() -> {
+			stop();
+			Versions.toast(Component.translatable("misty.clips.slow.title"), Component.translatable("misty.clips.slow.message"));
+		});
 	}
 
 	/** The recording failed: stopped, and not tried again until the clips are turned on again. */

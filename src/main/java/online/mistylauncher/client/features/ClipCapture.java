@@ -65,6 +65,16 @@ public final class ClipCapture {
 	}
 
 	private static final Slot[] SLOTS_IN_USE = new Slot[SLOTS];
+	/** The buffers' use: GpuBuffer's USAGE_MAP_READ | USAGE_HINT_CLIENT_STORAGE | USAGE_COPY_DST. */
+	private static final int USAGE = 1 | 4 | 8;
+	/** What reading the frames costs the render thread, over the last frames read (see {@link #measure}). */
+	private static long readNs;
+	private static int reads;
+	private static boolean logged;
+	/** Frames read between two looks at the cost (5 s at 30 frames a second). */
+	private static final int MEASURED_READS = 150;
+	/** The clips may take this much of each second of the render thread, at most: 10 %. */
+	private static final double MAX_MS_PER_SECOND = 100.0;
 
 	/**
 	 * Asks the frame just drawn, shown {@code repeat} times in the clip; false when every slot is
@@ -95,11 +105,14 @@ public final class ClipCapture {
 			if (slot.buffer != null) {
 				slot.buffer.close();
 			}
-			// 9: read by the processor (1) and copied into (8), as the screenshots' buffer
+			// 13: read by the processor (1), kept in the processor's memory (4) and copied into (8).
+			// Without 4 (the screenshots' 9), the driver may keep it where the processor reads it
+			// very slowly (Intel and AMD graphics in the processor): read 30 times a second on the
+			// render thread, it took the game from 120 frames a second to 30.
 			//? if >=1.21.11 {
-			slot.buffer = device.createBuffer(() -> "Mistly clip frame", 9, size);
+			slot.buffer = device.createBuffer(() -> "Mistly clip frame", USAGE, size);
 			//?} else {
-			/*slot.buffer = device.createBuffer(() -> "Mistly clip frame", 9, (int)size);
+			/*slot.buffer = device.createBuffer(() -> "Mistly clip frame", USAGE, (int)size);
 			*///?}
 			slot.size = size;
 		}
@@ -130,18 +143,44 @@ public final class ClipCapture {
 				return;
 			}
 			//? if >=26.2 {
+			long start = System.nanoTime();
 			try (var view = buffer.map(true, false)) {
 			//?} else {
-			/*try (var view = com.mojang.blaze3d.systems.RenderSystem.getDevice().createCommandEncoder().mapBuffer(buffer, true, false)) {
+			/*long start = System.nanoTime();
+			try (var view = com.mojang.blaze3d.systems.RenderSystem.getDevice().createCommandEncoder().mapBuffer(buffer, true, false)) {
 			*///?}
 				view.data().get(0, data, 0, data.length);
 			}
+			measure(System.nanoTime() - start, data.length, recorder.fps);
 			recorder.submit(data, repeat);
 		} catch (RuntimeException e) {
 			recorder.drop(repeat);
 			Clips.failed(e);
 		} finally {
 			slot.busy = false;
+		}
+	}
+
+	/**
+	 * Every {@link #MEASURED_READS} frames: how long reading a frame takes the render thread. Written
+	 * once in the log (a player whose game is slow with the clips sends the log: it tells whether it
+	 * is this); too long, and the clips stop (see Clips.tooSlow) rather than slow the game down.
+	 */
+	private static void measure(final long ns, final int bytes, final int fps) {
+		readNs += ns;
+		if (++reads < MEASURED_READS) {
+			return;
+		}
+		double ms = readNs / 1e6 / reads;
+		readNs = 0L;
+		reads = 0;
+		if (!logged) {
+			logged = true;
+			online.mistylauncher.client.MistyClient.LOG.info("Clips: a frame of {} KB read in {} ms on average", bytes / 1024,
+				String.format(java.util.Locale.ROOT, "%.2f", ms));
+		}
+		if (ms * fps > MAX_MS_PER_SECOND) {
+			Clips.tooSlow(ms);
 		}
 	}
 
