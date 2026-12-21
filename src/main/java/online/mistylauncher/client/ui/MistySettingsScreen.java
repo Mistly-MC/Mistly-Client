@@ -183,7 +183,7 @@ public final class MistySettingsScreen extends MistyScreen {
 		int space = footerY - 8 - (fy + HEADER + 26);
 		int hudColumns = HUD_COLUMNS;
 		int rows = switch (category) {
-			case GENERAL -> 3;
+			case GENERAL -> 4;
 			case HUD -> (hudItems + hudColumns - 1) / hudColumns;
 			case ZOOM -> 4;
 			case FULLBRIGHT -> 1;
@@ -225,6 +225,8 @@ public final class MistySettingsScreen extends MistyScreen {
 				this.option(x, y + ROW + GAP, half, "serverColumns", () -> config.serverColumns, value -> config.serverColumns = value);
 				this.option(x + half + GAP, y + ROW + GAP, inner - half - GAP, "offlineSkins", () -> config.offlineSkins, value -> config.offlineSkins = value);
 				this.option(x, y + 2 * (ROW + GAP), half, "shareServer", () -> config.shareServer, value -> config.shareServer = value);
+				this.option(x + half + GAP, y + 2 * (ROW + GAP), inner - half - GAP, "nearbyList", () -> config.nearbyList, value -> config.nearbyList = value);
+				this.option(x, y + 3 * (ROW + GAP), half, "appearNearby", () -> config.appearNearby, value -> config.appearNearby = value);
 			}
 			case HUD -> {
 				int column = (inner - (hudColumns - 1) * GAP) / hudColumns;

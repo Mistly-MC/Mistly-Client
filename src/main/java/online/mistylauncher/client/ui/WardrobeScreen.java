@@ -105,6 +105,9 @@ public final class WardrobeScreen extends MistyScreen {
 	 * restart note) when it is taller than the frame: how far down it is, in pixels.
 	 */
 	private static int middleScroll;
+	/** The capes' column, where its cards are cut when they scroll past its edges (no cut elsewhere). */
+	private static int clipTop = Integer.MIN_VALUE / 2;
+	private static int clipBottom = Integer.MAX_VALUE / 2;
 	private int middleMaxScroll;
 	/** The rows of official capes (the restart note goes under them). */
 	private int officialShown;
@@ -190,6 +193,8 @@ public final class WardrobeScreen extends MistyScreen {
 			}
 			// the capes' column scrolls as a whole: the cards keep their size
 			int shift = capes ? middleScroll : 0;
+			clipTop = Integer.MIN_VALUE / 2;
+			clipBottom = Integer.MAX_VALUE / 2;
 			for (int i = 0; i < items.length; i++) {
 				int x = this.middleX() + 10 + i % columns * (cardW + GAP);
 				int y = fy + HEADER + 10 + i / columns * (cardH + GAP) - shift;
@@ -216,9 +221,11 @@ public final class WardrobeScreen extends MistyScreen {
 					this.rebuildWidgets();
 					return;
 				}
-				// only what is inside the frame shows (and can be clicked)
+				// what is half out of the column is cut at its edge; what is all out is hidden
+				clipTop = this.middleTop();
+				clipBottom = this.middleBottom();
 				for (net.minecraft.client.gui.components.AbstractWidget widget : this.scrolled) {
-					if (!this.inMiddle(widget.getY(), widget.getHeight())) {
+					if (widget.getY() + widget.getHeight() <= clipTop || widget.getY() >= clipBottom) {
 						widget.visible = false;
 						widget.active = false;
 					}
@@ -287,6 +294,31 @@ public final class WardrobeScreen extends MistyScreen {
 	private boolean inMiddle(final int y, final int height) {
 		return y >= this.middleTop() && y + height <= this.middleBottom();
 	}
+
+	/** A click on the part of a card cut off by the capes' column hits nothing. */
+	private boolean cutOff(final double x, final double y) {
+		if (y >= clipTop && y < clipBottom) {
+			return false;
+		}
+		for (net.minecraft.client.gui.components.AbstractWidget widget : this.scrolled) {
+			if (widget.isMouseOver(x, y)) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	//? if >=1.21.9 {
+	@Override
+	public boolean mouseClicked(final net.minecraft.client.input.MouseButtonEvent event, final boolean doubleClick) {
+		return this.cutOff(event.x(), event.y()) || super.mouseClicked(event, doubleClick);
+	}
+	//?} else {
+	/*@Override
+	public boolean mouseClicked(final double x, final double y, final int button) {
+		return this.cutOff(x, y) || super.mouseClicked(x, y, button);
+	}
+	*///?}
 
 	@Override
 	public boolean mouseScrolled(final double mouseX, final double mouseY, final double scrollX, final double scrollY) {
@@ -533,6 +565,13 @@ public final class WardrobeScreen extends MistyScreen {
 
 		@Override
 		protected void extractContents(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final float a) {
+			// cut at the edges of the capes' column while it scrolls
+			graphics.enableScissor(this.getX() - 1, clipTop, this.getX() + this.getWidth() + 1, clipBottom);
+			this.draw(graphics);
+			graphics.disableScissor();
+		}
+
+		private void draw(final GuiGraphicsExtractor graphics) {
 			int x = this.getX();
 			int y = this.getY();
 			int w = this.getWidth();
@@ -585,6 +624,13 @@ public final class WardrobeScreen extends MistyScreen {
 
 		@Override
 		protected void extractContents(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final float a) {
+			// cut at the edges of the capes' column while it scrolls
+			graphics.enableScissor(this.getX() - 1, clipTop, this.getX() + this.getWidth() + 1, clipBottom);
+			this.draw(graphics);
+			graphics.disableScissor();
+		}
+
+		private void draw(final GuiGraphicsExtractor graphics) {
 			Font font = Minecraft.getInstance().font;
 			int x = this.getX();
 			int y = this.getY();

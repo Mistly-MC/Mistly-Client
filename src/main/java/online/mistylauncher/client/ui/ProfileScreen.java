@@ -207,12 +207,18 @@ public final class ProfileScreen extends MistyScreen {
 			color = Ui.DIM;
 		} else if (!p.server().isEmpty()) {
 			playing = Component.literal(p.server());
-		} else if (p.friend() || this.self()) {
-			playing = Component.translatable("misty.profile.solo");
-			color = Ui.MUTED;
 		} else {
-			playing = Component.translatable("misty.profile.friendsOnly");
+			// where they are without a server to show: the menus, alone, on LAN, a hidden server
 			color = Ui.MUTED;
+			playing = switch (p.activity()) {
+				case "menu" -> Component.translatable("misty.profile.menu");
+				case "singleplayer" -> Component.translatable("misty.profile.singleplayer");
+				case "lan" -> Component.translatable("misty.profile.lan");
+				case "hidden" -> Component.translatable("misty.profile.hidden");
+				case "server" -> Component.translatable("misty.profile.friendsOnly");
+				// a game too old to say
+				default -> Component.translatable(p.friend() || this.self() ? "misty.profile.solo" : "misty.profile.friendsOnly");
+			};
 		}
 		int textW = this.frameW() - 2 * PAD - 16 - (p != null && !p.server().isEmpty() ? 78 : 0);
 		int ty = py + (PLAYING_H - 9) / 2;

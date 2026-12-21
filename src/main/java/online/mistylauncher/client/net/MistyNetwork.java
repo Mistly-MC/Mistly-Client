@@ -153,6 +153,7 @@ public final class MistyNetwork {
 		}
 		connected = nowConnected;
 		playingOn = playingOn(client);
+		activity = activity(client);
 		if (++ticks < 20) {
 			return;
 		}
@@ -401,11 +402,32 @@ public final class MistyNetwork {
 		body.addProperty("petSkin", side != 0 ? online.mistylauncher.client.cosmetics.MinimeSkin.clean(MistyClient.config().minimeSkin) : "");
 		// where you play, for your friends and the Mistly players of the same server ("" : hidden)
 		body.addProperty("server", playingOn);
+		body.addProperty("activity", activity);
+		body.addProperty("nearby", MistyClient.config().appearNearby);
 		return body;
 	}
 
 	/** The server you play on as you typed it; "" in single player, on LAN, or when you hide it (game thread writes it). */
 	private static volatile String playingOn = "";
+	/** Where you are: "menu", "singleplayer", "lan", "server" or "hidden" (on a server you hide). */
+	private static volatile String activity = "menu";
+
+	private static String activity(final Minecraft client) {
+		if (client.level == null) {
+			return "menu";
+		}
+		if (client.getSingleplayerServer() != null) {
+			return "singleplayer";
+		}
+		net.minecraft.client.multiplayer.ServerData server = client.getCurrentServer();
+		if (server == null) {
+			return "menu";
+		}
+		if (server.isLan()) {
+			return "lan";
+		}
+		return MistyClient.config().shareServer ? "server" : "hidden";
+	}
 
 	/** The server to share: "" in single player, on LAN, or when it is hidden in the settings. */
 	private static String playingOn(final Minecraft client) {
@@ -427,7 +449,7 @@ public final class MistyNetwork {
 	 * server), in the launcher ("launcher", with its page) or "offline"; and your friends in common.
 	 */
 	public record Profile(String uuid, String name, boolean staff, boolean offline, boolean friend, String pending, String status, long since,
-		String page, String server, List<String> mutual) {
+		String activity, String page, String server, List<String> mutual) {
 	}
 
 	/** The Mistly players on the same server network as you ({@code GET /nearby}); an empty list when unknown. */
@@ -467,7 +489,7 @@ public final class MistyNetwork {
 			}
 			return new Profile(text(p, "uuid"), text(p, "name"), p.has("staff") && p.get("staff").getAsBoolean(), p.has("offline") && p.get("offline").getAsBoolean(),
 				p.has("friend") && p.get("friend").getAsBoolean(), text(p, "pending"), text(p, "status"), p.has("since") ? p.get("since").getAsLong() : 0L,
-				text(p, "page"), text(p, "server"), mutual);
+				text(p, "activity"), text(p, "page"), text(p, "server"), mutual);
 		}, null, done);
 	}
 
