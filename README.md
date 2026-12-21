@@ -1,4 +1,4 @@
-# Misty Client
+# Mistly Client
 
 The in-game side of the Misty launcher: a Fabric mod for **Minecraft 1.21.1, 1.21.11  to 26.4.1**, built into `Misty.exe` and installed by the launcher in the profiles that support it (Fabric, same Minecraft version).
 
