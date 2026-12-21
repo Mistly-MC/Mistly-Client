@@ -24,7 +24,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Each player the local player hits: its distance (Reach module), the combo (Combo module) and the kill sound. */
+/** Each player the local player hits: its distance (Reach module), the combo (Combo module), the kill sound and the crystal optimizer. */
 @Mixin(MultiPlayerGameMode.class)
 abstract class MultiPlayerGameModeMixin {
 	@Inject(method = "attack", at = @At("HEAD"))
@@ -32,5 +32,11 @@ abstract class MultiPlayerGameModeMixin {
 		Reach.attacked(player, target);
 		Combo.attacked(player, target);
 		KillSound.attacked(player, target);
+	}
+
+	// once the attack went to the server: the crystal optimizer takes the crystal away on screen
+	@Inject(method = "attack", at = @At("TAIL"))
+	private void misty$attacked(final Player player, final Entity target, final CallbackInfo ci) {
+		online.mistylauncher.client.features.CrystalOptimizer.attacked(player, target);
 	}
 }

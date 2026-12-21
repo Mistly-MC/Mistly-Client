@@ -100,12 +100,17 @@ public final class WardrobeScreen extends MistyScreen {
 
 	/** Where the options of the category (the wings' colours, the Minime's shoulder) are, under its cards. */
 	private int optionsY;
-	/** The official capes: the first row shown (they scroll when the account has many). */
-	private static int officialScroll;
-	private int officialRows;
-	/** The rows of official capes shown (the restart note goes under them). */
+	/**
+	 * The capes' column scrolls as a whole (the Mistly capes, then the official ones and the
+	 * restart note) when it is taller than the frame: how far down it is, in pixels.
+	 */
+	private static int middleScroll;
+	private int middleMaxScroll;
+	/** The rows of official capes (the restart note goes under them). */
 	private int officialShown;
-	private int officialMaxScroll;
+	/** The widgets of the capes' column, shown only while they are inside the frame. */
+	private final List<net.minecraft.client.gui.components.AbstractWidget> scrolled = new java.util.ArrayList<>();
+	private static final int SCROLL_STEP = 24;
 	private static final int OFFICIAL_W = 28;
 	private static final int OFFICIAL_H = 40;
 
@@ -168,24 +173,29 @@ public final class WardrobeScreen extends MistyScreen {
 		}
 
 		// the cosmetics of the chosen category
+		this.scrolled.clear();
+		this.middleMaxScroll = 0;
 		if (this.category.open) {
 			int room = this.middleW() - 2 * 10;
 			boolean capes = this.category == Category.CAPES;
 			int cardW = capes ? Math.min(76, (room - 2 * GAP) / 3) : Math.min(76, (room - GAP) / 2);
-			// the capes leave room under them for the official ones
-			int cardH = Math.min(capes ? 80 : 96, fh - HEADER - (capes ? 130 : 50));
+			int cardH = Math.min(96, fh - HEADER - 50);
 			int columns = Math.max(1, (room + GAP) / (cardW + GAP));
 			Cosmetic[] items = this.category.offered();
 			int rows = (items.length + columns - 1) / columns;
-			// cards smaller when they need more than one row
-			int fitH = (fh - HEADER - 34 - (rows - 1) * GAP) / Math.max(1, rows);
-			cardH = Math.max(52, Math.min(cardH, fitH));
+			if (!capes) {
+				// cards smaller when they need more than one row
+				int fitH = (fh - HEADER - 34 - (rows - 1) * GAP) / Math.max(1, rows);
+				cardH = Math.max(52, Math.min(cardH, fitH));
+			}
+			// the capes' column scrolls as a whole: the cards keep their size
+			int shift = capes ? middleScroll : 0;
 			for (int i = 0; i < items.length; i++) {
 				int x = this.middleX() + 10 + i % columns * (cardW + GAP);
-				int y = fy + HEADER + 10 + i / columns * (cardH + GAP);
-				this.addRenderableWidget(new Card(x, y, cardW, cardH, this.category.slot, items[i]));
+				int y = fy + HEADER + 10 + i / columns * (cardH + GAP) - shift;
+				this.scrolled.add(this.addRenderableWidget(new Card(x, y, cardW, cardH, this.category.slot, items[i])));
 			}
-			int below = fy + HEADER + 10 + rows * (cardH + GAP) + 4;
+			int below = fy + HEADER + 10 + rows * (cardH + GAP) + 4 - shift;
 			this.optionsY = below;
 			if (this.category == Category.WINGS) {
 				// the colours of the wings, as on the Misty site
@@ -197,7 +207,22 @@ public final class WardrobeScreen extends MistyScreen {
 			} else if (capes) {
 				// the account's official capes, small, under the Mistly ones
 				OfficialCapes.load();
-				this.official(below + 12, fy + fh - 34);
+				int end = this.official(below + 12);
+				// the note under them (restart, or why there is none) and a little room
+				int content = end + 30 + shift;
+				this.middleMaxScroll = Math.max(0, content - this.middleBottom());
+				if (middleScroll > this.middleMaxScroll) {
+					middleScroll = this.middleMaxScroll;
+					this.rebuildWidgets();
+					return;
+				}
+				// only what is inside the frame shows (and can be clicked)
+				for (net.minecraft.client.gui.components.AbstractWidget widget : this.scrolled) {
+					if (!this.inMiddle(widget.getY(), widget.getHeight())) {
+						widget.visible = false;
+						widget.active = false;
+					}
+				}
 			} else if (this.category == Category.PETS) {
 				// the shoulder the Minime sits on
 				this.addRenderableWidget(new MistyButton(this.middleX() + 10, below + 12, Math.min(140, room), 18, shoulder(), () -> {
@@ -230,37 +255,45 @@ public final class WardrobeScreen extends MistyScreen {
 		this.addRenderableWidget(new MistyButton(this.rightX() + 10, fy + fh - 26, this.rightW() - 20, 18, CommonComponents.GUI_DONE, this::onClose).primary());
 	}
 
-	/** The cards of the official capes (and "none"), in rows from {@code top} to {@code bottom}. */
-	private void official(final int top, final int bottom) {
+	/** The cards of the official capes (and "none"), in rows from {@code top}; where they end. */
+	private int official(final int top) {
 		int room = this.middleW() - 2 * 10;
 		int columns = Math.max(1, (room + 4) / (OFFICIAL_W + 4));
 		List<OfficialCapes.Cape> capes = OfficialCapes.capes();
 		int count = capes.isEmpty() ? 0 : capes.size() + 1;
 		int total = (count + columns - 1) / columns;
-		this.officialRows = Math.max(1, (bottom - top + 4) / (OFFICIAL_H + 4));
-		this.officialMaxScroll = Math.max(0, total - this.officialRows);
-		officialScroll = Math.min(officialScroll, this.officialMaxScroll);
-		this.officialShown = Math.min(total, this.officialRows);
+		this.officialShown = total;
 		for (int i = 0; i < count; i++) {
-			int row = i / columns - officialScroll;
-			if (row < 0 || row >= this.officialRows) {
-				continue;
-			}
 			int x = this.middleX() + 10 + i % columns * (OFFICIAL_W + 4);
-			int y = top + row * (OFFICIAL_H + 4);
+			int y = top + i / columns * (OFFICIAL_H + 4);
 			OfficialCard card = i == 0 ? new OfficialCard(x, y, OfficialCapes.NONE, Component.translatable("misty.wardrobe.official.none"))
 				: new OfficialCard(x, y, capes.get(i - 1).id(), Component.literal(capes.get(i - 1).name()));
 			online.mistylauncher.client.compat.Versions.tooltip(card, card.getMessage());
-			this.addRenderableWidget(card);
+			this.scrolled.add(this.addRenderableWidget(card));
 		}
+		return top + total * (OFFICIAL_H + 4);
+	}
+
+	/** The top and the bottom of what the capes' column shows (above the line about turned-off cosmetics). */
+	private int middleTop() {
+		return this.frameY() + HEADER + 2;
+	}
+
+	private int middleBottom() {
+		return this.frameY() + this.frameH() - (MistyClient.config().cosmetics ? 4 : 20);
+	}
+
+	/** Whether something of this height at {@code y} is all inside the capes' column. */
+	private boolean inMiddle(final int y, final int height) {
+		return y >= this.middleTop() && y + height <= this.middleBottom();
 	}
 
 	@Override
 	public boolean mouseScrolled(final double mouseX, final double mouseY, final double scrollX, final double scrollY) {
-		if (this.category == Category.CAPES && this.officialMaxScroll > 0 && scrollY != 0) {
-			int scrolled = Mth.clamp(officialScroll - (int)Math.signum(scrollY), 0, this.officialMaxScroll);
-			if (scrolled != officialScroll) {
-				officialScroll = scrolled;
+		if (this.category == Category.CAPES && this.middleMaxScroll > 0 && scrollY != 0 && mouseX >= this.middleX() && mouseX < this.rightX()) {
+			int next = Mth.clamp(middleScroll - (int)Math.signum(scrollY) * SCROLL_STEP, 0, this.middleMaxScroll);
+			if (next != middleScroll) {
+				middleScroll = next;
 				this.rebuildWidgets();
 			}
 			return true;
@@ -353,34 +386,42 @@ public final class WardrobeScreen extends MistyScreen {
 				graphics.text(font, Component.translatable("misty.wings.colour"), this.middleX() + 10, this.optionsY, Ui.MUTED, false);
 			}
 			if (this.category == Category.CAPES) {
-				graphics.text(font, Component.translatable("misty.wardrobe.official"), this.middleX() + 10, this.optionsY, Ui.MUTED, false);
+				// the texts scroll with the column: each one only while it is inside it
+				if (this.inMiddle(this.optionsY, 9)) {
+					graphics.text(font, Component.translatable("misty.wardrobe.official"), this.middleX() + 10, this.optionsY, Ui.MUTED, false);
+				}
 				if (OfficialCapes.capes().isEmpty()) {
 					String why = OfficialCapes.loading() ? "misty.wardrobe.official.loading"
 						: OfficialCapes.failed() ? "misty.wardrobe.official.failed" : "misty.wardrobe.official.empty";
 					// on several lines: in one, it ran over the outfit on the right
 					int whyY = this.optionsY + 14;
 					for (net.minecraft.util.FormattedCharSequence line : font.split(Component.translatable(why), this.middleW() - 20)) {
-						graphics.text(font, line, this.middleX() + 10, whyY, Ui.DIM, false);
+						if (this.inMiddle(whyY, 9)) {
+							graphics.text(font, line, this.middleX() + 10, whyY, Ui.DIM, false);
+						}
 						whyY += 10;
 					}
 				} else {
 					// the new cape is seen in game once the game starts again
 					Component restart = Component.translatable("misty.wardrobe.official.restart");
 					float scale = Math.min(1.0F, (this.middleW() - 20) / (float)font.width(restart));
-					Gui2D.push(graphics);
-					Gui2D.translate(graphics, this.middleX() + 10, this.optionsY + 14 + this.officialShown * (OFFICIAL_H + 4));
-					Gui2D.scale(graphics, scale, scale);
-					graphics.text(font, restart, 0, 0, OfficialCapes.pending() ? Ui.ACCENT : Ui.DIM, false);
-					Gui2D.pop(graphics);
+					int restartY = this.optionsY + 14 + this.officialShown * (OFFICIAL_H + 4);
+					if (this.inMiddle(restartY, 9)) {
+						Gui2D.push(graphics);
+						Gui2D.translate(graphics, this.middleX() + 10, restartY);
+						Gui2D.scale(graphics, scale, scale);
+						graphics.text(font, restart, 0, 0, OfficialCapes.pending() ? Ui.ACCENT : Ui.DIM, false);
+						Gui2D.pop(graphics);
+					}
 				}
-				if (this.officialMaxScroll > 0) {
-					// where the list is: a thin bar on the right
-					int top = this.optionsY + 12;
-					int h = this.officialRows * (OFFICIAL_H + 4) - 4;
-					int x = this.middleX() + this.middleW() - 6;
+				if (this.middleMaxScroll > 0) {
+					// where the column is: a thin bar on its right
+					int top = this.middleTop() + 4;
+					int h = this.middleBottom() - top - 4;
+					int x = this.middleX() + this.middleW() - 5;
 					graphics.fill(x, top, x + 2, top + h, Ui.alpha(Ui.BORDER, 0.6F));
-					int bar = Math.max(8, h * this.officialRows / (this.officialRows + this.officialMaxScroll));
-					int at = top + (h - bar) * officialScroll / this.officialMaxScroll;
+					int bar = Math.max(12, h * h / (h + this.middleMaxScroll));
+					int at = top + (h - bar) * middleScroll / this.middleMaxScroll;
 					graphics.fill(x, at, x + 2, at + bar, Ui.ACCENT);
 				}
 			}

@@ -183,11 +183,11 @@ public final class MistySettingsScreen extends MistyScreen {
 		int space = footerY - 8 - (fy + HEADER + 26);
 		int hudColumns = HUD_COLUMNS;
 		int rows = switch (category) {
-			case GENERAL -> 2;
+			case GENERAL -> 3;
 			case HUD -> (hudItems + hudColumns - 1) / hudColumns;
 			case ZOOM -> 4;
 			case FULLBRIGHT -> 1;
-			case PVP -> 2;
+			case PVP -> 3;
 			case SERVER -> 1;
 			case PRESETS -> Presets.COUNT;
 			case COSMETICS -> 3;
@@ -224,6 +224,7 @@ public final class MistySettingsScreen extends MistyScreen {
 				}).gear(() -> Versions.setScreen(new ClipSettingsScreen(this)));
 				this.option(x, y + ROW + GAP, half, "serverColumns", () -> config.serverColumns, value -> config.serverColumns = value);
 				this.option(x + half + GAP, y + ROW + GAP, inner - half - GAP, "offlineSkins", () -> config.offlineSkins, value -> config.offlineSkins = value);
+				this.option(x, y + 2 * (ROW + GAP), half, "shareServer", () -> config.shareServer, value -> config.shareServer = value);
 			}
 			case HUD -> {
 				int column = (inner - (hudColumns - 1) * GAP) / hudColumns;
@@ -323,6 +324,7 @@ public final class MistySettingsScreen extends MistyScreen {
 				// behind its gear: the ting for players (on at first) and for mobs, and its sound
 				this.option(x + half + GAP, y + ROW + GAP, inner - half - GAP, "killSound", () -> config.killSound, value -> config.killSound = value)
 					.gear(() -> Versions.setScreen(new KillSoundScreen(this)));
+				this.option(x, y + 2 * (ROW + GAP), half, "crystalOptimizer", () -> config.crystalOptimizer, value -> config.crystalOptimizer = value);
 			}
 			// one line per server: its options open on a click
 			case SERVER -> {
