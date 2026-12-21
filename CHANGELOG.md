@@ -2,7 +2,7 @@
 
 What changes in game with each release of Mistly Client.
 
-## Unreleased
+## 1.0.49
 - Mistly SMP (play.mistly.cc), the official Mistly server, is now at the top of your multiplayer server list: added the first time you open the list, or moved up if you already had it. Move it or remove it afterwards and your order stays
 
 ## 1.0.48
