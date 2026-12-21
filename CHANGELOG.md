@@ -2,6 +2,9 @@
 
 What changes in game with each release of Mistly Client.
 
+## 1.0.49
+- Mistly SMP (play.mistly.cc), the official Mistly server, is now at the top of your multiplayer server list: added the first time you open the list, or moved up if you already had it. Move it or remove it afterwards and your order stays
+
 ## 1.0.48
 - Fixed: with clips on, the game could drop to 20-30 FPS on computers with Intel or AMD graphics inside the processor (a player went from 120 to 30 FPS). If recording still costs the game too much, clips now stop and tell you why
 - Pause menu: the Mistly players on the same server, with a button to add them as friends, and a profile for each (status, server with a Join button, friends in common), also opened from the heads in conversations. Two new General options: list the people around you, and be visible to them
