@@ -2,7 +2,19 @@
 
 What changes in game with each release of Mistly Client.
 
-## Unreleased
+## 1.0.48
+- Fixed: with clips on, the game could drop to 20-30 FPS on computers with Intel or AMD graphics inside the processor (a player went from 120 to 30 FPS). If recording still costs the game too much, clips now stop and tell you why
+- Pause menu: the Mistly players on the same server, with a button to add them as friends, and a profile for each (status, server with a Join button, friends in common), also opened from the heads in conversations. Two new General options: list the people around you, and be visible to them
+- Your friends' profiles say where they are (menu, single player, LAN, a server, or hidden); a new General option hides your server
+- New Crystal optimizer PvP module: an end crystal you hit disappears at once on your side
+- Server columns (General, off by default): the multiplayer screen shows your servers in up to three columns
+- Kill sound: type a Minecraft sound id or the name of an .ogg file of config/mistly-sounds, with a test button
+- Skins on cracked servers (General, on by default): players an offline-mode server sends without a skin get the skin of the account of their name, and your Mistly cape now shows on those servers
+- Wardrobe: Mistly capes keep their full size, the whole middle column scrolls, and cards half out of it are cut at its edge
+- Older versions (Forge 1.8.9, 1.12.2, 1.7.10, Fabric 1.14.4 and 1.15.2): the other Mistly players' wings, Minime, bunny ears and emotes, the Mistly cape in place of an OptiFine or Mojang one, network bars, friends messaging, server columns and the typed kill sound; Forge 1.12.2 gets the Totem HUD module
+- Fixed: on Forge 1.12.2, 1.8.9 and 1.7.10, the Progress button sent straight back to the achievements; the achievements' button no longer takes a whole tab
+- Achievements earned on hyping.fun no longer count
+- A frame that takes more than 200 ms is written in the game's log with where the game was stuck, so the stutters players report can be found
 - New animated cape for the Mistly team: « Mistly » written down it in Japanese (ミストリー), in blue flames that rise along the cape and its elytra. Only the accounts the Mistly site counts in the team can wear it; the others see it locked in the wardrobe
 - Fixed: on Minecraft 1.19 to 1.21.10, the game crashed as soon as the Mistly main menu opened
 
