@@ -35,6 +35,8 @@ public final class MistyConfig {
 	public boolean serverColumns = false;
 	/** On the servers that give no skin (offline mode): each player in the skin of the account of their name (see OfflineSkins). */
 	public boolean offlineSkins = true;
+	/** The server you play on is shown to your Mistly friends (with a join button) and to the Mistly players of the same server. */
+	public boolean shareServer = true;
 	/** HUD modules shown in game. */
 	public boolean hud = true;
 	/**
@@ -96,6 +98,8 @@ public final class MistyConfig {
 	public boolean lowShield = false;
 	/** Short swords: swords in hand are drawn smaller in first person. */
 	public boolean shortSword = false;
+	/** An end crystal you hit disappears on your screen at once (see CrystalOptimizer). */
+	public boolean crystalOptimizer = false;
 	/** Color of the hitboxes: an index in Palette.COLORS (0: white, the game's). */
 	public int hitboxColor = 0;
 	/** Enchantment colour: the glint of enchanted items and armor recoloured. */

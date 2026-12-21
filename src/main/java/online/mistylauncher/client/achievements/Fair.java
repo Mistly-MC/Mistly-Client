@@ -50,7 +50,7 @@ import org.jspecify.annotations.Nullable;
 public final class Fair {
 	/** Why an advancement did not count (misty.achievements.blocked.<name>). */
 	public enum Reason {
-		CREATIVE, PEACEFUL, FLAT, COMMAND, MOD, FLYING;
+		CREATIVE, PEACEFUL, FLAT, COMMAND, MOD, FLYING, SERVER;
 
 		public String key() {
 			return "misty.achievements.blocked." + this.name().toLowerCase(Locale.ROOT);
@@ -61,6 +61,8 @@ public final class Fair {
 	private static final List<String> CHEAT_MODS = List.of("meteor-client", "wurst", "aristois", "bleachhack", "liquidbounce", "inertia",
 		"thunderhack", "rusherhack", "impact", "kamiblue", "lambda", "salhack", "coffeeclient", "wolfram", "boze", "prestige", "doomsday",
 		"futureclient", "phobos", "3arthh4ck", "nhack", "mio");
+	/** Servers whose advancements do not count (anyone can be given anything there): the domain and its subdomains. */
+	private static final List<String> EXCLUDED_SERVERS = List.of("hyping.fun");
 	/** After flying without the right to, nothing counts for this long. */
 	private static final long FLIGHT_MS = 60_000;
 	/** Blocks everything in this world. */
@@ -139,6 +141,9 @@ public final class Fair {
 		}
 		if (cheatMod()) {
 			return Reason.MOD;
+		}
+		if (excludedServer(minecraft.getCurrentServer())) {
+			return Reason.SERVER;
 		}
 		Set<String> blocked = blocked();
 		if (player.isCreative() || player.isSpectator() || blocked.contains(CREATIVE)) {
@@ -223,6 +228,31 @@ public final class Fair {
 			cheatMod = CHEAT_MODS.stream().anyMatch(id -> FabricLoader.getInstance().isModLoaded(id));
 		}
 		return cheatMod;
+	}
+
+	/** On a server whose advancements do not count. */
+	private static boolean excludedServer(final @Nullable ServerData server) {
+		if (server == null || minecraft().getSingleplayerServer() != null) {
+			return false;
+		}
+		String host = server.ip.toLowerCase(Locale.ROOT).trim();
+		int colon = host.lastIndexOf(':');
+		if (colon > 0 && host.substring(colon + 1).chars().allMatch(Character::isDigit)) {
+			host = host.substring(0, colon);
+		}
+		while (host.endsWith(".")) {
+			host = host.substring(0, host.length() - 1);
+		}
+		for (String domain : EXCLUDED_SERVERS) {
+			if (host.equals(domain) || host.endsWith("." + domain)) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	private static Minecraft minecraft() {
+		return Minecraft.getInstance();
 	}
 
 	// ── what is blocked, world by world ──
