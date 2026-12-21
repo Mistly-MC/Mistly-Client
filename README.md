@@ -1,6 +1,26 @@
+<div align="center">
+
+<img src="https://mistly.cc/assets/icone.png" alt="Mistly" width="110" />
+
 # Mistly Client
 
-The in-game side of the Misty launcher: a Fabric mod for **Minecraft 1.21.1, 1.21.11  to 26.4.1**, built into `Misty.exe` and installed by the launcher in the profiles that support it (Fabric, same Minecraft version).
+**The in-game side of Mistly, light as the mist.**
+
+A mod for **Minecraft 1.7.10 to 26.4.1** (Fabric, and Forge for 1.7.10, 1.8.9 and 1.12.2), downloaded by [Mistly Launcher](https://github.com/Mistly-MC/Mistly-Launcher) from the releases of this repository and installed in the profiles that support it.
+
+[![Website](https://img.shields.io/badge/website-mistly.cc-8ab4f8?style=flat-square)](https://mistly.cc/)
+[![Version](https://img.shields.io/github/v/release/Mistly-MC/Mistly-Client?label=version&style=flat-square)](https://github.com/Mistly-MC/Mistly-Client/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/Mistly-MC/Mistly-Client/total?style=flat-square)](https://github.com/Mistly-MC/Mistly-Client/releases)
+[![Java](https://img.shields.io/badge/written%20in-Java-ED8B00?style=flat-square&logo=openjdk&logoColor=white)](https://openjdk.org/)
+[![Fabric](https://img.shields.io/badge/loader-Fabric-DBD0B4?style=flat-square)](https://fabricmc.net/)
+[![Forge](https://img.shields.io/badge/loader-Forge-1E2D40?style=flat-square)](https://files.minecraftforge.net/)
+[![Minecraft](https://img.shields.io/badge/Minecraft-1.7.10%20to%2026.4.1-62B47A?style=flat-square)](https://mistly.cc/#download)
+[![Discord](https://img.shields.io/badge/Discord-join-5865F2?style=flat-square&logo=discord&logoColor=white)](https://discord.mistly.cc)
+[![License](https://img.shields.io/badge/license-Misty%20(no%20resale)-blue?style=flat-square)](LICENSE.txt)
+
+[**Download Mistly**](https://mistly.cc/#download) · [**Docs**](https://mistly.cc/docs) · [**Patch notes**](https://mistly.cc/patch-notes) · [**Releases**](https://github.com/Mistly-MC/Mistly-Client/releases) · [**Discord**](https://discord.mistly.cc) · [**Contact**](mailto:hi@mistly.cc) · [**Launcher**](https://github.com/Mistly-MC/Mistly-Launcher)
+
+</div>
 
 - **Misty main menu**: replaces the Minecraft title screen (can be turned off)
 - **HUD**: FPS, ping (coloured by latency), CPS, reach (coloured by distance), combo, coordinates, keystrokes, armor, clock. Right Shift opens the editor: drag to move, click to turn on or off, scroll to resize, right-click to reset
