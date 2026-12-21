@@ -50,7 +50,7 @@ abstract class PauseScreenMixin extends Screen {
 				() -> Versions.setScreen(new online.mistylauncher.client.ui.ConversationsScreen(null, this)))
 				.badge(online.mistylauncher.client.net.MistyNetwork::hasUnread));
 			// the Mistly players of this server, under the two buttons
-			if (this.minecraft.getSingleplayerServer() == null) {
+			if (this.minecraft.getSingleplayerServer() == null && online.mistylauncher.client.MistyClient.config().nearbyList) {
 				online.mistylauncher.client.ui.NearbyPanel.add(this, this::addRenderableWidget, this.width - 8, 8 + 18 + 8, 150);
 			}
 		}

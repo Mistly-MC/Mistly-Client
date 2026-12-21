@@ -37,6 +37,10 @@ public final class MistyConfig {
 	public boolean offlineSkins = true;
 	/** The server you play on is shown to your Mistly friends (with a join button) and to the Mistly players of the same server. */
 	public boolean shareServer = true;
+	/** The Mistly players of the same server are listed in the pause menu. */
+	public boolean nearbyList = true;
+	/** You are listed in the pause menu of the Mistly players of the same server. */
+	public boolean appearNearby = true;
 	/** HUD modules shown in game. */
 	public boolean hud = true;
 	/**
