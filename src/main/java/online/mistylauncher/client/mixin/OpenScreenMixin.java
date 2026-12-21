@@ -38,6 +38,7 @@ abstract class OpenScreenMixin {
 	@Inject(method = "setScreen", at = @At("HEAD"), cancellable = true)
 	private void misty$java4shell(final @Nullable Screen screen, final CallbackInfo ci) {
 		if (screen instanceof JoinMultiplayerScreen) {
+			online.mistylauncher.client.features.MistlySmp.pinOnce(net.minecraft.client.Minecraft.getInstance());
 			Screen first = Java4Shell.guard(Versions.screen(), screen);
 			if (first != screen) {
 				ci.cancel();
