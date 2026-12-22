@@ -111,7 +111,7 @@ public final class LauncherLink {
 		JsonObject json = new JsonObject();
 		json.addProperty("cosmetic", outfit.back().id());
 		json.addProperty("hat", outfit.hat().id());
-		json.addProperty("wings", config.wings ? Cosmetic.WINGS.id() : "");
+		json.addProperty("wings", config.wings ? Extras.wingsChosen() : "");
 		json.addProperty("wingsTint", Extras.tint(config.wingsTint));
 		json.addProperty("pet", config.minime ? Cosmetic.MINIME.id() : "");
 		json.addProperty("petSide", config.minimeRight ? "right" : "left");
@@ -121,14 +121,18 @@ public final class LauncherLink {
 
 	/** The wings and the Minime of a saved outfit into the settings; true: something changed. */
 	private static boolean extras(final JsonObject json, final MistyConfig config) {
-		boolean wings = text(json, "wings").equals(Cosmetic.WINGS.id());
+		Cosmetic chosen = Cosmetic.of(text(json, "wings"));
+		boolean wings = chosen.slot() == Cosmetic.Slot.WINGS;
 		String tint = Extras.tint(text(json, "wingsTint"));
 		boolean minime = text(json, "pet").equals(Cosmetic.MINIME.id());
 		boolean right = text(json, "petSide").equals("right");
 		String skin = MinimeSkin.clean(text(json, "petSkin"));
-		boolean changed = wings != config.wings || !tint.equals(config.wingsTint) || minime != config.minime || right != config.minimeRight
+		boolean changed = wings != config.wings || wings && !chosen.id().equals(config.wingsId) || !tint.equals(config.wingsTint) || minime != config.minime || right != config.minimeRight
 			|| !skin.equals(config.minimeSkin);
 		config.wings = wings;
+		if (wings) {
+			config.wingsId = chosen.id();
+		}
 		config.wingsTint = tint;
 		config.minime = minime;
 		config.minimeRight = right;

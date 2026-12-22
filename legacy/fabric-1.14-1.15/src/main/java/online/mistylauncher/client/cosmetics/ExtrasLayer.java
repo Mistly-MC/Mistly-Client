@@ -32,7 +32,7 @@ import online.mistylauncher.client.ui.PlayerPreview;
  */
 public final class ExtrasLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> {
 	private static Shapes.Baked ears;
-	private static Shapes.Baked wings;
+	private static final java.util.Map<Shapes.Shape, Shapes.Baked> WINGS = new java.util.HashMap<>();
 	private static final java.util.Map<Cosmetic, Shapes.Baked> HATS = new java.util.EnumMap<>(Cosmetic.class);
 	private static PlayerModel<LivingEntity> wide;
 	private static PlayerModel<LivingEntity> slim;
@@ -68,7 +68,6 @@ public final class ExtrasLayer extends RenderLayer<AbstractClientPlayer, PlayerM
 	private static void bake() {
 		if (ears == null) {
 			ears = Shapes.bake(Shapes.BUNNY_EARS);
-			wings = Shapes.bake(Shapes.WINGS);
 		}
 	}
 
@@ -134,7 +133,12 @@ public final class ExtrasLayer extends RenderLayer<AbstractClientPlayer, PlayerM
 		if (Extras.sharedHat(hat) != null) {
 			pose.pushPose();
 			head.translateAndRotate(pose);
-			hat(hat).root().render(pose, buffers.getBuffer(net.minecraft.client.renderer.RenderType.entityTranslucent(Extras.hatTexture(hat))), light, overlay);
+			if (hat == Cosmetic.HALO) {
+				Extras.hover(hat(hat), ageInTicks);
+			}
+			// the halo glows: as bright in the dark as in the sun
+			hat(hat).root().render(pose, buffers.getBuffer(net.minecraft.client.renderer.RenderType.entityTranslucent(Extras.hatTexture(hat))),
+				hat == Cosmetic.HALO ? 0xF000F0 : light, overlay);
 			pose.popPose();
 		}
 		if (tint != null) {
@@ -142,8 +146,9 @@ public final class ExtrasLayer extends RenderLayer<AbstractClientPlayer, PlayerM
 			body.translateAndRotate(pose);
 			// against the back, or a little further when a cape hangs there
 			pose.translate(0.0F, 0.0F, (cape ? 1.5F : 0.4F) / 16.0F);
-			Extras.flap(wings, ageInTicks, flying);
-			wings.root().render(pose, buffers.getBuffer(net.minecraft.client.renderer.RenderType.entityTranslucent(Extras.wingsTexture(tint))), light, overlay);
+			Shapes.Baked worn = WINGS.computeIfAbsent(Extras.wingsShape(tint), Shapes::bake);
+			Extras.flap(worn, ageInTicks, flying);
+			worn.root().render(pose, buffers.getBuffer(net.minecraft.client.renderer.RenderType.entityTranslucent(Extras.wingsTexture(tint))), light, overlay);
 			pose.popPose();
 		}
 		if (side != 0) {
@@ -204,6 +209,9 @@ public final class ExtrasLayer extends RenderLayer<AbstractClientPlayer, PlayerM
 		if (Extras.sharedHat(hat) != null) {
 			com.mojang.blaze3d.platform.GlStateManager.pushMatrix();
 			head.translateTo(unit);
+			if (hat == Cosmetic.HALO) {
+				Extras.hover(hat(hat), ageInTicks);
+			}
 			textures.bind(Extras.hatTexture(hat));
 			hat(hat).root().render(unit);
 			com.mojang.blaze3d.platform.GlStateManager.popMatrix();
@@ -213,9 +221,10 @@ public final class ExtrasLayer extends RenderLayer<AbstractClientPlayer, PlayerM
 			body.translateTo(unit);
 			// against the back, or a little further when a cape hangs there
 			com.mojang.blaze3d.platform.GlStateManager.translatef(0.0F, 0.0F, (cape ? 1.5F : 0.4F) / 16.0F);
-			Extras.flap(wings, ageInTicks, flying);
+			Shapes.Baked worn = WINGS.computeIfAbsent(Extras.wingsShape(tint), Shapes::bake);
+			Extras.flap(worn, ageInTicks, flying);
 			textures.bind(Extras.wingsTexture(tint));
-			wings.root().render(unit);
+			worn.root().render(unit);
 			com.mojang.blaze3d.platform.GlStateManager.popMatrix();
 		}
 		if (side != 0) {

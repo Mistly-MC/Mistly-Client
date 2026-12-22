@@ -35,18 +35,32 @@ public final class Extras {
 	static final ResourceLocation BUNNY_TEXTURE = MistyClient.id("textures/entity/bunny_ears.png");
 	static final ResourceLocation CHRISTMAS_HAT_TEXTURE = MistyClient.id("textures/entity/christmas_hat.png");
 	static final ResourceLocation WITCH_HAT_TEXTURE = MistyClient.id("textures/entity/witch_hat.png");
+	static final ResourceLocation DEMON_HORNS_TEXTURE = MistyClient.id("textures/entity/demon_horns.png");
+	static final ResourceLocation DEMON_WINGS_TEXTURE = MistyClient.id("textures/entity/demon_wings.png");
+	static final ResourceLocation HALO_TEXTURE = MistyClient.id("textures/entity/halo.png");
+	static final ResourceLocation ANGEL_WINGS_TEXTURE = MistyClient.id("textures/entity/angel_wings.png");
+	/** The wings worn are told as their colour: these for the demon and the angel wings (they have no other). */
+	public static final String DEMON = "demon";
+	public static final String ANGEL = "angel";
 
 	/** The shape of a hat seen on every Mistly player (the Christmas hat, the witch hat), null for the others. */
 	static Shapes.Shape sharedHat(final Cosmetic hat) {
 		return switch (hat) {
 			case CHRISTMAS_HAT -> Shapes.CHRISTMAS_HAT;
 			case WITCH_HAT -> Shapes.WITCH_HAT;
+			case DEMON_HORNS -> Shapes.DEMON_HORNS;
+			case HALO -> Shapes.HALO;
 			default -> null;
 		};
 	}
 
 	static ResourceLocation hatTexture(final Cosmetic hat) {
-		return hat == Cosmetic.WITCH_HAT ? WITCH_HAT_TEXTURE : CHRISTMAS_HAT_TEXTURE;
+		return switch (hat) {
+			case WITCH_HAT -> WITCH_HAT_TEXTURE;
+			case DEMON_HORNS -> DEMON_HORNS_TEXTURE;
+			case HALO -> HALO_TEXTURE;
+			default -> CHRISTMAS_HAT_TEXTURE;
+		};
 	}
 
 	private Extras() {
@@ -63,6 +77,12 @@ public final class Extras {
 	}
 
 	static ResourceLocation wingsTexture(final String tint) {
+		if (DEMON.equals(tint)) {
+			return DEMON_WINGS_TEXTURE;
+		}
+		if (ANGEL.equals(tint)) {
+			return ANGEL_WINGS_TEXTURE;
+		}
 		return MistyClient.id("textures/entity/wings/" + tint(tint) + ".png");
 	}
 
@@ -76,7 +96,7 @@ public final class Extras {
 	public static Cosmetic worn(final Cosmetic.Slot slot) {
 		MistyConfig config = MistyClient.config();
 		return switch (slot) {
-			case WINGS -> config.wings ? Cosmetic.WINGS : Cosmetic.NONE;
+			case WINGS -> !config.wings ? Cosmetic.NONE : wingsWorn(config);
 			case PET -> config.minime ? Cosmetic.MINIME : Cosmetic.NONE;
 			case BACK, HAT, NONE -> outfit().in(slot);
 		};
@@ -86,7 +106,12 @@ public final class Extras {
 	public static void equip(final Cosmetic.Slot slot, final Cosmetic chosen) {
 		MistyConfig config = MistyClient.config();
 		switch (slot) {
-			case WINGS -> config.wings = chosen == Cosmetic.WINGS;
+			case WINGS -> {
+				config.wings = chosen.slot() == Cosmetic.Slot.WINGS;
+				if (config.wings) {
+					config.wingsId = chosen.id();
+				}
+			}
 			case PET -> config.minime = chosen == Cosmetic.MINIME;
 			case HAT -> {
 				// the bunny ears are kept here: the launcher's hat is taken off (it does not know them)
@@ -98,10 +123,60 @@ public final class Extras {
 		config.save();
 	}
 
-	/** The colour of your wings, null: you wear none (or the cosmetics are turned off). */
+	/** The wings chosen (the mist wings when the setting names no other). */
+	private static Cosmetic wingsWorn(final MistyConfig config) {
+		Cosmetic chosen = Cosmetic.of(config.wingsId);
+		return chosen.slot() == Cosmetic.Slot.WINGS ? chosen : Cosmetic.WINGS;
+	}
+
+	/**
+	 * The colour of your wings ({@link #DEMON}, {@link #ANGEL}: the demon or angel wings), null: you
+	 * wear none (or the cosmetics are turned off).
+	 */
 	public static @Nullable String wings() {
 		MistyConfig config = MistyClient.config();
-		return config.cosmetics && config.wings && Allowed.has(Cosmetic.WINGS) ? tint(config.wingsTint) : null;
+		if (!config.cosmetics || !config.wings) {
+			return null;
+		}
+		Cosmetic worn = wingsWorn(config);
+		if (!Allowed.has(worn)) {
+			return null;
+		}
+		return worn == Cosmetic.WINGS ? tint(config.wingsTint) : key(worn);
+	}
+
+	/** How the wings of one colour only are told. */
+	private static String key(final Cosmetic wings) {
+		return wings == Cosmetic.ANGEL_WINGS ? ANGEL : DEMON;
+	}
+
+	/** These wings take a colour (the mist wings), not the demon nor the angel wings. */
+	public static boolean tinted(final String tint) {
+		return !DEMON.equals(tint) && !ANGEL.equals(tint);
+	}
+
+	/** The shape of the wings told by {@code tint}. */
+	static Shapes.Shape wingsShape(final String tint) {
+		return DEMON.equals(tint) ? Shapes.DEMON_WINGS : ANGEL.equals(tint) ? Shapes.ANGEL_WINGS : Shapes.WINGS;
+	}
+
+	/** The id of the wings told by {@code tint}, as the launcher and the Misty site take it. */
+	public static String wingsId(final String tint) {
+		return DEMON.equals(tint) ? Cosmetic.DEMON_WINGS.id() : ANGEL.equals(tint) ? Cosmetic.ANGEL_WINGS.id() : Cosmetic.WINGS.id();
+	}
+
+	/** The wings a player wears from their id and colour ({@link #DEMON}, {@link #ANGEL} for those of one colour), null: none. */
+	public static @Nullable String wingsOf(final String id, final String tint) {
+		Cosmetic wings = Cosmetic.of(id);
+		if (wings == Cosmetic.DEMON_WINGS || wings == Cosmetic.ANGEL_WINGS) {
+			return key(wings);
+		}
+		return wings == Cosmetic.WINGS ? tint(tint) : null;
+	}
+
+	/** The halo floats slowly up and down over the head. */
+	static void hover(final Shapes.Baked halo, final float ageInTicks) {
+		halo.part("halo").y = halo.rest("halo").y() + (float)Math.sin(ageInTicks / 20.0F * 1.6F) * 0.6F;
 	}
 
 	/** The shoulder your Minime sits on: 1 the left, -1 the right, 0 none. */

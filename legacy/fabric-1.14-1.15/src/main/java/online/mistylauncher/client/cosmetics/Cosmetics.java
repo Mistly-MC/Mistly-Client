@@ -49,7 +49,7 @@ public final class Cosmetics {
 			case CAPE, ELYTRA -> MISTY;
 			case EARLY_CAPE -> EARLY;
 			case TEAM_CAPE -> TEAM[(int)(net.minecraft.Util.getMillis() / TEAM_FRAME_MS % TEAM.length)];
-			case NONE, CLOUDLY, BUNNY, CHRISTMAS_HAT, WITCH_HAT, WINGS, MINIME -> null;
+			case NONE, CLOUDLY, BUNNY, CHRISTMAS_HAT, WITCH_HAT, DEMON_HORNS, HALO, WINGS, DEMON_WINGS, ANGEL_WINGS, MINIME -> null;
 		};
 	}
 

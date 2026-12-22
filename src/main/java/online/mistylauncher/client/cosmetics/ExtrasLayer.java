@@ -41,21 +41,22 @@ public final class ExtrasLayer extends RenderLayer<AvatarRenderState, PlayerMode
 	 */
 	private static final class Pieces {
 		final java.util.Map<Cosmetic, Shapes.Baked> hats = new java.util.EnumMap<>(Cosmetic.class);
-		Shapes.@org.jspecify.annotations.Nullable Baked wings;
+		/** The wings worn, by their shape (mist, demon or angel wings). */
+		final java.util.Map<Shapes.Shape, Shapes.Baked> wings = new java.util.HashMap<>();
 		@org.jspecify.annotations.Nullable ModelPart wide;
 		@org.jspecify.annotations.Nullable ModelPart slim;
 		long usedAt;
 
-		Shapes.Baked wings() {
-			if (this.wings == null) {
-				this.wings = Shapes.bake(Shapes.WINGS);
-			}
-			return this.wings;
+		/** The wings told by {@code tint}: the mist wings, or the demon wings. */
+		Shapes.Baked wings(final String tint) {
+			return this.wings.computeIfAbsent(Extras.wingsShape(tint), Shapes::bake);
 		}
 	}
 
 	/** The shared pieces (before 1.21.9, the parts are drawn at once: the next player can pose them again). */
 	private final Pieces shared = new Pieces();
+	/** The light of what glows (the halo): the brightest of the block and the sky. */
+	private static final int FULL_BRIGHT = 0xF000F0;
 	//? if >=1.21.9 {
 	/** Each player's pieces, by entity id; forgotten a few seconds after the player was last drawn. */
 	private final java.util.Map<Integer, Pieces> players = new java.util.HashMap<>();
@@ -125,7 +126,11 @@ public final class ExtrasLayer extends RenderLayer<AvatarRenderState, PlayerMode
 			if (hat == Cosmetic.BUNNY) {
 				Extras.quiver(baked, state.ageInTicks);
 			}
-			draw(pose, out, baked.root(), Extras.hatTexture(hat), light, overlay);
+			if (hat == Cosmetic.HALO) {
+				Extras.hover(baked, state.ageInTicks);
+			}
+			// the halo glows: as bright in the dark as in the sun
+			draw(pose, out, baked.root(), Extras.hatTexture(hat), hat == Cosmetic.HALO ? FULL_BRIGHT : light, overlay);
 			pose.popPose();
 		}
 		String tint = worn.misty$wings();
@@ -133,7 +138,7 @@ public final class ExtrasLayer extends RenderLayer<AvatarRenderState, PlayerMode
 			if (pieces == null) {
 				pieces = this.pieces(state);
 			}
-			Shapes.Baked wings = pieces.wings();
+			Shapes.Baked wings = pieces.wings(tint);
 			pose.pushPose();
 			player.body.translateAndRotate(pose);
 			// against the back, or a little further when a cape hangs there
@@ -203,7 +208,7 @@ import online.mistylauncher.client.ui.PlayerPreview;
 // layer looks at the player itself; the menus' player preview draws them too (draw)
 public final class ExtrasLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> {
 	private static final java.util.Map<Cosmetic, Shapes.Baked> HATS = new java.util.EnumMap<>(Cosmetic.class);
-	private static Shapes.Baked wings;
+	private static final java.util.Map<Shapes.Shape, Shapes.Baked> WINGS = new java.util.HashMap<>();
 	private static PlayerModel<LivingEntity> wide;
 	private static PlayerModel<LivingEntity> slim;
 
@@ -235,9 +240,6 @@ public final class ExtrasLayer extends RenderLayer<AbstractClientPlayer, PlayerM
 	// the same, the Minime in this skin (the player's it sits on)
 	public static void draw(final PoseStack pose, final MultiBufferSource buffers, final ModelPart head, final ModelPart body, final Cosmetic hat,
 		final String tint, final int side, final float ageInTicks, final boolean flying, final boolean cape, final int light, final int overlay, final PlayerSkin skin) {
-		if (wings == null) {
-			wings = Shapes.bake(Shapes.WINGS);
-		}
 		Shapes.Shape shape = Extras.hatShape(hat);
 		if (shape != null) {
 			Shapes.Baked baked = HATS.computeIfAbsent(hat, h -> Shapes.bake(shape));
@@ -246,7 +248,11 @@ public final class ExtrasLayer extends RenderLayer<AbstractClientPlayer, PlayerM
 			if (hat == Cosmetic.BUNNY) {
 				Extras.quiver(baked, ageInTicks);
 			}
-			baked.root().render(pose, buffers.getBuffer(RenderType.entityTranslucent(Extras.hatTexture(hat))), light, overlay);
+			if (hat == Cosmetic.HALO) {
+				Extras.hover(baked, ageInTicks);
+			}
+			// the halo glows: as bright in the dark as in the sun
+			baked.root().render(pose, buffers.getBuffer(RenderType.entityTranslucent(Extras.hatTexture(hat))), hat == Cosmetic.HALO ? 0xF000F0 : light, overlay);
 			pose.popPose();
 		}
 		if (tint != null) {
@@ -254,8 +260,9 @@ public final class ExtrasLayer extends RenderLayer<AbstractClientPlayer, PlayerM
 			body.translateAndRotate(pose);
 			// against the back, or a little further when a cape hangs there
 			pose.translate(0.0F, 0.0F, (cape ? 1.5F : 0.4F) / 16.0F);
-			Extras.flap(wings, ageInTicks, flying);
-			wings.root().render(pose, buffers.getBuffer(RenderType.entityTranslucent(Extras.wingsTexture(tint))), light, overlay);
+			Shapes.Baked worn = WINGS.computeIfAbsent(Extras.wingsShape(tint), Shapes::bake);
+			Extras.flap(worn, ageInTicks, flying);
+			worn.root().render(pose, buffers.getBuffer(RenderType.entityTranslucent(Extras.wingsTexture(tint))), light, overlay);
 			pose.popPose();
 		}
 		if (side != 0) {

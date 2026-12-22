@@ -35,8 +35,9 @@ public final class WardrobeScreen extends MistyScreen {
 
 	private enum Category {
 		CAPES("misty.wardrobe.capes", "cape", 0xFF9CC0FF, Extras.BACK, Outfit.NONE, Outfit.CAPE, Outfit.EARLY_CAPE, Outfit.TEAM_CAPE),
-		HATS("misty.wardrobe.hats", "hats", 0xFF8FE3C8, Extras.HAT, Outfit.NONE, Outfit.CLOUDLY, Extras.BUNNY, Extras.CHRISTMAS_HAT, Extras.WITCH_HAT),
-		WINGS("misty.wardrobe.wings", "wings", 0xFFC9A8FF, Extras.WINGS_SLOT, Outfit.NONE, Extras.WINGS),
+		HATS("misty.wardrobe.hats", "hats", 0xFF8FE3C8, Extras.HAT, Outfit.NONE, Outfit.CLOUDLY, Extras.BUNNY, Extras.CHRISTMAS_HAT, Extras.WITCH_HAT,
+			Extras.DEMON_HORNS, Extras.HALO),
+		WINGS("misty.wardrobe.wings", "wings", 0xFFC9A8FF, Extras.WINGS_SLOT, Outfit.NONE, Extras.WINGS, Extras.DEMON_WINGS, Extras.ANGEL_WINGS),
 		PETS("misty.wardrobe.pets", "pets", 0xFFFFC46B, Extras.PET, Outfit.NONE, Extras.MINIME),
 		EMOTES("misty.wardrobe.emotes", "emotes", 0xFFFF9CB7, Extras.BACK);
 
@@ -332,7 +333,7 @@ public final class WardrobeScreen extends MistyScreen {
 				float scale = Math.min(1.0F, (this.middleW() - 20) / (float)Ui.width(self));
 				Ui.centeredScaled(self, this.middleX() + this.middleW() / 2.0F, fy + fh - 14, scale, Ui.DIM);
 			}
-			if (this.category == Category.WINGS) {
+			if (this.category == Category.WINGS && !oneColour()) {
 				Ui.text(I18n.format("misty.wings.colour"), this.middleX() + 10, this.optionsY, Ui.MUTED);
 			}
 			if (this.category == Category.CAPES) {
@@ -467,6 +468,12 @@ public final class WardrobeScreen extends MistyScreen {
 		}
 	}
 
+	/** The wings worn have one colour only (the demon or angel wings). */
+	private static boolean oneColour() {
+		String worn = Extras.worn(Extras.WINGS_SLOT);
+		return Extras.DEMON_WINGS.equals(worn) || Extras.ANGEL_WINGS.equals(worn);
+	}
+
 	/** A colour of the wings: a square of it, framed when it is the one worn. */
 	private static final class Swatch extends MistyButton {
 		private final int index;
@@ -478,6 +485,10 @@ public final class WardrobeScreen extends MistyScreen {
 
 		@Override
 		public void press() {
+			// the demon and angel wings take no colour: the squares are hidden with them
+			if (oneColour()) {
+				return;
+			}
 			Config.get().wingsTint = Extras.TINTS[this.index];
 			Config.save();
 		}
@@ -487,6 +498,9 @@ public final class WardrobeScreen extends MistyScreen {
 			int x = this.xPosition;
 			int y = this.yPosition;
 			int size = this.width;
+			if (oneColour()) {
+				return;
+			}
 			boolean chosen = Extras.tint(Config.get().wingsTint).equals(Extras.TINTS[this.index]);
 			Ui.fill(x, y, x + size, y + size, chosen ? 0xFFFFFFFF : this.hovered ? Ui.ACCENT : Ui.BORDER);
 			Ui.fill(x + 2, y + 2, x + size - 2, y + size - 2, Extras.SWATCHES[this.index]);
@@ -538,7 +552,7 @@ public final class WardrobeScreen extends MistyScreen {
 				cloud(cx, y + pictureH / 2, Ui.clamp(pictureH / 18, 1, 3));
 			} else if (!Outfit.NONE.equals(this.cosmetic)) {
 				// the new ones: the icon of their category, big
-				String icon = Extras.BUNNY.equals(this.cosmetic) || Extras.shapedHat(this.cosmetic) ? "hats" : Extras.WINGS.equals(this.cosmetic) ? "wings" : "pets";
+				String icon = Extras.BUNNY.equals(this.cosmetic) || Extras.shapedHat(this.cosmetic) ? "hats" : Extras.WINGS.equals(this.cosmetic) || Extras.DEMON_WINGS.equals(this.cosmetic) || Extras.ANGEL_WINGS.equals(this.cosmetic) ? "wings" : "pets";
 				int s = Ui.clamp((pictureH - 8) / 16, 1, 3) * 16;
 				Ui.blit(Ui.icon(icon), cx - s / 2, y + (pictureH - s) / 2, s, 16, 0xFFFFFFFF);
 			} else {
