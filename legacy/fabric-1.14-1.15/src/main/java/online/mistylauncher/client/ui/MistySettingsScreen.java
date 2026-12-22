@@ -174,7 +174,7 @@ public final class MistySettingsScreen extends MistyScreen {
 		int space = footerY - 8 - (fy + HEADER + 26);
 		int hudColumns = space - (hudItems + 1) / 2 * (ROW + GAP) - 8 < 54 ? 3 : 2;
 		int rows = switch (category) {
-			case GENERAL -> 2;
+			case GENERAL -> 3;
 			case HUD -> (hudItems + hudColumns - 1) / hudColumns;
 			case ZOOM -> 4;
 			case FULLBRIGHT -> 1;
@@ -209,6 +209,9 @@ public final class MistySettingsScreen extends MistyScreen {
 				this.option(x, y, half, "customMenu", () -> config.customMenu, value -> config.customMenu = value);
 				this.option(x + half + GAP, y, inner - half - GAP, "shulkerPreview", () -> config.shulkerPreview, value -> config.shulkerPreview = value);
 				this.option(x, y + ROW + GAP, half, "serverColumns", () -> config.serverColumns, value -> config.serverColumns = value);
+				this.option(x + half + GAP, y + ROW + GAP, inner - half - GAP, "shareServer", () -> config.shareServer, value -> config.shareServer = value);
+				this.option(x, y + 2 * (ROW + GAP), half, "nearbyList", () -> config.nearbyList, value -> config.nearbyList = value);
+				this.option(x + half + GAP, y + 2 * (ROW + GAP), inner - half - GAP, "appearNearby", () -> config.appearNearby, value -> config.appearNearby = value);
 			}
 			case HUD -> {
 				int column = (inner - (hudColumns - 1) * GAP) / hudColumns;
@@ -304,6 +307,7 @@ public final class MistySettingsScreen extends MistyScreen {
 				this.option(x + half + GAP, y + ROW + GAP, inner - half - GAP, "killSound", () -> config.killSound, value -> config.killSound = value)
 					.gear(() -> Versions.setScreen(new KillSoundScreen(this)));
 				this.option(x, y + 2 * (ROW + GAP), half, "tntCountdown", () -> config.tntCountdown, value -> config.tntCountdown = value);
+				this.option(x + half + GAP, y + 2 * (ROW + GAP), inner - half - GAP, "crystalOptimizer", () -> config.crystalOptimizer, value -> config.crystalOptimizer = value);
 			}
 			// one line per server: its options open on a click
 			case SERVER -> {

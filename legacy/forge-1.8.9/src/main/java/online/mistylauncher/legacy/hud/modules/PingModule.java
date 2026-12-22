@@ -21,7 +21,7 @@ import online.mistylauncher.legacy.Config;
 import online.mistylauncher.legacy.hud.TextModule;
 import online.mistylauncher.legacy.ui.Ui;
 
-/** Your ping on the server, coloured by latency (not shown in single player). */
+/** Your ping on the server, coloured by latency (not shown in single player): the player list's, else measured (see StatusPing). */
 public final class PingModule extends TextModule {
 	private static final String COLOR = "color";
 
@@ -39,8 +39,17 @@ public final class PingModule extends TextModule {
 		if (minecraft.thePlayer == null || minecraft.getNetHandler() == null || minecraft.isSingleplayer()) {
 			return -1;
 		}
+		// your line of the player list: by uuid, else by name (a cracked server gives you another uuid)
 		NetworkPlayerInfo info = minecraft.getNetHandler().getPlayerInfo(minecraft.thePlayer.getUniqueID());
-		return info == null ? -1 : info.getResponseTime();
+		if (info == null) {
+			info = minecraft.getNetHandler().getPlayerInfo(minecraft.thePlayer.getName());
+		}
+		if (info != null && info.getResponseTime() > 0) {
+			return info.getResponseTime();
+		}
+		// not there, or not known yet: measured by the mod as the server list does (0 until then)
+		net.minecraft.client.multiplayer.ServerData server = minecraft.getCurrentServerData();
+		return server == null ? 0 : Math.max(0, online.mistylauncher.legacy.hud.StatusPing.ping(server.serverIP));
 	}
 
 	private static int shown(final Minecraft minecraft, final boolean preview) {

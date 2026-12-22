@@ -141,6 +141,8 @@ public final class MistyNetwork {
 			connectedAt = System.currentTimeMillis();
 		}
 		connected = nowConnected;
+		playingOn = playingOn(client);
+		activity = activity(client);
 		if (++ticks < 20) {
 			return;
 		}
@@ -361,7 +363,141 @@ public final class MistyNetwork {
 		body.addProperty("pet", side != 0 ? Cosmetic.MINIME.id() : "");
 		body.addProperty("petSide", side < 0 ? "right" : side > 0 ? "left" : "");
 		body.addProperty("petSkin", side != 0 ? online.mistylauncher.client.cosmetics.MinimeSkin.clean(MistyClient.config().minimeSkin) : "");
+		// where you play, for your friends and the Mistly players of the same server ("" : hidden)
+		body.addProperty("server", playingOn);
+		body.addProperty("activity", activity);
+		body.addProperty("nearby", MistyClient.config().appearNearby);
 		return body;
+	}
+
+	/** The server you play on as you typed it; "" in single player, on LAN, or when you hide it (game thread writes it). */
+	private static volatile String playingOn = "";
+	/** Where you are: "menu", "singleplayer", "lan", "server" or "hidden" (on a server you hide). */
+	private static volatile String activity = "menu";
+
+	private static String activity(final Minecraft client) {
+		if (client.level == null) {
+			return "menu";
+		}
+		if (client.getSingleplayerServer() != null) {
+			return "singleplayer";
+		}
+		net.minecraft.client.multiplayer.ServerData server = client.getCurrentServer();
+		if (server == null) {
+			return "menu";
+		}
+		if (server.isLan()) {
+			return "lan";
+		}
+		return MistyClient.config().shareServer ? "server" : "hidden";
+	}
+
+	/** The server to share: "" in single player, on LAN, or when it is hidden in the settings. */
+	private static String playingOn(final Minecraft client) {
+		if (!MistyClient.config().shareServer || client.getSingleplayerServer() != null) {
+			return "";
+		}
+		net.minecraft.client.multiplayer.ServerData server = client.getCurrentServer();
+		return server == null || server.isLan() ? "" : server.ip.trim().toLowerCase(java.util.Locale.ROOT);
+	}
+
+	// ── the Mistly players of the same server, and the profiles ──
+
+	/** A Mistly player on the same server network as you: a friend already, or a request on the way ("sent", "received", ""). */
+	public record Nearby(String uuid, String name, boolean friend, String pending) {
+	}
+
+	/**
+	 * A player's profile: in game ("game", with how long and, for a friend who shows it, the
+	 * server), in the launcher ("launcher", with its page) or "offline"; and your friends in common.
+	 */
+	public record Profile(String uuid, String name, boolean staff, boolean offline, boolean friend, String pending, String status, long since,
+		String activity, String page, String server, List<String> mutual) {
+	}
+
+	/** The Mistly players on the same server network as you ({@code GET /nearby}); an empty list when unknown. */
+	public static void nearby(final java.util.function.Consumer<List<Nearby>> done) {
+		ask(() -> {
+			HttpResponse<String> response = get("/nearby");
+			if (expired(response) || response.statusCode() != 200) {
+				return List.<Nearby>of();
+			}
+			List<Nearby> players = new ArrayList<>();
+			for (JsonElement element : new JsonParser().parse(response.body()).getAsJsonObject().getAsJsonArray("players")) {
+				JsonObject p = element.getAsJsonObject();
+				String name = text(p, "name");
+				if (!name.isEmpty()) {
+					players.add(new Nearby(text(p, "uuid"), name, p.has("friend") && p.get("friend").getAsBoolean(), text(p, "pending")));
+				}
+			}
+			return players;
+		}, List.of(), done);
+	}
+
+	/** A player's profile ({@code GET /profile/<uuid>}); null when it cannot be read. */
+	public static void profile(final String uuid, final java.util.function.Consumer<Profile> done) {
+		if (!FRIEND_UUID.matcher(uuid).matches()) {
+			done.accept(null);
+			return;
+		}
+		ask(() -> {
+			HttpResponse<String> response = get("/profile/" + uuid);
+			if (expired(response) || response.statusCode() != 200) {
+				return null;
+			}
+			JsonObject p = new JsonParser().parse(response.body()).getAsJsonObject();
+			List<String> mutual = new ArrayList<>();
+			if (p.has("mutual") && p.get("mutual").isJsonArray()) {
+				p.getAsJsonArray("mutual").forEach(u -> mutual.add(u.getAsString()));
+			}
+			return new Profile(text(p, "uuid"), text(p, "name"), p.has("staff") && p.get("staff").getAsBoolean(), p.has("offline") && p.get("offline").getAsBoolean(),
+				p.has("friend") && p.get("friend").getAsBoolean(), text(p, "pending"), text(p, "status"), p.has("since") ? p.get("since").getAsLong() : 0L,
+				text(p, "activity"), text(p, "page"), text(p, "server"), mutual);
+		}, null, done);
+	}
+
+	/** Asks {@code uuid} to be your friend ({@code POST /friends/request}): "sent", "accepted", "friends", or null when it failed. */
+	public static void requestFriend(final String uuid, final java.util.function.Consumer<String> done) {
+		if (!FRIEND_UUID.matcher(uuid).matches()) {
+			done.accept(null);
+			return;
+		}
+		ask(() -> {
+			JsonObject body = new JsonObject();
+			body.addProperty("uuid", uuid);
+			HttpResponse<String> response = post("/friends/request", body, TIMEOUT);
+			if (expired(response) || response.statusCode() != 200) {
+				return null;
+			}
+			refreshFriends();
+			return text(new JsonParser().parse(response.body()).getAsJsonObject(), "status");
+		}, null, done);
+	}
+
+	/** A request to the site, the way the conversations ask: on the network thread, the answer on the game thread. */
+	private interface Request<T> {
+		T send() throws IOException, InterruptedException;
+	}
+
+	private static <T> void ask(final Request<T> request, final T failed, final java.util.function.Consumer<T> done) {
+		if (worker == null) {
+			done.accept(failed);
+			return;
+		}
+		chat.execute(() -> {
+			T answer = failed;
+			try {
+				if (token != null && MistyClient.config().network) {
+					answer = request.send();
+				}
+			} catch (InterruptedException e) {
+				Thread.currentThread().interrupt();
+			} catch (IOException | RuntimeException e) {
+				MistyClient.LOG.debug("Misty network: request failed", e);
+			}
+			T read = answer;
+			minecraft.execute(() -> done.accept(read));
+		});
 	}
 
 	private static void presence(final JsonObject body) throws IOException, InterruptedException {

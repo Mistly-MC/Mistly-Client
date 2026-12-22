@@ -49,7 +49,7 @@ import org.jspecify.annotations.Nullable;
 public final class Fair {
 	/** Why an advancement did not count (misty.achievements.blocked.<name>). */
 	public enum Reason {
-		CREATIVE, PEACEFUL, FLAT, COMMAND, MOD, FLYING;
+		CREATIVE, PEACEFUL, FLAT, COMMAND, MOD, FLYING, SERVER;
 
 		public String key() {
 			return "misty.achievements.blocked." + this.name().toLowerCase(Locale.ROOT);
@@ -135,6 +135,9 @@ public final class Fair {
 		if (cheatMod()) {
 			return Reason.MOD;
 		}
+		if (minecraft.getSingleplayerServer() == null && minecraft.getCurrentServer() != null && excludedServer(minecraft.getCurrentServer().ip)) {
+			return Reason.SERVER;
+		}
 		Set<String> blocked = blocked();
 		if (player.isCreative() || player.isSpectator() || blocked.contains(CREATIVE)) {
 			return Reason.CREATIVE;
@@ -207,6 +210,27 @@ public final class Fair {
 	/** Allowed to use the game's cheat commands (an operator, or cheats on in a world of your own). */
 	private static boolean gamemaster(final LocalPlayer player) {
 		return player.hasPermissions(2);
+	}
+
+	/** The servers whose achievements do not count (their subdomains too). */
+	private static final java.util.List<String> EXCLUDED_SERVERS = java.util.List.of("hyping.fun");
+
+	/** On a server whose achievements do not count. */
+	private static boolean excludedServer(final String address) {
+		String host = address.toLowerCase(Locale.ROOT).trim();
+		int colon = host.lastIndexOf(':');
+		if (colon > 0 && host.substring(colon + 1).chars().allMatch(Character::isDigit)) {
+			host = host.substring(0, colon);
+		}
+		while (host.endsWith(".")) {
+			host = host.substring(0, host.length() - 1);
+		}
+		for (String domain : EXCLUDED_SERVERS) {
+			if (host.equals(domain) || host.endsWith("." + domain)) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	private static boolean cheatMod() {

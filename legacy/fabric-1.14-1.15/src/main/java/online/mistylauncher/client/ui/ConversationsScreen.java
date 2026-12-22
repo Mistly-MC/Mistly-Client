@@ -143,7 +143,9 @@ public final class ConversationsScreen extends MistyScreen {
 		for (int i = 0; i < this.listRows() && this.listScroll + i < this.shown.size(); i++) {
 			Chat.Friend friend = this.shown.get(this.listScroll + i);
 			String uuid = friend.uuid();
-			this.addButton(new MistyButton(x, y + i * (ROW + ROW_GAP), LIST_W, ROW, new TextComponent(label(friend)), () -> this.pick(uuid))
+			// the head opens the friend's profile, the name their conversation
+			this.addButton(new Heads.Button(x, y + i * (ROW + ROW_GAP), ROW, uuid, friend.name(), () -> Versions.setScreen(new ProfileScreen(uuid, friend.name(), this))));
+			this.addButton(new MistyButton(x + ROW + 2, y + i * (ROW + ROW_GAP), LIST_W - ROW - 2, ROW, new TextComponent(label(friend)), () -> this.pick(uuid))
 				.alignLeft().selectedWhen(() -> uuid.equals(this.selected)));
 		}
 		this.box = null;

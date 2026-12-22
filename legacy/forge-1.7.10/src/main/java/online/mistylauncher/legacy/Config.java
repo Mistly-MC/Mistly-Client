@@ -59,6 +59,12 @@ public final class Config {
 	public boolean customMenu = true;
 	/** The multiplayer screen's servers in up to three columns (see ServerGrid). */
 	public boolean serverColumns = false;
+	/** The server you play on is shown to your Mistly friends (with a join button) and to the Mistly players of the same server. */
+	public boolean shareServer = true;
+	/** The Mistly players of the same server are listed in the pause menu. */
+	public boolean nearbyList = true;
+	/** You are listed in the pause menu of the Mistly players of the same server. */
+	public boolean appearNearby = true;
 	/** The HUD modules in game. */
 	public boolean hud = true;
 	/** The launcher equipped the early player cape once: it can be worn from the wardrobe. */

@@ -33,6 +33,12 @@ public final class MistyConfig {
 	public boolean customMenu = true;
 	/** The multiplayer screen's servers in up to three columns (see ServerGrid). */
 	public boolean serverColumns = false;
+	/** The server you play on is shown to your Mistly friends (with a join button) and to the Mistly players of the same server. */
+	public boolean shareServer = true;
+	/** The Mistly players of the same server are listed in the pause menu. */
+	public boolean nearbyList = true;
+	/** You are listed in the pause menu of the Mistly players of the same server. */
+	public boolean appearNearby = true;
 	/** HUD modules shown in game. */
 	public boolean hud = true;
 	/**
@@ -94,6 +100,8 @@ public final class MistyConfig {
 	public boolean lowShield = false;
 	/** Short swords: swords in hand are drawn smaller in first person. */
 	public boolean shortSword = false;
+	/** An end crystal you hit disappears at once on your screen (see CrystalOptimizer). */
+	public boolean crystalOptimizer = false;
 	/** Color of the hitboxes: an index in Palette.COLORS (0: white, the game's). */
 	public int hitboxColor = 0;
 	/** Enchantment colour: the glint of enchanted items and armor recoloured. */

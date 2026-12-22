@@ -137,7 +137,16 @@ public final class ConversationsScreen extends MistyScreen {
 		int y = this.frameY() + HEADER + PAD;
 		for (int i = 0; i < this.listRows() && this.listScroll + i < this.shown.size(); i++) {
 			final Chat.Friend friend = this.shown.get(this.listScroll + i);
-			this.add(new MistyButton(x, y + i * (ROW + ROW_GAP), LIST_W, ROW, label(friend), new Runnable() {
+			// the head opens the friend's profile, the name their conversation
+			this.add(new MistyButton(x, y + i * (ROW + ROW_GAP), ROW, ROW, friend.name, () -> this.mc.displayGuiScreen(new ProfileScreen(friend.uuid, friend.name, this))) {
+				@Override
+				protected void drawContents(final int mouseX, final int mouseY) {
+					boolean hot = this.hovered;
+					Ui.card(this.x, this.y, ROW, ROW, hot ? Ui.GLASS_HOVER : Ui.GLASS, hot ? Ui.ACCENT : Ui.BORDER);
+					Heads.draw(friend.uuid, friend.name, this.x + 3, this.y + 3, ROW - 6);
+				}
+			}.tooltip(I18n.format("misty.profile.open", friend.name)));
+			this.add(new MistyButton(x + ROW + 2, y + i * (ROW + ROW_GAP), LIST_W - ROW - 2, ROW, label(friend), new Runnable() {
 				@Override
 				public void run() {
 					ConversationsScreen.this.pick(friend.uuid);
