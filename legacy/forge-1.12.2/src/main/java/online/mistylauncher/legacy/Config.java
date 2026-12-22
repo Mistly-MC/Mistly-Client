@@ -108,6 +108,8 @@ public final class Config {
 	public int glintCustom = 0x8F4DFF;
 	/** "gg" in the chat at the end of each CubeCraft game. */
 	public boolean autoGG = false;
+	/** What Auto GG says: one message, or several with "|" between them (one at random). */
+	public String autoGGMessage = "gg";
 	/** The seconds left over lit TNT. */
 	public boolean tntCountdown = true;
 	/** A "ting" when something you hit dies. */
