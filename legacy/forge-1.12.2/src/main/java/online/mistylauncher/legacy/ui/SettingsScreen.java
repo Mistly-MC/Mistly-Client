@@ -562,7 +562,8 @@ public final class SettingsScreen extends MistyScreen {
 					}
 				});
 				// no Server category on 1.8.9: CubeCraft's Auto GG is here (its kills are a module of the HUD)
-				this.option(x, y + 2 * (ROW + GAP), half, ROW, "autoGG", new Value() {
+				// behind its gear: the message said
+				MistyToggle autoGG = this.toggle("autoGG", new Value() {
 					public boolean get() {
 						return config.autoGG;
 					}
@@ -570,7 +571,17 @@ public final class SettingsScreen extends MistyScreen {
 					public void set(final boolean value) {
 						config.autoGG = value;
 					}
+				}).gear(new Runnable() {
+					@Override
+					public void run() {
+						SettingsScreen.this.mc.displayGuiScreen(new AutoGGScreen(SettingsScreen.this));
+					}
 				});
+				autoGG.x = x;
+				autoGG.y = y + 2 * (ROW + GAP);
+				autoGG.width = half;
+				autoGG.height = ROW;
+				this.add(autoGG);
 				this.option(x + half + GAP, y + 2 * (ROW + GAP), inner - half - GAP, ROW, "lowShield", new Value() {
 					public boolean get() {
 						return config.lowShield;

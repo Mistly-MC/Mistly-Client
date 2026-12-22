@@ -31,6 +31,9 @@ abstract class AutoGGChatMixin {
 		if (type == ChatType.SYSTEM) {
 			AutoGG.chat(message);
 			online.mistylauncher.client.features.CubeCraftGame.chat(message);
+		} else if (type == ChatType.CHAT) {
+			// 1.14 tells no sender: on the servers AutoGG knows, their lines are read in the chat too
+			AutoGG.serverLine(message);
 		}
 	}
 }

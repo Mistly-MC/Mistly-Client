@@ -59,6 +59,9 @@ abstract class AutoGGChatMixin {
 		if (type == ChatType.SYSTEM) {
 			AutoGG.chat(message);
 			online.mistylauncher.client.features.CubeCraftGame.chat(message);
+		} else if (type == ChatType.CHAT && sender.getMostSignificantBits() == 0L && sender.getLeastSignificantBits() == 0L) {
+			// a chat line from the server itself (no sender): how many servers tell the end of a game
+			AutoGG.serverLine(message);
 		}
 	}
 }

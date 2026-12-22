@@ -327,6 +327,9 @@ public final class MistySettingsScreen extends MistyScreen {
 				this.option(x + half + GAP, y + ROW + GAP, inner - half - GAP, "killSound", () -> config.killSound, value -> config.killSound = value)
 					.gear(() -> Versions.setScreen(new KillSoundScreen(this)));
 				this.option(x, y + 2 * (ROW + GAP), half, "crystalOptimizer", () -> config.crystalOptimizer, value -> config.crystalOptimizer = value);
+				// behind its gear: the message said
+				this.option(x + half + GAP, y + 2 * (ROW + GAP), inner - half - GAP, "autoGG", () -> config.autoGG, value -> config.autoGG = value)
+					.gear(() -> Versions.setScreen(new AutoGGScreen(this)));
 			}
 			// one line per server: its options open on a click
 			case SERVER -> {

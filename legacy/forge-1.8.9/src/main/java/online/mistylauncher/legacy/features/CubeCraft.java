@@ -173,7 +173,7 @@ public final class CubeCraft {
 		if (sendAt >= 0 && System.currentTimeMillis() >= sendAt) {
 			sendAt = -1;
 			if (minecraft.thePlayer != null && minecraft.getNetHandler() != null) {
-				minecraft.thePlayer.sendChatMessage("gg");
+				AutoGGServers.send(minecraft, AutoGGServers.pick(false));
 			}
 		}
 		if (++ticks % 20 != 0 || !onCubeCraft(minecraft)) {

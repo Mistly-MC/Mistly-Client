@@ -96,6 +96,7 @@ public final class Events {
 			return null;
 		}
 		Combat.chat(message.getUnformattedText());
+		online.mistylauncher.legacy.features.AutoGGServers.chat(message.getUnformattedText());
 		CubeCraft.chat(message.getFormattedText());
 		return Badge.chat(message);
 	}
@@ -169,6 +170,7 @@ public final class Events {
 		online.mistylauncher.legacy.features.Emotes.tick(minecraft);
 		Combat.tick(minecraft);
 		CubeCraft.tick(minecraft);
+		online.mistylauncher.legacy.features.AutoGGServers.tick(minecraft);
 		Media.tick(minecraft);
 		Visuals.tick(minecraft);
 		MistyNetwork.tick(minecraft);
