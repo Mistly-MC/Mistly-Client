@@ -62,6 +62,8 @@ public final class MistyConfig {
 	 */
 	public boolean wings = false;
 	public String wingsTint = "misty";
+	/** Which wings are worn when {@link #wings} is on: the id of the mist, demon or angel wings. */
+	public String wingsId = "mist_wings";
 	public boolean minime = false;
 	public boolean minimeRight = false;
 	/** The Minime in the skin of this player (a Minecraft name); empty: your own skin. */

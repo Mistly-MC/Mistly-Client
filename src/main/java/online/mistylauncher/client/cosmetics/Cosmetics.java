@@ -79,7 +79,7 @@ public final class Cosmetics {
 			case EARLY_CAPE -> EARLY;
 			// the frame of now: every player wearing it burns in step
 			case TEAM_CAPE -> TEAM[(int)(net.minecraft.util.Util.getMillis() / TEAM_FRAME_MS % TEAM_FRAMES)];
-			case NONE, CLOUDLY, BUNNY, CHRISTMAS_HAT, WITCH_HAT, WINGS, MINIME -> null;
+			case NONE, CLOUDLY, BUNNY, CHRISTMAS_HAT, WITCH_HAT, DEMON_HORNS, HALO, WINGS, DEMON_WINGS, ANGEL_WINGS, MINIME -> null;
 		};
 	}
 

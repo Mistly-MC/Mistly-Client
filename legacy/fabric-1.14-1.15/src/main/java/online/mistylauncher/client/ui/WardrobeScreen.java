@@ -42,8 +42,10 @@ public final class WardrobeScreen extends MistyScreen {
 	/** The categories: capes, hats, wings and pets; the emotes are shown as coming. */
 	private enum Category {
 		CAPES("misty.wardrobe.capes", "cape", 0xFF9CC0FF, Cosmetic.Slot.BACK, Cosmetic.NONE, Cosmetic.CAPE, Cosmetic.EARLY_CAPE, Cosmetic.TEAM_CAPE),
-		HATS("misty.wardrobe.hats", "hats", 0xFF8FE3C8, Cosmetic.Slot.HAT, Cosmetic.NONE, Cosmetic.CLOUDLY, Cosmetic.BUNNY, Cosmetic.CHRISTMAS_HAT, Cosmetic.WITCH_HAT),
-		WINGS("misty.wardrobe.wings", "wings", 0xFFC9A8FF, Cosmetic.Slot.WINGS, Cosmetic.NONE, Cosmetic.WINGS),
+		HATS("misty.wardrobe.hats", "hats", 0xFF8FE3C8, Cosmetic.Slot.HAT, Cosmetic.NONE, Cosmetic.CLOUDLY, Cosmetic.BUNNY, Cosmetic.CHRISTMAS_HAT, Cosmetic.WITCH_HAT,
+			Cosmetic.DEMON_HORNS, Cosmetic.HALO),
+		WINGS("misty.wardrobe.wings", "wings", 0xFFC9A8FF, Cosmetic.Slot.WINGS, Cosmetic.NONE, Cosmetic.WINGS, Cosmetic.DEMON_WINGS,
+			Cosmetic.ANGEL_WINGS),
 		PETS("misty.wardrobe.pets", "pets", 0xFFFFC46B, Cosmetic.Slot.PET, Cosmetic.NONE, Cosmetic.MINIME),
 		EMOTES("misty.wardrobe.emotes", "emotes", 0xFFFF9CB7, Cosmetic.Slot.NONE);
 
@@ -322,7 +324,7 @@ public final class WardrobeScreen extends MistyScreen {
 			}
 			String count = " [" + owned + "/" + offered.length + "]";
 			graphics.drawString(font, count, this.middleX() + 10 + online.mistylauncher.client.compat.Texts.width(font, name), textY, Ui.DIM, false);
-			if (this.category == Category.WINGS) {
+			if (this.category == Category.WINGS && !oneColour()) {
 				graphics.drawString(font, new net.minecraft.network.chat.TranslatableComponent("misty.wings.colour"), this.middleX() + 10, this.optionsY, Ui.MUTED, false);
 			}
 			if (this.category == Category.CAPES) {
@@ -482,6 +484,12 @@ public final class WardrobeScreen extends MistyScreen {
 		
 	}
 
+	/** The wings worn have one colour only (the demon or angel wings). */
+	private static boolean oneColour() {
+		Cosmetic worn = Extras.worn(Cosmetic.Slot.WINGS);
+		return worn != Cosmetic.WINGS && worn != Cosmetic.NONE;
+	}
+
 	/** A colour of the wings: a square of it, framed when it is the one worn. */
 	private static final class Swatch extends AbstractButton {
 		private final int index;
@@ -493,6 +501,10 @@ public final class WardrobeScreen extends MistyScreen {
 
 		@Override
 		public void onPress() {
+			// the demon and angel wings take no colour: the squares are hidden with them
+			if (oneColour()) {
+				return;
+			}
 			MistyClient.config().wingsTint = Extras.TINTS[this.index];
 			MistyClient.config().save();
 		}
@@ -502,6 +514,9 @@ public final class WardrobeScreen extends MistyScreen {
 			int x = this.x;
 			int y = this.y;
 			int size = this.getWidth();
+			if (oneColour()) {
+				return;
+			}
 			boolean chosen = Extras.tint(MistyClient.config().wingsTint).equals(Extras.TINTS[this.index]);
 			graphics.fill(x, y, x + size, y + size, chosen ? 0xFFFFFFFF : this.isHovered() ? Ui.ACCENT : Ui.BORDER);
 			graphics.fill(x + 2, y + 2, x + size - 2, y + size - 2, Extras.SWATCHES[this.index]);
@@ -551,8 +566,8 @@ public final class WardrobeScreen extends MistyScreen {
 				case EARLY_CAPE -> Gui2D.blit(graphics, Cosmetics.texturePath(Cosmetic.EARLY_CAPE), cx - 5 * zoom, y + (pictureH - 16 * zoom) / 2, 1.0F, 1.0F, 10 * zoom, 16 * zoom, 10, 16, 64, 32, locked ? 0xFF6F7C99 : 0xFFFFFFFF);
 				case CLOUDLY -> cloud(graphics, cx, y + pictureH / 2, net.minecraft.util.Mth.clamp(pictureH / 18, 1, 3));
 				// the new ones: the icon of their category, big
-				case BUNNY, CHRISTMAS_HAT, WITCH_HAT, WINGS, MINIME -> {
-					String icon = this.cosmetic.slot() == Cosmetic.Slot.HAT ? "hats" : this.cosmetic == Cosmetic.WINGS ? "wings" : "pets";
+				case BUNNY, CHRISTMAS_HAT, WITCH_HAT, DEMON_HORNS, HALO, WINGS, DEMON_WINGS, ANGEL_WINGS, MINIME -> {
+					String icon = this.cosmetic.slot() == Cosmetic.Slot.HAT ? "hats" : this.cosmetic.slot() == Cosmetic.Slot.WINGS ? "wings" : "pets";
 					int s = net.minecraft.util.Mth.clamp((pictureH - 8) / 16, 1, 3) * 16;
 					Gui2D.blit(graphics, MistyClient.id("textures/gui/icons/" + icon + ".png"), cx - s / 2, y + (pictureH - s) / 2, 0.0F, 0.0F, s, s, 16, 16, 16, 16);
 				}

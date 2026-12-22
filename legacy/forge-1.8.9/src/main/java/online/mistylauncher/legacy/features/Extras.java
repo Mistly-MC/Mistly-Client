@@ -36,6 +36,13 @@ public final class Extras {
 	public static final String CHRISTMAS_HAT = "christmas_hat";
 	public static final String WITCH_HAT = "witch_hat";
 	public static final String WINGS = "mist_wings";
+	public static final String DEMON_HORNS = "demon_horns";
+	public static final String DEMON_WINGS = "demon_wings";
+	public static final String HALO = "halo";
+	public static final String ANGEL_WINGS = "angel_wings";
+	/** The wings worn are told as their colour: these for the demon and the angel wings (they have no other). */
+	public static final String DEMON = "demon";
+	public static final String ANGEL = "angel";
 	public static final String MINIME = "minime";
 
 	/** Where a cosmetic is worn, in the wardrobe. */
@@ -52,6 +59,10 @@ public final class Extras {
 	private static final ResourceLocation BUNNY_TEXTURE = new ResourceLocation("misty", "textures/entity/bunny_ears.png");
 	private static final ResourceLocation CHRISTMAS_HAT_TEXTURE = new ResourceLocation("misty", "textures/entity/christmas_hat.png");
 	private static final ResourceLocation WITCH_HAT_TEXTURE = new ResourceLocation("misty", "textures/entity/witch_hat.png");
+	private static final ResourceLocation DEMON_HORNS_TEXTURE = new ResourceLocation("misty", "textures/entity/demon_horns.png");
+	private static final ResourceLocation DEMON_WINGS_TEXTURE = new ResourceLocation("misty", "textures/entity/demon_wings.png");
+	private static final ResourceLocation HALO_TEXTURE = new ResourceLocation("misty", "textures/entity/halo.png");
+	private static final ResourceLocation ANGEL_WINGS_TEXTURE = new ResourceLocation("misty", "textures/entity/angel_wings.png");
 
 	/** Where the Minime sits, from the body's pivot (the neck), in pixels: its hips over the shoulder, a little outwards and back. */
 	private static final float MINIME_X = 7.0F;
@@ -72,9 +83,9 @@ public final class Extras {
 		return Allowed.filter(Config.get().bunny ? BUNNY : Outfit.hat());
 	}
 
-	/** A hat made from a shape (the Christmas hat, the witch hat), seen on every Mistly player. */
+	/** A hat made from a shape (the Christmas hat, the witch hat, the demon horns, the halo), seen on every Mistly player. */
 	public static boolean shapedHat(final String hat) {
-		return CHRISTMAS_HAT.equals(hat) || WITCH_HAT.equals(hat);
+		return CHRISTMAS_HAT.equals(hat) || WITCH_HAT.equals(hat) || DEMON_HORNS.equals(hat) || HALO.equals(hat);
 	}
 
 	/**
@@ -86,12 +97,24 @@ public final class Extras {
 			return;
 		}
 		boolean christmas = CHRISTMAS_HAT.equals(hat);
-		Shape shape = (christmas ? CHRISTMAS_SHAPE : WITCH_SHAPE).baked();
+		boolean horns = DEMON_HORNS.equals(hat);
+		boolean halo = HALO.equals(hat);
+		Shape shape = (christmas ? CHRISTMAS_SHAPE : horns ? HORNS_SHAPE : halo ? HALO_SHAPE : WITCH_SHAPE).baked();
 		float unit = 0.0625F;
 		GlStateManager.pushMatrix();
 		head.postRender(unit);
-		Minecraft.getMinecraft().getTextureManager().bindTexture(christmas ? CHRISTMAS_HAT_TEXTURE : WITCH_HAT_TEXTURE);
-		shape.root.render(unit);
+		Minecraft.getMinecraft().getTextureManager().bindTexture(christmas ? CHRISTMAS_HAT_TEXTURE : horns ? DEMON_HORNS_TEXTURE : halo ? HALO_TEXTURE : WITCH_HAT_TEXTURE);
+		if (halo) {
+			// the halo floats slowly up and down, and glows: as bright in the dark as in the sun
+			shape.part("halo").rotationPointY = shape.rest("halo")[2] + (float)Math.sin(System.currentTimeMillis() / 1000.0 * 1.6) * 0.6F;
+			float lightX = net.minecraft.client.renderer.OpenGlHelper.lastBrightnessX;
+			float lightY = net.minecraft.client.renderer.OpenGlHelper.lastBrightnessY;
+			net.minecraft.client.renderer.OpenGlHelper.setLightmapTextureCoords(net.minecraft.client.renderer.OpenGlHelper.lightmapTexUnit, 240.0F, 240.0F);
+			shape.root.render(unit);
+			net.minecraft.client.renderer.OpenGlHelper.setLightmapTextureCoords(net.minecraft.client.renderer.OpenGlHelper.lightmapTexUnit, lightX, lightY);
+		} else {
+			shape.root.render(unit);
+		}
 		GlStateManager.popMatrix();
 	}
 
@@ -99,7 +122,7 @@ public final class Extras {
 	public static String worn(final String slot) {
 		Config config = Config.get();
 		if (WINGS_SLOT.equals(slot)) {
-			return config.wings ? WINGS : Outfit.NONE;
+			return !config.wings ? Outfit.NONE : wingsWorn(config);
 		}
 		if (PET.equals(slot)) {
 			return config.minime ? MINIME : Outfit.NONE;
@@ -111,7 +134,10 @@ public final class Extras {
 	public static void equip(final String slot, final String chosen) {
 		Config config = Config.get();
 		if (WINGS_SLOT.equals(slot)) {
-			config.wings = WINGS.equals(chosen);
+			config.wings = WINGS.equals(chosen) || DEMON_WINGS.equals(chosen) || ANGEL_WINGS.equals(chosen);
+			if (config.wings) {
+				config.wingsId = chosen;
+			}
 		} else if (PET.equals(slot)) {
 			config.minime = MINIME.equals(chosen);
 		} else if (HAT.equals(slot)) {
@@ -134,10 +160,46 @@ public final class Extras {
 		return TINTS[0];
 	}
 
-	/** The colour of your wings, null: you wear none (or the cosmetics are turned off). */
+	/** The wings chosen (the mist wings when the setting names no other). */
+	private static String wingsWorn(final Config config) {
+		return DEMON_WINGS.equals(config.wingsId) || ANGEL_WINGS.equals(config.wingsId) ? config.wingsId : WINGS;
+	}
+
+	/**
+	 * The colour of your wings ({@link #DEMON}, {@link #ANGEL}: the demon or angel wings), null: you
+	 * wear none (or the cosmetics are turned off).
+	 */
 	public static String wings() {
 		Config config = Config.get();
-		return config.cape && config.wings && Allowed.has(WINGS) ? tint(config.wingsTint) : null;
+		if (!config.cape || !config.wings) {
+			return null;
+		}
+		String worn = wingsWorn(config);
+		if (!Allowed.has(worn)) {
+			return null;
+		}
+		return WINGS.equals(worn) ? tint(config.wingsTint) : ANGEL_WINGS.equals(worn) ? ANGEL : DEMON;
+	}
+
+	/** These wings take a colour (the mist wings), not the demon nor the angel wings. */
+	public static boolean tinted(final String tint) {
+		return !DEMON.equals(tint) && !ANGEL.equals(tint);
+	}
+
+	/** The id of the wings told by {@code tint}, as the Misty site takes it. */
+	public static String wingsId(final String tint) {
+		return DEMON.equals(tint) ? DEMON_WINGS : ANGEL.equals(tint) ? ANGEL_WINGS : WINGS;
+	}
+
+	/** The wings a player wears from their id and colour ({@link #DEMON}, {@link #ANGEL} for those of one colour), null: none. */
+	public static String wingsOf(final String id, final String tint) {
+		if (DEMON_WINGS.equals(id)) {
+			return DEMON;
+		}
+		if (ANGEL_WINGS.equals(id)) {
+			return ANGEL;
+		}
+		return WINGS.equals(id) ? tint(tint) : null;
 	}
 
 	/** The shoulder your Minime sits on: 1 the left, -1 the right, 0 none. */
@@ -255,7 +317,7 @@ public final class Extras {
 			drawHat(head, shaped);
 		}
 		if (tint != null) {
-			Shape wings = WINGS_SHAPE.baked();
+			Shape wings = (DEMON.equals(tint) ? DEMON_WINGS_SHAPE : ANGEL.equals(tint) ? ANGEL_WINGS_SHAPE : WINGS_SHAPE).baked();
 			GlStateManager.pushMatrix();
 			body.postRender(unit);
 			// against the back, or a little further when a cape hangs there
@@ -270,7 +332,7 @@ public final class Extras {
 				float tip = wings.rest(wing + "_tip")[6];
 				wings.part(wing + "_tip").rotateAngleZ = tip + Math.signum(tip) * amplitude * 0.4F * (0.5F + 0.5F * (float)Math.sin(t * speed - 0.7F));
 			}
-			minecraft.getTextureManager().bindTexture(new ResourceLocation("misty", "textures/entity/wings/" + tint + ".png"));
+			minecraft.getTextureManager().bindTexture(DEMON.equals(tint) ? DEMON_WINGS_TEXTURE : ANGEL.equals(tint) ? ANGEL_WINGS_TEXTURE : new ResourceLocation("misty", "textures/entity/wings/" + tint + ".png"));
 			oneSided(wings.root, unit);
 			GlStateManager.popMatrix();
 		}
@@ -442,7 +504,9 @@ public final class Extras {
 					if ((int)b[0] == i) {
 						part.setTextureOffset((int)b[1], (int)b[2]);
 						part.mirror = b[3] != 0.0F;
-						part.addBox(b[4], b[5], b[6], (int)b[7], (int)b[8], (int)b[9]);
+						// a size with a half (the demon horns): the whole size, grown on every side
+						float grow = (b[7] - (int)b[7]) / 2.0F;
+						part.addBox(b[4] + grow, b[5] + grow, b[6] + grow, (int)b[7], (int)b[8], (int)b[9], grow);
 					}
 				}
 				(p[0] < 0.0F ? this.root : this.made[(int)p[0]]).addChild(part);
@@ -598,5 +662,139 @@ public final class Extras {
 		{6F, 16F, 0F, 0F, -2F, -7F, -0.5F, 4F, 7F, 1F},
 		{7F, 16F, 9F, 0F, -2F, -6F, -0.5F, 4F, 6F, 1F},
 		{8F, 32F, 4F, 0F, -2.5F, -0.5F, -1F, 5F, 1F, 2F}});
+
+	/**
+	 * Demon wings: on the body, the neck at 0, the part names of the mist wings (they beat the same
+	 * way; their tip, at the wrist, holds nothing: the wing is one piece, no gap can open in it).
+	 * One membrane a side, its scalloped edge drawn in the texture, and the bones in 3D over it:
+	 * the arm rising to the wrist, a claw there leaning outwards, and three fingers hanging from
+	 * it, longer towards the outside, each ending in a claw.
+	 */
+	private static final Shape DEMON_WINGS_SHAPE = new Shape(64, 64, new String[] {"wing_left", "wing_left_tip", "", "", "", "", "", "", "", "wing_right", "wing_right_tip", "", "", "", "", "", "", ""}, new float[][] {
+		{-1F, -1F, 1F, 2.4F, 0F, 0.3F, 0.05F},
+		{0F, -11F, -4.5F, 0F, 0F, 0F, 0F},
+		{0F, 0F, 1.5F, 0F, 0F, 0F, 0.4996F},
+		{0F, 0F, 1.5F, 0F, 0F, 0F, 0F},
+		{0F, -11F, -4.5F, 0F, 0F, 0F, 0F},
+		{0F, -11F, -4.5F, 0F, 0F, 0F, -0.919F},
+		{0F, -11F, -4.5F, 0F, 0F, 0F, -1.367F},
+		{0F, -11F, -4.5F, 0F, 0F, 0F, -1.865F},
+		{0F, -11F, -4.5F, 0F, 0F, 0F, -0.7F},
+		{-1F, 1F, 1F, 2.4F, 0F, -0.3F, -0.05F},
+		{9F, 11F, -4.5F, 0F, 0F, 0F, 0F},
+		{9F, 0F, 1.5F, 0F, 0F, 0F, -0.4996F},
+		{9F, 0F, 1.5F, 0F, 0F, 0F, 0F},
+		{9F, 11F, -4.5F, 0F, 0F, 0F, 0F},
+		{9F, 11F, -4.5F, 0F, 0F, 0F, 0.919F},
+		{9F, 11F, -4.5F, 0F, 0F, 0F, 1.367F},
+		{9F, 11F, -4.5F, 0F, 0F, 0F, 1.865F},
+		{9F, 11F, -4.5F, 0F, 0F, 0F, 0.7F}}, new float[][] {
+		{0F, 0F, 0F, 0F, -20F, -7F, 0F, 20F, 20F, 0F},
+		{2F, 0F, 41F, 0F, -12F, -1F, -1F, 12F, 2F, 2F},
+		{3F, 32F, 41F, 0F, -1.5F, -1.5F, -1.5F, 3F, 3F, 3F},
+		{4F, 46F, 41F, 0F, -1F, -1F, -1F, 2F, 2F, 2F},
+		{8F, 56F, 41F, 0F, -0.5F, -3F, -0.5F, 1F, 2F, 1F},
+		{5F, 0F, 47F, 0F, -14F, -0.5F, -0.5F, 14F, 1F, 1F},
+		{5F, 56F, 45F, 0F, -15F, -0.5F, -0.5F, 1F, 1F, 1F},
+		{6F, 0F, 50F, 0F, -15F, -0.5F, -0.5F, 15F, 1F, 1F},
+		{6F, 56F, 45F, 0F, -16F, -0.5F, -0.5F, 1F, 1F, 1F},
+		{7F, 0F, 53F, 0F, -17F, -0.5F, -0.5F, 17F, 1F, 1F},
+		{7F, 56F, 45F, 0F, -18F, -0.5F, -0.5F, 1F, 1F, 1F},
+		{9F, 0F, 0F, 1F, 0F, -7F, 0F, 20F, 20F, 0F},
+		{11F, 0F, 41F, 1F, 0F, -1F, -1F, 12F, 2F, 2F},
+		{12F, 32F, 41F, 1F, -1.5F, -1.5F, -1.5F, 3F, 3F, 3F},
+		{13F, 46F, 41F, 1F, -1F, -1F, -1F, 2F, 2F, 2F},
+		{17F, 56F, 41F, 1F, -0.5F, -3F, -0.5F, 1F, 2F, 1F},
+		{14F, 0F, 47F, 1F, 0F, -0.5F, -0.5F, 14F, 1F, 1F},
+		{14F, 56F, 45F, 1F, 14F, -0.5F, -0.5F, 1F, 1F, 1F},
+		{15F, 0F, 50F, 1F, 0F, -0.5F, -0.5F, 15F, 1F, 1F},
+		{15F, 56F, 45F, 1F, 15F, -0.5F, -0.5F, 1F, 1F, 1F},
+		{16F, 0F, 53F, 1F, 0F, -0.5F, -0.5F, 17F, 1F, 1F},
+		{16F, 56F, 45F, 1F, 17F, -0.5F, -0.5F, 1F, 1F, 1F}});
+
+	/** Demon horns: on the head, the neck at 0; four segments a side, outwards and then back. */
+	/**
+	 * Angel wings: the frame of the demon wings (they beat the same way), a panel of feathers a side
+	 * drawn in the texture, rising high over the shoulder, and over it the feathers in 3D, sweeping
+	 * down and out, the longest outside, the arm along the top with its golden edge.
+	 */
+	private static final Shape ANGEL_WINGS_SHAPE = new Shape(64, 64, new String[] {"wing_left", "wing_left_tip", "", "", "", "", "", "", "", "", "wing_right", "wing_right_tip", "", "", "", "", "", "", "", ""}, new float[][] {
+		{-1F, -1F, 1F, 2.4F, 0F, 0.3F, 0.05F},
+		{0F, -10F, -6.5F, 0F, 0F, 0F, 0F},
+		{0F, 0F, 1F, 0F, 0F, 0F, 0.6F},
+		{0F, 0F, 1F, 0F, 0F, 0F, 0F},
+		{0F, -10.8333F, -4.89474F, 0F, 0F, 0F, -1.1113F},
+		{0F, -9.75F, -4.47368F, 0F, 0F, 0F, -1.1891F},
+		{0F, -8.33333F, -3.77193F, 0F, 0F, 0F, -1.2634F},
+		{0F, -6.66667F, -2.78947F, 0F, 0F, 0F, -1.3463F},
+		{0F, -4.83333F, -1.52632F, 0F, 0F, 0F, -1.4564F},
+		{0F, -2.83333F, 0.01754F, 0F, 0F, 0F, -1.6235F},
+		{-1F, 1F, 1F, 2.4F, 0F, -0.3F, -0.05F},
+		{10F, 10F, -6.5F, 0F, 0F, 0F, 0F},
+		{10F, 0F, 1F, 0F, 0F, 0F, -0.6F},
+		{10F, 0F, 1F, 0F, 0F, 0F, 0F},
+		{10F, 10.8333F, -4.89474F, 0F, 0F, 0F, 1.1113F},
+		{10F, 9.75F, -4.47368F, 0F, 0F, 0F, 1.1891F},
+		{10F, 8.33333F, -3.77193F, 0F, 0F, 0F, 1.2634F},
+		{10F, 6.66667F, -2.78947F, 0F, 0F, 0F, 1.3463F},
+		{10F, 4.83333F, -1.52632F, 0F, 0F, 0F, 1.4564F},
+		{10F, 2.83333F, 0.01754F, 0F, 0F, 0F, 1.6235F}}, new float[][] {
+		{0F, 0F, 0F, 0F, -20F, -7F, 0F, 20F, 20F, 0F},
+		{2F, 0F, 55F, 0F, -12F, -1F, -1F, 12F, 2F, 2F},
+		{3F, 40F, 55F, 0F, -1.5F, -1.5F, -1.5F, 3F, 3F, 3F},
+		{4F, 0F, 30F, 0F, -18F, -1F, -0.5F, 18F, 2F, 1F},
+		{5F, 0F, 34F, 0F, -16F, -1F, -0.5F, 16F, 2F, 1F},
+		{6F, 0F, 38F, 0F, -13F, -1F, -0.5F, 13F, 2F, 1F},
+		{7F, 0F, 42F, 0F, -11F, -1F, -0.5F, 11F, 2F, 1F},
+		{8F, 0F, 46F, 0F, -8F, -1F, -0.5F, 8F, 2F, 1F},
+		{9F, 0F, 50F, 0F, -6F, -1F, -0.5F, 6F, 2F, 1F},
+		{10F, 0F, 0F, 1F, 0F, -7F, 0F, 20F, 20F, 0F},
+		{12F, 0F, 55F, 1F, 0F, -1F, -1F, 12F, 2F, 2F},
+		{13F, 40F, 55F, 1F, -1.5F, -1.5F, -1.5F, 3F, 3F, 3F},
+		{14F, 0F, 30F, 1F, 0F, -1F, -0.5F, 18F, 2F, 1F},
+		{15F, 0F, 34F, 1F, 0F, -1F, -0.5F, 16F, 2F, 1F},
+		{16F, 0F, 38F, 1F, 0F, -1F, -0.5F, 13F, 2F, 1F},
+		{17F, 0F, 42F, 1F, 0F, -1F, -0.5F, 11F, 2F, 1F},
+		{18F, 0F, 46F, 1F, 0F, -1F, -0.5F, 8F, 2F, 1F},
+		{19F, 0F, 50F, 1F, 0F, -1F, -0.5F, 6F, 2F, 1F}});
+
+	/** The halo: a ring of eight pieces floating over the head, leaning back a little. */
+	private static final Shape HALO_SHAPE = new Shape(32, 32, new String[] {"halo", "", "", "", "", "", "", "", ""}, new float[][] {
+		{-1F, 0F, -11F, 0F, -0.2F, 0F, 0F},
+		{0F, 0F, 0F, 0F, 0F, 0F, 0F},
+		{0F, 0F, 0F, 0F, 0F, 0.7854F, 0F},
+		{0F, 0F, 0F, 0F, 0F, 1.5708F, 0F},
+		{0F, 0F, 0F, 0F, 0F, 2.35619F, 0F},
+		{0F, 0F, 0F, 0F, 0F, 3.14159F, 0F},
+		{0F, 0F, 0F, 0F, 0F, 3.92699F, 0F},
+		{0F, 0F, 0F, 0F, 0F, 4.71239F, 0F},
+		{0F, 0F, 0F, 0F, 0F, 5.49779F, 0F}}, new float[][] {
+		{1F, 0F, 0F, 0F, -2F, -0.5F, -5F, 4F, 1F, 1F},
+		{2F, 0F, 0F, 0F, -2F, -0.5F, -5F, 4F, 1F, 1F},
+		{3F, 0F, 0F, 0F, -2F, -0.5F, -5F, 4F, 1F, 1F},
+		{4F, 0F, 0F, 0F, -2F, -0.5F, -5F, 4F, 1F, 1F},
+		{5F, 0F, 0F, 0F, -2F, -0.5F, -5F, 4F, 1F, 1F},
+		{6F, 0F, 0F, 0F, -2F, -0.5F, -5F, 4F, 1F, 1F},
+		{7F, 0F, 0F, 0F, -2F, -0.5F, -5F, 4F, 1F, 1F},
+		{8F, 0F, 0F, 0F, -2F, -0.5F, -5F, 4F, 1F, 1F}});
+
+	private static final Shape HORNS_SHAPE = new Shape(32, 32, new String[] {"demon_horns", "horn_left", "", "", "", "horn_right", "", "", ""}, new float[][] {
+		{-1F, 0F, -8F, 0F, 0F, 0F, 0F},
+		{0F, -2.5F, 0F, -1F, -0.25F, 0F, -0.35F},
+		{1F, 0F, -2.5F, 0F, -0.4F, 0F, -0.3F},
+		{2F, 0F, -2F, 0F, -0.5F, 0F, -0.15F},
+		{3F, 0F, -2.5F, 0F, -0.6F, 0F, 0.1F},
+		{0F, 2.5F, 0F, -1F, -0.25F, 0F, 0.35F},
+		{5F, 0F, -2.5F, 0F, -0.4F, 0F, 0.3F},
+		{6F, 0F, -2F, 0F, -0.5F, 0F, 0.15F},
+		{7F, 0F, -2.5F, 0F, -0.6F, 0F, -0.1F}}, new float[][] {
+		{1F, 0F, 0F, 0F, -1.25F, -2.5F, -1.25F, 2.5F, 2.5F, 2.5F},
+		{2F, 0F, 6F, 0F, -1F, -2F, -1F, 2F, 2F, 2F},
+		{3F, 0F, 11F, 0F, -0.75F, -2.5F, -0.75F, 1.5F, 2.5F, 1.5F},
+		{4F, 0F, 15F, 0F, -0.5F, -2F, -0.5F, 1F, 2F, 1F},
+		{5F, 0F, 0F, 1F, -1.25F, -2.5F, -1.25F, 2.5F, 2.5F, 2.5F},
+		{6F, 0F, 6F, 1F, -1F, -2F, -1F, 2F, 2F, 2F},
+		{7F, 0F, 11F, 1F, -0.75F, -2.5F, -0.75F, 1.5F, 2.5F, 1.5F},
+		{8F, 0F, 15F, 1F, -0.5F, -2F, -0.5F, 1F, 2F, 1F}});
 
 }

@@ -387,8 +387,8 @@ public final class MistyNetwork {
 		// the wings (and their colour) and the Minime (its shoulder and skin), as the newer versions send them
 		String tint = Extras.wings();
 		int side = Extras.minime();
-		body.addProperty("wings", tint != null ? Extras.WINGS : "");
-		body.addProperty("wingsTint", tint != null ? tint : "");
+		body.addProperty("wings", tint != null ? Extras.wingsId(tint) : "");
+		body.addProperty("wingsTint", tint != null && Extras.tinted(tint) ? tint : "");
 		body.addProperty("pet", side != 0 ? Extras.MINIME : "");
 		body.addProperty("petSide", side < 0 ? "right" : side > 0 ? "left" : "");
 		body.addProperty("petSkin", side != 0 ? online.mistylauncher.legacy.features.MinimeSkin.clean(Config.get().minimeSkin) : "");
@@ -440,7 +440,7 @@ public final class MistyNetwork {
 			String cosmetic = data.has("cosmetic") ? data.get("cosmetic").getAsString() : "";
 			String hat = data.has("hat") ? data.get("hat").getAsString() : "";
 			// the wings (and their colour) and the Minime (its shoulder and skin)
-			String wings = text(data, "wings").equals(Extras.WINGS) ? Extras.tint(text(data, "wingsTint")) : null;
+			String wings = Extras.wingsOf(text(data, "wings"), text(data, "wingsTint"));
 			int minime = text(data, "pet").equals(Extras.MINIME) ? "right".equals(text(data, "petSide")) ? -1 : 1 : 0;
 			String minimeSkin = minime != 0 ? online.mistylauncher.legacy.features.MinimeSkin.clean(text(data, "petSkin")) : "";
 			UUID id = UUID.fromString(player.getKey());

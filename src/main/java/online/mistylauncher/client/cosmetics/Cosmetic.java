@@ -32,8 +32,16 @@ public enum Cosmetic {
 	CHRISTMAS_HAT("christmas_hat", Slot.HAT),
 	/** A witch hat, its tip bent over. */
 	WITCH_HAT("witch_hat", Slot.HAT),
+	/** Demon horns, curving back from the top of the head. */
+	DEMON_HORNS("demon_horns", Slot.HAT),
+	/** A golden halo floating over the head, glowing in the dark. */
+	HALO("halo", Slot.HAT),
 	/** Mist wings, worn with a cape or without; in the colours chosen (see Extras). */
 	WINGS("mist_wings", Slot.WINGS),
+	/** Demon wings: bat wings, crimson on black bones (one colour: they take no tint). */
+	DEMON_WINGS("demon_wings", Slot.WINGS),
+	/** Angel wings: white feathers, longer towards the outside (one colour: they take no tint). */
+	ANGEL_WINGS("angel_wings", Slot.WINGS),
 	/** Minime: a mini you sitting on your shoulder (see Extras). */
 	MINIME("minime", Slot.PET);
 
