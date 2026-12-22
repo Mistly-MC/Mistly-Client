@@ -23,7 +23,9 @@ stonecutter.properties.toml (else the jar's own version). "newer_java" lists the
 versions Mojang starts with an older Java than the mod needs (mod.java in stonecutter.properties.toml):
 apart, so that a launcher starting them with Mojang's Java never installs them. The 1.14.4 and 1.15.2
 jars (legacy/fabric-1.14-1.15/, their own sources) are there too. "forge" lists the
-Forge jars (legacy/forge-<mc>/) apart, so that a launcher reading "jars" only never takes them for Fabric ones.
+Forge jars (legacy/forge-<mc>/, and misty-client-forge-<v>+mc1.20.1.jar: the main sources built for
+Forge, versions/1.20.1-forge/) apart, so that a launcher reading "jars" only never takes them for
+Fabric ones. A Minecraft version can then have a Fabric jar and a Forge one (1.20.1).
 """
 import hashlib
 import json
@@ -53,6 +55,9 @@ legacy = tomllib.loads(Path("legacy/fabric-1.14-1.15/stonecutter.properties.toml
 for pattern, settings in (("versions/*/build/libs/misty-client-*.jar", props),
                           ("legacy/fabric-1.14-1.15/versions/*/build/libs/misty-client-*.jar", legacy)):
     for jar in built(pattern):
+        # the Forge build of the main sources (versions/1.20.1-forge/): in "forge" below
+        if jar.name.startswith("misty-client-forge-"):
+            continue
         mc = jar.stem.split("+mc", 1)[1]
         mod = settings.get(mc, {}).get("mod", {})
         releases = mod.get("mc_releases", [mc])
@@ -62,6 +67,10 @@ for pattern, settings in (("versions/*/build/libs/misty-client-*.jar", props),
             jars.append(entry(jar, releases))
 
 forge = [entry(jar, [jar.stem.split("+mc", 1)[1]], loader="forge") for jar in built("legacy/forge-*/build/libs/misty-client-*.jar")]
+# the main sources built for Forge (versions/<mc>-forge/): their Minecraft versions from mod.mc_releases
+for jar in built("versions/*-forge/build/libs/misty-client-forge-*.jar"):
+    mc = jar.stem.split("+mc", 1)[1]
+    forge.append(entry(jar, props.get(f"{mc}-forge", {}).get("mod", {}).get("mc_releases", [mc]), loader="forge"))
 
 if not jars:
     sys.exit("no jar in versions/*/build/libs")

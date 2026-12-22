@@ -27,7 +27,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
-import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import online.mistylauncher.client.MistyClient;
@@ -174,7 +173,7 @@ public final class Achievements {
 
 	private static Path file() {
 		String dir = System.getProperty("misty.launcher.dir");
-		Path folder = dir == null || dir.isBlank() ? FabricLoader.getInstance().getConfigDir() : Path.of(dir);
+		Path folder = dir == null || dir.isBlank() ? online.mistylauncher.client.compat.Platform.configDir() : Path.of(dir);
 		return folder.resolve("misty-achievements.json");
 	}
 

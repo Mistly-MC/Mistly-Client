@@ -13,13 +13,9 @@
 
 package online.mistylauncher.client;
 
+import online.mistylauncher.client.compat.Platform;
 import online.mistylauncher.client.compat.Versions;
 import com.mojang.blaze3d.platform.InputConstants;
-import net.fabricmc.api.ClientModInitializer;
-import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
-import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
-import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.Identifier;
@@ -37,7 +33,20 @@ import org.slf4j.LoggerFactory;
  * Misty Client: the in-game side of the Misty launcher (custom menu, HUD, Misty badge in the
  * player list and the chat, Misty cosmetics).
  */
-public final class MistyClient implements ClientModInitializer {
+//? if fabric {
+public final class MistyClient implements net.fabricmc.api.ClientModInitializer {
+//?} else {
+/*@net.minecraftforge.fml.common.Mod("mistlyclient")
+public final class MistyClient {
+	// Forge makes the mod while the game starts, where Fabric calls onInitializeClient
+	public MistyClient() {
+		if (net.minecraftforge.fml.loading.FMLEnvironment.dist.isClient()) {
+			Platform.forge(net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext.get().getModEventBus());
+			this.onInitializeClient();
+		}
+	}
+
+*///?}
 	public static final String ID = "misty";
 	public static final Logger LOG = LoggerFactory.getLogger("Misty");
 
@@ -72,14 +81,13 @@ public final class MistyClient implements ClientModInitializer {
 		return Identifier.fromNamespaceAndPath(ID, path);
 	}
 
-	/** Version of the mod, as written in fabric.mod.json ("1.0.0+mc26.3" gives "1.0.0"). */
+	/** Version of the mod, as written in fabric.mod.json or mods.toml ("1.0.0+mc26.3" gives "1.0.0"). */
 	public static String version() {
-		return FabricLoader.getInstance()
-			.getModContainer("misty-client")
-			.map(mod -> mod.getMetadata().getVersion().getFriendlyString().split("\\+")[0])
-			.orElse("dev");
+		String version = Platform.modVersion();
+		return version == null ? "dev" : version.split("\\+")[0];
 	}
 
+	//? if fabric
 	@Override
 	public void onInitializeClient() {
 		config = MistyConfig.load();
@@ -93,12 +101,12 @@ public final class MistyClient implements ClientModInitializer {
 		//?} else {
 		/*String category = "key.category.misty.misty";
 		*///?}
-		editorKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.misty.editor", InputConstants.KEY_RSHIFT, category));
+		editorKey = Platform.key(new KeyMapping("key.misty.editor", InputConstants.KEY_RSHIFT, category));
 		// zoom: held (C, like OptiFine); fullbright: a switch, no key until the player picks one
-		Zoom.bind(KeyMappingHelper.registerKeyMapping(new KeyMapping("key.misty.zoom", InputConstants.KEY_C, category)));
-		fullbrightKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.misty.fullbright", InputConstants.UNKNOWN.getValue(), category));
+		Zoom.bind(Platform.key(new KeyMapping("key.misty.zoom", InputConstants.KEY_C, category)));
+		fullbrightKey = Platform.key(new KeyMapping("key.misty.fullbright", InputConstants.UNKNOWN.getValue(), category));
 		// the emote wheel: held (B)
-		online.mistylauncher.client.features.Emotes.bind(KeyMappingHelper.registerKeyMapping(new KeyMapping("key.misty.emotes", InputConstants.KEY_B, category)));
+		online.mistylauncher.client.features.Emotes.bind(Platform.key(new KeyMapping("key.misty.emotes", InputConstants.KEY_B, category)));
 		// the answer to a piggyback ask: Y yes, N no
 		//? if >=1.17 {
 		int yes = InputConstants.KEY_Y;
@@ -107,38 +115,37 @@ public final class MistyClient implements ClientModInitializer {
 		/*int yes = org.lwjgl.glfw.GLFW.GLFW_KEY_Y;
 		int no = org.lwjgl.glfw.GLFW.GLFW_KEY_N;
 		*///?}
-		online.mistylauncher.client.features.Piggyback.bind(KeyMappingHelper.registerKeyMapping(new KeyMapping("key.misty.piggyback_yes", yes, category)),
-			KeyMappingHelper.registerKeyMapping(new KeyMapping("key.misty.piggyback_no", no, category)));
+		online.mistylauncher.client.features.Piggyback.bind(Platform.key(new KeyMapping("key.misty.piggyback_yes", yes, category)),
+			Platform.key(new KeyMapping("key.misty.piggyback_no", no, category)));
 		// clips: F8 saves the last seconds, as in Medal
 		//? if >=1.17 {
 		int clipKey = InputConstants.KEY_F8;
 		//?} else {
 		/*int clipKey = org.lwjgl.glfw.GLFW.GLFW_KEY_F8;
 		*///?}
-		online.mistylauncher.client.features.Clips.bind(KeyMappingHelper.registerKeyMapping(new KeyMapping("key.misty.clip", clipKey, category)));
+		online.mistylauncher.client.features.Clips.bind(Platform.key(new KeyMapping("key.misty.clip", clipKey, category)));
 		// R answers the last message of a Mistly friend
 		//? if >=1.17 {
 		int reply = InputConstants.KEY_R;
 		//?} else {
 		/*int reply = org.lwjgl.glfw.GLFW.GLFW_KEY_R;
 		*///?}
-		replyKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.misty.reply", reply, category));
+		replyKey = Platform.key(new KeyMapping("key.misty.reply", reply, category));
 
-		ClientTickEvents.END_CLIENT_TICK.register(MistyClient::tick);
-		ClientLifecycleEvents.CLIENT_STARTED.register(MistyNetwork::start);
+		Platform.onTick(MistyClient::tick);
+		Platform.onStarted(MistyNetwork::start);
 		// the Discord status once the launcher is closed
-		ClientLifecycleEvents.CLIENT_STARTED.register(minecraft -> online.mistylauncher.client.features.DiscordPresence.start(minecraft.getUser().getName(),
-			net.fabricmc.loader.api.FabricLoader.getInstance().getModContainer("minecraft").map(mod -> mod.getMetadata().getVersion().getFriendlyString()).orElse(""), "Fabric",
-			net.fabricmc.loader.api.FabricLoader.getInstance().getGameDir().toFile()));
+		Platform.onStarted(minecraft -> online.mistylauncher.client.features.DiscordPresence.start(minecraft.getUser().getName(),
+			Platform.minecraftVersion(), Platform.loader(), Platform.gameDir().toFile()));
 		// gradlew runClient: every hook is applied right away, and the ones that found nothing are
 		// logged (mixin.debug.countInjections), to check a Minecraft version quickly
 		if (Boolean.getBoolean("misty.audit")) {
-			ClientLifecycleEvents.CLIENT_STARTED.register(minecraft -> org.spongepowered.asm.mixin.MixinEnvironment.getCurrentEnvironment().audit());
+			Platform.onStarted(minecraft -> org.spongepowered.asm.mixin.MixinEnvironment.getCurrentEnvironment().audit());
 		}
-		ClientLifecycleEvents.CLIENT_STOPPING.register(minecraft -> MistyNetwork.stop());
-		ClientLifecycleEvents.CLIENT_STOPPING.register(minecraft -> online.mistylauncher.client.features.Clips.stop());
-		ClientLifecycleEvents.CLIENT_STOPPING.register(minecraft -> online.mistylauncher.client.cosmetics.OfficialCapes.stop());
-		ClientLifecycleEvents.CLIENT_STARTED.register(online.mistylauncher.client.cosmetics.OfficialCapes::start);
+		Platform.onStopping(minecraft -> MistyNetwork.stop());
+		Platform.onStopping(minecraft -> online.mistylauncher.client.features.Clips.stop());
+		Platform.onStopping(minecraft -> online.mistylauncher.client.cosmetics.OfficialCapes.stop());
+		Platform.onStarted(online.mistylauncher.client.cosmetics.OfficialCapes::start);
 	}
 
 	private static void tick(final Minecraft minecraft) {

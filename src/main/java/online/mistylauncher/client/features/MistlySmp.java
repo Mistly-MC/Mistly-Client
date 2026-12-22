@@ -18,7 +18,6 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Locale;
-import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.client.multiplayer.ServerList;
@@ -37,7 +36,7 @@ public final class MistlySmp {
 	}
 
 	private static Path marker() {
-		return FabricLoader.getInstance().getConfigDir().resolve("misty-client-smp-pinned");
+		return online.mistylauncher.client.compat.Platform.configDir().resolve("misty-client-smp-pinned");
 	}
 
 	/** Called just before the server list opens (it reads servers.dat when it opens). */

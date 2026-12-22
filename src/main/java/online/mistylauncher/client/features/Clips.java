@@ -98,7 +98,7 @@ public final class Clips {
 		if (Files.isDirectory(videos)) {
 			return videos.resolve("Mistly");
 		}
-		return net.fabricmc.loader.api.FabricLoader.getInstance().getGameDir().resolve("clips");
+		return online.mistylauncher.client.compat.Platform.gameDir().resolve("clips");
 	}
 
 	/** Opens the clips' folder (made if missing) in the file explorer. */

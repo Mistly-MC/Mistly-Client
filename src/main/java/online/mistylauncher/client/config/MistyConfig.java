@@ -21,7 +21,6 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.LinkedHashMap;
 import java.util.Map;
-import net.fabricmc.loader.api.FabricLoader;
 import online.mistylauncher.client.MistyClient;
 import org.jspecify.annotations.Nullable;
 
@@ -207,7 +206,7 @@ public final class MistyConfig {
 	}
 
 	private static Path file() {
-		return FabricLoader.getInstance().getConfigDir().resolve("misty-client.json");
+		return online.mistylauncher.client.compat.Platform.configDir().resolve("misty-client.json");
 	}
 
 	public static MistyConfig load() {

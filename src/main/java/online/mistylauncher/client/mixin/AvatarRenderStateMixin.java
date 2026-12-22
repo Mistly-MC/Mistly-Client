@@ -98,7 +98,15 @@ abstract class AvatarRenderStateMixin implements HatHolder {
 		this.misty$offset = offset;
 	}
 }
-//?} else {
+//?} else if forge {
+/*import org.spongepowered.asm.mixin.Mixin;
+
+// No player render state before 1.21.2: the hat is read from the player (see CloudHatLayer).
+// Forge's annotation processor wants a target that exists: an empty mixin on the player renderer
+@Mixin(net.minecraft.client.renderer.entity.player.PlayerRenderer.class)
+abstract class AvatarRenderStateMixin {
+}
+*///?} else {
 /*import org.spongepowered.asm.mixin.Mixin;
 
 // No player render state before 1.21.2: the hat is read from the player (see CloudHatLayer).

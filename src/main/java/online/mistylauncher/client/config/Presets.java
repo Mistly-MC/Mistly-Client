@@ -22,7 +22,6 @@ import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.stream.IntStream;
-import net.fabricmc.loader.api.FabricLoader;
 import online.mistylauncher.client.MistyClient;
 import online.mistylauncher.client.hud.HudManager;
 import online.mistylauncher.client.hud.HudModule;
@@ -45,7 +44,7 @@ public final class Presets {
 	}
 
 	private static Path folder() {
-		return FabricLoader.getInstance().getConfigDir().resolve("mistly-presets");
+		return online.mistylauncher.client.compat.Platform.configDir().resolve("mistly-presets");
 	}
 
 	private static Path file(final int slot) {

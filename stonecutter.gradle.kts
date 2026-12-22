@@ -3,6 +3,11 @@ stonecutter active "26.3"
 // Conditions in the sources: //? if >=26.2 { ... //?}
 // See https://stonecutter.kikugie.dev/wiki/config/params
 stonecutter parameters {
+	// The loader: //? if forge { ... //?} for the Forge 1.20.1 jar (build.forge.gradle.kts), fabric for the others
+	val forge = current.project.endsWith("-forge")
+	constants["forge"] = forge
+	constants["fabric"] = !forge
+
 	// Names that only changed name. The sources use the newest ones; the versions older than
 	// `depuis` (and not older than `jusque`) get `ancien`. Whole words only, applied to the sources
 	// as written (one rename does not feed the next), and one way only: the sources must stay as

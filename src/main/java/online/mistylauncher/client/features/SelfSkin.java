@@ -24,7 +24,6 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.UUID;
-import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
 import online.mistylauncher.client.MistyClient;
 import online.mistylauncher.client.compat.Versions;
@@ -116,7 +115,7 @@ public final class SelfSkin {
 	}
 
 	private static Path file() {
-		return FabricLoader.getInstance().getConfigDir().resolve("mistly-skin.json");
+		return online.mistylauncher.client.compat.Platform.configDir().resolve("mistly-skin.json");
 	}
 
 	private static void save(final GameProfile profile) {
