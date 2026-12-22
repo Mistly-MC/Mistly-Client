@@ -165,6 +165,7 @@ public final class MistyNetwork {
 			connectedAt = System.currentTimeMillis();
 		}
 		connected = nowConnected;
+		place(client);
 		if (++ticks < 20) {
 			return;
 		}
@@ -237,7 +238,8 @@ public final class MistyNetwork {
 					return;
 				}
 			}
-			String outfit = shownBack() + "|" + shownHat() + "|" + Extras.wings() + "|" + Extras.minime() + "|" + Config.get().minimeSkin;
+			String outfit = shownBack() + "|" + shownHat() + "|" + Extras.wings() + "|" + Extras.minime() + "|" + Config.get().minimeSkin
+				+ "|" + playingOn + "|" + activity + "|" + Config.get().appearNearby;
 			if (now - lastPresence >= PRESENCE_EVERY_MS || !outfit.equals(sentOutfit)) {
 				presence(outfit);
 			}
@@ -390,6 +392,10 @@ public final class MistyNetwork {
 		body.addProperty("pet", side != 0 ? Extras.MINIME : "");
 		body.addProperty("petSide", side < 0 ? "right" : side > 0 ? "left" : "");
 		body.addProperty("petSkin", side != 0 ? online.mistylauncher.legacy.features.MinimeSkin.clean(Config.get().minimeSkin) : "");
+		// where you play, for your friends and the Mistly players of the same server
+		body.addProperty("server", playingOn);
+		body.addProperty("activity", activity);
+		body.addProperty("nearby", Config.get().appearNearby);
 		Response response = post("/presence", body, TIMEOUT_MS);
 		if (expired(response)) {
 			return;
@@ -540,6 +546,148 @@ public final class MistyNetwork {
 			}
 		}
 		Friends.update(list, online, now);
+	}
+
+	/** The server you play on as you typed it; "" in single player, on LAN, or when you hide it (game thread writes it). */
+	private static volatile String playingOn = "";
+	/** Where you are: "menu", "singleplayer", "lan", "server" or "hidden" (on a server you hide). */
+	private static volatile String activity = "menu";
+
+	/** Notes where you play (game thread). */
+	private static void place(final Minecraft client) {
+		net.minecraft.client.multiplayer.ServerData server = client.getCurrentServerData();
+		String now;
+		if (client.world == null) {
+			now = "menu";
+		} else if (client.isIntegratedServerRunning()) {
+			now = "singleplayer";
+		} else if (server == null) {
+			now = "menu";
+		} else if (server.isOnLAN()) {
+			now = "lan";
+		} else {
+			now = Config.get().shareServer ? "server" : "hidden";
+		}
+		activity = now;
+		playingOn = "server".equals(now) ? server.serverIP.trim().toLowerCase(java.util.Locale.ROOT) : "";
+	}
+
+	/** A Mistly player on the same server network as you: a friend already, or a request on the way ("sent", "received", ""). */
+	public static final class Nearby {
+		public final String uuid;
+		public final String name;
+		public final boolean friend;
+		public final String pending;
+
+		public Nearby(final String uuid, final String name, final boolean friend, final String pending) {
+			this.uuid = uuid;
+			this.name = name;
+			this.friend = friend;
+			this.pending = pending;
+		}
+	}
+
+	/**
+	 * A player's profile: in game ("game", with how long, where, and for a friend who shows it, the
+	 * server), in the launcher ("launcher") or "offline"; and how many friends you have in common.
+	 */
+	public static final class Profile {
+		public final String uuid;
+		public final String name;
+		public final boolean staff;
+		public final boolean friend;
+		public final String pending;
+		public final String status;
+		public final long since;
+		public final String activity;
+		public final String server;
+		public final int mutual;
+
+		Profile(final JsonObject p) {
+			this.uuid = text(p, "uuid");
+			this.name = text(p, "name");
+			this.staff = p.has("staff") && p.get("staff").getAsBoolean();
+			this.friend = p.has("friend") && p.get("friend").getAsBoolean();
+			this.pending = text(p, "pending");
+			this.status = text(p, "status");
+			this.since = p.has("since") ? p.get("since").getAsLong() : 0L;
+			this.activity = text(p, "activity");
+			this.server = text(p, "server");
+			this.mutual = p.has("mutual") && p.get("mutual").isJsonArray() ? p.getAsJsonArray("mutual").size() : 0;
+		}
+	}
+
+	/** A request to the site on the conversations thread; its answer goes to the game thread. */
+	private interface Ask<T> {
+		T send() throws IOException;
+	}
+
+	private static <T> void ask(final Ask<T> request, final T failed, final java.util.function.Consumer<T> done) {
+		if (chat == null) {
+			done.accept(failed);
+			return;
+		}
+		chat.execute(() -> {
+			T answer = failed;
+			try {
+				if (token != null && Config.get().network) {
+					answer = request.send();
+				}
+			} catch (IOException | RuntimeException e) {
+				// not read: failed
+			}
+			final T read = answer;
+			onGame(() -> done.accept(read));
+		});
+	}
+
+	/** The Mistly players on the same server network as you ({@code GET /nearby}); an empty list when unknown. */
+	public static void nearby(final java.util.function.Consumer<List<Nearby>> done) {
+		ask(() -> {
+			Response response = request("GET", "/nearby", null, TIMEOUT_MS);
+			List<Nearby> players = new ArrayList<Nearby>();
+			if (expired(response) || response.status != 200) {
+				return players;
+			}
+			for (JsonElement element : new JsonParser().parse(response.body).getAsJsonObject().getAsJsonArray("players")) {
+				JsonObject p = element.getAsJsonObject();
+				String name = text(p, "name");
+				if (!name.isEmpty()) {
+					players.add(new Nearby(text(p, "uuid"), name, p.has("friend") && p.get("friend").getAsBoolean(), text(p, "pending")));
+				}
+			}
+			return players;
+		}, Collections.<Nearby>emptyList(), done);
+	}
+
+	/** A player's profile ({@code GET /profile/<uuid>}); null when it cannot be read. */
+	public static void profile(final String uuid, final java.util.function.Consumer<Profile> done) {
+		if (!FRIEND_UUID.matcher(uuid).matches()) {
+			done.accept(null);
+			return;
+		}
+		ask(() -> {
+			Response response = request("GET", "/profile/" + uuid, null, TIMEOUT_MS);
+			return expired(response) || response.status != 200 ? null : new Profile(new JsonParser().parse(response.body).getAsJsonObject());
+		}, null, done);
+	}
+
+	/** Asks {@code uuid} to be your friend ({@code POST /friends/request}): "sent", "accepted", "friends", or null when it failed. */
+	public static void requestFriend(final String uuid, final java.util.function.Consumer<String> done) {
+		if (!FRIEND_UUID.matcher(uuid).matches()) {
+			done.accept(null);
+			return;
+		}
+		ask(() -> {
+			JsonObject body = new JsonObject();
+			body.addProperty("uuid", uuid);
+			Response response = post("/friends/request", body, TIMEOUT_MS);
+			if (expired(response) || response.status != 200) {
+				return null;
+			}
+			refreshFriends();
+			return text(new JsonParser().parse(response.body).getAsJsonObject(), "status");
+		}, null, done);
 	}
 
 	/** The longest message the site takes (the same as the launcher's Friends page). */

@@ -59,6 +59,12 @@ public final class Config {
 	public boolean customMenu = true;
 	/** The multiplayer screen's servers in up to three columns (see ServerGrid). */
 	public boolean serverColumns = false;
+	/** The server you play on is shown to your Mistly friends (with a join button) and to the Mistly players of the same server. */
+	public boolean shareServer = true;
+	/** The Mistly players of the same server are listed in the pause menu. */
+	public boolean nearbyList = true;
+	/** You are listed in the pause menu of the Mistly players of the same server. */
+	public boolean appearNearby = true;
 	/** Shift over a shulker box: a picture of what it holds. */
 	public boolean shulkerPreview = true;
 	/** The HUD modules in game. */
@@ -89,6 +95,8 @@ public final class Config {
 	public boolean lowFire = false;
 	/** Short swords: swords drawn smaller in hand. */
 	public boolean shortSword = false;
+	/** An end crystal you hit disappears at once on your screen (see CrystalOptimizer). */
+	public boolean crystalOptimizer = false;
 	/** Low shield: the shield held lower in first person, so it hides less. */
 	public boolean lowShield = false;
 	/** Entity hitboxes always shown, and their colour (index of the palette). */

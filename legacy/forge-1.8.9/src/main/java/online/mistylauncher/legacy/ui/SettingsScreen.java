@@ -157,6 +157,9 @@ public final class SettingsScreen extends MistyScreen {
 			case HUD:
 				rows = (hudItems + hudColumns - 1) / hudColumns;
 				break;
+			case GENERAL:
+				rows = 3;
+				break;
 			case ZOOM:
 				rows = 3;
 				break;
@@ -211,6 +214,33 @@ public final class SettingsScreen extends MistyScreen {
 
 					public void set(final boolean value) {
 						config.serverColumns = value;
+					}
+				});
+				this.option(x, y + ROW + GAP, half, ROW, "shareServer", new Value() {
+					public boolean get() {
+						return config.shareServer;
+					}
+
+					public void set(final boolean value) {
+						config.shareServer = value;
+					}
+				});
+				this.option(x + half + GAP, y + ROW + GAP, half, ROW, "nearbyList", new Value() {
+					public boolean get() {
+						return config.nearbyList;
+					}
+
+					public void set(final boolean value) {
+						config.nearbyList = value;
+					}
+				});
+				this.option(x, y + 2 * (ROW + GAP), half, ROW, "appearNearby", new Value() {
+					public boolean get() {
+						return config.appearNearby;
+					}
+
+					public void set(final boolean value) {
+						config.appearNearby = value;
 					}
 				});
 				break;

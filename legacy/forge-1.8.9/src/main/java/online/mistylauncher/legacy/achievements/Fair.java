@@ -47,7 +47,7 @@ import java.util.Set;
 public final class Fair {
 	/** Why one did not count (misty.achievements.blocked.<name>). */
 	public enum Reason {
-		CREATIVE, PEACEFUL, FLAT, COMMAND, MOD, FLYING;
+		CREATIVE, PEACEFUL, FLAT, COMMAND, MOD, FLYING, SERVER;
 
 		public String key() {
 			return "misty.achievements.blocked." + this.name().toLowerCase(Locale.ROOT);
@@ -133,6 +133,9 @@ public final class Fair {
 		}
 		if (cheatMod()) {
 			return Reason.MOD;
+		}
+		if (excludedServer(Game.serverAddress())) {
+			return Reason.SERVER;
 		}
 		Set<String> blocked = blocked();
 		if (Game.creative() || blocked.contains(CREATIVE)) {
@@ -221,6 +224,30 @@ public final class Fair {
 			}
 		}
 		return word;
+	}
+
+	/** The servers whose achievements do not count (their subdomains too). */
+	private static final String[] EXCLUDED_SERVERS = {"hyping.fun"};
+
+	/** On a server whose achievements do not count. */
+	private static boolean excludedServer(final String address) {
+		if (address == null) {
+			return false;
+		}
+		String host = address.toLowerCase(Locale.ROOT).trim();
+		int colon = host.lastIndexOf(':');
+		if (colon > 0 && host.substring(colon + 1).matches("[0-9]+")) {
+			host = host.substring(0, colon);
+		}
+		while (host.endsWith(".")) {
+			host = host.substring(0, host.length() - 1);
+		}
+		for (String domain : EXCLUDED_SERVERS) {
+			if (host.equals(domain) || host.endsWith("." + domain)) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	private static boolean cheatMod() {

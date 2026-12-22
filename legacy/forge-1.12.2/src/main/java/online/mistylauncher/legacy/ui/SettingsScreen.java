@@ -161,7 +161,7 @@ public final class SettingsScreen extends MistyScreen {
 				rows = 3;
 				break;
 			case PVP:
-				rows = 3;
+				rows = 4;
 				break;
 			case COSMETICS:
 				rows = 3;
@@ -173,7 +173,7 @@ public final class SettingsScreen extends MistyScreen {
 				rows = 0;
 				break;
 			case GENERAL:
-				rows = 2;
+				rows = 3;
 				break;
 			default:
 				rows = 1;
@@ -223,6 +223,33 @@ public final class SettingsScreen extends MistyScreen {
 
 					public void set(final boolean value) {
 						config.serverColumns = value;
+					}
+				});
+				this.option(x + half + GAP, y + ROW + GAP, half, ROW, "shareServer", new Value() {
+					public boolean get() {
+						return config.shareServer;
+					}
+
+					public void set(final boolean value) {
+						config.shareServer = value;
+					}
+				});
+				this.option(x, y + 2 * (ROW + GAP), half, ROW, "nearbyList", new Value() {
+					public boolean get() {
+						return config.nearbyList;
+					}
+
+					public void set(final boolean value) {
+						config.nearbyList = value;
+					}
+				});
+				this.option(x + half + GAP, y + 2 * (ROW + GAP), half, ROW, "appearNearby", new Value() {
+					public boolean get() {
+						return config.appearNearby;
+					}
+
+					public void set(final boolean value) {
+						config.appearNearby = value;
 					}
 				});
 				break;
@@ -551,6 +578,15 @@ public final class SettingsScreen extends MistyScreen {
 
 					public void set(final boolean value) {
 						config.lowShield = value;
+					}
+				});
+				this.option(x, y + 3 * (ROW + GAP), half, ROW, "crystalOptimizer", new Value() {
+					public boolean get() {
+						return config.crystalOptimizer;
+					}
+
+					public void set(final boolean value) {
+						config.crystalOptimizer = value;
 					}
 				});
 				break;

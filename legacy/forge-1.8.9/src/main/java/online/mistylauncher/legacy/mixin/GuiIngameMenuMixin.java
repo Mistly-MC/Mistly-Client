@@ -23,13 +23,17 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** The pause menu: a way into the Mistly settings and conversations in its top-right corner. */
+/** The pause menu: a way into the Mistly settings and conversations in its top-right corner, and the Mistly players of the server under them. */
 @Mixin(GuiIngameMenu.class)
 abstract class GuiIngameMenuMixin extends GuiScreen {
 	@Inject(method = "initGui", at = @At("TAIL"))
 	private void misty$settings(final CallbackInfo ci) {
 		this.buttonList.add(Events.pauseButton((GuiIngameMenu)(Object)this));
 		this.buttonList.add(Events.chatsButton((GuiIngameMenu)(Object)this));
+		// the Mistly players of this server, under the two buttons
+		if (!this.mc.isIntegratedServerRunning() && online.mistylauncher.legacy.Config.get().nearbyList) {
+			online.mistylauncher.legacy.ui.NearbyPanel.add(this, this.buttonList, this.width - 8, 8 + 22 + 8, 150);
+		}
 	}
 
 	/** The Mistly button runs its own action (the menu would take it for one of its own). */

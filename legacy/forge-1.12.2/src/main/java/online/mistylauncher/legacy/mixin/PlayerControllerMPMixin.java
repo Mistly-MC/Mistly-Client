@@ -22,11 +22,16 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** The local player hits something: reach, combo, kill sound, hit particles. */
+/** The local player hits something: reach, combo, kill sound, hit particles, crystal optimizer. */
 @Mixin(PlayerControllerMP.class)
 abstract class PlayerControllerMPMixin {
 	@Inject(method = "attackEntity", at = @At("HEAD"))
 	private void misty$attack(final EntityPlayer player, final Entity target, final CallbackInfo ci) {
 		Events.attack(player, target);
+	}
+
+	@Inject(method = "attackEntity", at = @At("TAIL"))
+	private void misty$crystal(final EntityPlayer player, final Entity target, final CallbackInfo ci) {
+		online.mistylauncher.legacy.features.CrystalOptimizer.attacked(player, target);
 	}
 }
