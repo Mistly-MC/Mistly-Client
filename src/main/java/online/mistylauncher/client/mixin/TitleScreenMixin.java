@@ -63,7 +63,7 @@ abstract class TitleScreenMixin extends Screen {
 		if (this.misty$active) {
 			MistyTitle.init((TitleScreen)(Object)this, this.width, this.height, this.getMultiplayerDisabledReason(), this::addRenderableWidget);
 			// development: -Dmisty.debug.open=<screen> opens a screen once at start, to look at it
-			// (wardrobe, settings, mods, clips, killsound, editor, options, singleplayer, multiplayer)
+			// (wardrobe, settings, mods, clips, killsound, crosshair, editor, options, singleplayer, multiplayer)
 			String open = System.getProperty("misty.debug.open", Boolean.getBoolean("misty.debug.wardrobe") ? "wardrobe" : "");
 			if (!open.isEmpty() && !misty$wardrobeShown) {
 				misty$wardrobeShown = true;
@@ -74,6 +74,7 @@ abstract class TitleScreenMixin extends Screen {
 					case "mods" -> online.mistylauncher.client.ui.ModsScreen.open(self);
 					case "clips" -> new online.mistylauncher.client.ui.ClipSettingsScreen(self);
 					case "killsound" -> new online.mistylauncher.client.ui.KillSoundScreen(self);
+					case "crosshair" -> new online.mistylauncher.client.ui.CrosshairScreen(self);
 					case "editor" -> new online.mistylauncher.client.hud.HudEditorScreen(self);
 					case "options" -> online.mistylauncher.client.compat.Versions.options(self);
 					case "singleplayer" -> new net.minecraft.client.gui.screens.worldselection.SelectWorldScreen(self);
