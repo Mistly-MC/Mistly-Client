@@ -47,6 +47,7 @@ stonecutter parameters {
 	// the interface's pictures are drawn with a GUI pipeline of their own
 	avance("import net\\.minecraft\\.client\\.renderer\\.RenderPipelines;", "import net.minecraft.client.gui.GuiPipeline;", "26.4")
 	avance("RenderPipelines\\.GUI_TEXTURED\\b", "GuiPipeline.TEXTURED", "26.4")
+	avance("net\\.minecraft\\.client\\.renderer\\.RenderPipelines\\.CROSSHAIR\\b", "net.minecraft.client.gui.GuiPipeline.CROSSHAIR", "26.4")
 	// sounds played from the interface are holders
 	avance("SimpleSoundInstance\\.forUI\\(SoundEvents\\.EXPERIENCE_ORB_PICKUP,", "SimpleSoundInstance.forUI(net.minecraft.core.Holder.direct(SoundEvents.EXPERIENCE_ORB_PICKUP),", "26.4")
 	// styled text is visited with a terminator, or without bound
@@ -116,6 +117,7 @@ stonecutter parameters {
 	// the game's own math (no Axis, no JOML) and registries in Registry
 	remplace("protected void updateWidgetNarration\\(", "public void updateNarration(", "1.19.3", "1.17")
 	remplace("widget\\.getY\\(\\)", "widget.y", "1.19.3")
+	remplace("widget\\.getX\\(\\)", "widget.x", "1.19.3")
 	remplace("this\\.getX\\(\\)", "this.x", "1.19.3")
 	remplace("this\\.getY\\(\\)", "this.y", "1.19.3")
 	remplace("this\\.rebuildWidgets\\(\\)", "this.init(this.minecraft, this.width, this.height)", "1.19.3")
@@ -229,6 +231,7 @@ stonecutter parameters {
 	renomme("extractPingIcon", "renderPingIcon")
 	renomme("extractEffects", "renderEffects")
 	renomme("extractFood", "renderFood")
+	renomme("extractCrosshair", "renderCrosshair")
 	renomme("extractImage", "renderImage")
 	renomme("graphics\\.itemDecorations", "graphics.renderItemDecorations")
 	renomme("extractBlurredBackground", "renderBlurredBackground")

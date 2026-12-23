@@ -187,7 +187,7 @@ public final class MistySettingsScreen extends MistyScreen {
 			case HUD -> (hudItems + hudColumns - 1) / hudColumns;
 			case ZOOM -> 4;
 			case FULLBRIGHT -> 1;
-			case PVP -> 3;
+			case PVP -> 4;
 			case SERVER -> 1;
 			case PRESETS -> Presets.COUNT;
 			case COSMETICS -> 3;
@@ -330,6 +330,9 @@ public final class MistySettingsScreen extends MistyScreen {
 				// behind its gear: the message said
 				this.option(x + half + GAP, y + 2 * (ROW + GAP), inner - half - GAP, "autoGG", () -> config.autoGG, value -> config.autoGG = value)
 					.gear(() -> Versions.setScreen(new AutoGGScreen(this)));
+				// behind its gear: the crosshair's editor, like Valorant's
+				this.option(x, y + 3 * (ROW + GAP), inner, "crosshair", () -> config.crosshair, value -> config.crosshair = value)
+					.gear(() -> Versions.setScreen(new CrosshairScreen(this)));
 			}
 			// one line per server: its options open on a click
 			case SERVER -> {

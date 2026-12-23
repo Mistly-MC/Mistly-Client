@@ -142,6 +142,10 @@ public final class MistyConfig {
 	public int clipFps = 30;
 	/** What the clips hear: "game" (only Minecraft, default), "all" (the whole PC) or "off" (see ClipAudio). */
 	public String clipAudio = "game";
+	/** Custom crosshair, like Valorant's: it replaces the game's (see Crosshair). */
+	public boolean crosshair = false;
+	/** ... its colour, outlines, centre dot and lines (null: Mistly's default). */
+	public online.mistylauncher.client.features.Crosshair.@Nullable Style crosshairStyle = online.mistylauncher.client.features.Crosshair.Style.mistly();
 	/** State of each HUD module, by module id. */
 	public Map<String, Module> modules = new LinkedHashMap<>();
 
