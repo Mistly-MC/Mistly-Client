@@ -144,7 +144,7 @@ abstract class HudMixin {
 		target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite"), index = 3)
 	//?} else if >=1.20 {
 	/^@org.spongepowered.asm.mixin.injection.ModifyArg(method = "renderCrosshair", at = @At(value = "INVOKE", ordinal = 0,
-		target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blit"), index = 5)
+		target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blit(Lnet/minecraft/resources/Identifier;IIIIII)V"), index = 5)
 	^///?} else {
 	/^@org.spongepowered.asm.mixin.injection.ModifyArg(method = "renderCrosshair", at = @At(value = "INVOKE", ordinal = 0,
 		target = "Lnet/minecraft/client/gui/Gui;blit"), index = 5)

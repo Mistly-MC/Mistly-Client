@@ -171,9 +171,11 @@ public final class Platform {
 			}
 		});
 		bus.addListener((net.minecraftforge.event.GameShuttingDownEvent event) -> STOPPING.forEach(action -> action.accept(Minecraft.getInstance())));
-		// the Misty HUD just before the chat (so under it and the player list)
+		// the Misty HUD just before the chat (so under it and the player list), with the custom
+		// crosshair the game's crosshair left to draw (HudMixin)
 		bus.addListener((net.minecraftforge.client.event.RenderGuiOverlayEvent.Pre event) -> {
 			if (event.getOverlay().id().equals(net.minecraftforge.client.gui.overlay.VanillaGuiOverlay.CHAT_PANEL.id())) {
+				online.mistylauncher.client.features.Crosshair.renderPending(event.getGuiGraphics(), Minecraft.getInstance());
 				online.mistylauncher.client.hud.HudManager.render(event.getGuiGraphics(), Minecraft.getInstance());
 			} else if (event.getOverlay().id().equals(net.minecraftforge.client.gui.overlay.VanillaGuiOverlay.POTION_ICONS.id())
 				&& online.mistylauncher.client.hud.HudManager.hidesGameEffects()) {
