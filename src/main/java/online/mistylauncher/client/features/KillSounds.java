@@ -25,7 +25,6 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.resources.Identifier;
@@ -78,7 +77,7 @@ public final class KillSounds {
 
 	/** The folder of the player's sounds. */
 	public static Path folder() {
-		return FabricLoader.getInstance().getConfigDir().resolve("mistly-sounds");
+		return online.mistylauncher.client.compat.Platform.configDir().resolve("mistly-sounds");
 	}
 
 	public static Kind kind(final String choice) {

@@ -17,9 +17,6 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
-import net.fabricmc.loader.api.FabricLoader;
-import net.fabricmc.loader.api.ModContainer;
-import net.fabricmc.loader.api.metadata.ModMetadata;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
@@ -27,6 +24,7 @@ import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import online.mistylauncher.client.MistyClient;
+import online.mistylauncher.client.compat.Platform;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -45,19 +43,14 @@ public final class ModsScreen extends MistyScreen {
 	private static final int HEADER = 22;
 	private static final int ROW = 24;
 
-	private final List<ModMetadata> mods = new ArrayList<>();
+	private final List<Platform.Mod> mods = new ArrayList<>();
 	private int scroll;
 
 	private ModsScreen(final @Nullable Screen parent) {
 		super(Component.translatable("misty.mods.title"), parent);
-		for (ModContainer mod : FabricLoader.getInstance().getAllMods()) {
-			// the jars inside a mod are part of it, and Java is not a mod
-			if (mod.getContainingMod().isPresent() || "java".equals(mod.getMetadata().getId())) {
-				continue;
-			}
-			this.mods.add(mod.getMetadata());
-		}
-		this.mods.sort(Comparator.comparing(mod -> mod.getName().toLowerCase(Locale.ROOT)));
+		// the jars inside a mod are part of it, and Java is not a mod
+		this.mods.addAll(Platform.mods());
+		this.mods.sort(Comparator.comparing(mod -> mod.name().toLowerCase(Locale.ROOT)));
 	}
 
 	/** The loader's list of mods when there is one, else this one. */
@@ -149,16 +142,16 @@ public final class ModsScreen extends MistyScreen {
 		int textW = fw - 30;
 		int end = Math.min(this.mods.size(), this.scroll + this.visible());
 		for (int i = this.scroll; i < end; i++) {
-			ModMetadata mod = this.mods.get(i);
+			Platform.Mod mod = this.mods.get(i);
 			int y = top + (i - this.scroll) * ROW;
 			if (mouseX >= fx + 6 && mouseX < fx + fw - 12 && mouseY >= y - 2 && mouseY < y + ROW - 2) {
 				graphics.fill(fx + 6, y - 2, fx + fw - 12, y + ROW - 2, 0xFF111A30);
 			}
-			String version = mod.getVersion().getFriendlyString();
+			String version = mod.version();
 			int versionW = Math.min(font.width(version), textW / 3);
-			graphics.text(font, font.plainSubstrByWidth(mod.getName(), textW - versionW - 8), fx + 12, y, Ui.TEXT, false);
+			graphics.text(font, font.plainSubstrByWidth(mod.name(), textW - versionW - 8), fx + 12, y, Ui.TEXT, false);
 			graphics.text(font, font.plainSubstrByWidth(version, versionW), fx + fw - 18 - versionW, y, Ui.DIM, false);
-			String description = mod.getDescription().replace('\n', ' ');
+			String description = mod.description().replace('\n', ' ');
 			if (!description.isEmpty()) {
 				String cut = font.plainSubstrByWidth(description, textW);
 				graphics.text(font, cut.length() < description.length() ? font.plainSubstrByWidth(description, textW - font.width("…")) + "…" : cut,

@@ -33,7 +33,6 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
-import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.ConnectScreen;
 import net.minecraft.world.entity.player.PlayerSkin;
@@ -333,7 +332,7 @@ public final class OfficialCapes {
 	// ── what is kept between sessions ──
 
 	private static Path file() {
-		return FabricLoader.getInstance().getConfigDir().resolve("mistly-capes.json");
+		return online.mistylauncher.client.compat.Platform.configDir().resolve("mistly-capes.json");
 	}
 
 	private static synchronized void write() {

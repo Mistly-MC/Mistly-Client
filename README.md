@@ -6,7 +6,7 @@
 
 **The in-game side of Mistly, light as the mist.**
 
-A mod for **Minecraft 1.7.10 to 26.4.1** (Fabric, and Forge for 1.7.10, 1.8.9 and 1.12.2), downloaded by [Mistly Launcher](https://github.com/Mistly-MC/Mistly-Launcher) from the releases of this repository and installed in the profiles that support it.
+A mod for **Minecraft 1.7.10 to 26.4.1** (Fabric, and Forge for 1.7.10, 1.8.9, 1.12.2 and 1.20.1), downloaded by [Mistly Launcher](https://github.com/Mistly-MC/Mistly-Launcher) from the releases of this repository and installed in the profiles that support it.
 
 [![Website](https://img.shields.io/badge/website-mistly.cc-8ab4f8?style=flat-square)](https://mistly.cc/)
 [![Version](https://img.shields.io/github/v/release/Mistly-MC/Mistly-Client?label=version&style=flat-square)](https://github.com/Mistly-MC/Mistly-Client/releases/latest)
@@ -55,7 +55,8 @@ The launcher ([Mistly-MC/Mistly-Launcher](https://github.com/Mistly-MC/Mistly-La
 ## Layout
 
 ```
-src/                   the Fabric mod (1.16.5 to 26.4.1), one source for every version (Stonecutter)
+src/                   the Fabric mod (1.16.5 to 26.4.1), one source for every version (Stonecutter),
+                       also built for Forge 1.20.1 (build.forge.gradle.kts)
 legacy/                older Minecraft versions, each with its own sources and Gradle
 ├── fabric-1.14-1.15/  Fabric 1.14.4 and 1.15.2
 ├── forge-1.12.2/      Forge 1.12.2

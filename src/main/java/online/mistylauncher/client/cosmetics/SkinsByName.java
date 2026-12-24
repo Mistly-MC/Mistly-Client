@@ -38,7 +38,6 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.regex.Pattern;
-import net.fabricmc.loader.api.FabricLoader;
 import online.mistylauncher.client.MistyClient;
 import online.mistylauncher.client.net.Limits;
 import org.jspecify.annotations.Nullable;
@@ -246,7 +245,7 @@ public final class SkinsByName {
 	// ── kept on disk ──
 
 	private static Path file() {
-		return FabricLoader.getInstance().getConfigDir().resolve("mistly-skins.json");
+		return online.mistylauncher.client.compat.Platform.configDir().resolve("mistly-skins.json");
 	}
 
 	private static void read() {

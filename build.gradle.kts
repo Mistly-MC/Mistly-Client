@@ -77,6 +77,8 @@ tasks {
 		val mixinProps = mapOf("java" to "JAVA_${requiredJava.majorVersion}")
 		inputs.properties(props)
 		filesMatching("fabric.mod.json") { expand(props) }
+		// the Forge jar's description (build.forge.gradle.kts)
+		exclude("META-INF/mods.toml")
 		filesMatching("*.mixins.json") { expand(mixinProps) }
 		// GLSL of the post effects: since 26.3 the shaders' inputs and outputs need a location
 		val located = sc.current.parsed >= "26.3"

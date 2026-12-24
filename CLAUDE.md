@@ -16,10 +16,11 @@ JDK 25.
 - Réglages par version : `stonecutter.properties.toml`. `mod.mc_releases` dit sur quelles versions de Minecraft le launcher lance chaque jar (copié dans `misty-client.json` par `.github/scripts/manifest.py`).
 - Version du mod : `mod.version` dans `stonecutter.properties.toml`.
 - Si une fonctionnalité ne marche pas sur une version, la désactiver pour cette version seulement (voir `compat/`), sans faire planter le jeu.
+- **Forge 1.20.1** : les mêmes sources, compilées pour Forge par le projet Stonecutter `1.20.1-forge` (`build.forge.gradle.kts`, ModDevGradle, `META-INF/mods.toml`) : `versions/1.20.1-forge/build/libs/misty-client-forge-<version>+mc1.20.1.jar`. Le code propre au loader passe par `compat/Platform.java` et les conditions `//? if fabric` / `//? if forge` ; ne jamais appeler Fabric ailleurs. Forge dessine le HUD lui-même (pas de `Gui.render`) : ce que les mixins y font sur Fabric passe par les événements de Forge (`Platform.forge`). Le Mixin de Forge (0.8.5) ne peut pas viser une interface, et son processeur d'annotations refuse une cible absente.
 
 ## Arborescence
 
-- `src/` : le mod Fabric principal (Stonecutter, 1.16.5 à 26.4.1).
+- `src/` : le mod Fabric principal (Stonecutter, 1.16.5 à 26.4.1), aussi compilé pour Forge 1.20.1.
 - `legacy/` : les anciennes versions, chacune avec ses sources et son Gradle : `fabric-1.14-1.15/`, `forge-1.12.2/`, `forge-1.8.9/`, `forge-1.7.10/`. Elles lisent la version et la licence à la racine (`../../`).
 - `rust/audio/` : `mistly-audio.exe`, le son des clips sous Windows, mis dans les jars Fabric par `build.gradle.kts`.
 - `rust/horizon/` : Mistly Client pour Horizon.

@@ -13,7 +13,7 @@
 
 package online.mistylauncher.client.mixin;
 
-//? if >=1.17 {
+//? if fabric && >=1.17 {
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.minecraft.world.inventory.tooltip.TooltipComponent;
 import online.mistylauncher.client.features.ShulkerPreview;
@@ -36,7 +36,15 @@ interface ClientTooltipComponentMixin {
 		}
 	}
 }
-//?} else {
+//?} else if forge {
+/*import org.spongepowered.asm.mixin.Mixin;
+
+// Forge's Mixin cannot hook an interface: the shulker preview's picture is given by Forge's event
+// instead (Platform.forge). Empty, to stay in misty-client.mixins.json
+@Mixin(net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent.class)
+interface ClientTooltipComponentMixin {
+}
+*///?} else {
 /*import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.Optional;
 import net.minecraft.client.Minecraft;

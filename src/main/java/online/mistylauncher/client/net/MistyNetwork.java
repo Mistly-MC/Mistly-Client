@@ -36,7 +36,6 @@ import java.util.UUID;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
-import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.User;
 import net.minecraft.client.gui.screens.ConnectScreen;
@@ -993,7 +992,7 @@ public final class MistyNetwork {
 
 	private static Path tokenFile() {
 		String dir = System.getProperty("misty.launcher.dir");
-		Path folder = dir == null || dir.isBlank() ? FabricLoader.getInstance().getConfigDir() : Path.of(dir);
+		Path folder = dir == null || dir.isBlank() ? online.mistylauncher.client.compat.Platform.configDir() : Path.of(dir);
 		return folder.resolve("misty-network.json");
 	}
 

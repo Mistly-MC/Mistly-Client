@@ -28,7 +28,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
-import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.client.player.LocalPlayer;
@@ -225,7 +224,7 @@ public final class Fair {
 
 	private static boolean cheatMod() {
 		if (cheatMod == null) {
-			cheatMod = CHEAT_MODS.stream().anyMatch(id -> FabricLoader.getInstance().isModLoaded(id));
+			cheatMod = CHEAT_MODS.stream().anyMatch(id -> online.mistylauncher.client.compat.Platform.isModLoaded(id));
 		}
 		return cheatMod;
 	}
@@ -293,7 +292,7 @@ public final class Fair {
 	}
 
 	private static Path file() {
-		return FabricLoader.getInstance().getConfigDir().resolve("mistly-achievements-blocked.json");
+		return online.mistylauncher.client.compat.Platform.configDir().resolve("mistly-achievements-blocked.json");
 	}
 
 	private static void load() {
