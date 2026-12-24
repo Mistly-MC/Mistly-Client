@@ -36,6 +36,12 @@ public final class Allowed {
 		disabled = Set.copyOf(off);
 	}
 
+	/** The site gave the lists, and this cosmetic is not among those this account may wear. */
+	public static boolean refused(final Cosmetic cosmetic) {
+		Set<String> allowed = ids;
+		return allowed != null && !allowed.contains(cosmetic.id());
+	}
+
 	/** Offered in the wardrobe: not disabled by the Misty team. */
 	public static boolean offered(final Cosmetic cosmetic) {
 		return !disabled.contains(cosmetic.id());
@@ -43,8 +49,8 @@ public final class Allowed {
 
 	public static boolean has(final Cosmetic cosmetic) {
 		Set<String> allowed = ids;
-		// the Mistly team cape: only when the site says this account is in the team, never by default
-		if (cosmetic == Cosmetic.TEAM_CAPE) {
+		// the team's and the partners' capes: only when the site says this account has them, never by default
+		if (cosmetic == Cosmetic.TEAM_CAPE || cosmetic == Cosmetic.SHATTERED_CAPE) {
 			return allowed != null && allowed.contains(cosmetic.id());
 		}
 		return cosmetic == Cosmetic.NONE || allowed == null || allowed.contains(cosmetic.id());

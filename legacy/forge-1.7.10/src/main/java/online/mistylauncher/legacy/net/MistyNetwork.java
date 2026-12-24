@@ -263,13 +263,18 @@ public final class MistyNetwork {
 	/** The cosmetics this account may wear are read again this often. */
 	private static final long COSMETICS_EVERY_MS = 600_000;
 	private static long lastCosmetics;
+	/** The server of the last reading: joining a partner's one can unlock a cape. */
+	private static String cosmeticsServer = "";
 
 	/** The cosmetics this account may wear, and those the Misty team disabled (see features.Allowed). */
 	private static void cosmetics(final long now) throws IOException {
 		String self = online.mistylauncher.legacy.achievements.Game.account();
-		if (self == null || now - lastCosmetics < COSMETICS_EVERY_MS) {
+		String server = playingOn;
+		boolean joined = !server.isEmpty() && !server.equals(cosmeticsServer);
+		if (self == null || !joined && now - lastCosmetics < COSMETICS_EVERY_MS) {
 			return;
 		}
+		cosmeticsServer = server;
 		lastCosmetics = now;
 		Response response = request("GET", "/cosmetics/" + self, null, TIMEOUT_MS);
 		if (response.status != 200) {

@@ -360,6 +360,9 @@
 	"misty.option.ownNametag.tip": "Your own name above your head, seen in third person (F5).",
 	"misty.cosmetic.early_cape": "Early player cape",
 	"misty.cosmetic.team_cape": "Mistly Team cape",
+	"misty.cosmetic.shattered_cape": "Shattered SMP cape",
+	"misty.cosmetic.unlocked": "Cape unlocked",
+	"misty.cosmetic.unlocked.shattered": "Shattered SMP: put it on in the wardrobe",
 	"misty.cosmetic.cloudly": "Cloudly",
 	"misty.cosmetic.bunny": "Bunny ears",
 
@@ -387,6 +390,7 @@
 	"misty.wings.tint.snow": "Snow",
 	"misty.wardrobe.locked": "Early players",
 	"misty.wardrobe.locked.team": "Mistly team",
+	"misty.wardrobe.locked.shattered": "Join shatteredsmp.net",
 	"misty.option.chunkViewer": "Chunk viewer",
 	"misty.option.chunkViewer.tip": "Shows the chunk borders (like F3 + G), always on. The gear changes their colours.",
 	"misty.option.chunkBorderColor": "Border: %s",

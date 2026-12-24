@@ -34,7 +34,7 @@ public final class WardrobeScreen extends MistyScreen {
 	private static final int GAP = 8;
 
 	private enum Category {
-		CAPES("misty.wardrobe.capes", "cape", 0xFF9CC0FF, Extras.BACK, Outfit.NONE, Outfit.CAPE, Outfit.EARLY_CAPE, Outfit.TEAM_CAPE),
+		CAPES("misty.wardrobe.capes", "cape", 0xFF9CC0FF, Extras.BACK, Outfit.NONE, Outfit.CAPE, Outfit.EARLY_CAPE, Outfit.TEAM_CAPE, Outfit.SHATTERED_CAPE),
 		HATS("misty.wardrobe.hats", "hats", 0xFF8FE3C8, Extras.HAT, Outfit.NONE, Outfit.CLOUDLY, Extras.BUNNY, Extras.CHRISTMAS_HAT, Extras.WITCH_HAT,
 			Extras.DEMON_HORNS, Extras.HALO),
 		WINGS("misty.wardrobe.wings", "wings", 0xFFC9A8FF, Extras.WINGS_SLOT, Outfit.NONE, Extras.WINGS, Extras.DEMON_WINGS, Extras.ANGEL_WINGS),
@@ -541,9 +541,9 @@ public final class WardrobeScreen extends MistyScreen {
 
 			int cx = x + w / 2;
 			int zoom = Ui.clamp((pictureH - 8) / 16, 1, 4);
-			if (Outfit.TEAM_CAPE.equals(this.cosmetic)) {
+			if (Outfit.animated(this.cosmetic)) {
 				// front of the cape: 40 × 64 at (4, 4) of its 256 × 128 pictures, moving
-				Ui.blit(Outfit.teamTexture(), cx - 5 * zoom, y + (pictureH - 16 * zoom) / 2, 4.0F, 4.0F, 10 * zoom, 16 * zoom, 40, 64, 256, 128, locked ? 0xFF6F7C99 : 0xFFFFFFFF);
+				Ui.blit(Outfit.animatedTexture(this.cosmetic), cx - 5 * zoom, y + (pictureH - 16 * zoom) / 2, 4.0F, 4.0F, 10 * zoom, 16 * zoom, 40, 64, 256, 128, locked ? 0xFF6F7C99 : 0xFFFFFFFF);
 			} else if (Outfit.CAPE.equals(this.cosmetic) || Outfit.EARLY_CAPE.equals(this.cosmetic)) {
 				// front of the cape: 10 × 16 at (1, 1) of the 64 × 32 texture
 				ResourceLocation texture = Outfit.CAPE.equals(this.cosmetic) ? Outfit.MISTY_TEXTURE : Outfit.EARLY_TEXTURE;
@@ -584,8 +584,9 @@ public final class WardrobeScreen extends MistyScreen {
 
 			float nameScale = Math.min(1.0F, (w - 6) / (float)Ui.width(this.displayString));
 			Ui.centeredScaled(this.displayString, cx, y + h - 24, nameScale, worn ? 0xFFFFFFFF : Ui.TEXT);
-			String state = locked ? I18n.format(Outfit.TEAM_CAPE.equals(this.cosmetic) ? "misty.wardrobe.locked.team" : "misty.wardrobe.locked") : worn ? I18n.format("misty.wardrobe.equipped") : I18n.format("misty.wardrobe.equip");
-			Ui.centeredScaled(state, cx, y + h - 12, 0.75F, locked ? 0xFFFFC46B : worn ? Ui.ACCENT : Ui.DIM);
+			String state = locked ? I18n.format(Outfit.TEAM_CAPE.equals(this.cosmetic) ? "misty.wardrobe.locked.team" : Outfit.SHATTERED_CAPE.equals(this.cosmetic) ? "misty.wardrobe.locked.shattered" : "misty.wardrobe.locked") : worn ? I18n.format("misty.wardrobe.equipped") : I18n.format("misty.wardrobe.equip");
+			// "Join shatteredsmp.net" is longer than a narrow card
+			Ui.centeredScaled(state, cx, y + h - 12, Math.min(0.75F, (w - 6) / (float)Ui.width(state)), locked ? 0xFFFFC46B : worn ? Ui.ACCENT : Ui.DIM);
 		}
 
 		/** Cloudly in the card: a pixel cloud, {@code px} screen pixels per cloud pixel. */
