@@ -24,6 +24,8 @@ public enum Cosmetic {
 	EARLY_CAPE("early_cape", Slot.BACK),
 	/** The Mistly team's cape, moving: only the accounts the site lists in the team. */
 	TEAM_CAPE("team_cape", Slot.BACK),
+	/** Cape of the Shattered SMP partnership (and its elytra), animated: the accounts that joined shatteredsmp.net with Mistly Client. */
+	SHATTERED_CAPE("shattered_cape", Slot.BACK),
 	/** A little cloud floating over the head. */
 	CLOUDLY("cloudly", Slot.HAT),
 	/** Bunny ears on the head. Only in Mistly Client: seen by the Mistly players (see Extras). */

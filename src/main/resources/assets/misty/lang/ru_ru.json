@@ -360,6 +360,9 @@
 	"misty.option.ownNametag.tip": "Ваш ник над головой, виден от третьего лица (F5).",
 	"misty.cosmetic.early_cape": "Плащ первых игроков",
 	"misty.cosmetic.team_cape": "Плащ команды Mistly",
+	"misty.cosmetic.shattered_cape": "Плащ Shattered SMP",
+	"misty.cosmetic.unlocked": "Плащ разблокирован",
+	"misty.cosmetic.unlocked.shattered": "Shattered SMP: наденьте его в гардеробе",
 	"misty.cosmetic.cloudly": "Cloudly",
 	"misty.cosmetic.bunny": "Кроличьи уши",
 
@@ -387,6 +390,7 @@
 	"misty.wings.tint.snow": "Снег",
 	"misty.wardrobe.locked": "Первые игроки",
 	"misty.wardrobe.locked.team": "Команда Mistly",
+	"misty.wardrobe.locked.shattered": "Зайдите на shatteredsmp.net",
 	"misty.option.chunkViewer": "Границы чанков",
 	"misty.option.chunkViewer.tip": "Показывает границы чанков (как F3 + G) постоянно. Шестерёнка меняет цвета.",
 	"misty.option.chunkBorderColor": "Граница: %s",

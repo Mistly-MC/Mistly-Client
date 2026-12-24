@@ -2,6 +2,9 @@
 
 What changes in game with each release of Mistly Client.
 
+## Unreleased
+- New animated cape for our partner Shattered SMP: its purple S stands in front of a shattered amethyst: light runs along the cracks, the crystals sparkle and shards break off toward the bottom, on the cape and its elytra. It unlocks for good once you join shatteredsmp.net with Mistly Client: the game tells you, and the cape waits in the wardrobe (on every version). If you hide your server in the General options, show it while you join: the site has to know you are there
+
 ## 1.0.49
 - Mistly SMP (play.mistly.cc), the official Mistly server, is now at the top of your multiplayer server list: added the first time you open the list, or moved up if you already had it. Move it or remove it afterwards and your order stays
 

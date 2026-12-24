@@ -46,7 +46,7 @@ public final class WardrobeScreen extends MistyScreen {
 
 	/** The categories: capes, hats, wings and pets; the emotes are shown as coming. */
 	private enum Category {
-		CAPES("misty.wardrobe.capes", "cape", 0xFF9CC0FF, Cosmetic.Slot.BACK, Cosmetic.NONE, Cosmetic.CAPE, Cosmetic.EARLY_CAPE, Cosmetic.TEAM_CAPE),
+		CAPES("misty.wardrobe.capes", "cape", 0xFF9CC0FF, Cosmetic.Slot.BACK, Cosmetic.NONE, Cosmetic.CAPE, Cosmetic.EARLY_CAPE, Cosmetic.TEAM_CAPE, Cosmetic.SHATTERED_CAPE),
 		HATS("misty.wardrobe.hats", "hats", 0xFF8FE3C8, Cosmetic.Slot.HAT, Cosmetic.NONE, Cosmetic.CLOUDLY, Cosmetic.BUNNY, Cosmetic.CHRISTMAS_HAT,
 			Cosmetic.WITCH_HAT, Cosmetic.DEMON_HORNS, Cosmetic.HALO),
 		WINGS("misty.wardrobe.wings", "wings", 0xFFC9A8FF, Cosmetic.Slot.WINGS, Cosmetic.NONE, Cosmetic.WINGS, Cosmetic.DEMON_WINGS,
@@ -572,7 +572,7 @@ public final class WardrobeScreen extends MistyScreen {
 			OfficialCapes.choose(this.id);
 			// a Mistly cape stays on top of it: taken off so the official one shows (the rest is kept)
 			Cosmetic back = Extras.worn(Cosmetic.Slot.BACK);
-			if (back == Cosmetic.CAPE || back == Cosmetic.EARLY_CAPE || back == Cosmetic.TEAM_CAPE) {
+			if (back == Cosmetic.CAPE || back == Cosmetic.EARLY_CAPE || back == Cosmetic.TEAM_CAPE || back == Cosmetic.SHATTERED_CAPE) {
 				Extras.equip(Cosmetic.Slot.BACK, Cosmetic.NONE);
 			}
 		}
@@ -664,8 +664,8 @@ public final class WardrobeScreen extends MistyScreen {
 			switch (this.cosmetic) {
 				// front of the cape: 10 × 16 at (1, 1) of the 64 × 32 texture
 				case CAPE -> Gui2D.blit(graphics, misty, cx - 5 * zoom, y + (pictureH - 16 * zoom) / 2, 1.0F, 1.0F, 10 * zoom, 16 * zoom, 10, 16, 64, 32);
-				// the team cape is drawn at four times the size: its front at (4, 4), 40 × 64 of 256 × 128
-				case TEAM_CAPE -> Gui2D.blit(graphics, Cosmetics.texturePath(Cosmetic.TEAM_CAPE), cx - 5 * zoom, y + (pictureH - 16 * zoom) / 2, 4.0F, 4.0F, 10 * zoom, 16 * zoom, 40, 64, 256, 128, locked ? 0xFF6F7C99 : 0xFFFFFFFF);
+				// the animated capes are drawn at four times the size: its front at (4, 4), 40 × 64 of 256 × 128 (same places on the 512 × 256 ones)
+				case TEAM_CAPE, SHATTERED_CAPE -> Gui2D.blit(graphics, Cosmetics.texturePath(this.cosmetic), cx - 5 * zoom, y + (pictureH - 16 * zoom) / 2, 4.0F, 4.0F, 10 * zoom, 16 * zoom, 40, 64, 256, 128, locked ? 0xFF6F7C99 : 0xFFFFFFFF);
 				case EARLY_CAPE -> Gui2D.blit(graphics, Cosmetics.texturePath(Cosmetic.EARLY_CAPE), cx - 5 * zoom, y + (pictureH - 16 * zoom) / 2, 1.0F, 1.0F, 10 * zoom, 16 * zoom, 10, 16, 64, 32, locked ? 0xFF6F7C99 : 0xFFFFFFFF);
 				case CLOUDLY -> cloud(graphics, cx, y + pictureH / 2, Math.clamp(pictureH / 18, 1, 3));
 				// the new ones: the icon of their category, big
@@ -703,11 +703,13 @@ public final class WardrobeScreen extends MistyScreen {
 
 			float nameScale = Math.min(1.0F, (w - 6) / (float)font.width(this.getMessage()));
 			Ui.centeredScaled(graphics, font, this.getMessage(), cx, y + h - 24, nameScale, worn ? 0xFFFFFFFF : Ui.TEXT, false);
-			Component state = locked ? Component.translatable(this.cosmetic == Cosmetic.TEAM_CAPE ? "misty.wardrobe.locked.team" : "misty.wardrobe.locked")
+			Component state = locked ? Component.translatable(this.cosmetic == Cosmetic.TEAM_CAPE ? "misty.wardrobe.locked.team" : this.cosmetic == Cosmetic.SHATTERED_CAPE ? "misty.wardrobe.locked.shattered" : "misty.wardrobe.locked")
 				: worn ? Component.translatable("misty.wardrobe.equipped") : Component.translatable("misty.wardrobe.equip");
 			Gui2D.push(graphics);
 			Gui2D.translate(graphics, cx, y + h - 12);
-			Gui2D.scale(graphics, 0.75F, 0.75F);
+			// "Join shatteredsmp.net" is longer than a narrow card
+			float stateScale = Math.min(0.75F, (w - 6) / (float)font.width(state));
+			Gui2D.scale(graphics, stateScale, stateScale);
 			graphics.text(font, state, -font.width(state) / 2, 0, locked ? 0xFFFFC46B : worn ? Ui.ACCENT : Ui.DIM, false);
 			Gui2D.pop(graphics);
 		}

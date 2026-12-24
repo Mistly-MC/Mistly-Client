@@ -35,28 +35,37 @@ public final class Outfit {
 	public static final String EARLY_CAPE = "early_cape";
 	/** The Mistly team's cape, moving (24 pictures): only the accounts the site lists in the team. */
 	public static final String TEAM_CAPE = "team_cape";
+	/** The Shattered SMP partnership's cape, moving (24 pictures): the accounts that joined shatteredsmp.net with Mistly Client. */
+	public static final String SHATTERED_CAPE = "shattered_cape";
 	public static final String CLOUDLY = "cloudly";
 
 	public static final ResourceLocation MISTY_TEXTURE = new ResourceLocation("misty", "textures/cape/misty.png");
 	public static final ResourceLocation EARLY_TEXTURE = new ResourceLocation("misty", "textures/cape/early.png");
 	/** The team cape's pictures (256 × 128: four times the usual size), one after another. */
 	private static final ResourceLocation[] TEAM_TEXTURES = new ResourceLocation[24];
+	private static final ResourceLocation[] SHATTERED_TEXTURES = new ResourceLocation[24];
 	private static final long TEAM_FRAME_MS = 70L;
 
 	static {
 		for (int i = 0; i < TEAM_TEXTURES.length; i++) {
 			TEAM_TEXTURES[i] = new ResourceLocation("misty", String.format("textures/cape/team/frame_%02d.png", i));
+			SHATTERED_TEXTURES[i] = new ResourceLocation("misty", String.format("textures/cape/shattered/frame_%02d.png", i));
 		}
 	}
 
-	/** The team cape's picture now. */
-	public static ResourceLocation teamTexture() {
-		return TEAM_TEXTURES[(int)(System.currentTimeMillis() / TEAM_FRAME_MS % TEAM_TEXTURES.length)];
+	/** The picture now of an animated cape ({@link #TEAM_CAPE} or {@link #SHATTERED_CAPE}). */
+	public static ResourceLocation animatedTexture(final String cape) {
+		return (SHATTERED_CAPE.equals(cape) ? SHATTERED_TEXTURES : TEAM_TEXTURES)[(int)(System.currentTimeMillis() / TEAM_FRAME_MS % TEAM_TEXTURES.length)];
 	}
 
 	/** A cape of Mistly (taken off when an official cape is chosen). */
 	public static boolean mistlyCape(final String worn) {
-		return CAPE.equals(worn) || EARLY_CAPE.equals(worn) || TEAM_CAPE.equals(worn);
+		return CAPE.equals(worn) || EARLY_CAPE.equals(worn) || animated(worn);
+	}
+
+	/** A cape that moves, drawn at four times the usual size. */
+	public static boolean animated(final String worn) {
+		return TEAM_CAPE.equals(worn) || SHATTERED_CAPE.equals(worn);
 	}
 	private static final long REFRESH_MS = 2000;
 
@@ -114,7 +123,7 @@ public final class Outfit {
 		return json.has(key) && json.get(key).isJsonPrimitive() ? json.get(key).getAsString() : NONE;
 	}
 
-	/** What is worn on the back: {@link #CAPE}, {@link #ELYTRA}, {@link #EARLY_CAPE}, {@link #TEAM_CAPE} or {@link #NONE}. */
+	/** What is worn on the back: {@link #CAPE}, {@link #ELYTRA}, {@link #EARLY_CAPE}, {@link #TEAM_CAPE}, {@link #SHATTERED_CAPE} or {@link #NONE}. */
 	public static String back() {
 		refresh();
 		return back;
@@ -136,8 +145,8 @@ public final class Outfit {
 		if (CAPE.equals(worn) || ELYTRA.equals(worn)) {
 			return MISTY_TEXTURE;
 		}
-		if (TEAM_CAPE.equals(worn)) {
-			return teamTexture();
+		if (animated(worn)) {
+			return animatedTexture(worn);
 		}
 		return EARLY_CAPE.equals(worn) ? EARLY_TEXTURE : null;
 	}

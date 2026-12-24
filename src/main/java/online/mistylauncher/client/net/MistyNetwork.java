@@ -273,6 +273,8 @@ public final class MistyNetwork {
 	/** A save that failed is tried again after this. */
 	private static final long OUTFIT_RETRY_MS = 30_000;
 	private static long lastOutfit;
+	/** The server of the last sign of life: joining a partner's one can unlock a cape. */
+	private static String sentServer = "";
 	private static long nextOutfitSave;
 
 	/**
@@ -298,7 +300,13 @@ public final class MistyNetwork {
 						off.add(id.getAsString());
 					}
 				}
+				boolean unlocked = online.mistylauncher.client.cosmetics.Allowed.refused(Cosmetic.SHATTERED_CAPE) && ids.contains(Cosmetic.SHATTERED_CAPE.id());
 				online.mistylauncher.client.cosmetics.Allowed.set(ids, off);
+				if (unlocked) {
+					minecraft.execute(() -> online.mistylauncher.client.compat.Versions.toast(
+						net.minecraft.network.chat.Component.translatable("misty.cosmetic.unlocked"),
+						net.minecraft.network.chat.Component.translatable("misty.cosmetic.unlocked.shattered")));
+				}
 			}
 			HttpResponse<String> kept = get("/outfit");
 			if (expired(kept)) {
@@ -547,6 +555,14 @@ public final class MistyNetwork {
 			loginDelay = LOGIN_RETRY_MIN_MS;
 		}
 		sentLook = body.toString();
+		String server = body.get("server").getAsString();
+		if (!server.equals(sentServer)) {
+			sentServer = server;
+			if (!server.isEmpty()) {
+				// the site just learnt where you play: what you may wear is read again now
+				lastOutfit = 0;
+			}
+		}
 	}
 
 	private static void lookup() throws IOException, InterruptedException {

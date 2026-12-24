@@ -29,11 +29,14 @@ public final class Cosmetics {
 	private static final net.minecraft.resources.ResourceLocation EARLY = MistyClient.id("textures/cape/early.png");
 	/** The team cape's pictures (256 × 128: four times the usual size), one after another. */
 	private static final net.minecraft.resources.ResourceLocation[] TEAM = new net.minecraft.resources.ResourceLocation[24];
+	/** The Shattered SMP cape's pictures, like the team's. */
+	private static final net.minecraft.resources.ResourceLocation[] SHATTERED = new net.minecraft.resources.ResourceLocation[24];
 	private static final long TEAM_FRAME_MS = 70L;
 
 	static {
 		for (int i = 0; i < TEAM.length; i++) {
 			TEAM[i] = MistyClient.id(String.format("textures/cape/team/frame_%02d.png", i));
+			SHATTERED[i] = MistyClient.id(String.format("textures/cape/shattered/frame_%02d.png", i));
 		}
 	}
 
@@ -49,6 +52,7 @@ public final class Cosmetics {
 			case CAPE, ELYTRA -> MISTY;
 			case EARLY_CAPE -> EARLY;
 			case TEAM_CAPE -> TEAM[(int)(net.minecraft.Util.getMillis() / TEAM_FRAME_MS % TEAM.length)];
+			case SHATTERED_CAPE -> SHATTERED[(int)(net.minecraft.Util.getMillis() / TEAM_FRAME_MS % SHATTERED.length)];
 			case NONE, CLOUDLY, BUNNY, CHRISTMAS_HAT, WITCH_HAT, DEMON_HORNS, HALO, WINGS, DEMON_WINGS, ANGEL_WINGS, MINIME -> null;
 		};
 	}
