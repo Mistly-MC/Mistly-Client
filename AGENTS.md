@@ -75,7 +75,7 @@ Always name the version of `runClient`: without it, Gradle starts the game in al
 
 To go straight to what you are working on, give the game a property: `JAVA_TOOL_OPTIONS=-Dmisty.debug.open=grid ./gradlew :26.3:runClient`.
 
-- `misty.debug.open`: the screen to open at start, `grid`, `grid:<module>`, `wardrobe`, `mods` or `editor`
+- `misty.debug.open`: the screen to open at start, `grid`, `grid:<module>`, `wardrobe`, `mods` or `editor` (not in 1.16.5, whose first menu is opened another way)
 - `misty.debug.emote=<id>`: an emote played in a loop
 - `misty.api=<url>`: another site than mistly.cc
 
