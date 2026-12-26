@@ -3,6 +3,7 @@
 What changes in game with each release of Mistly Client.
 
 ## Unreleased
+- Fixed: emotes that raise both arms, like Cheer, had stripes on the shoulders
 - Fixed: on Fabric, from Minecraft 1.16.5 to 1.21.11, the custom crosshair did not show (it only worked on 1.20 and 1.20.1)
 
 ## 1.0.50

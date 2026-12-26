@@ -267,6 +267,10 @@ public final class Emotes {
 		for (int i = 0; i < 3; i++) {
 			inside[i] += pivot[i] + (move == null ? 0.0F : i == 2 ? move[i] : -move[i]) - ROOT_PIVOT[i];
 		}
+		// an arm is a hair in front: raised, its front would be in the very plane of the body's, and both flicker
+		if (pivot == RIGHT_ARM_PIVOT || pivot == LEFT_ARM_PIVOT) {
+			inside[2] -= 0.05F;
+		}
 		float[] placed = root == null ? inside : apply(root, inside);
 		part.x = placed[0] + ROOT_PIVOT[0] + rootOffset[0];
 		part.y = placed[1] + ROOT_PIVOT[1] + rootOffset[1];
