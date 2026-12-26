@@ -24,8 +24,10 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import online.mistylauncher.client.config.MistyConfig;
+import online.mistylauncher.client.draw.Sprites;
 import online.mistylauncher.client.hud.HudModule;
 import online.mistylauncher.client.ui.Ui;
+import online.mistylauncher.client.view.Preview;
 
 /**
  * How many of an item the player carries (the whole inventory and the off hand), one inventory slot
@@ -51,6 +53,12 @@ abstract class ItemCountModule extends HudModule {
 		super(id, defaults);
 		this.counted = counted;
 		this.sample = sample;
+	}
+
+	/** The picture of the item, and how many a preview says there are. */
+	protected final Preview preview(final Sprites.Sprite picture, final int count) {
+		String text = Component.translatable("misty.module." + this.id() + ".label").getString() + " : " + count;
+		return Preview.value(() -> this.setting(TEXT) ? text : Integer.toString(count), null).after(picture, () -> !this.setting(TEXT));
 	}
 
 	@Override

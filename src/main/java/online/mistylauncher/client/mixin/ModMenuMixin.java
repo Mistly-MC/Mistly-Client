@@ -16,9 +16,8 @@ package online.mistylauncher.client.mixin;
 import java.util.List;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.Screen;
-import online.mistylauncher.client.menu.MistyTitle;
 import online.mistylauncher.client.menu.TitleGuard;
-import online.mistylauncher.client.ui.MistyButton;
+import online.mistylauncher.client.ui.Corner;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
@@ -28,7 +27,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
  * A modpack's own main menu (SkyBlock Enhanced's…), when it shows instead of the Mistly menu: the
- * Mistly buttons on it, top left (see {@link MistyTitle#modMenuButtons}). Every screen goes through
+ * Mistly buttons on it, top left (see {@link Corner#modMenu}). Every screen goes through
  * here; only a mod's main menu, as {@link TitleGuard} tells them apart, gets them.
  */
 @Mixin(Screen.class)
@@ -64,9 +63,9 @@ abstract class ModMenuMixin {
 	@Unique
 	private void misty$addButtons() {
 		Screen self = (Screen)(Object)this;
-		if (!TitleGuard.modMainMenu(self) || this.children().stream().anyMatch(MistyButton.class::isInstance)) {
+		if (!TitleGuard.modMainMenu(self) || this.children().stream().anyMatch(Corner.class::isInstance)) {
 			return;
 		}
-		MistyTitle.modMenuButtons(self, this::addRenderableWidget);
+		Corner.modMenu(self, this::addRenderableWidget);
 	}
 }

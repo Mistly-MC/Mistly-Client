@@ -19,9 +19,11 @@ import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.network.chat.Component;
 import online.mistylauncher.client.config.MistyConfig;
+import online.mistylauncher.client.draw.Sprites;
 import online.mistylauncher.client.hud.Ping;
 import online.mistylauncher.client.hud.TextModule;
 import online.mistylauncher.client.ui.Ui;
+import online.mistylauncher.client.view.Preview;
 
 /** Latency to the server, measured every second (see Ping). */
 public final class PingModule extends TextModule {
@@ -34,8 +36,8 @@ public final class PingModule extends TextModule {
 		return !minecraft.isLocalServer() && minecraft.getConnection() != null;
 	}
 
-	@Override
-	protected Component text(final Minecraft minecraft, final boolean preview) {
+	/** In milliseconds; 0: not known yet, or a typical value for a preview. */
+	private static int ping(final Minecraft minecraft, final boolean preview) {
 		// measured by the mod every second; the player list (refreshed by the server every few
 		// seconds) only for the servers that do not answer
 		int ping = Math.max(0, Ping.measured());
@@ -46,11 +48,19 @@ public final class PingModule extends TextModule {
 				ping = info.getLatency();
 			}
 		}
-		// the editor shows a typical value while not connected
-		if (preview && ping == 0) {
-			ping = 42;
-		}
+		return preview && ping == 0 ? 42 : ping;
+	}
+
+	@Override
+	protected Component text(final Minecraft minecraft, final boolean preview) {
+		int ping = ping(minecraft, preview);
 		return value(Integer.toString(ping), this.setting(COLOR) ? color(ping) : Ui.TEXT, "ms");
+	}
+
+	@Override
+	public Preview preview(final Sprites sprites) {
+		Minecraft minecraft = Minecraft.getInstance();
+		return Preview.value(Preview.said(() -> ping(minecraft, true), Integer::toString), "ms").tint(() -> this.setting(COLOR) ? color(ping(minecraft, true)) : Ui.TEXT);
 	}
 
 	private static final String COLOR = "color";

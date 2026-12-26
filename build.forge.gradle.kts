@@ -25,6 +25,13 @@ base.archivesName = "misty-client-forge"
 
 val mixinExtras = "0.5.0"
 
+// the interface's drawing and screens, the same for every version of the game (legacy/ uses them too):
+// plain Java 8 without Minecraft, left alone by Stonecutter
+sourceSets.main {
+	java.srcDir(rootProject.file("shared/src/main/java"))
+	resources.srcDir(rootProject.file("shared/src/main/resources"))
+}
+
 legacyForge {
 	version = sc.properties["deps.forge"].toString()
 	runs {

@@ -17,6 +17,8 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 import net.minecraft.client.Minecraft;
+import online.mistylauncher.client.draw.Sprites;
+import online.mistylauncher.client.view.Preview;
 import online.mistylauncher.legacy.Config;
 import online.mistylauncher.legacy.hud.TextModule;
 import online.mistylauncher.legacy.ui.Ui;
@@ -72,5 +74,13 @@ public final class RamModule extends TextModule {
 		this.read();
 		double share = this.max <= 0 ? 0 : (double)this.used / this.max;
 		return !this.setting(COLOR) ? Ui.TEXT : 0xFF000000 | (share > 0.85 ? 0xFF5A6E : share > 0.6 ? 0xE8D44D : 0x55E07A);
+	}
+
+	@Override
+	public Preview preview(final Sprites sprites) {
+		return Preview.value(Preview.said(() -> {
+			this.read();
+			return (int)Math.round(this.used / GB * 10.0);
+		}, tenths -> String.format(Locale.ROOT, "%.1f", tenths / 10.0)), "GB").tint(() -> this.valueColor(Minecraft.getMinecraft(), true));
 	}
 }

@@ -59,6 +59,9 @@ public final class Emotes {
 		new Emote("hug", 0xFFFF9CB7),
 		new Emote(Piggyback.RIDE, 0xFFFFB38A));
 
+	/** How you greet on the main menu, as you come out of the clouds: not on the wheel. */
+	public static final Emote GREET = new Emote("greet", 0);
+
 	/** Carrying a player on your back (the answer to a piggyback): not on the wheel. */
 	static final Emote CARRY = new Emote(Piggyback.CARRY, 0xFFFFB38A);
 
@@ -142,6 +145,18 @@ public final class Emotes {
 			return;
 		}
 		play(emote, null);
+	}
+
+	/** It takes another player. */
+	public static boolean forTwo(final Emote emote) {
+		return Piggyback.forTwo(emote.id());
+	}
+
+	/** Plays an emote on you in the wardrobe, as in the menus: in a world, the others do not see it. */
+	public static void preview(final Emote emote) {
+		stop();
+		current = emote;
+		startedAt = Util.getMillis();
 	}
 
 	/** Starts an emote, with the other player of an emote for two. */
@@ -308,6 +323,10 @@ public final class Emotes {
 		float[] inside = apply(own, new float[] {at[0] - pivot[0], at[1] - pivot[1], at[2] - pivot[2]});
 		for (int i = 0; i < 3; i++) {
 			inside[i] += pivot[i] + (move == null ? 0.0F : i == 2 ? move[i] : -move[i]) - ROOT_PIVOT[i];
+		}
+		// an arm is a hair in front: raised, its front would be in the very plane of the body's, and both flicker
+		if (pivot == RIGHT_ARM_PIVOT || pivot == LEFT_ARM_PIVOT) {
+			inside[2] -= 0.05F;
 		}
 		float[] placed = root == null ? inside : apply(root, inside);
 		part.x = placed[0] + ROOT_PIVOT[0] + rootOffset[0];

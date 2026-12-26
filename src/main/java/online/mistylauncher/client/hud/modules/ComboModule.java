@@ -14,13 +14,16 @@
 package online.mistylauncher.client.hud.modules;
 
 import java.util.List;
+import java.util.function.Supplier;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import online.mistylauncher.client.config.MistyConfig;
+import online.mistylauncher.client.draw.Sprites;
 import online.mistylauncher.client.hud.Combo;
 import online.mistylauncher.client.hud.TextModule;
 import online.mistylauncher.client.ui.Ui;
+import online.mistylauncher.client.view.Preview;
 
 /**
  * Players hit in a row without being hit back (see Combo). Behind the gear, "Record": a second
@@ -43,6 +46,13 @@ public final class ComboModule extends TextModule {
 	protected Component text(final Minecraft minecraft, final boolean preview) {
 		int combo = Combo.combo();
 		return value(Integer.toString(preview && combo == 0 ? 3 : combo), "combo");
+	}
+
+	@Override
+	public Preview preview(final Sprites sprites) {
+		Supplier<String> record = Preview.said(() -> Combo.record() == 0 ? 7 : Combo.record(),
+			best -> Component.translatable("misty.module.combo.recordLine").getString() + " : " + best);
+		return Preview.value(Preview.said(() -> Combo.combo() == 0 ? 3 : Combo.combo(), Integer::toString), "combo").under(() -> this.setting(RECORD) ? record.get() : null);
 	}
 
 	/** The record line, null when it is off or there is none to show. */

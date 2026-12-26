@@ -54,6 +54,7 @@ loom {
     forge {
         pack200Provider.set(dev.architectury.pack200.java.Pack200Adapter())
         mixinConfig("mixins.$modid.json")
+        mixinConfig("mixins.$modid.loading.json")
     }
     @Suppress("UnstableApiUsage")
     mixin {
@@ -62,6 +63,9 @@ loom {
 }
 
 sourceSets.main {
+    // the interface, the same in every version: its engine, its screens, its font and its pictures
+    java.srcDir(file("../../shared/src/main/java"))
+    resources.srcDir(file("../../shared/src/main/resources"))
     output.setResourcesDir(sourceSets.main.flatMap { it.java.classesDirectory })
 }
 
@@ -107,7 +111,7 @@ tasks.withType(Jar::class) {
             "FMLCorePluginContainsFMLMod" to "true",
             "ForceLoadAsMod" to "true",
             "TweakClass" to "org.spongepowered.asm.launch.MixinTweaker",
-            "MixinConfigs" to "mixins.$modid.json",
+            "MixinConfigs" to "mixins.$modid.json,mixins.$modid.loading.json",
         )
     )
 }

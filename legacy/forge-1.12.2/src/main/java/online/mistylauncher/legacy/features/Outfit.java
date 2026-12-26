@@ -42,8 +42,9 @@ public final class Outfit {
 	public static final ResourceLocation MISTY_TEXTURE = new ResourceLocation("misty", "textures/cape/misty.png");
 	public static final ResourceLocation EARLY_TEXTURE = new ResourceLocation("misty", "textures/cape/early.png");
 	/** The team cape's pictures (256 × 128: four times the usual size), one after another. */
-	private static final ResourceLocation[] TEAM_TEXTURES = new ResourceLocation[24];
-	private static final ResourceLocation[] SHATTERED_TEXTURES = new ResourceLocation[24];
+	public static final int FRAMES = 24;
+	private static final ResourceLocation[] TEAM_TEXTURES = new ResourceLocation[FRAMES];
+	private static final ResourceLocation[] SHATTERED_TEXTURES = new ResourceLocation[FRAMES];
 	private static final long TEAM_FRAME_MS = 70L;
 
 	static {
@@ -53,9 +54,14 @@ public final class Outfit {
 		}
 	}
 
+	/** Which of the pictures of an animated cape is shown now. */
+	public static int frame() {
+		return (int)(System.currentTimeMillis() / TEAM_FRAME_MS % FRAMES);
+	}
+
 	/** The picture now of an animated cape ({@link #TEAM_CAPE} or {@link #SHATTERED_CAPE}). */
 	public static ResourceLocation animatedTexture(final String cape) {
-		return (SHATTERED_CAPE.equals(cape) ? SHATTERED_TEXTURES : TEAM_TEXTURES)[(int)(System.currentTimeMillis() / TEAM_FRAME_MS % TEAM_TEXTURES.length)];
+		return (SHATTERED_CAPE.equals(cape) ? SHATTERED_TEXTURES : TEAM_TEXTURES)[frame()];
 	}
 
 	/** A cape of Mistly (taken off when an official cape is chosen). */
@@ -180,18 +186,5 @@ public final class Outfit {
 
 	public static String name(final String cosmetic) {
 		return I18n.format("misty.cosmetic." + (NONE.equals(cosmetic) ? "none" : cosmetic));
-	}
-
-	/** "Mistly cape + Cloudly", or "Nothing". */
-	public static String describe() {
-		String worn = back();
-		String head = Extras.hat();
-		if (NONE.equals(head)) {
-			return name(worn);
-		}
-		if (NONE.equals(worn)) {
-			return name(head);
-		}
-		return name(worn) + " + " + name(head);
 	}
 }

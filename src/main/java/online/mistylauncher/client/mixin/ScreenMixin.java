@@ -27,9 +27,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
  * The menus outside the game (singleplayer, multiplayer, options and all the others) over the
- * launcher's landscape, sharp, instead of Minecraft's blurred panorama. Their buttons, sliders,
- * text fields and lists take the Misty look from the mod's textures (assets/minecraft/…).
- * With the Misty main menu turned off, the game's own background stays.
+ * clouds of the Mistly menu, sharp, instead of Minecraft's blurred panorama ({@link MistyBackground}).
+ * With the Mistly main menu turned off, the game's own background stays.
  */
 @Mixin(Screen.class)
 abstract class ScreenMixin {
@@ -40,7 +39,7 @@ abstract class ScreenMixin {
 	@Inject(method = "extractPanorama", at = @At("HEAD"), cancellable = true)
 	private void misty$panorama(final GuiGraphicsExtractor graphics, final float a, final CallbackInfo ci) {
 		if (MistyClient.config().customMenu) {
-			MistyBackground.draw(graphics, graphics.guiWidth(), graphics.guiHeight());
+			MistyBackground.draw(graphics);
 			ci.cancel();
 		}
 	}
@@ -52,23 +51,23 @@ abstract class ScreenMixin {
 	//?} else {
 	/*private void misty$blur(final float a, final CallbackInfo ci) {
 	*///?}
-		// out of the game, the landscape stays sharp; in game, the world is blurred as usual
-		if (MistyClient.config().customMenu && this.minecraft != null && this.minecraft.level == null) {
+		// out of the game, the clouds stay sharp (not the menu behind a Mistly screen); in game, the world is blurred as usual
+		if (MistyClient.config().customMenu && this.minecraft != null && this.minecraft.level == null && !((Object)this instanceof online.mistylauncher.client.ui.ViewScreen)) {
 			ci.cancel();
 		}
 	}
 	//?} else {
-	/*// before 1.20.5 the menus out of a world draw dirt (the title screen has its own panorama): the landscape instead
+	/*// before 1.20.5 the menus out of a world draw dirt (the title screen has its own panorama): the clouds instead
 	@Inject(method = "renderDirtBackground", at = @At("HEAD"), cancellable = true)
 	//? if >=1.19.4 {
 	private void misty$dirt(final GuiGraphicsExtractor graphics, final CallbackInfo ci) {
 	//?} else {
-	/^// the dirt got only its offset before 1.19.4: the landscape drawn on a pose stack of its own
+	/^// the dirt got only its offset before 1.19.4: the clouds drawn on a pose stack of its own
 	private void misty$dirt(final int offset, final CallbackInfo ci) {
 		GuiGraphicsExtractor graphics = new GuiGraphicsExtractor(new com.mojang.blaze3d.vertex.PoseStack());
 	^///?}
 		if (MistyClient.config().customMenu) {
-			MistyBackground.draw(graphics, graphics.guiWidth(), graphics.guiHeight());
+			MistyBackground.draw(graphics);
 			ci.cancel();
 		}
 	}

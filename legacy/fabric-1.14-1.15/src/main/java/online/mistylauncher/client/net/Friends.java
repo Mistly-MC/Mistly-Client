@@ -24,6 +24,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import online.mistylauncher.client.MistyClient;
+import online.mistylauncher.client.compat.Versions;
 
 /**
  * Notifications in game about your Mistly friends (the Friends page of the launcher): a friend
@@ -109,7 +110,7 @@ final class Friends {
 				// the reply key answers it, even an unread one found when the game started
 				lastMessage = new FriendMessage(entry.getKey(), clean(name, 16), said);
 				if (!first && alertMessages) {
-					show(new net.minecraft.network.chat.TranslatableComponent("misty.friends.message", clean(name, 16), MistyClient.replyKey().getTranslatedKeyMessage()),
+					show(new net.minecraft.network.chat.TranslatableComponent("misty.friends.message", clean(name, 16), Versions.keyName(MistyClient.replyKey())),
 						new net.minecraft.network.chat.TextComponent(said));
 				}
 			}

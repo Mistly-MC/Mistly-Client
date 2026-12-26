@@ -25,6 +25,12 @@ base.archivesName = "misty-client"
 // Mojang starts these versions with Java 8; the mod needs 17 (the launcher starts them so, like 1.16.5)
 val requiredJava = JavaVersion.VERSION_17
 
+// the interface (its drawing and its screens), the same in every version of the mod: plain Java, without the game
+sourceSets.main {
+	java.srcDir(rootProject.file("../../shared/src/main/java"))
+	resources.srcDir(rootProject.file("../../shared/src/main/resources"))
+}
+
 dependencies {
 	minecraft("com.mojang:minecraft:${sc.current.version}")
 	loomx.applyMojangMappings()

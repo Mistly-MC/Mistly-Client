@@ -110,7 +110,7 @@ final class Friends {
 				// the reply key answers it, even an unread one found when the game started
 				lastMessage = new FriendMessage(entry.getKey(), clean(name, 16), said);
 				if (!first && alertMessages) {
-					show(Component.translatable("misty.friends.message", clean(name, 16), MistyClient.replyKey().getTranslatedKeyMessage()),
+					show(Component.translatable("misty.friends.message", clean(name, 16), Versions.keyName(MistyClient.replyKey())),
 						Component.literal(said));
 				}
 			}

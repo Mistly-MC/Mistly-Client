@@ -45,7 +45,7 @@ public final class Cosmetics {
 	*///?}
 
 	/** The team and Shattered SMP capes are animated: this many frames, each shown this long. */
-	private static final int TEAM_FRAMES = 24;
+	static final int TEAM_FRAMES = 24;
 	private static final long TEAM_FRAME_MS = 70L;
 
 	static {
@@ -83,10 +83,15 @@ public final class Cosmetics {
 			case CAPE, ELYTRA -> MISTY;
 			case EARLY_CAPE -> EARLY;
 			// the frame of now: every player wearing it burns in step
-			case TEAM_CAPE -> TEAM[(int)(net.minecraft.util.Util.getMillis() / TEAM_FRAME_MS % TEAM_FRAMES)];
-			case SHATTERED_CAPE -> SHATTERED[(int)(net.minecraft.util.Util.getMillis() / TEAM_FRAME_MS % TEAM_FRAMES)];
+			case TEAM_CAPE -> TEAM[frame()];
+			case SHATTERED_CAPE -> SHATTERED[frame()];
 			case NONE, CLOUDLY, BUNNY, CHRISTMAS_HAT, WITCH_HAT, DEMON_HORNS, HALO, WINGS, DEMON_WINGS, ANGEL_WINGS, MINIME -> null;
 		};
+	}
+
+	/** Which of its pictures an animated cape shows now. */
+	public static int frame() {
+		return (int)(net.minecraft.util.Util.getMillis() / TEAM_FRAME_MS % TEAM_FRAMES);
 	}
 
 	/** The skin of a player, with their Misty cape or elytra on top. */

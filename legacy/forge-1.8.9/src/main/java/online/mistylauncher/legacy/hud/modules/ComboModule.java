@@ -15,8 +15,11 @@ package online.mistylauncher.legacy.hud.modules;
 
 import java.util.Collections;
 import java.util.List;
+import java.util.function.Supplier;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.I18n;
+import online.mistylauncher.client.draw.Sprites;
+import online.mistylauncher.client.view.Preview;
 import online.mistylauncher.legacy.Config;
 import online.mistylauncher.legacy.features.Combat;
 import online.mistylauncher.legacy.hud.TextModule;
@@ -87,5 +90,11 @@ public final class ComboModule extends TextModule {
 		int x = (width - Ui.width(label + count)) / 2;
 		Ui.text(label, x, 3 + LINE + 1, Ui.ACCENT);
 		Ui.text(count, x + Ui.width(label), 3 + LINE + 1, Ui.TEXT);
+	}
+
+	@Override
+	public Preview preview(final Sprites sprites) {
+		Supplier<String> record = Preview.said(() -> Combat.record() == 0 ? 7 : Combat.record(), best -> recordLabel() + " : " + best);
+		return Preview.value(Preview.said(() -> Combat.combo() == 0 ? 3 : Combat.combo(), Integer::toString), "combo").under(() -> this.setting(RECORD) ? record.get() : null);
 	}
 }

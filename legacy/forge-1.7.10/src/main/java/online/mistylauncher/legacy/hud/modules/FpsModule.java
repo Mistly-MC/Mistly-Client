@@ -14,6 +14,8 @@
 package online.mistylauncher.legacy.hud.modules;
 
 import net.minecraft.client.Minecraft;
+import online.mistylauncher.client.draw.Sprites;
+import online.mistylauncher.client.view.Preview;
 import online.mistylauncher.legacy.Config;
 import online.mistylauncher.legacy.hud.TextModule;
 
@@ -42,5 +44,10 @@ public final class FpsModule extends TextModule {
 		} catch (NumberFormatException e) {
 			return 0;
 		}
+	}
+
+	@Override
+	public Preview preview(final Sprites sprites) {
+		return Preview.value(Preview.said(() -> fps(Minecraft.getMinecraft()), Integer::toString), "FPS");
 	}
 }

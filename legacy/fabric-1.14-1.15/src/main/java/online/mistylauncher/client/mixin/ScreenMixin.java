@@ -27,22 +27,21 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
  * The menus outside the game (singleplayer, multiplayer, options and all the others) over the
- * launcher's landscape, sharp, instead of Minecraft's blurred panorama. Their buttons, sliders,
- * text fields and lists take the Misty look from the mod's textures (assets/minecraft/…).
- * With the Misty main menu turned off, the game's own background stays.
+ * clouds of the Mistly menu, sharp, instead of Minecraft's blurred panorama ({@link MistyBackground}).
+ * With the Mistly main menu turned off, the game's own background stays.
  */
 @Mixin(Screen.class)
 abstract class ScreenMixin {
 	@Shadow
 	protected @Nullable Minecraft minecraft;
 
-	// before 1.20.5 the menus out of a world draw dirt (the title screen has its own panorama): the landscape instead
+	// before 1.20.5 the menus out of a world draw dirt (the title screen has its own panorama): the clouds instead
 	@Inject(method = "renderDirtBackground", at = @At("HEAD"), cancellable = true)
-	// the dirt got only its offset before 1.19.4: the landscape drawn on a pose stack of its own
+	// the dirt got only its offset before 1.19.4: the clouds drawn on a pose stack of its own
 	private void misty$dirt(final int offset, final CallbackInfo ci) {
 		GuiGraphics graphics = new GuiGraphics();
 		if (MistyClient.config().customMenu) {
-			MistyBackground.draw(graphics, graphics.guiWidth(), graphics.guiHeight());
+			MistyBackground.draw(graphics);
 			ci.cancel();
 		}
 	}

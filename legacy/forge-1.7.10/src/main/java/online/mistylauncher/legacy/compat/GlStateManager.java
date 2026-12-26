@@ -152,4 +152,8 @@ public final class GlStateManager {
 	public static void bindTexture(final int texture) {
 		GL11.glBindTexture(GL11.GL_TEXTURE_2D, texture);
 	}
+
+	public static void deleteTexture(final int texture) {
+		GL11.glDeleteTextures(texture);
+	}
 }

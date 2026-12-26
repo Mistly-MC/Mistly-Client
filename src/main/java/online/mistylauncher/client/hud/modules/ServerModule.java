@@ -20,9 +20,11 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.network.chat.Component;
 import online.mistylauncher.client.config.MistyConfig;
+import online.mistylauncher.client.draw.Sprites;
 import online.mistylauncher.client.features.ServerFlag;
 import online.mistylauncher.client.hud.TextModule;
 import online.mistylauncher.client.ui.Ui;
+import online.mistylauncher.client.view.Preview;
 
 /** The address of the server played on ("cubecraft.net") after the flag of its country (see ServerFlag); nothing in a solo world. */
 public final class ServerModule extends TextModule {
@@ -36,6 +38,11 @@ public final class ServerModule extends TextModule {
 	@Override
 	public java.util.List<Setting> settings() {
 		return java.util.List.of(new Setting(FLAG, true));
+	}
+
+	@Override
+	public Preview preview(final Sprites sprites) {
+		return Preview.icon("server");
 	}
 
 	private boolean flag() {

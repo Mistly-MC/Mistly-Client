@@ -25,10 +25,11 @@ import net.minecraft.world.item.ItemStack;
 import online.mistylauncher.client.MistyClient;
 import online.mistylauncher.client.compat.Gui2D;
 import online.mistylauncher.client.config.MistyConfig;
+import online.mistylauncher.client.draw.Sprites;
 import online.mistylauncher.client.hud.HudManager;
 import online.mistylauncher.client.hud.TextModule;
-import online.mistylauncher.client.ui.EffectSettingsScreen;
 import online.mistylauncher.client.ui.Palette;
+import online.mistylauncher.client.view.Preview;
 
 /**
  * Saturation, as AppleSkin shows it on the hunger bar:
@@ -66,9 +67,21 @@ public final class SaturationModule extends TextModule {
 	}
 
 	@Override
-	public List<EffectSettingsScreen.Slider> sliders() {
-		return List.of((x, y, w, h) -> new Palette.Slider(x, y, w, h, "misty.option.color",
-			() -> this.state().value(COLOR, DEFAULT_COLOR), value -> this.state().setValue(COLOR, value)));
+	public Tint tint() {
+		return new Tint(COLOR, DEFAULT_COLOR);
+	}
+
+	/** A sample out of a world. */
+	private static float level(final Minecraft minecraft) {
+		return minecraft.player == null ? 5.0F : minecraft.player.getFoodData().getSaturationLevel();
+	}
+
+	@Override
+	public Preview preview(final Sprites sprites) {
+		Minecraft minecraft = Minecraft.getInstance();
+		// its colour is the text's
+		return Preview.value(Preview.said(() -> Math.round(level(minecraft) * 10.0F), tenths -> String.format(Locale.ROOT, "%.1f", tenths / 10.0F)), null)
+			.after(sprites.item(48.0F, "item/cooked_chicken"), () -> true).tint(() -> this.setting(TEXT) ? this.color() : 0xFFFFFF);
 	}
 
 	private int color() {
@@ -83,8 +96,7 @@ public final class SaturationModule extends TextModule {
 
 	@Override
 	protected Component text(final Minecraft minecraft, final boolean preview) {
-		float saturation = minecraft.player == null ? 5.0F : minecraft.player.getFoodData().getSaturationLevel();
-		return value(String.format(Locale.ROOT, "%.1f", saturation), this.color(), "saturation");
+		return value(String.format(Locale.ROOT, "%.1f", level(minecraft)), this.color(), "saturation");
 	}
 
 	/** The module, when it is switched on. */

@@ -18,9 +18,11 @@ import net.minecraft.block.state.IBlockState;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.WorldClient;
 import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
-import net.minecraft.util.ResourceLocation;
+import online.mistylauncher.client.draw.Sprites;
+import online.mistylauncher.client.view.Preview;
 import online.mistylauncher.legacy.Config;
 import online.mistylauncher.legacy.hud.HudModule;
 import online.mistylauncher.legacy.ui.Ui;
@@ -119,5 +121,10 @@ public final class MinimapModule extends HudModule {
 		}
 		Ui.fill(c - 1, c - 1, c + 2, c + 2, 0xFF000000);
 		Ui.fill(c, c, c + 1, c + 1, 0xFFFFFFFF);
+	}
+
+	@Override
+	public Preview preview(final Sprites sprites) {
+		return Preview.map(sprites);
 	}
 }

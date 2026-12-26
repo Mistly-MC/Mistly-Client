@@ -19,8 +19,10 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import net.minecraft.Util;
 import online.mistylauncher.client.config.MistyConfig;
+import online.mistylauncher.client.draw.Sprites;
 import online.mistylauncher.client.hud.TextModule;
 import online.mistylauncher.client.ui.Ui;
+import online.mistylauncher.client.view.Preview;
 
 /**
  * Memory the game uses out of what it may take ("2.3 / 5.0 GB"), read once a second. Behind the
@@ -43,8 +45,7 @@ public final class RamModule extends TextModule {
 		return List.of(new Setting(COLOR, true));
 	}
 
-	@Override
-	protected Component text(final Minecraft minecraft, final boolean preview) {
+	private void read() {
 		long now = Util.getMillis();
 		if (now - this.readAt > 1000) {
 			this.readAt = now;
@@ -52,8 +53,24 @@ public final class RamModule extends TextModule {
 			this.used = runtime.totalMemory() - runtime.freeMemory();
 			this.max = runtime.maxMemory();
 		}
+	}
+
+	private int color() {
 		double share = this.max <= 0 ? 0 : (double)this.used / this.max;
-		int color = !this.setting(COLOR) ? Ui.TEXT : share > 0.85 ? 0xFF5A6E : share > 0.6 ? 0xE8D44D : 0x55E07A;
-		return value(String.format(Locale.ROOT, "%.1f / %.1f", this.used / GB, this.max / GB), color, "GB RAM");
+		return !this.setting(COLOR) ? Ui.TEXT : share > 0.85 ? 0xFF5A6E : share > 0.6 ? 0xE8D44D : 0x55E07A;
+	}
+
+	@Override
+	protected Component text(final Minecraft minecraft, final boolean preview) {
+		this.read();
+		return value(String.format(Locale.ROOT, "%.1f / %.1f", this.used / GB, this.max / GB), this.color(), "GB RAM");
+	}
+
+	@Override
+	public Preview preview(final Sprites sprites) {
+		return Preview.value(Preview.said(() -> {
+			this.read();
+			return (int)Math.round(this.used / GB * 10.0);
+		}, tenths -> String.format(Locale.ROOT, "%.1f", tenths / 10.0)), "GB").tint(this::color);
 	}
 }

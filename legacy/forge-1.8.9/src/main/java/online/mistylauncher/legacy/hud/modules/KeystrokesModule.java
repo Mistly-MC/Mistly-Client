@@ -17,6 +17,8 @@ import java.util.Locale;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.settings.GameSettings;
 import net.minecraft.client.settings.KeyBinding;
+import online.mistylauncher.client.draw.Sprites;
+import online.mistylauncher.client.view.Preview;
 import online.mistylauncher.legacy.Config;
 import online.mistylauncher.legacy.hud.HudModule;
 import online.mistylauncher.legacy.ui.Ui;
@@ -74,5 +76,11 @@ public final class KeystrokesModule extends HudModule {
 			name = name.substring(0, space);
 		}
 		return name.length() > 3 ? name.substring(0, 3) : name;
+	}
+
+	@Override
+	public Preview preview(final Sprites sprites) {
+		GameSettings s = Minecraft.getMinecraft().gameSettings;
+		return Preview.keys(label(s.keyBindForward), label(s.keyBindLeft), label(s.keyBindBack), label(s.keyBindRight));
 	}
 }

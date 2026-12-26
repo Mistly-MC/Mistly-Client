@@ -14,6 +14,7 @@
 package online.mistylauncher.legacy.hud.modules;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.FontRenderer;
@@ -22,6 +23,8 @@ import net.minecraft.client.renderer.RenderHelper;
 import net.minecraft.client.resources.I18n;
 import net.minecraft.init.Items;
 import net.minecraft.item.ItemStack;
+import online.mistylauncher.client.draw.Sprites;
+import online.mistylauncher.client.view.Preview;
 import online.mistylauncher.legacy.Config;
 import online.mistylauncher.legacy.hud.HudModule;
 import online.mistylauncher.legacy.ui.Ui;
@@ -181,5 +184,12 @@ public final class TotemModule extends HudModule {
 			minecraft.getRenderItem().renderItemOverlayIntoGUI(font, kind.icon, x + 1, y + 1, Integer.toString(kind.count));
 		}
 		RenderHelper.disableStandardItemLighting();
+	}
+
+	@Override
+	public Preview preview(final Sprites sprites) {
+		Sprites.Sprite totem = sprites.item(64.0F, "item/totem_of_undying");
+		String text = I18n.format("misty.module.totems.label") + " : 3";
+		return Preview.value(() -> this.setting("text") ? text : "3", null).after(totem, () -> !this.setting("text"));
 	}
 }

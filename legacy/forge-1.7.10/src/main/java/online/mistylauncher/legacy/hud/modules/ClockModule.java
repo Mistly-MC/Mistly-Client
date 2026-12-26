@@ -19,6 +19,8 @@ import java.util.Date;
 import java.util.List;
 import java.util.Locale;
 import net.minecraft.client.Minecraft;
+import online.mistylauncher.client.draw.Sprites;
+import online.mistylauncher.client.view.Preview;
 import online.mistylauncher.legacy.Config;
 import online.mistylauncher.legacy.hud.TextModule;
 
@@ -53,5 +55,12 @@ public final class ClockModule extends TextModule {
 		}
 		// AM and PM in English letters whatever the game's language
 		return new SimpleDateFormat(pattern.toString(), Locale.ENGLISH).format(new Date());
+	}
+
+	@Override
+	public Preview preview(final Sprites sprites) {
+		// again each second, and when one changes its format
+		return Preview.value(Preview.said(() -> (int)(System.currentTimeMillis() / 1000L % 1_000_000L) * 8
+			+ (this.setting(SECONDS) ? 4 : 0) + (this.setting(TWELVE_HOURS) ? 2 : 0) + (this.setting(LETTER_H) ? 1 : 0), second -> this.value(Minecraft.getMinecraft(), true)), null);
 	}
 }

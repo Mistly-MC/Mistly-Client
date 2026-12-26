@@ -55,6 +55,9 @@ public final class Emotes {
 		new Emote("facepalm", 0xFFFF9C9C),
 		new Emote("hug", 0xFFFF9CB7));
 
+	/** How you greet on the main menu, as you come out of the clouds: not on the wheel. */
+	public static final Emote GREET = new Emote("greet", 0);
+
 	/** In the menus, an emote plays this many times. */
 	private static final int MENU_LOOPS = 2;
 
@@ -123,6 +126,13 @@ public final class Emotes {
 		}
 		Versions.setScreen(new EmoteWheelScreen(screen));
 		return true;
+	}
+
+	/** Plays an emote on you in the wardrobe, as in the menus: in a world, the others do not see it. */
+	public static void preview(final Emote emote) {
+		stop();
+		current = emote;
+		startedAt = Util.getMillis();
 	}
 
 	/** Starts an emote. */
@@ -266,6 +276,10 @@ public final class Emotes {
 		float[] inside = apply(own, new float[] {at[0] - pivot[0], at[1] - pivot[1], at[2] - pivot[2]});
 		for (int i = 0; i < 3; i++) {
 			inside[i] += pivot[i] + (move == null ? 0.0F : i == 2 ? move[i] : -move[i]) - ROOT_PIVOT[i];
+		}
+		// an arm is a hair in front: raised, its front would be in the very plane of the body's, and both flicker
+		if (pivot == RIGHT_ARM_PIVOT || pivot == LEFT_ARM_PIVOT) {
+			inside[2] -= 0.05F;
 		}
 		float[] placed = root == null ? inside : apply(root, inside);
 		part.x = placed[0] + ROOT_PIVOT[0] + rootOffset[0];

@@ -49,6 +49,13 @@ dependencies {
 	}
 }
 
+// the interface's drawing and screens, the same for every version of the game (legacy/ uses them too):
+// plain Java 8 without Minecraft, left alone by Stonecutter
+sourceSets.main {
+	java.srcDir(rootProject.file("shared/src/main/java"))
+	resources.srcDir(rootProject.file("shared/src/main/resources"))
+}
+
 loom {
 	runConfigs.all {
 		// one game folder for every version

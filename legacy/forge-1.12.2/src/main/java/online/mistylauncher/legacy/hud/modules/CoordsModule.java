@@ -13,10 +13,14 @@
 
 package online.mistylauncher.legacy.hud.modules;
 
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import java.util.function.Supplier;
 import net.minecraft.client.Minecraft;
 import net.minecraft.util.math.MathHelper;
+import online.mistylauncher.client.draw.Sprites;
+import online.mistylauncher.client.view.Preview;
 import online.mistylauncher.legacy.Config;
 import online.mistylauncher.legacy.hud.HudModule;
 import online.mistylauncher.legacy.ui.Ui;
@@ -84,5 +88,19 @@ public final class CoordsModule extends HudModule {
 			String facing = facing(minecraft);
 			Ui.text(facing, width - PADDING - Ui.width(facing), PADDING + ROW, Ui.MUTED);
 		}
+	}
+
+	@Override
+	public Preview preview(final Sprites sprites) {
+		Minecraft minecraft = Minecraft.getMinecraft();
+		List<Supplier<String>> axes = Arrays.asList(Preview.said(() -> position(minecraft)[0], Integer::toString), Preview.said(() -> position(minecraft)[1], Integer::toString),
+			Preview.said(() -> position(minecraft)[2], Integer::toString));
+		String[] now = new String[3];
+		return Preview.place(() -> {
+			for (int i = 0; i < now.length; i++) {
+				now[i] = axes.get(i).get();
+			}
+			return now;
+		}, () -> this.setting(DIRECTION) ? facing(minecraft) : null);
 	}
 }

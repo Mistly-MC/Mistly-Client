@@ -61,25 +61,22 @@ abstract class TitleScreenMixin extends Screen {
 	private void misty$init(final CallbackInfo ci) {
 		this.misty$active = MistyClient.config().customMenu;
 		if (this.misty$active) {
-			MistyTitle.init((TitleScreen)(Object)this, this.width, this.height, this.getMultiplayerDisabledReason(), this::addRenderableWidget);
+			MistyTitle.init((TitleScreen)(Object)this, this.getMultiplayerDisabledReason(), this::addRenderableWidget);
 			// development: -Dmisty.debug.open=<screen> opens a screen once at start, to look at it
-			// (wardrobe, settings, mods, clips, killsound, crosshair, editor, options, singleplayer, multiplayer)
+			// (wardrobe, grid or grid:<module>, mods, editor, options, singleplayer, multiplayer)
 			String open = System.getProperty("misty.debug.open", Boolean.getBoolean("misty.debug.wardrobe") ? "wardrobe" : "");
 			if (!open.isEmpty() && !misty$wardrobeShown) {
 				misty$wardrobeShown = true;
 				TitleScreen self = (TitleScreen)(Object)this;
 				net.minecraft.client.gui.screens.Screen next = switch (open) {
 					case "wardrobe" -> new online.mistylauncher.client.ui.WardrobeScreen(self);
-					case "settings" -> new online.mistylauncher.client.ui.MistySettingsScreen(self);
+					case "grid" -> new online.mistylauncher.client.ui.GridScreen(self);
 					case "mods" -> online.mistylauncher.client.ui.ModsScreen.open(self);
-					case "clips" -> new online.mistylauncher.client.ui.ClipSettingsScreen(self);
-					case "killsound" -> new online.mistylauncher.client.ui.KillSoundScreen(self);
-					case "crosshair" -> new online.mistylauncher.client.ui.CrosshairScreen(self);
 					case "editor" -> new online.mistylauncher.client.hud.HudEditorScreen(self);
 					case "options" -> online.mistylauncher.client.compat.Versions.options(self);
 					case "singleplayer" -> new net.minecraft.client.gui.screens.worldselection.SelectWorldScreen(self);
 					case "multiplayer" -> new net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen(self);
-					default -> null;
+					default -> open.startsWith("grid:") ? new online.mistylauncher.client.ui.GridScreen(self, open.substring(5)) : null;
 				};
 				if (next != null) {
 					Versions.setScreen(next);
@@ -108,14 +105,10 @@ abstract class TitleScreenMixin extends Screen {
 	}
 	*///?}
 
-	/** Classic menu (custom menu off): a way back into the Misty settings, top right. */
+	/** Classic menu (custom menu off): a way back into the Mistly settings, top right. */
 	@Inject(method = "init", at = @At("TAIL"))
 	private void misty$settingsButton(final CallbackInfo ci) {
-		Component label = Component.translatable("misty.settings.title");
-		int width = this.font.width(label) + 16;
-		TitleScreen self = (TitleScreen)(Object)this;
-		this.addRenderableWidget(new online.mistylauncher.client.ui.MistyButton(this.width - width - 8, 8, width, 18, label,
-			() -> Versions.setScreen(new online.mistylauncher.client.ui.MistySettingsScreen(self))));
+		online.mistylauncher.client.ui.Corner.title(this, this::addRenderableWidget);
 	}
 
 	@Inject(method = "extractRenderState", at = @At("HEAD"), cancellable = true)
@@ -124,11 +117,8 @@ abstract class TitleScreenMixin extends Screen {
 			this.rebuildWidgets();
 		}
 		if (this.misty$active) {
-			// the launcher's landscape instead of the Minecraft panorama
-			MistyTitle.background(graphics, this.width, this.height);
-			MistyTitle.accountSwitcher(this, this.width);
+			MistyTitle.draw(this, graphics, mouseX);
 			super.extractRenderState(graphics, mouseX, mouseY, a);
-			MistyTitle.foreground(graphics, this.font, this.width, this.height);
 			ci.cancel();
 		}
 	}

@@ -99,10 +99,8 @@ public final class SelfSkin {
 		thread.start();
 	}
 
-	/** Your face (and its hat layer), {@code size} pixels wide. */
-	public static void face(final int x, final int y, final int size) {
-		ResourceLocation texture = texture();
-		Ui.blit(texture, x, y, 8.0F, 8.0F, size, size, 8, 8, 64, 32, 0xFFFFFFFF);
-		Ui.blit(texture, x, y, 40.0F, 8.0F, size, size, 8, 8, 64, 32, 0xFFFFFFFF);
+	/** Your face (and its hat layer) in a view of Mistly, in pixels of the window. */
+	public static void face(final float x, final float y, final float size) {
+		Heads.face(texture(), x, y, size);
 	}
 }

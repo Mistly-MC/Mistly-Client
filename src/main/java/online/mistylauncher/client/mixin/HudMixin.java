@@ -74,12 +74,15 @@ abstract class HudMixin {
 	 * The custom crosshair: the game's own is drawn 0 wide (nothing), when and where the game would
 	 * draw it; ours is drawn with the Misty HUD, just after (see {@link #misty$hud}).
 	 */
-	//? if >=1.21.6 {
+	//? if >=26.1 {
 	@org.spongepowered.asm.mixin.injection.ModifyArg(method = "extractCrosshair", at = @At(value = "INVOKE", ordinal = 0,
 		target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite"), index = 4)
-	//?} else {
+	//?} else if >=1.21.6 {
 	/*@org.spongepowered.asm.mixin.injection.ModifyArg(method = "extractCrosshair", at = @At(value = "INVOKE", ordinal = 0,
-		target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite"), index = 3)
+		target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lcom/mojang/blaze3d/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIII)V"), index = 4)
+	*///?} else {
+	/*@org.spongepowered.asm.mixin.injection.ModifyArg(method = "extractCrosshair", at = @At(value = "INVOKE", ordinal = 0,
+		target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lnet/minecraft/resources/Identifier;IIII)V"), index = 3)
 	*///?}
 	private int misty$crosshair(final int width) {
 		return online.mistylauncher.client.features.Crosshair.replaces() ? 0 : width;
@@ -141,13 +144,13 @@ abstract class HudMixin {
 	// the custom crosshair: the game's own drawn 0 wide (nothing), ours drawn with the Misty HUD
 	//? if >=1.20.2 {
 	@org.spongepowered.asm.mixin.injection.ModifyArg(method = "renderCrosshair", at = @At(value = "INVOKE", ordinal = 0,
-		target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite"), index = 3)
+		target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lnet/minecraft/resources/Identifier;IIII)V"), index = 3)
 	//?} else if >=1.20 {
 	/^@org.spongepowered.asm.mixin.injection.ModifyArg(method = "renderCrosshair", at = @At(value = "INVOKE", ordinal = 0,
 		target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blit(Lnet/minecraft/resources/Identifier;IIIIII)V"), index = 5)
 	^///?} else {
 	/^@org.spongepowered.asm.mixin.injection.ModifyArg(method = "renderCrosshair", at = @At(value = "INVOKE", ordinal = 0,
-		target = "Lnet/minecraft/client/gui/Gui;blit"), index = 5)
+		target = "Lnet/minecraft/client/gui/Gui;blit(Lcom/mojang/blaze3d/vertex/PoseStack;IIIIII)V"), index = 5)
 	^///?}
 	private int misty$crosshair(final int width) {
 		return online.mistylauncher.client.features.Crosshair.replaces() ? 0 : width;

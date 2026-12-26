@@ -30,6 +30,22 @@ public final class RenderSystem {
 		GlStateManager.blendFuncSeparate(770, 771, 1, 0);
 	}
 
+	public static void blendFuncSeparate(final int source, final int destination, final int sourceAlpha, final int destinationAlpha) {
+		GlStateManager.blendFuncSeparate(source, destination, sourceAlpha, destinationAlpha);
+	}
+
+	public static void defaultBlendFunc() {
+		GlStateManager.blendFuncSeparate(770, 771, 1, 0);
+	}
+
+	public static void shadeModel(final int mode) {
+		GlStateManager.shadeModel(mode);
+	}
+
+	public static void clear(final int buffers, final boolean osx) {
+		GlStateManager.clear(buffers, osx);
+	}
+
 	public static void disableBlend() {
 		GlStateManager.disableBlend();
 	}

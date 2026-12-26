@@ -20,9 +20,11 @@ import online.mistylauncher.client.compat.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.Util;
 import online.mistylauncher.client.config.MistyConfig;
+import online.mistylauncher.client.draw.Sprites;
 import online.mistylauncher.client.features.Music;
 import online.mistylauncher.client.hud.HudModule;
 import online.mistylauncher.client.ui.Ui;
+import online.mistylauncher.client.view.Preview;
 
 /**
  * The song playing on the computer: cover, title, artist, progress. Read by the launcher from
@@ -41,6 +43,16 @@ public final class MusicModule extends HudModule {
 
 	public MusicModule() {
 		super("music", new MistyConfig.Module(true, 5, -4, 0));
+	}
+
+	private static Music.Song song() {
+		Music.Song song = Music.song();
+		return song == null ? SAMPLE : song;
+	}
+
+	@Override
+	public Preview preview(final Sprites sprites) {
+		return Preview.song(sprites, () -> song().title(), () -> song().artist().isEmpty() ? song().app() : song().artist());
 	}
 
 	@Override

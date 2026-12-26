@@ -13,48 +13,47 @@
 
 package online.mistylauncher.client.menu;
 
-import online.mistylauncher.client.compat.Gui2D;
-import online.mistylauncher.client.compat.Versions;
+import com.mojang.blaze3d.platform.Window;
+import java.util.List;
 import java.util.function.Consumer;
-import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.components.AbstractWidget;
-import net.minecraft.client.gui.components.PlainTextButton;
-import net.minecraft.client.gui.components.PlayerFaceExtractor;
-import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.screens.CreditsAndAttributionScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen;
 import net.minecraft.client.gui.screens.multiplayer.SafetyScreen;
 import net.minecraft.client.gui.screens.options.AccessibilityOptionsScreen;
 import net.minecraft.client.gui.screens.options.LanguageSelectScreen;
-import net.minecraft.client.gui.screens.options.OptionsScreen;
 import net.minecraft.client.gui.screens.worldselection.SelectWorldScreen;
-import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
-import net.minecraft.util.Mth;
 import online.mistylauncher.client.MistyClient;
-import online.mistylauncher.client.cosmetics.Cosmetic;
-import online.mistylauncher.client.ui.MistyButton;
-import online.mistylauncher.client.ui.MistySettingsScreen;
+import online.mistylauncher.client.compat.AccountSwitcher;
+import online.mistylauncher.client.compat.Painter;
+import online.mistylauncher.client.compat.Versions;
+import online.mistylauncher.client.cosmetics.Extras;
+import online.mistylauncher.client.features.Emotes;
+import online.mistylauncher.client.features.Java4Shell;
+import online.mistylauncher.client.net.Chat;
+import online.mistylauncher.client.net.LauncherAccounts;
+import online.mistylauncher.client.net.MistyNetwork;
+import online.mistylauncher.client.ui.AccountsScreen;
+import online.mistylauncher.client.ui.ConversationsScreen;
+import online.mistylauncher.client.ui.GridScreen;
+import online.mistylauncher.client.ui.ModsScreen;
+import online.mistylauncher.client.ui.PatchNotesScreen;
+import online.mistylauncher.client.ui.PlayerFigure;
 import online.mistylauncher.client.ui.PlayerPreview;
-import online.mistylauncher.client.ui.Ui;
+import online.mistylauncher.client.ui.Spots;
 import online.mistylauncher.client.ui.WardrobeScreen;
+import online.mistylauncher.client.view.MenuView;
+import online.mistylauncher.client.view.View;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The Misty main menu, over the launcher's night landscape scrolling to the right:
- * <ul>
- * <li>the title in the top-left corner;</li>
- * <li>the entries along a glowing path of diamonds, each with an icon, its name and a line
- * saying where it leads;</li>
- * <li>you in the bottom-left corner (your head opens the wardrobe);</li>
- * <li>on the right, you in 3D with your cosmetics, and the wardrobe button.</li>
- * </ul>
+ * The Mistly main menu ({@link MenuView}) in the game: what its entries open, its texts, and you in
+ * 3D. The game's title screen and {@link MistyMenuScreen} show the same one, so that going from one
+ * to the other does not show.
  */
 public final class MistyTitle {
 	// its translation came in 1.20.2
@@ -63,401 +62,170 @@ public final class MistyTitle {
 	//?} else {
 	/*private static final Component COPYRIGHT = Component.literal("Copyright Mojang AB. Do not distribute!");
 	*///?}
-	private static final int ENTRY_W = 176;
-	private static final int ENTRIES = 5;
-	/** Space kept for the title at the top and for you at the bottom. */
-	private static final int TITLE = 66;
-	private static final int BOTTOM = 56;
+	private static final java.net.URI ACCOUNT = java.net.URI.create("https://id.mistly.cc");
+	/** The Minecraft versions Realms runs on (only the latest release's): Realms shows there, Mods elsewhere. */
+	private static final java.util.Set<String> REALMS = java.util.Set.of("26.2");
+	/** The buttons on a modpack's own menu. */
 	private static final int ICON = 20;
-	/** You in 3D on the right of the menu (hidden on narrow windows). */
-	private static final int CHARACTER_W = 120;
-	private static final int PANEL_MIN_SCREEN = 420;
-	/** Right edge of the menu entries (with their slide). */
-	private static final int MENU_RIGHT = 54 + 22 + ENTRY_W + 12;
+
+	private static final MenuView VIEW = new MenuView(MistyLoading.VIEW);
+	private static final Spots SPOTS = new Spots();
+	private static final Stage STAGE = new Stage();
+
+	/** The line under Mistly Network, made again only when what it says changes. */
+	private static String friends = "";
+	private static int friendsSaid;
+	private static final int OFFLINE = -1;
+	private static final int CONNECTING = -2;
+	private static final int UNSAID = -3;
 
 	private MistyTitle() {
 	}
 
-	/** Distance between two entries: they close up on low windows (1080p with the automatic GUI scale is 270 high). */
-	private static int step(final int height) {
-		return Mth.clamp((height - TITLE - BOTTOM) / ENTRIES, 24, 34);
-	}
-
-	private static int entryHeight(final int height) {
-		return step(height) - 6;
-	}
-
-	/** Y of the first entry: under the title, centred in what is left above you. */
-	private static int entriesTop(final int height) {
-		int free = height - TITLE - BOTTOM - ENTRIES * step(height);
-		return TITLE + 8 + Math.max(0, free / 2);
-	}
-
-	/** X of an entry: the path bulges in the middle, like an arc. */
-	private static int entryX(final int index) {
-		return 54 + Math.round((float)Math.sin(Math.PI * index / (ENTRIES - 1)) * 22.0F);
-	}
-
-	private static boolean panel(final int width) {
-		return width >= PANEL_MIN_SCREEN;
-	}
-
-	/** Height of the character, feet included (the name above, the wardrobe button under). */
-	private static int characterHeight(final int height) {
-		// the wardrobe button under the feet stays clear of the versions line
-		return Math.min(200, height - 124);
-	}
-
-	/** Centre of the character: between the menu and the right edge, a little to the left. */
-	private static int characterCenter(final int width) {
-		int free = width - MENU_RIGHT;
-		return MENU_RIGHT + Math.max(CHARACTER_W / 2, free * 9 / 20);
-	}
-
-	/** Y of the top of the character. */
-	private static int characterTop(final int height) {
-		return (height - characterHeight(height)) / 2 - 4;
-	}
-
-	/** The Minecraft versions Realms runs on (only the latest release's): Realms shows there, Mods elsewhere. */
-	private static final java.util.Set<String> REALMS = java.util.Set.of("26.2");
-
-	public static void init(final Screen screen, final int width, final int height, final @Nullable Component multiplayerDisabled, final Consumer<AbstractWidget> add) {
+	/** Puts the menu on a screen. {@code multiplayerDisabled}: why multiplayer is off, null when it is on. */
+	public static void init(final Screen screen, final @Nullable Component multiplayerDisabled, final Consumer<AbstractWidget> add) {
 		Minecraft minecraft = Minecraft.getInstance();
-		int top = entriesTop(height);
-		int step = step(height);
-		int entryH = entryHeight(height);
-
-		add.accept(new Portal(entryX(0), top, entryH, "menu.singleplayer", "misty.title.singleplayer", "singleplayer",
-			() -> Versions.setScreen(new SelectWorldScreen(screen))));
-		Portal multiplayer = new Portal(entryX(1), top + step, entryH, "menu.multiplayer", "misty.title.multiplayer", "multiplayer", () -> {
+		String off = multiplayerDisabled == null ? null : multiplayerDisabled.getString();
+		VIEW.clear();
+		VIEW.entry("user", text("menu.singleplayer"), text("misty.title.singleplayer"), null, () -> Versions.setScreen(new SelectWorldScreen(screen)));
+		VIEW.entry("users", text("menu.multiplayer"), text("misty.title.multiplayer"), off, () -> {
 			Screen next = minecraft.options.skipMultiplayerWarning ? new JoinMultiplayerScreen(screen) : new SafetyScreen(screen);
 			Versions.setScreen(next);
 		});
 		// Realms on the version Realms runs on; elsewhere the mods in its place: the loader's list
 		// (NeoForge, Forge, Mod Menu) or Mistly's
-		boolean realmsHere = REALMS.contains(online.mistylauncher.client.compat.Versions.minecraftVersion());
-		Portal third = realmsHere
-			? new Portal(entryX(2), top + 2 * step, entryH, "menu.online", "misty.title.realms", "realms",
-				() -> Versions.setScreen(new com.mojang.realmsclient.RealmsMainScreen(screen)))
-			: new Portal(entryX(2), top + 2 * step, entryH, "misty.title.mods", "misty.title.mods.text", "mods",
-				() -> Versions.setScreen(online.mistylauncher.client.ui.ModsScreen.open(screen)));
-		if (multiplayerDisabled != null) {
-			multiplayer.active = false;
-			online.mistylauncher.client.compat.Versions.tooltip(multiplayer, multiplayerDisabled);
-			if (realmsHere) {
-				third.active = false;
-				online.mistylauncher.client.compat.Versions.tooltip(third, multiplayerDisabled);
+		if (REALMS.contains(Versions.minecraftVersion())) {
+			VIEW.entry("server", text("menu.online"), text("misty.title.realms"), off, () -> Versions.setScreen(new com.mojang.realmsclient.RealmsMainScreen(screen)));
+		} else {
+			VIEW.entry("mods", text("misty.title.mods"), text("misty.title.mods.text"), null, () -> Versions.setScreen(ModsScreen.open(screen)));
+		}
+		VIEW.entry("options", text("menu.options"), text("misty.title.options"), null, () -> Versions.setScreen(Versions.options(screen)));
+		VIEW.entry("power", text("misty.menu.quit"), text("misty.title.quit"), null, minecraft::stop);
+
+		friendsSaid = UNSAID;
+		VIEW.cards(MistyTitle::friends, MistyNetwork::signedIn, MistyNetwork::hasUnread, () -> Versions.setScreen(new ConversationsScreen(null, screen)),
+			text("misty.menu.account"), MistyTitle::account);
+		// your name: another account, with the launcher's (26.1 and later, started by the launcher)
+		boolean accounts = LauncherAccounts.available();
+		Runnable wardrobe = () -> Versions.setScreen(new WardrobeScreen(screen));
+		VIEW.you(minecraft.getUser().getName(), accounts, accounts ? () -> AccountsScreen.open(screen) : wardrobe, text("misty.wardrobe.open"), wardrobe);
+		VIEW.tool("news", text("misty.patchNotes.title"), () -> Versions.setScreen(new PatchNotesScreen(screen)));
+		VIEW.tool("language", text("options.language"), () -> Versions.setScreen(new LanguageSelectScreen(screen, minecraft.options, minecraft.getLanguageManager())));
+		VIEW.tool("accessibility", text("options.accessibility"), () -> Versions.setScreen(new AccessibilityOptionsScreen(screen, minecraft.options)));
+		VIEW.tool("gear", text("misty.settings.title"), () -> Versions.setScreen(new GridScreen(screen)));
+		// the copyright line, which opens the credits: Mojang asks for it on every title screen
+		VIEW.foot("Mistly Client " + MistyClient.version() + " · Minecraft " + Versions.minecraftVersion(), COPYRIGHT.getString(),
+			() -> Versions.setScreen(new CreditsAndAttributionScreen(screen)), Java4Shell.exposed() ? text("misty.java4shell.banner") : null);
+		SPOTS.put(VIEW, add);
+	}
+
+	/** A text of the game or of the mod, without the dots that end some of the game's ("Options..."). */
+	private static String text(final String key) {
+		String text = Component.translatable(key).getString();
+		int end = text.length();
+		while (end > 0 && (text.charAt(end - 1) == '.' || text.charAt(end - 1) == '…')) {
+			end--;
+		}
+		return text.substring(0, end);
+	}
+
+	/** The page of the player's Mist ID. */
+	public static void account() {
+		Versions.openUri(ACCOUNT);
+	}
+
+	/** What is said next to Mistly Network: how many friends are online, or why nobody is. */
+	public static String friends() {
+		int say = MistyNetwork.signedIn() ? 0 : MistyNetwork.signingIn() ? CONNECTING : OFFLINE;
+		if (say == 0) {
+			List<Chat.Friend> all = MistyNetwork.friends();
+			for (int i = 0; i < all.size(); i++) {
+				if (all.get(i).online()) {
+					say++;
+				}
 			}
 		}
-		add.accept(multiplayer);
-		add.accept(third);
-		add.accept(new Portal(entryX(3), top + 3 * step, entryH, "menu.options", "misty.title.options", "options",
-			() -> Versions.setScreen(online.mistylauncher.client.compat.Versions.options(screen))));
-		add.accept(new Portal(entryX(4), top + 4 * step, entryH, "menu.quit", "misty.title.quit", "quit", minecraft::stop));
-
-		// you, bottom left: your head opens the wardrobe
-		MistyButton you = new MistyButton(14, height - 50, 36, 36, Component.translatable("misty.wardrobe.title"),
-			() -> Versions.setScreen(new WardrobeScreen(screen))) {
-			@Override
-			protected void extractContents(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final float a) {
-			}
-		};
-		online.mistylauncher.client.compat.Versions.tooltip(you, Component.translatable("misty.wardrobe.title"));
-		add.accept(you);
-		// above your head: change account, with the launcher's accounts (26.1 and later, started by the launcher)
-		if (online.mistylauncher.client.net.LauncherAccounts.available()) {
-			Component change = Component.translatable("misty.accounts.title");
-			add.accept(new MistyButton(14, height - 72, minecraft.font.width(change) + 16, 18, change,
-				() -> online.mistylauncher.client.ui.AccountsScreen.open(screen)));
+		if (say != friendsSaid) {
+			friendsSaid = say;
+			friends = (switch (say) {
+				case OFFLINE -> Component.translatable("misty.menu.offline");
+				case CONNECTING -> Component.translatable("misty.menu.connecting");
+				case 0 -> Component.translatable("misty.menu.friends.none");
+				case 1 -> Component.translatable("misty.menu.friends.one");
+				default -> Component.translatable("misty.menu.friends", say);
+			}).getString();
 		}
-
-		// on the right: you in 3D, standing on the landscape, and the wardrobe under your feet
-		if (panel(width)) {
-			int center = characterCenter(width);
-			int characterY = characterTop(height);
-			int characterH = characterHeight(height);
-			add.accept(new PlayerPreview(center - CHARACTER_W / 2, characterY, CHARACTER_W, characterH, online.mistylauncher.client.cosmetics.Extras::outfit).sideRoom(CHARACTER_W));
-			add.accept(new MistyButton(center - 50, characterY + characterH + 18, 100, 18, Component.translatable("misty.wardrobe.open"),
-				() -> Versions.setScreen(new WardrobeScreen(screen))).primary());
-		}
-
-		// top right: patch notes, language, accessibility, Misty settings
-		int iconY = 10;
-		int iconX = width - 10 - 3 * ICON - 2 * 4;
-		add.accept(icon(iconX - ICON - 4, iconY, "misty.patchNotes.title", MistyClient.id("textures/gui/icons/patch_notes.png"),
-			() -> Versions.setScreen(new online.mistylauncher.client.ui.PatchNotesScreen(screen))));
-		add.accept(icon(iconX, iconY, "options.language", MistyClient.id("textures/gui/icons/language.png"),
-			() -> Versions.setScreen(new LanguageSelectScreen(screen, minecraft.options, minecraft.getLanguageManager()))));
-		add.accept(icon(iconX + ICON + 4, iconY, "options.accessibility", MistyClient.id("textures/gui/icons/accessibility.png"),
-			() -> Versions.setScreen(new AccessibilityOptionsScreen(screen, minecraft.options))));
-		MistyButton settings = new MistyButton(iconX + 2 * (ICON + 4), iconY, ICON, ICON, Component.translatable("misty.settings.title"),
-			() -> Versions.setScreen(new MistySettingsScreen(screen))).cloud();
-		online.mistylauncher.client.compat.Versions.tooltip(settings, Component.translatable("misty.settings.title"));
-		add.accept(settings);
-		// under the cloud: the Mistly conversations, a red dot when a friend wrote
-		MistyButton chats = icon(iconX + 2 * (ICON + 4), iconY + ICON + 4, "misty.chats.title", MistyClient.id("textures/gui/icons/messages.png"),
-			() -> Versions.setScreen(new online.mistylauncher.client.ui.ConversationsScreen(null, screen)));
-		add.accept(chats.badge(online.mistylauncher.client.net.MistyNetwork::hasUnread));
-
-		// required by Mojang on every title screen: the copyright line, which opens the credits
-		int copyrightWidth = minecraft.font.width(COPYRIGHT);
-		//? if >=1.17 {
-		add.accept(new PlainTextButton(width - copyrightWidth - 4, height - 12, copyrightWidth, 10, COPYRIGHT,
-			button -> Versions.setScreen(new CreditsAndAttributionScreen(screen)), minecraft.font));
-		//?} else {
-		/*// no text-only button before 1.17: a button that writes its text only
-		add.accept(new net.minecraft.client.gui.components.Button(width - copyrightWidth - 4, height - 12, copyrightWidth, 10, COPYRIGHT,
-			button -> Versions.setScreen(new CreditsAndAttributionScreen(screen))) {
-			@Override
-			public void renderButton(final com.mojang.blaze3d.vertex.PoseStack pose, final int mouseX, final int mouseY, final float a) {
-				drawString(pose, minecraft.font, this.getMessage(), this.x, this.y, 0xFFFFFF);
-			}
-		});
-		*///?}
+		return friends;
 	}
 
-	/** In-Game Account Switcher's button: in the top right row, left of the patch notes (its account line hidden). */
-	public static void accountSwitcher(final Screen screen, final int width) {
-		int iconX = width - 10 - 3 * ICON - 2 * 4;
-		online.mistylauncher.client.compat.AccountSwitcher.place(screen, iconX - 2 * (ICON + 4), 10);
+	/** The loading is over: its logo dives into the menu's clouds. */
+	public static void dive() {
+		VIEW.dive(View.clock());
 	}
 
-	/**
-	 * A modpack's own main menu (SkyBlock Enhanced…), shown instead of the Mistly menu: the Mistly
-	 * settings, the conversations and the patch notes, top left, where such menus leave room.
-	 */
-	public static void modMenuButtons(final Screen screen, final java.util.function.Consumer<MistyButton> add) {
-		int x = 8;
-		int y = 8;
-		MistyButton settings = new MistyButton(x, y, ICON, ICON, Component.translatable("misty.settings.title"),
-			() -> Versions.setScreen(new MistySettingsScreen(screen))).cloud();
-		online.mistylauncher.client.compat.Versions.tooltip(settings, Component.translatable("misty.settings.title"));
-		add.accept(settings);
-		add.accept(icon(x + ICON + 4, y, "misty.chats.title", MistyClient.id("textures/gui/icons/messages.png"),
-			() -> Versions.setScreen(new online.mistylauncher.client.ui.ConversationsScreen(null, screen)))
-			.badge(online.mistylauncher.client.net.MistyNetwork::hasUnread));
-		add.accept(icon(x + 2 * (ICON + 4), y, "misty.patchNotes.title", MistyClient.id("textures/gui/icons/patch_notes.png"),
-			() -> Versions.setScreen(new online.mistylauncher.client.ui.PatchNotesScreen(screen))));
-		Component wardrobe = Component.translatable("misty.wardrobe.title");
-		add.accept(new MistyButton(x + 3 * (ICON + 4), y, Minecraft.getInstance().font.width(wardrobe) + 16, ICON, wardrobe,
-			() -> Versions.setScreen(new WardrobeScreen(screen))));
+	/** The menu opens on its own, back from a world. */
+	public static void enter() {
+		VIEW.enter(View.clock());
 	}
 
-	private static MistyButton icon(final int x, final int y, final String key, final Identifier texture, final Runnable onPress) {
-		MistyButton button = new MistyButton(x, y, ICON, ICON, Component.translatable(key), onPress).texture(texture);
-		online.mistylauncher.client.compat.Versions.tooltip(button, Component.translatable(key));
-		return button;
+	/** You are not drawn in the menu: the panel over it shows you already. */
+	public static boolean without;
+
+	/** Draws the menu. {@code mouseX} is under 0 when the mouse is not for it (the emote wheel is open over it). */
+	public static void draw(final Screen screen, final GuiGraphicsExtractor graphics, final int mouseX) {
+		STAGE.graphics = graphics;
+		boolean mouse = mouseX >= 0;
+		VIEW.draw(Painter.begin(graphics), STAGE, View.clock(), mouse ? Painter.mouseX() : -1.0F, mouse ? Painter.mouseY() : -1.0F);
+		Painter.end();
+		STAGE.graphics = null;
+		SPOTS.follow();
+		// In-Game Account Switcher's button: next to the small buttons of the corner (its account line hidden)
+		AccountSwitcher.place(screen, Math.round((VIEW.toolsLeft() - 10.0F) * Painter.unit()) - ICON, Math.round(MenuView.TOOLS_MIDDLE * Painter.unit()) - ICON / 2);
 	}
 
-	/** Under the widgets: the landscape, a veil on the left for the texts, the path, the panel. */
-	public static void background(final GuiGraphicsExtractor graphics, final int width, final int height) {
-		MistyBackground.draw(graphics, width, height);
+	/** You, drawn by the game among what the view draws. */
+	private static final class Stage implements MenuView.Host {
+		/** The game draws a player a little smaller than its skin's sixteenths of a block. */
+		private static final float PIXELS_IN_BLOCK = 16.0F / 0.9375F;
+		private static final float BELT = 12.0F;
+		/** How far your arms may reach on each side, in pixels of the skin. */
+		private static final float REACH = 18.0F;
+		/** Seen from a little above, in degrees. */
+		private static final float TILT = 5.0F;
+		private static final float DEGREES = (float)(180.0 / Math.PI);
 
-		// darker on the left, where the menu is
-		int veil = Math.min(330, width / 2);
-		for (int i = 0; i < 12; i++) {
-			int x0 = veil * i / 12;
-			int x1 = veil * (i + 1) / 12;
-			graphics.fill(x0, 0, x1, height, Ui.alpha(Ui.INK, 0.62F * (1.0F - i / 12.0F)));
-		}
+		private final PlayerFigure figure = new PlayerFigure();
+		private @Nullable GuiGraphicsExtractor graphics;
 
-		// the path: from under the title, through a diamond in front of each entry
-		int top = entriesTop(height);
-		int step = step(height);
-		int entryH = entryHeight(height);
-		int previousX = 30;
-		int previousY = top - 20;
-		for (int i = 0; i < ENTRIES; i++) {
-			int nodeX = entryX(i) - 18;
-			int nodeY = top + i * step + entryH / 2;
-			line(graphics, previousX, previousY, nodeX, nodeY);
-			previousX = nodeX;
-			previousY = nodeY;
-		}
-		for (int i = 0; i < ENTRIES; i++) {
-			diamond(graphics, entryX(i) - 18, top + i * step + entryH / 2, 5, Ui.alpha(Ui.ACCENT, 0.9F), 0xFF0E1830);
-		}
-
-		if (panel(width)) {
-			// a pedestal of light under the feet, and a soft glow behind
-			int center = characterCenter(width);
-			int feet = characterTop(height) + characterHeight(height) - 8;
-			for (int i = 0; i < 6; i++) {
-				int half = 46 - i * 7;
-				graphics.fill(center - half, feet + i, center + half, feet + i + 1, Ui.alpha(Ui.FILL, 0.10F + i * 0.05F));
-			}
-		}
-	}
-
-	/** Over the widgets: title, the panel's texts, you, versions. */
-	public static void foreground(final GuiGraphicsExtractor graphics, final Font font, final int width, final int height) {
-		Minecraft minecraft = Minecraft.getInstance();
-
-		// title, top left
-		Ui.logo(graphics, 20, 16, 30);
-		Component misty = Component.literal("MISTLY");
-		scaledLeft(graphics, font, misty, 57, 20, 3.0F, Ui.SLATE);
-		scaledLeft(graphics, font, misty, 56, 19, 3.0F, 0xFFFFFFFF);
-		graphics.text(font, Component.literal("C L I E N T"), 58, 46, Ui.ACCENT, false);
-		Component tagline = Component.translatable("misty.title.portals");
-		Gui2D.push(graphics);
-		Gui2D.translate(graphics, 40.0F, entriesTop(height) - 12.0F);
-		Gui2D.scale(graphics, 0.75F, 0.75F);
-		graphics.text(font, tagline.copy().withStyle(ChatFormatting.BOLD), 0, 0, Ui.MUTED, false);
-		Gui2D.pop(graphics);
-
-		// you, bottom left: your head in a frame, your name, what you wear
-		String name = minecraft.getUser().getName();
-		int frameX = 14;
-		int frameY = height - 50;
-		Ui.card(graphics, frameX, frameY, 36, 36, 0xE00E1527, Ui.alpha(Ui.ACCENT, 0.7F));
-		PlayerFaceExtractor.extractRenderState(graphics, PlayerPreview.skin(), frameX + 4, frameY + 4, 28);
-		graphics.text(font, name, frameX + 44, frameY + 9, Ui.TEXT, false);
-		graphics.text(font, Component.translatable("misty.title.wearing", outfitName(online.mistylauncher.client.cosmetics.Extras.outfit())), frameX + 44, frameY + 21, Ui.DIM, false);
-
-		// your name above your head, like in the game, and what you wear under your feet
-		if (panel(width)) {
-			int center = characterCenter(width);
-			int top = characterTop(height);
-			int nameW = font.width(name) + 8;
-			graphics.fill(center - nameW / 2, top - 12, center + nameW / 2, top - 1, 0x66000000);
-			Ui.centered(graphics, font, Component.literal(name), center, top - 10, 0xFFFFFFFF);
-			Ui.centered(graphics, font, outfitName(online.mistylauncher.client.cosmetics.Extras.outfit()), center, top + characterHeight(height) + 5, Ui.MUTED);
-		}
-
-		// versions, bottom right, above the copyright
-		String versions = "Mistly Client " + MistyClient.version() + " · Minecraft " + Versions.minecraftVersion();
-		graphics.text(font, versions, width - 4 - font.width(versions), height - 23, Ui.DIM, false);
-
-		// Java4Shell: this Java is exposed, in red above the versions
-		if (online.mistylauncher.client.features.Java4Shell.exposed()) {
-			Component warning = Component.translatable("misty.java4shell.banner");
-			graphics.text(font, warning, width - 4 - font.width(warning), height - 35, 0xFFFF6B6B, false);
-		}
-	}
-
-	private static Component cosmeticName(final Cosmetic cosmetic) {
-		return Component.translatable("misty.cosmetic." + (cosmetic == Cosmetic.NONE ? "none" : cosmetic.id()));
-	}
-
-	/** "Misty cape + Cloudly", or "nothing". */
-	private static Component outfitName(final online.mistylauncher.client.cosmetics.Outfit outfit) {
-		if (outfit.hat() == Cosmetic.NONE) {
-			return cosmeticName(outfit.back());
-		}
-		if (outfit.back() == Cosmetic.NONE) {
-			return cosmeticName(outfit.hat());
-		}
-		return Component.empty().append(cosmeticName(outfit.back())).append(" + ").append(cosmeticName(outfit.hat()));
-	}
-
-	private static void scaledLeft(final GuiGraphicsExtractor graphics, final Font font, final Component text, final int x, final int y, final float scale, final int color) {
-		Gui2D.push(graphics);
-		Gui2D.translate(graphics, x, y);
-		Gui2D.scale(graphics, scale, scale);
-		graphics.text(font, text, 0, 0, color, false);
-		Gui2D.pop(graphics);
-	}
-
-	/** A diamond (square turned 45°) of half-size {@code r}, with a border. */
-	static void diamond(final GuiGraphicsExtractor graphics, final int cx, final int cy, final int r, final int border, final int inside) {
-		for (int dy = -r; dy <= r; dy++) {
-			int half = r - Math.abs(dy);
-			graphics.fill(cx - half, cy + dy, cx + half + 1, cy + dy + 1, border);
-			if (half > 0) {
-				graphics.fill(cx - half + 1, cy + dy, cx + half, cy + dy + 1, inside);
-			}
-		}
-	}
-
-	/** Glowing line between two points: a soft halo and a bright core. */
-	private static void line(final GuiGraphicsExtractor graphics, final int x0, final int y0, final int x1, final int y1) {
-		int steps = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0));
-		for (int s = 0; s <= steps; s++) {
-			int x = Math.round(Mth.lerp((float)s / Math.max(1, steps), x0, x1));
-			int y = Math.round(Mth.lerp((float)s / Math.max(1, steps), y0, y1));
-			graphics.fill(x - 1, y - 1, x + 2, y + 2, Ui.alpha(Ui.ACCENT, 0.10F));
-			graphics.fill(x, y, x + 1, y + 1, Ui.alpha(Ui.ACCENT, 0.65F));
-		}
-	}
-
-	/**
-	 * An entry of the menu: a glass blade pointing right, an icon in a diamond, its name and where
-	 * it leads. It slides a little to the right under the mouse.
-	 */
-	private static final class Portal extends AbstractButton {
-		private final Component subtitle;
-		/** One of the Misty icons ({@code assets/misty/textures/gui/icons}), drawn in the theme's blues. */
-		private final Identifier icon;
-		private final Runnable onPress;
-		private float slide;
-
-		Portal(final int x, final int y, final int height, final String key, final String subtitleKey, final String icon, final Runnable onPress) {
-			super(x, y, ENTRY_W, height, Component.translatable(key));
-			this.subtitle = Component.translatable(subtitleKey);
-			this.icon = MistyClient.id("textures/gui/icons/" + icon + ".png");
-			this.onPress = onPress;
+		Stage() {
+			// spread, they would hide the whole menu
+			this.figure.wings = false;
+			this.figure.tilt = TILT;
 		}
 
 		@Override
-		public void onPress(final InputWithModifiers input) {
-			this.onPress.run();
+		public void player(final float centerX, final float beltY, final float pixel, final float bodyYaw, final float headYaw, final float headPitch, final float wave) {
+			if (without) {
+				return;
+			}
+			Window window = Minecraft.getInstance().getWindow();
+			float unit = (float)(1.0 / window.getGuiScale());
+			// the view turns you to the right of the screen, the game to the left
+			this.figure.bodyYaw = -bodyYaw * DEGREES;
+			this.figure.headYaw = -headYaw * DEGREES;
+			this.figure.headPitch = headPitch * DEGREES;
+			Emotes.Playing emote = Emotes.playing();
+			this.figure.emote = emote == null && wave >= 0.0F ? new Emotes.Playing(Emotes.GREET, wave) : emote;
+			// always as wide: the game keeps the picture it draws you in
+			int reach = (int)Math.ceil(REACH * pixel * unit);
+			int left = Math.round(centerX * unit) - reach;
+			this.figure.draw(this.graphics, Extras.outfit(), centerX * unit, (beltY + BELT * pixel) * unit, pixel * PIXELS_IN_BLOCK * unit,
+				left, 0, left + 2 * reach, window.getGuiScaledHeight());
 		}
 
 		@Override
-		protected void extractContents(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final float a) {
-			Font font = Minecraft.getInstance().font;
-			boolean hot = this.active && this.isHoveredOrFocused();
-			this.slide = Mth.lerp(0.25F, this.slide, hot ? 6.0F : 0.0F);
-			int x = this.getX() + Math.round(this.slide);
-			int y = this.getY();
-			int h = this.getHeight();
-			int w = ENTRY_W;
-			float fade = this.active ? 1.0F : 0.45F;
-
-			// the blade: straight on the left, a point on the right
-			int body = hot ? 0xE81A2A55 : 0xC40B1226;
-			int edge = hot ? Ui.ACCENT : 0x40FFFFFF;
-			for (int r = 0; r < h; r++) {
-				int inset = Math.abs(r * 2 - (h - 1)) * 5 / h;
-				int right = x + w - 6 + (5 - inset);
-				graphics.fill(x + 8, y + r, right, y + r + 1, Ui.alpha(body, fade * ((body >>> 24) / 255.0F)));
-				graphics.fill(right, y + r, right + 1, y + r + 1, Ui.alpha(edge, fade));
-			}
-			graphics.fill(x + 8, y, x + w - 6, y + 1, Ui.alpha(edge, fade * 0.8F));
-			graphics.fill(x + 8, y + h - 1, x + w - 6, y + h, Ui.alpha(edge, fade * 0.8F));
-			if (hot) {
-				// glow under the blade
-				graphics.fill(x + 14, y + h, x + w - 12, y + h + 2, Ui.alpha(Ui.ACCENT, 0.25F));
-			}
-
-			// icon in a diamond, overlapping the blade's left end
-			int cx = x + 12;
-			int cy = y + h / 2;
-			int radius = Math.min(13, h / 2 + 1);
-			diamond(graphics, cx, cy, radius, Ui.alpha(hot ? Ui.ACCENT : 0xFF6F86B8, fade), Ui.alpha(0xFF101A33, fade));
-			int size = radius >= 12 ? 16 : 12;
-			Gui2D.blit(graphics, this.icon, cx - size / 2, cy - size / 2, 0.0F, 0.0F, size, size, 16, 16, 16, 16, Ui.alpha(0xFFFFFFFF, fade));
-
-			// name and where it leads
-			int textColor = this.active ? (hot ? 0xFFFFFFFF : Ui.TEXT) : Ui.DIM;
-			// short entries (low windows): the name alone, centred
-			boolean withSubtitle = h >= 22;
-			int nameY = withSubtitle ? y + (h - 17) / 2 : y + (h - 8) / 2;
-			graphics.text(font, this.getMessage().copy().withStyle(ChatFormatting.BOLD), x + 30, nameY, textColor, false);
-			if (withSubtitle) {
-				Gui2D.push(graphics);
-				Gui2D.translate(graphics, x + 30, nameY + 11);
-				Gui2D.scale(graphics, 0.75F, 0.75F);
-				graphics.text(font, this.subtitle, 0, 0, this.active ? (hot ? Ui.ACCENT : Ui.MUTED) : Ui.DIM, false);
-				Gui2D.pop(graphics);
-			}
-		}
-
-		@Override
-		protected void updateWidgetNarration(final NarrationElementOutput output) {
-			this.defaultButtonNarrationText(output);
+		public void face(final float x, final float y, final float size) {
+			PlayerPreview.face(this.graphics, x, y, size);
 		}
 	}
 }

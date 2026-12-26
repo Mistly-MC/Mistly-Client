@@ -38,7 +38,9 @@ import net.minecraft.client.gui.screens.ConnectScreen;
 import net.minecraft.world.entity.player.PlayerSkin;
 import online.mistylauncher.client.MistyClient;
 import online.mistylauncher.client.compat.ImageTexture;
+import online.mistylauncher.client.compat.Pictures;
 import online.mistylauncher.client.compat.Versions;
+import online.mistylauncher.client.draw.Pixels;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -77,8 +79,8 @@ public final class OfficialCapes {
 	private static boolean wasConnecting;
 	private static boolean wasInWorld;
 
-	/** The textures of the capes, once downloaded: where they are, and their width (64 or more). */
-	private static final Map<String, Integer> WIDTHS = new ConcurrentHashMap<>();
+	/** The textures of the capes, once downloaded (the game has them too: {@link #path}). */
+	private static final Map<String, Pixels> PIXELS = new ConcurrentHashMap<>();
 
 	private OfficialCapes() {
 	}
@@ -183,12 +185,12 @@ public final class OfficialCapes {
 
 	/** Where the texture of a cape is, once downloaded (null before). */
 	public static net.minecraft.resources.@Nullable Identifier path(final String id) {
-		return WIDTHS.containsKey(id) ? MistyClient.id("textures/cape/official/" + id + ".png") : null;
+		return PIXELS.containsKey(id) ? MistyClient.id("textures/cape/official/" + id + ".png") : null;
 	}
 
-	/** The width of a cape's texture (64 for most; the height is half of it). */
-	public static int width(final String id) {
-		return WIDTHS.getOrDefault(id, 64);
+	/** The texture of a cape, once downloaded (null before). */
+	public static @Nullable Pixels pixels(final String id) {
+		return PIXELS.get(id);
 	}
 
 	/** Your own skin with the official cape chosen this session (the others' skins stay as they are). */
@@ -200,7 +202,7 @@ public final class OfficialCapes {
 		if (id.equals(NONE)) {
 			return Cosmetics.withCape(skin, null);
 		}
-		if (!WIDTHS.containsKey(id)) {
+		if (!PIXELS.containsKey(id)) {
 			return skin;
 		}
 		// asked for each frame: the cape and the skin made with it are kept while nothing changes
@@ -249,7 +251,7 @@ public final class OfficialCapes {
 
 	private static void textures() {
 		for (Cape cape : capes) {
-			if (WIDTHS.containsKey(cape.id())) {
+			if (PIXELS.containsKey(cape.id())) {
 				continue;
 			}
 			URI texture = mojangTexture(cape.url());
@@ -265,9 +267,10 @@ public final class OfficialCapes {
 				Minecraft.getInstance().execute(() -> {
 					try {
 						NativeImage image = NativeImage.read(response.body());
-						int width = image.getWidth();
+						// the game has the image from here on
+						Pixels pixels = Pictures.copy(image);
 						ImageTexture.register(MistyClient.id("textures/cape/official/" + cape.id() + ".png"), "Mistly official cape", image);
-						WIDTHS.put(cape.id(), width);
+						PIXELS.put(cape.id(), pixels);
 					} catch (Exception e) {
 						MistyClient.LOG.debug("Official cape not readable", e);
 					}

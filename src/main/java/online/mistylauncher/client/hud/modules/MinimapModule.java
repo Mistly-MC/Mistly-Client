@@ -30,8 +30,10 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.material.MapColor;
 import online.mistylauncher.client.MistyClient;
 import online.mistylauncher.client.config.MistyConfig;
+import online.mistylauncher.client.draw.Sprites;
 import online.mistylauncher.client.hud.HudModule;
 import online.mistylauncher.client.ui.Ui;
+import online.mistylauncher.client.view.Preview;
 
 /**
  * Mini-map: the ground seen from above, 64 × 64 blocks around the player, in the colours of the
@@ -49,6 +51,11 @@ public final class MinimapModule extends HudModule {
 
 	public MinimapModule() {
 		super("minimap", new MistyConfig.Module(false, 2, -4, 70));
+	}
+
+	@Override
+	public Preview preview(final Sprites sprites) {
+		return Preview.map(sprites);
 	}
 
 	@Override

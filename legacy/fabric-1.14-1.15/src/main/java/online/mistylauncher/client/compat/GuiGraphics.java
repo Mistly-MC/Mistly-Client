@@ -162,7 +162,11 @@ public final class GuiGraphics {
 		this.bufferSource().endBatch();
 		RenderSystem.enableDepthTest();
 	}
-	//?}
+	//?} else {
+	/*// 1.14: everything is drawn at once
+	public void flush() {
+	}
+	*///?}
 
 	// the game's gradient is only open to its GUI components
 	private static final class Gradient extends GuiComponent {

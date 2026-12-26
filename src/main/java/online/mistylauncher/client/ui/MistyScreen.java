@@ -17,6 +17,7 @@ import online.mistylauncher.client.compat.Versions;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
+import online.mistylauncher.client.view.View;
 import org.jspecify.annotations.Nullable;
 
 /** Base of the Misty screens: the game (or the menu panorama) stays visible behind a night veil. */
@@ -61,12 +62,12 @@ public abstract class MistyScreen extends Screen {
 			this.extractBlurredBackground(a);
 		}
 		*///?} else {
-		/*// no panorama nor blur for the screens before 1.20.5: the Mistly landscape out of a world
+		/*// no panorama nor blur for the screens before 1.20.5: the Mistly clouds out of a world
 		if (this.minecraft.level == null) {
-			online.mistylauncher.client.menu.MistyBackground.draw(graphics, this.width, this.height);
+			online.mistylauncher.client.menu.MistyBackground.draw(graphics);
 		}
 		*///?}
-		graphics.fill(0, 0, this.width, this.height, Ui.alpha(Ui.INK, this.veil()));
+		graphics.fill(0, 0, this.width, this.height, Ui.alpha(View.BLACK, this.veil()));
 		Versions.extractDeferredSubtitles();
 	}
 

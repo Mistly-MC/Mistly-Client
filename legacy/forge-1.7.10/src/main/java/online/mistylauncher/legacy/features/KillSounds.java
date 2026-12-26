@@ -13,20 +13,20 @@
 
 package online.mistylauncher.legacy.features;
 
+import cpw.mods.fml.relauncher.ReflectionHelper;
 import java.io.File;
-import java.io.IOException;
 import java.util.Locale;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.audio.PositionedSoundRecord;
+import net.minecraft.client.audio.SoundCategory;
 import net.minecraft.client.audio.SoundHandler;
 import net.minecraft.client.audio.SoundManager;
 import net.minecraft.util.ResourceLocation;
+import online.mistylauncher.legacy.achievements.Game;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import paulscode.sound.SoundSystem;
 import paulscode.sound.SoundSystemConfig;
-import cpw.mods.fml.relauncher.ReflectionHelper;
-import net.minecraft.client.audio.SoundCategory;
 
 /**
  * The kill sound's choice (behind the kill sound's gear), typed by the player, as in the Fabric
@@ -139,21 +139,11 @@ public final class KillSounds {
 		if (!folder.isDirectory() && !folder.mkdirs()) {
 			LOG.warn("Kill sounds: folder not made");
 		}
-		open(folder.getAbsolutePath());
+		Game.open(folder.getAbsolutePath());
 	}
 
 	/** Opens the wiki's list of sounds in the browser. */
 	public static void openWiki() {
-		open(WIKI);
-	}
-
-	private static void open(final String target) {
-		String os = System.getProperty("os.name", "").toLowerCase(Locale.ROOT);
-		String opener = os.contains("win") ? "explorer.exe" : os.contains("mac") ? "open" : "xdg-open";
-		try {
-			new ProcessBuilder(opener, target).start();
-		} catch (IOException e) {
-			LOG.warn("Kill sounds: " + target + " not opened", e);
-		}
+		Game.open(WIKI);
 	}
 }

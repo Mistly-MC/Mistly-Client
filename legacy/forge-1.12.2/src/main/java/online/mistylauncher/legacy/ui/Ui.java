@@ -14,44 +14,34 @@
 package online.mistylauncher.legacy.ui;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.audio.PositionedSoundRecord;
 import net.minecraft.client.gui.FontRenderer;
 import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.ScaledResolution;
+import net.minecraft.client.renderer.BufferBuilder;
 import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.client.renderer.Tessellator;
-import net.minecraft.client.renderer.BufferBuilder;
 import net.minecraft.client.renderer.vertex.DefaultVertexFormats;
+import net.minecraft.init.SoundEvents;
 import net.minecraft.util.ResourceLocation;
 import org.lwjgl.opengl.GL11;
 
-/**
- * Colours and drawing helpers shared by the Mistly screens: the launcher's "Night" theme, the
- * same as the Fabric versions' ({@code online.mistylauncher.client.ui.Ui}).
- */
+/** Colours and drawing helpers of the HUD modules, drawn with the game's own font. The screens are drawn by the views ({@code shared/}). */
 public final class Ui {
 	public static final int INK = 0xFF0A0F1D;
-	public static final int GLASS = 0xB8111A30;
-	public static final int GLASS_HOVER = 0xF01C2A50;
-	public static final int SURFACE = 0xF50E1527;
-	public static final int BORDER = 0x1FFFFFFF;
-	public static final int LINE = 0x14FFFFFF;
 	public static final int ACCENT = 0xFF9CC0FF;
 	public static final int FILL = 0xFF6F9CFF;
-	public static final int FILL_HOVER = 0xFF8AAEFF;
 	public static final int TEXT = 0xFFEEF3FF;
 	public static final int MUTED = 0xFFA3B0CB;
 	public static final int DIM = 0xFF6F7C99;
-	public static final int SLATE = 0xFF3C5486;
 	public static final int TRACK = 0x26FFFFFF;
-
-	public static final ResourceLocation LOGO = new ResourceLocation("misty", "textures/gui/logo.png");
-	private static final int LOGO_SIZE = 128;
 
 	private Ui() {
 	}
 
-	public static ResourceLocation icon(final String name) {
-		return new ResourceLocation("misty", "textures/gui/icons/" + name + ".png");
+	/** The sound of the game's buttons. */
+	public static void click() {
+		Minecraft.getMinecraft().getSoundHandler().playSound(PositionedSoundRecord.getMasterRecord(SoundEvents.UI_BUTTON_CLICK, 1.0F));
 	}
 
 	public static FontRenderer font() {
@@ -82,28 +72,6 @@ public final class Ui {
 		fill(x + 1, y, x + width - 1, y + 1, color);
 		fill(x, y + 1, x + width, y + height - 1, color);
 		fill(x + 1, y + height - 1, x + width - 1, y + height, color);
-	}
-
-	/** One-pixel border following the cut corners of {@link #panel}. */
-	public static void border(final int x, final int y, final int width, final int height, final int color) {
-		fill(x + 1, y, x + width - 1, y + 1, color);
-		fill(x + 1, y + height - 1, x + width - 1, y + height, color);
-		fill(x, y + 1, x + 1, y + height - 1, color);
-		fill(x + width - 1, y + 1, x + width, y + height - 1, color);
-	}
-
-	/** Panel and its border. */
-	public static void card(final int x, final int y, final int width, final int height, final int color, final int borderColor) {
-		panel(x, y, width, height, color);
-		border(x, y, width, height, borderColor);
-	}
-
-	/** A one-pixel outline around a rectangle (square corners). */
-	public static void outline(final int x, final int y, final int width, final int height, final int color) {
-		fill(x, y, x + width, y + 1, color);
-		fill(x, y + height - 1, x + width, y + height, color);
-		fill(x, y + 1, x + 1, y + height - 1, color);
-		fill(x + width - 1, y + 1, x + width, y + height - 1, color);
 	}
 
 	/** Vertical gradient, {@code top} colour at the top, {@code bottom} at the bottom. */
@@ -155,11 +123,6 @@ public final class Ui {
 		blit(texture, x, y, 0.0F, 0.0F, size, size, texSize, texSize, texSize, texSize, color);
 	}
 
-	/** The Mistly cloud. */
-	public static void logo(final int x, final int y, final int size) {
-		blit(LOGO, x, y, size, LOGO_SIZE, 0xFFFFFFFF);
-	}
-
 	public static void text(final String text, final float x, final float y, final int color) {
 		font().drawString(text, x, y, color, false);
 		GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
@@ -182,15 +145,6 @@ public final class Ui {
 		GlStateManager.popMatrix();
 	}
 
-	/** Text drawn bigger or smaller than the font, centred on {@code centerX}. */
-	public static void centeredScaled(final String text, final float centerX, final float y, final float scale, final int color) {
-		GlStateManager.pushMatrix();
-		GlStateManager.translate(centerX, y, 0.0F);
-		GlStateManager.scale(scale, scale, 1.0F);
-		text(text, -width(text) / 2, 0, color);
-		GlStateManager.popMatrix();
-	}
-
 	/** Cuts what is drawn to a rectangle (GUI pixels) until {@link #endScissor()}. */
 	public static void scissor(final int x, final int y, final int width, final int height) {
 		Minecraft minecraft = Minecraft.getMinecraft();
@@ -201,30 +155,6 @@ public final class Ui {
 
 	public static void endScissor() {
 		GL11.glDisable(GL11.GL_SCISSOR_TEST);
-	}
-
-	/** A diamond (square turned 45°) of half-size {@code r}, with a border. */
-	public static void diamond(final int cx, final int cy, final int r, final int border, final int inside) {
-		for (int dy = -r; dy <= r; dy++) {
-			int half = r - Math.abs(dy);
-			fill(cx - half, cy + dy, cx + half + 1, cy + dy + 1, border);
-			if (half > 0) {
-				fill(cx - half + 1, cy + dy, cx + half, cy + dy + 1, inside);
-			}
-		}
-	}
-
-	/** A key cap of the previews: lit while it is held. */
-	public static void keyCap(final int x, final int y, final String key, final boolean down) {
-		int w = Math.max(12, width(key) + 6);
-		card(x, y, w, 12, down ? 0xFF6F9CFF : 0xCC0A0F1D, down ? 0xFFEEF3FF : 0x66FFFFFF);
-		text(key, x + (w - width(key)) / 2, y + 2, down ? INK : 0xFFFFFFFF);
-	}
-
-	/** A box of the previews: a line of text on the night. */
-	public static void box(final int x, final int y, final String text) {
-		fill(x, y, x + width(text) + 6, y + 12, 0x990A0F1D);
-		text(text, x + 3, y + 2, 0xFFFFFFFF);
 	}
 
 	public static float clamp(final float value, final float min, final float max) {

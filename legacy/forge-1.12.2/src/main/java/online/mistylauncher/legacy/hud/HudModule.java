@@ -17,6 +17,8 @@ import java.util.Collections;
 import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.I18n;
+import online.mistylauncher.client.draw.Sprites;
+import online.mistylauncher.client.view.Preview;
 import online.mistylauncher.legacy.Config;
 import online.mistylauncher.legacy.ui.Ui;
 
@@ -84,19 +86,25 @@ public abstract class HudModule {
 		return Collections.emptyList();
 	}
 
-	/** A slider behind the module's gear, under its switches (a colour…). */
-	public interface Slider {
-		online.mistylauncher.legacy.ui.MistySlider create(int x, int y, int width, int height);
+	/** A colour the module can take, behind its gear: its key in the settings, and the one it has at first (see {@code Palette}). */
+	public static final class Tint {
+		public final String key;
+		public final int byDefault;
+
+		public Tint(final String key, final int byDefault) {
+			this.key = key;
+			this.byDefault = byDefault;
+		}
 	}
 
-	/** The module's sliders behind its gear; none by default. */
-	public List<Slider> sliders() {
-		return Collections.emptyList();
+	/** Its colour, null: it has none to choose. */
+	public Tint tint() {
+		return null;
 	}
 
-	/** The module has a gear: settings or sliders. */
+	/** The module has a gear: settings, or a colour. */
 	public final boolean hasGear() {
-		return !this.settings().isEmpty() || !this.sliders().isEmpty();
+		return !this.settings().isEmpty() || this.tint() != null;
 	}
 
 	/** False for a module switched on from elsewhere than the HUD category (CubeCraft's kills). */
@@ -113,6 +121,9 @@ public abstract class HudModule {
 		}
 		return false;
 	}
+
+	/** What it looks like on its tile of the grid: with what is known now, or a sample. */
+	public abstract Preview preview(Sprites sprites);
 
 	/** False when there is nothing to show right now (no potions, ping in single player…). */
 	public boolean available(final Minecraft minecraft) {

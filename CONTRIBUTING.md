@@ -17,15 +17,17 @@ You need JDK 25.
 ```bash
 git clone https://github.com/Mistly-MC/Mistly-Client.git
 cd Mistly-Client
-./gradlew build      # one jar per Minecraft version in build/libs/
-./gradlew runClient  # start the game with the mod
+./gradlew build            # one jar per Minecraft version in build/libs/
+./gradlew :26.3:runClient  # start the game with the mod, in this version of Minecraft
 ```
 
 The mod is built for several Minecraft versions from one source with [Stonecutter](https://stonecutter.kikugie.dev/): code that differs between versions goes through Stonecutter's conditional comments, never through a copy of the file. To try a local build in the launcher, start it with `MISTY_CLIENT_DIR=<folder of the jars>`.
 
 ## Code style
 
-- Package `online.mistylauncher.client`, organised in `config/`, `net/`, `cosmetics/`, `social/`, `hud/`, `menu/`, `ui/`, `features/`, `mixin/`.
+[AGENTS.md](AGENTS.md) says how the mod is put together, how to add a module, an option or a screen, and what keeps it smooth. Read it before your first change, whether you write the code yourself or with an AI agent. In short:
+
+- Package `online.mistylauncher.client`, organised in `compat/`, `config/`, `net/`, `cosmetics/`, `social/`, `achievements/`, `hud/`, `menu/`, `ui/`, `features/`, `mixin/`. The screens themselves are drawn in `shared/`.
 - In-game texts are never hard-coded: add the key to **every** file in `lang/`.
 - If a feature can't work on one Minecraft version, turn it off for that version only (see `compat/`) instead of crashing the game.
 - The Mistly network code (`net/`) never sends the Minecraft token out of the game, and never retries Mojang in a loop.

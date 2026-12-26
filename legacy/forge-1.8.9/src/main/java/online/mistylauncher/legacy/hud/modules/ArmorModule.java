@@ -19,6 +19,8 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.RenderHelper;
 import net.minecraft.init.Items;
 import net.minecraft.item.ItemStack;
+import online.mistylauncher.client.draw.Sprites;
+import online.mistylauncher.client.view.Preview;
 import online.mistylauncher.legacy.Config;
 import online.mistylauncher.legacy.hud.HudModule;
 import online.mistylauncher.legacy.ui.Ui;
@@ -100,5 +102,11 @@ public final class ArmorModule extends HudModule {
 			}
 			y += ROW;
 		}
+	}
+
+	@Override
+	public Preview preview(final Sprites sprites) {
+		return Preview.pictures(sprites.item(48.0F, "item/diamond_helmet"), sprites.item(48.0F, "item/diamond_chestplate"), sprites.item(48.0F, "item/diamond_leggings"),
+			sprites.item(48.0F, "item/diamond_boots"));
 	}
 }

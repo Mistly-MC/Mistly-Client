@@ -58,6 +58,8 @@ public final class Achievements {
 	private static boolean loaded;
 	/** Whether the site answered since the game started (the list is the account's, not a copy). */
 	private static volatile boolean synced;
+	/** How many times the lists changed: what shows them makes its own again when it does. */
+	private static volatile int changes;
 
 	private Achievements() {
 	}
@@ -116,6 +118,10 @@ public final class Achievements {
 
 	public static boolean synced() {
 		return synced;
+	}
+
+	public static int changes() {
+		return changes;
 	}
 
 	// ── the site (from the network thread of MistyNetwork) ──
@@ -215,6 +221,7 @@ public final class Achievements {
 	}
 
 	private static void save() {
+		changes++;
 		JsonObject saved = new JsonObject();
 		JsonObject known = new JsonObject();
 		KNOWN.forEach((account, mine) -> {

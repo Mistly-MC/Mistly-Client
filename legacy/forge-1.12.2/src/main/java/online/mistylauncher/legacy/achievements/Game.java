@@ -14,23 +14,18 @@
 package online.mistylauncher.legacy.achievements;
 
 import java.io.File;
+import java.io.IOException;
 import java.util.Locale;
 import java.util.UUID;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.EntityPlayerSP;
-import net.minecraft.client.gui.ScaledResolution;
 import net.minecraft.client.gui.toasts.SystemToast;
 import net.minecraft.client.multiplayer.ServerData;
-import net.minecraft.client.renderer.GlStateManager;
-import net.minecraft.client.renderer.RenderHelper;
 import net.minecraft.client.resources.I18n;
 import net.minecraft.client.settings.GameSettings;
-import net.minecraft.init.Items;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
+import net.minecraft.util.text.TextComponentTranslation;
 import net.minecraft.world.EnumDifficulty;
 import net.minecraft.world.WorldType;
-import net.minecraft.util.text.TextComponentTranslation;
 import net.minecraftforge.fml.common.Loader;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -121,6 +116,16 @@ public final class Game {
 		return new File(mc().gameDir, "config");
 	}
 
+	/** Opens a page of the web or a folder, with the player's own program. */
+	public static void open(final String target) {
+		String os = System.getProperty("os.name", "").toLowerCase(Locale.ROOT);
+		try {
+			new ProcessBuilder(os.contains("win") ? "explorer.exe" : os.contains("mac") ? "open" : "xdg-open", target).start();
+		} catch (IOException e) {
+			warn(target + " not opened", e);
+		}
+	}
+
 	/** The account playing (uuid with dashes), null when unknown. */
 	public static String account() {
 		UUID id = mc().getSession().getProfile().getId();
@@ -138,40 +143,5 @@ public final class Game {
 	/** A short notice: a toast. */
 	public static void notice(final String titleKey, final String textKey) {
 		SystemToast.addOrUpdate(mc().getToastGui(), SystemToast.Type.NARRATOR_TOGGLE, new TextComponentTranslation(titleKey), new TextComponentTranslation(textKey));
-	}
-
-	/** Its icon's item, a book where this version does not have it. */
-	public static void drawIcon(final Catalog.Entry entry, final int x, final int y) {
-		String name = entry.oldIcon != null ? entry.oldIcon : entry.icon;
-		int meta = 0;
-		int colon = name.indexOf(':');
-		if (colon >= 0) {
-			meta = Integer.parseInt(name.substring(colon + 1));
-			name = name.substring(0, colon);
-		}
-		Item item = Item.getByNameOrId(name);
-		ItemStack stack = item == null ? new ItemStack(Items.BOOK) : new ItemStack(item, 1, meta);
-		RenderHelper.enableGUIStandardItemLighting();
-		mc().getRenderItem().renderItemAndEffectIntoGUI(stack, x, y);
-		RenderHelper.disableStandardItemLighting();
-		GlStateManager.enableBlend();
-	}
-
-	/** Draws over the items ({@code true}) and back. */
-	public static void front(final boolean on) {
-		if (on) {
-			GlStateManager.pushMatrix();
-			GlStateManager.translate(0.0F, 0.0F, 300.0F);
-		} else {
-			GlStateManager.popMatrix();
-		}
-	}
-
-	public static int screenWidth() {
-		return new ScaledResolution(mc()).getScaledWidth();
-	}
-
-	public static int screenHeight() {
-		return new ScaledResolution(mc()).getScaledHeight();
 	}
 }

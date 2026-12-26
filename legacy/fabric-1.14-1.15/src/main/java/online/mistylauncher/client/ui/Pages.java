@@ -1,0 +1,252 @@
+//  ███╗   ███╗██╗███████╗████████╗██╗     ██╗   ██╗
+//  ████╗ ████║██║██╔════╝╚══██╔══╝██║     ╚██╗ ██╔╝
+//  ██╔████╔██║██║███████╗   ██║   ██║      ╚████╔╝
+//  ██║╚██╔╝██║██║╚════██║   ██║   ██║       ╚██╔╝
+//  ██║ ╚═╝ ██║██║███████║   ██║   ███████╗   ██║
+//  ╚═╝     ╚═╝╚═╝╚══════╝   ╚═╝   ╚══════╝   ╚═╝
+//
+//  Mistly Client · https://mistly.cc
+//  Code : https://github.com/Mistly-MC/Mistly-Client
+//  Discord : https://discord.mistly.cc
+//  Contact : hi@mistly.cc
+//  Misty License 1.0 : free to use, modify and share, not to sell (LICENSE.txt)
+
+package online.mistylauncher.client.ui;
+
+import java.util.Locale;
+import java.util.function.BooleanSupplier;
+import java.util.function.Consumer;
+import java.util.function.IntConsumer;
+import java.util.function.IntSupplier;
+import java.util.function.Supplier;
+import net.minecraft.Util;
+import online.mistylauncher.client.config.MistyConfig;
+import online.mistylauncher.client.features.AutoGG;
+import online.mistylauncher.client.features.HitParticles;
+import online.mistylauncher.client.features.KillSounds;
+import online.mistylauncher.client.features.MotionBlur;
+import online.mistylauncher.client.features.Zoom;
+import online.mistylauncher.client.hud.HudModule;
+import online.mistylauncher.client.view.Option;
+import online.mistylauncher.client.view.Page;
+import online.mistylauncher.client.view.View;
+import org.jspecify.annotations.Nullable;
+
+/**
+ * The settings behind the gears of the grid ({@link Tiles}). A page is made when it opens; as on the
+ * tiles, what it shows is read again each time.
+ */
+final class Pages {
+	private static final String[] CHANNELS = { "red", "green", "blue" };
+
+	private Pages() {
+	}
+
+	private static MistyConfig config() {
+		return Tiles.config();
+	}
+
+	private static String text(final String key, final Object... with) {
+		return Tiles.text(key, with);
+	}
+
+	// ── what several of them have ──
+
+	/** {@code key}: its name; what it does is {@code key}.tip. */
+	private static Option toggle(final String key, final BooleanSupplier on, final Consumer<Boolean> change) {
+		return Option.toggle(text(key), on, change).tip(text(key + ".tip"));
+	}
+
+	private static Option number(final String key, final int min, final int max, final IntSupplier value, final IntConsumer change) {
+		return Option.slider(text(key), min, max, 1.0, value::getAsInt, to -> change.accept((int)Math.round(to)), to -> Integer.toString((int)Math.round(to)));
+	}
+
+	private static Option palette(final String key, final IntSupplier chosen, final IntConsumer change) {
+		return colors(key, Palette.COLORS, Palette.NAMES, null, chosen, change);
+	}
+
+	/** {@code custom}: the colour one makes, after the others; null: there is none. */
+	private static Option colors(final String key, final int[] colors, final String[] names, final @Nullable IntSupplier custom, final IntSupplier chosen, final IntConsumer change) {
+		int count = colors.length + (custom == null ? 0 : 1);
+		IntSupplier[] shown = new IntSupplier[count];
+		String[] said = new String[count];
+		for (int i = 0; i < colors.length; i++) {
+			int color = colors[i];
+			shown[i] = () -> color;
+			said[i] = text("misty.color." + names[i]);
+		}
+		if (custom != null) {
+			shown[count - 1] = custom;
+			said[count - 1] = text("misty.color.custom");
+		}
+		return Option.colors(text(key), shown, said, chosen, change);
+	}
+
+	/** The red, the green and the blue of a colour one makes. */
+	private static Option channel(final int i, final IntSupplier color, final IntConsumer change) {
+		int shift = 16 - 8 * i;
+		return number("misty.option." + CHANNELS[i], 0, 255, () -> color.getAsInt() >> shift & 0xFF, to -> change.accept(color.getAsInt() & ~(0xFF << shift) | to << shift));
+	}
+
+	/** The view asks for its texts at each frame: this one is made again once a second. */
+	private static Supplier<String> live(final Supplier<String> text) {
+		return new Supplier<>() {
+			private String now;
+			private long madeAt;
+
+			@Override
+			public String get() {
+				long time = Util.getMillis();
+				if (this.now == null || time - this.madeAt > 1000L) {
+					this.madeAt = time;
+					this.now = text.get();
+				}
+				return this.now;
+			}
+		};
+	}
+
+	private static Supplier<String> said(final String text) {
+		return () -> text;
+	}
+
+	/** For a button that has nothing to say after it did its work. */
+	private static Supplier<String> quiet(final Runnable action) {
+		return () -> {
+			action.run();
+			return null;
+		};
+	}
+
+	// ── the HUD ──
+
+	static Page module(final HudModule module) {
+		Page page = new Page();
+		for (HudModule.Setting setting : module.settings()) {
+			String tip = setting.tip(module).getString();
+			page.add(Option.toggle(setting.name(module).getString(), () -> module.setting(setting.key()), on -> module.state().setOption(setting.key(), on)).tip(tip));
+		}
+		HudModule.Tint tint = module.tint();
+		if (tint != null) {
+			page.add(palette("misty.option.color", () -> module.state().value(tint.key(), tint.byDefault()), color -> module.state().setValue(tint.key(), color)));
+		}
+		return page;
+	}
+
+	// ── PvP ──
+
+	/** What one has in front of the eyes: the fire, the shield and the sword are on the picture, {@code but} has its own switch. */
+	static Page held(final String but) {
+		Page page = new Page().held(() -> config().lowFire, () -> config().lowShield, () -> config().shortSword);
+		if (!but.equals("lowFire")) {
+			page.add(toggle("misty.option.lowFire", () -> config().lowFire, on -> config().lowFire = on));
+		}
+		if (!but.equals("lowShield")) {
+			page.add(toggle("misty.option.lowShield", () -> config().lowShield, on -> config().lowShield = on));
+		}
+		if (!but.equals("shortSword")) {
+			page.add(toggle("misty.option.shortSword", () -> config().shortSword, on -> config().shortSword = on));
+		}
+		return page;
+	}
+
+	static Page hitboxes() {
+		return new Page(palette("misty.option.color", () -> config().hitboxColor, color -> config().hitboxColor = color));
+	}
+
+	static Page killSound() {
+		Supplier<KillSounds.Kind> kind = () -> KillSounds.kind(config().killSoundChoice);
+		KillSounds.Kind[] now = { kind.get() };
+		// looked at again after a letter, and from time to time: a file may be put in the folder meanwhile
+		Supplier<String> state = live(() -> {
+			now[0] = kind.get();
+			return now[0].name();
+		});
+		String[] says = new String[KillSounds.Kind.values().length];
+		for (KillSounds.Kind one : KillSounds.Kind.values()) {
+			says[one.ordinal()] = text("misty.killSound." + one.name().toLowerCase(Locale.ROOT));
+		}
+		return new Page(
+			toggle("misty.option.killSoundPlayers", () -> config().killSoundPlayers, on -> config().killSoundPlayers = on),
+			toggle("misty.option.killSoundMobs", () -> config().killSoundMobs, on -> config().killSoundMobs = on),
+			Option.text(text("misty.killSound.label"), "entity.zombie.death", config().killSoundChoice, 128, typed -> {
+				config().killSoundChoice = typed.trim();
+				now[0] = kind.get();
+			}, () -> {
+				state.get();
+				return says[now[0].ordinal()];
+			}, () -> switch (now[0]) {
+				case SOUND, FILE -> View.OK;
+				case UNKNOWN -> View.ALERT;
+				default -> View.MUTED;
+			}).tip(text("misty.killSound.input.tip")),
+			Option.button("play", said(text("misty.killSound.test")), null, quiet(() -> KillSounds.play(config().killSoundChoice)))
+				.and("link", said(text("misty.killSound.wiki")), null, quiet(KillSounds::openWiki))
+				.and("folder", said(text("misty.killSound.folder")), null, quiet(KillSounds::openFolder)),
+			Option.note(said(text("misty.killSound.hint", "config/mistly-sounds"))));
+	}
+
+	static Page autoGG() {
+		String[] says = new String[1];
+		Consumer<String> say = message -> says[0] = text("misty.autoGG.says", String.join(", ", AutoGG.messages(message)));
+		say.accept(config().autoGGMessage);
+		return new Page(
+			Option.text(text("misty.autoGG.label"), "gg", config().autoGGMessage, 512, typed -> {
+				config().autoGGMessage = typed;
+				say.accept(typed);
+			}, null, null).tip(text("misty.autoGG.input.tip")),
+			Option.note(() -> says[0]),
+			Option.note(said(text("misty.autoGG.servers"))));
+	}
+
+	// ── what one sees ──
+
+	static Page zoom() {
+		return new Page(
+			toggle("misty.option.zoomSmooth", () -> config().zoomSmooth, on -> config().zoomSmooth = on),
+			toggle("misty.option.zoomScroll", () -> config().zoomScroll, on -> config().zoomScroll = on),
+			toggle("misty.option.zoomReset", () -> config().zoomReset, on -> config().zoomReset = on),
+			Option.slider(text("misty.option.zoomLevel"), Zoom.MIN, Zoom.MAX, 0.1, () -> config().zoomLevel, to -> config().zoomLevel = Math.round(to * 10.0) / 10.0F,
+				to -> String.format(Locale.ROOT, "×%.1f", to)));
+	}
+
+	static Page motionBlur() {
+		return new Page(Option.slider(text("misty.option.motionBlurStrength"), MotionBlur.MIN, MotionBlur.MAX, 1.0, () -> MotionBlur.strength(config()),
+			to -> config().motionBlurStrength = (int)Math.round(to), to -> Math.round(to) * 10 + " %"));
+	}
+
+	static Page particles() {
+		return new Page(Option.slider(text("misty.option.particleMultiplier"), HitParticles.MIN, HitParticles.MAX, HitParticles.STEP, () -> HitParticles.percent(config()),
+			to -> config().particleMultiplier = (int)Math.round(to), to -> Math.round(to) + " %"));
+	}
+
+	static Page glint() {
+		int custom = Palette.COLORS.length;
+		Page page = new Page(colors("misty.option.color", Palette.COLORS, Palette.NAMES, () -> config().glintCustom, () -> config().glintColor, color -> config().glintColor = color));
+		for (int i = 0; i < CHANNELS.length; i++) {
+			page.add(channel(i, () -> config().glintCustom, color -> {
+				config().glintCustom = color;
+				config().glintColor = custom;
+			}));
+		}
+		return page;
+	}
+
+	static Page chunks() {
+		return new Page(
+			palette("misty.option.chunkBorderColor", () -> config().chunkBorderColor, color -> config().chunkBorderColor = color),
+			palette("misty.option.chunkGridColor", () -> config().chunkGridColor, color -> config().chunkGridColor = color));
+	}
+
+	// ── the network ──
+
+	static Page network() {
+		return new Page(
+			toggle("misty.option.friendOnline", () -> config().friendOnline, on -> config().friendOnline = on),
+			toggle("misty.option.friendMessages", () -> config().friendMessages, on -> config().friendMessages = on));
+	}
+
+	static Page nearby() {
+		return new Page(toggle("misty.option.appearNearby", () -> config().appearNearby, on -> config().appearNearby = on));
+	}
+}

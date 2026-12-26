@@ -16,15 +16,13 @@ package online.mistylauncher.legacy;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.AbstractClientPlayer;
 import net.minecraft.client.gui.GuiButton;
-import net.minecraft.client.gui.GuiIngameMenu;
 import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.client.gui.ScaledResolution;
 import net.minecraft.client.renderer.entity.RenderManager;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.util.text.TextComponentTranslation;
 import net.minecraft.util.text.ITextComponent;
-import net.minecraft.util.ResourceLocation;
+import net.minecraft.util.text.TextComponentTranslation;
 import net.minecraftforge.client.GuiIngameForge;
 import online.mistylauncher.legacy.features.Clicks;
 import online.mistylauncher.legacy.features.Combat;
@@ -37,20 +35,18 @@ import online.mistylauncher.legacy.features.Zoom;
 import online.mistylauncher.legacy.hud.Hud;
 import online.mistylauncher.legacy.hud.HudEditor;
 import online.mistylauncher.legacy.hud.modules.SaturationModule;
+import online.mistylauncher.legacy.menu.MistyBackground;
 import online.mistylauncher.legacy.net.Badge;
 import online.mistylauncher.legacy.net.MistyNetwork;
-import online.mistylauncher.legacy.ui.MistyButton;
-import online.mistylauncher.legacy.ui.SettingsScreen;
-import online.mistylauncher.legacy.ui.Ui;
+import online.mistylauncher.legacy.ui.ConversationsScreen;
+import online.mistylauncher.legacy.ui.GridScreen;
+import online.mistylauncher.legacy.ui.MistyScreen;
 
 /**
  * What the mod does at the game's moments: called by the mixins (the {@code mixin} package), each
  * one said where it hooks in.
  */
 public final class Events {
-	private static final ResourceLocation HANDLE = new ResourceLocation("misty", "textures/gui/slider_handle.png");
-	private static final ResourceLocation HANDLE_HOT = new ResourceLocation("misty", "textures/gui/slider_handle_highlighted.png");
-
 	private Events() {
 	}
 
@@ -103,43 +99,16 @@ public final class Events {
 
 	// ── screens ──
 
-	/** A way into the Mistly settings from the pause menu, in the top-right corner. */
-	public static MistyButton pauseButton(final GuiIngameMenu menu) {
-		return new MistyButton(menu.width - 30, 8, 22, 22, net.minecraft.client.resources.I18n.format("misty.settings.title"), new Runnable() {
-			@Override
-			public void run() {
-				Minecraft.getMinecraft().displayGuiScreen(new SettingsScreen(menu));
-			}
-		}).cloud();
-	}
-
-	/** Next to it: the Mistly conversations, a red dot when a friend wrote. */
-	public static MistyButton chatsButton(final GuiIngameMenu menu) {
-		String label = net.minecraft.client.resources.I18n.format("misty.chats.button");
-		int width = online.mistylauncher.legacy.ui.Ui.width(label) + 16;
-		return new MistyButton(menu.width - 30 - 4 - width, 8, width, 22, label, new Runnable() {
-			@Override
-			public void run() {
-				Minecraft.getMinecraft().displayGuiScreen(new online.mistylauncher.legacy.ui.ConversationsScreen(null, menu));
-			}
-		}).badge(new MistyButton.Selected() {
-			@Override
-			public boolean get() {
-				return MistyNetwork.hasUnread();
-			}
-		});
-	}
-
 	/**
 	 * The game's menus outside a world (options, worlds, servers…), as in the Fabric versions: over
-	 * the launcher's landscape instead of the dirt. True: drawn. With the Mistly menu turned off,
+	 * the clouds of the Mistly menu instead of the dirt. True: drawn. With the Mistly menu turned off,
 	 * the game's own background stays.
 	 */
 	public static boolean background(final GuiScreen screen) {
-		if (!Config.get().customMenu || Minecraft.getMinecraft().world != null || screen instanceof online.mistylauncher.legacy.ui.MistyScreen) {
+		if (!Config.get().customMenu || Minecraft.getMinecraft().world != null || screen instanceof MistyScreen) {
 			return false;
 		}
-		online.mistylauncher.legacy.menu.MistyBackground.draw(screen.width, screen.height);
+		MistyBackground.draw();
 		return true;
 	}
 
@@ -148,16 +117,7 @@ public final class Events {
 		if (button.packedFGColour != 0 || !button.enabled) {
 			return color;
 		}
-		return hovered ? 0xFFFFFF : 0xEEF3FF;
-	}
-
-	/** The game's sliders get the Mistly handle, over the game's (their text is written after). */
-	public static void sliderHandle(final GuiButton slider, final double value, final boolean hovered) {
-		if (!slider.visible) {
-			return;
-		}
-		int x = slider.x + (int)(Math.max(0.0, Math.min(1.0, value)) * (slider.width - 8));
-		Ui.blit(hovered ? HANDLE_HOT : HANDLE, x, slider.y, 0.0F, 0.0F, 8, 20, 8, 20, 8, 20, 0xFFFFFFFF);
+		return hovered ? 0xFFFFFF : 0xFAFAFA;
 	}
 
 	// ── the game ──
@@ -177,12 +137,12 @@ public final class Events {
 		online.mistylauncher.legacy.achievements.Fair.tick();
 		online.mistylauncher.legacy.features.OfficialCapes.tick();
 		if (minecraft.currentScreen == null && Keys.EDITOR.isPressed()) {
-			minecraft.displayGuiScreen(new HudEditor());
+			minecraft.displayGuiScreen(new GridScreen(null));
 		}
 		// the Mistly conversations, on the last friend who wrote
 		if (minecraft.currentScreen == null && Keys.REPLY.isPressed()) {
 			online.mistylauncher.legacy.net.Chat.Last last = MistyNetwork.lastFriendMessage();
-			online.mistylauncher.legacy.ui.ConversationsScreen.open(last == null ? null : last.uuid);
+			ConversationsScreen.open(last == null ? null : last.uuid);
 		}
 		if (minecraft.currentScreen == null && Keys.FULLBRIGHT.isPressed() && minecraft.player != null) {
 			Config config = Config.get();

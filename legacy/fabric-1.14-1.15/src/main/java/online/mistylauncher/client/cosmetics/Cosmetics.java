@@ -27,10 +27,11 @@ import org.jspecify.annotations.Nullable;
 public final class Cosmetics {
 	private static final net.minecraft.resources.ResourceLocation MISTY = MistyClient.id("textures/cape/misty.png");
 	private static final net.minecraft.resources.ResourceLocation EARLY = MistyClient.id("textures/cape/early.png");
-	/** The team cape's pictures (256 × 128: four times the usual size), one after another. */
-	private static final net.minecraft.resources.ResourceLocation[] TEAM = new net.minecraft.resources.ResourceLocation[24];
-	/** The Shattered SMP cape's pictures, like the team's. */
-	private static final net.minecraft.resources.ResourceLocation[] SHATTERED = new net.minecraft.resources.ResourceLocation[24];
+	private static final net.minecraft.resources.ResourceLocation[] TEAM = new net.minecraft.resources.ResourceLocation[Cosmetics.TEAM_FRAMES];
+	private static final net.minecraft.resources.ResourceLocation[] SHATTERED = new net.minecraft.resources.ResourceLocation[Cosmetics.TEAM_FRAMES];
+
+	/** The team and Shattered SMP capes are animated: this many frames, each shown this long. */
+	static final int TEAM_FRAMES = 24;
 	private static final long TEAM_FRAME_MS = 70L;
 
 	static {
@@ -51,10 +52,16 @@ public final class Cosmetics {
 		return switch (cosmetic) {
 			case CAPE, ELYTRA -> MISTY;
 			case EARLY_CAPE -> EARLY;
-			case TEAM_CAPE -> TEAM[(int)(net.minecraft.Util.getMillis() / TEAM_FRAME_MS % TEAM.length)];
-			case SHATTERED_CAPE -> SHATTERED[(int)(net.minecraft.Util.getMillis() / TEAM_FRAME_MS % SHATTERED.length)];
+			// the frame of now: every player wearing it burns in step
+			case TEAM_CAPE -> TEAM[frame()];
+			case SHATTERED_CAPE -> SHATTERED[frame()];
 			case NONE, CLOUDLY, BUNNY, CHRISTMAS_HAT, WITCH_HAT, DEMON_HORNS, HALO, WINGS, DEMON_WINGS, ANGEL_WINGS, MINIME -> null;
 		};
+	}
+
+	/** Which of its pictures an animated cape shows now. */
+	public static int frame() {
+		return (int)(net.minecraft.Util.getMillis() / TEAM_FRAME_MS % TEAM_FRAMES);
 	}
 
 	/** The skin of a player, with their Misty cape or elytra on top. */
