@@ -74,6 +74,7 @@ public final class Achievements {
 	private static boolean loaded;
 	/** Whether the site answered since the game started (the list is the account's, not a copy). */
 	private static volatile boolean synced;
+	private static volatile int changes;
 
 	private Achievements() {
 	}
@@ -102,6 +103,7 @@ public final class Achievements {
 				}
 			}
 			WAITING.add(new Waiting(account, entry.id, Game.VERSION, Fair.place(), System.currentTimeMillis() / 1000));
+			changes++;
 			save();
 		}
 		MistyNetwork.refreshAchievements();
@@ -157,6 +159,11 @@ public final class Achievements {
 
 	public static boolean synced() {
 		return synced;
+	}
+
+	/** Goes up when one is got or when the site answered: an open grid then shows them again. */
+	public static int changes() {
+		return changes;
 	}
 
 	// ── the site (from the network thread of MistyNetwork) ──
@@ -216,6 +223,7 @@ public final class Achievements {
 			}
 		}
 		synced = true;
+		changes++;
 		save();
 	}
 

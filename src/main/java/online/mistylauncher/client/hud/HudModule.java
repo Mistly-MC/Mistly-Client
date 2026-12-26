@@ -18,7 +18,10 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import online.mistylauncher.client.config.MistyConfig;
+import online.mistylauncher.client.draw.Sprites;
 import online.mistylauncher.client.ui.Ui;
+import online.mistylauncher.client.view.Preview;
+import org.jspecify.annotations.Nullable;
 
 /** One piece of the HUD (FPS, keystrokes…): it draws itself from (0, 0), the manager places it. */
 public abstract class HudModule {
@@ -62,7 +65,10 @@ public abstract class HudModule {
 		config.modules.put(this.id, this.state);
 	}
 
-	/** One setting of the module, shown behind its gear in the settings screen. */
+	/** What it looks like on its tile of the grid (GridScreen): with what is known now, or a sample. */
+	public abstract Preview preview(Sprites sprites);
+
+	/** One setting of the module, behind the gear of its tile. */
 	public record Setting(String key, boolean byDefault) {
 		public Component name(final HudModule module) {
 			return Component.translatable("misty.module." + module.id() + "." + this.key);
@@ -78,14 +84,18 @@ public abstract class HudModule {
 		return List.of();
 	}
 
-	/** The module's sliders behind its gear, under its switches (a colour…); none by default. */
-	public List<online.mistylauncher.client.ui.EffectSettingsScreen.Slider> sliders() {
-		return List.of();
+	/** A colour one picks for the module: its key among the saved values, and the one it has at first (an index in Palette.COLORS). */
+	public record Tint(String key, int byDefault) {
 	}
 
-	/** The module has a gear: settings or sliders. */
+	/** The module's colour, behind its gear, under its switches; null: it has none to pick. */
+	public @Nullable Tint tint() {
+		return null;
+	}
+
+	/** The module has a gear. */
 	public final boolean hasGear() {
-		return !this.settings().isEmpty() || !this.sliders().isEmpty();
+		return !this.settings().isEmpty() || this.tint() != null;
 	}
 
 	/** Current value of one of the module's settings. */

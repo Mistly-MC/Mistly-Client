@@ -28,8 +28,10 @@ import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffectUtil;
 import online.mistylauncher.client.config.MistyConfig;
+import online.mistylauncher.client.draw.Sprites;
 import online.mistylauncher.client.hud.HudModule;
 import online.mistylauncher.client.ui.Ui;
+import online.mistylauncher.client.view.Preview;
 
 /**
  * The active effects, as on Lunar: for each one its icon, its name with its level ("Speed II")
@@ -54,6 +56,12 @@ public final class EffectsModule extends HudModule {
 	@Override
 	public List<Setting> settings() {
 		return List.of(new Setting(NAME, true), new Setting(DURATION, true), new Setting(BLINK, true), new Setting(HIDE_VANILLA, true));
+	}
+
+	@Override
+	public Preview preview(final Sprites sprites) {
+		String name = sample("effect.minecraft.speed", 1).getString();
+		return Preview.named(sprites.item(54.0F, "mob_effect/speed"), () -> this.setting(NAME) ? name : null, () -> this.setting(DURATION) ? "1:30" : null);
 	}
 
 	/** One line: the icon, the name (with the level) and the time left. */

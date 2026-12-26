@@ -13,606 +13,388 @@
 
 package online.mistylauncher.legacy.ui;
 
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.function.IntSupplier;
+import java.util.function.Supplier;
 import net.minecraft.client.gui.GuiScreen;
+import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.client.resources.I18n;
+import net.minecraft.client.settings.GameSettings;
 import net.minecraft.util.ResourceLocation;
+import online.mistylauncher.client.draw.Canvas;
+import online.mistylauncher.client.draw.Pixels;
+import online.mistylauncher.client.draw.Sprites;
+import online.mistylauncher.client.view.Option;
+import online.mistylauncher.client.view.WardrobeView;
 import online.mistylauncher.legacy.Config;
+import online.mistylauncher.legacy.Keys;
+import online.mistylauncher.legacy.compat.Painter;
+import online.mistylauncher.legacy.compat.Pictures;
 import online.mistylauncher.legacy.features.Allowed;
+import online.mistylauncher.legacy.features.CosmeticPictures;
+import online.mistylauncher.legacy.features.Emotes;
 import online.mistylauncher.legacy.features.Extras;
 import online.mistylauncher.legacy.features.MinimeSkin;
 import online.mistylauncher.legacy.features.OfficialCapes;
 import online.mistylauncher.legacy.features.Outfit;
-import online.mistylauncher.legacy.menu.MistyBackground;
+import online.mistylauncher.legacy.net.MistyNetwork;
 
 /**
- * The wardrobe, as in the Fabric versions: the categories on the left, the cosmetics of the
- * chosen one in the middle, your outfit in 3D on the right (drag to turn). A click equips.
+ * The wardrobe ({@link WardrobeView}): the cosmetics by kind, and you in 3D in what you wear (drag to
+ * turn). A click equips at once: the preview, the game and the other Mistly players see it, and the
+ * launcher keeps it.
  */
-public final class WardrobeScreen extends MistyScreen {
-	private static final int HEADER = 22;
-	private static final int CATEGORY_ROW = 22;
-	private static final int GAP = 8;
+public final class WardrobeScreen extends ViewScreen {
+	private static final WardrobeView VIEW = new WardrobeView(Pictures::open);
+	private static final float PICTURE = WardrobeView.PICTURE;
+	/** The wings are twice as wide as they are high: their picture may be as wide as its card. */
+	private static final float WINGS = PICTURE * 1.45F;
+	/** The Minime's skin is looked for this long after the last letter typed, in ticks: Mojang is not asked for each of them. */
+	private static final int TYPING = 12;
+	/** The tabs, for {@code -Dmisty.debug.category=HATS} (or PETS…), which opens on that one. */
+	private static final List<String> TABS = Arrays.asList("CAPES", "HATS", "WINGS", "PETS", "EMOTES");
 
-	private enum Category {
-		CAPES("misty.wardrobe.capes", "cape", 0xFF9CC0FF, Extras.BACK, Outfit.NONE, Outfit.CAPE, Outfit.EARLY_CAPE, Outfit.TEAM_CAPE, Outfit.SHATTERED_CAPE),
-		HATS("misty.wardrobe.hats", "hats", 0xFF8FE3C8, Extras.HAT, Outfit.NONE, Outfit.CLOUDLY, Extras.BUNNY, Extras.CHRISTMAS_HAT, Extras.WITCH_HAT,
-			Extras.DEMON_HORNS, Extras.HALO),
-		WINGS("misty.wardrobe.wings", "wings", 0xFFC9A8FF, Extras.WINGS_SLOT, Outfit.NONE, Extras.WINGS, Extras.DEMON_WINGS, Extras.ANGEL_WINGS),
-		PETS("misty.wardrobe.pets", "pets", 0xFFFFC46B, Extras.PET, Outfit.NONE, Extras.MINIME),
-		EMOTES("misty.wardrobe.emotes", "emotes", 0xFFFF9CB7, Extras.BACK);
+	/** Where the cosmetics are worn, and those that are worn there. */
+	private static final String[] SLOTS = {Extras.BACK, Extras.HAT, Extras.WINGS_SLOT, Extras.PET};
+	private static final int BACK = 0;
+	private static final int HEAD = 1;
+	private static final int ON_BACK = 2;
+	private static final int PET = 3;
+	private static final String[][] ALL = {
+		{Outfit.NONE, Outfit.CAPE, Outfit.EARLY_CAPE, Outfit.TEAM_CAPE, Outfit.SHATTERED_CAPE},
+		{Outfit.NONE, Outfit.CLOUDLY, Extras.BUNNY, Extras.CHRISTMAS_HAT, Extras.WITCH_HAT, Extras.DEMON_HORNS, Extras.HALO},
+		{Outfit.NONE, Extras.WINGS, Extras.DEMON_WINGS, Extras.ANGEL_WINGS},
+		{Outfit.NONE, Extras.MINIME},
+	};
 
-		final String key;
-		final ResourceLocation icon;
-		final int color;
-		/** Where its cosmetics are worn. */
-		final String slot;
-		final String[] items;
-		final boolean open;
+	private final PlayerPreview you = new PlayerPreview();
+	/** What you wear, looked at once a frame: by the place where it is worn. */
+	private final String[] worn = new String[SLOTS.length];
+	private boolean hasYou;
+	/** What this account may wear, as it was put in the view: Mistly's network may tell later. */
+	private int allowed;
+	private String minime = "";
+	private int typed;
 
-		Category(final String key, final String icon, final int color, final String slot, final String... items) {
-			this.key = key;
-			this.icon = Ui.icon(icon);
-			this.color = color;
-			this.slot = slot;
-			this.items = items;
-			this.open = items.length > 0;
+	private final WardrobeView.Host host = new WardrobeView.Host() {
+		@Override
+		public void face(final float x, final float y, final float size) {
+			SelfSkin.face(x, y, size);
+		}
+
+		@Override
+		public void player(final float left, final float top, final float right, final float bottom, final float feetY, final float down) {
+			if (!WardrobeScreen.this.hasYou) {
+				// from the next frame on: the menu behind still had you in this one
+				WardrobeScreen.this.hasYou = true;
+				return;
+			}
+			WardrobeScreen.this.you.draw(left, top, right, bottom, feetY, down, WardrobeScreen.this.lookX, WardrobeScreen.this.lookY);
+		}
+	};
+	/** Where the mouse is, in pixels: you look at it. */
+	private float lookX;
+	private float lookY;
+
+	public WardrobeScreen(final GuiScreen parent) {
+		super(parent, VIEW);
+	}
+
+	/** The game's textures were loaded again: so are the pictures. */
+	public static void reloaded() {
+		VIEW.sprites.forget();
+	}
+
+	@Override
+	protected boolean hasYou() {
+		return this.hasYou;
+	}
+
+	@Override
+	protected void draw(final Canvas canvas, final float time, final float mouseX, final float mouseY) {
+		for (int i = 0; i < SLOTS.length; i++) {
+			this.worn[i] = Extras.worn(SLOTS[i]);
+		}
+		this.lookX = canvas.pixelX(mouseX);
+		this.lookY = canvas.pixelY(mouseY);
+		VIEW.draw(canvas, this.host, time, mouseX, mouseY);
+	}
+
+	// ── you, turned with the mouse ──
+
+	@Override
+	protected void mouseClicked(final int mouseX, final int mouseY, final int button) {
+		if (button == 0 && !this.spots.click()) {
+			this.you.press(mouseX, mouseY);
 		}
 	}
 
-	/** The official capes' cards: small, under the Mistly ones. */
-	private static final int OFFICIAL_W = 28;
-	private static final int OFFICIAL_H = 40;
+	@Override
+	protected void mouseClickMove(final int mouseX, final int mouseY, final int button, final long since) {
+		this.you.drag(mouseX, mouseY);
+	}
 
-	private Category category = Category.CAPES;
-	/** The official capes: the first row shown (they scroll when the account has many). */
-	private static int officialScroll;
-	private int officialRows;
-	/** The rows of official capes shown (the note goes under them). */
-	private int officialShown;
-	private int officialMaxScroll;
-	/** The Minime's skin: a player's name (empty: yours). */
-	private net.minecraft.client.gui.GuiTextField minimeSkin;
-	/** Where the options of the category (the wings' colours, the Minime's shoulder) are, under its cards. */
-	private int optionsY;
+	@Override
+	protected void mouseReleased(final int mouseX, final int mouseY, final int button) {
+		this.you.release();
+	}
 
-	public WardrobeScreen(final GuiScreen parent) {
-		super(parent);
+	// ── what is in it ──
+
+	@Override
+	protected void fill() {
+		OfficialCapes.load();
+		this.put();
+		VIEW.enter();
+		int tab = TABS.indexOf(System.getProperty("misty.debug.category", ""));
+		if (tab >= 0) {
+			VIEW.go(tab);
+		}
+	}
+
+	/** Mojang listed the official capes, or the site told what this account may wear. */
+	private void again() {
+		this.put();
+		VIEW.refresh();
+	}
+
+	private void put() {
+		if (Outfit.EARLY_CAPE.equals(Outfit.back()) && !Config.get().earlyCape) {
+			// the launcher put it on: it is this account's
+			Config.get().earlyCape = true;
+		}
+		Config config = Config.get();
+		this.allowed = allowed();
+		WardrobeView.Words words = new WardrobeView.Words();
+		words.title = text("misty.wardrobe.title");
+		words.back = text("gui.back");
+		words.wear = text("misty.wardrobe.equip");
+		words.worn = text("misty.wardrobe.equipped");
+		words.name = SelfSkin.name();
+		VIEW.clear(words, this::back, this::changed);
+
+		WardrobeView.Rack capes = this.rack("misty.wardrobe.capes").items(this.items(BACK)).title(text("misty.wardrobe.official"));
+		if (OfficialCapes.capes().isEmpty()) {
+			String why = text("misty.wardrobe.official." + (OfficialCapes.loading() ? "loading" : OfficialCapes.failed() ? "failed" : "empty"));
+			capes.add(Option.note(() -> why));
+		} else {
+			String restart = text("misty.wardrobe.official.restart");
+			capes.small(this.official()).add(Option.note(() -> OfficialCapes.pending() ? restart : ""));
+		}
+
+		this.rack("misty.wardrobe.hats").items(this.items(HEAD));
+
+		IntSupplier[] colors = new IntSupplier[Extras.TINTS.length];
+		String[] names = new String[colors.length];
+		for (int i = 0; i < colors.length; i++) {
+			int color = Extras.SWATCHES[i];
+			colors[i] = () -> color;
+			names[i] = text("misty.wings.tint." + Extras.TINTS[i]);
+		}
+		this.rack("misty.wardrobe.wings").items(this.items(ON_BACK))
+			.add(Option.colors(text("misty.wings.colour"), colors, names, WardrobeScreen::tint, i -> {
+				Config.get().wingsTint = Extras.TINTS[i];
+				Config.save();
+			}).when(() -> !Extras.DEMON_WINGS.equals(this.worn[ON_BACK]) && !Extras.ANGEL_WINGS.equals(this.worn[ON_BACK])));
+
+		this.minime = config.minimeSkin;
+		this.rack("misty.wardrobe.pets").items(this.items(PET))
+			.add(Option.choice(text("misty.wardrobe.shoulder"), new String[] {text("misty.wardrobe.shoulder.left"), text("misty.wardrobe.shoulder.right")},
+				() -> Config.get().minimeRight ? 1 : 0, side -> {
+					Config.get().minimeRight = side == 1;
+					Config.save();
+				}))
+			.add(Option.text(text("misty.wardrobe.minimeSkin"), text("misty.wardrobe.minimeSkin.hint"), config.minimeSkin, 16, name -> {
+				this.minime = name;
+				this.typed = TYPING;
+			}, null, null).tip(text("misty.wardrobe.minimeSkin.tip")));
+
+		List<WardrobeView.Item> emotes = new ArrayList<>();
+		for (int i = 0; i < Emotes.IDS.length; i++) {
+			int emote = i;
+			emotes.add(new WardrobeView.Item(Emotes.name(emote), Emotes.IDS[emote], null, () -> {
+				Emotes.Playing playing = Emotes.playing();
+				return playing != null && playing.emote == emote;
+			}, () -> Emotes.preview(emote)).silent());
+		}
+		int key = Keys.EMOTES.getKeyCode();
+		String wheel = key == 0 ? "" : I18n.format("misty.wardrobe.emotes.tip", GameSettings.getKeyDisplayString(key));
+		VIEW.rack(text("misty.wardrobe.emotes")).items(emotes).add(Option.note(() -> wheel));
+	}
+
+	/** A tab of cosmetics; when they are all turned off, it says so. */
+	private WardrobeView.Rack rack(final String name) {
+		WardrobeView.Rack rack = VIEW.rack(text(name));
+		if (!Config.get().cape) {
+			String off = text("misty.wardrobe.off");
+			rack.add(Option.note(() -> off));
+		}
+		return rack;
+	}
+
+	private List<WardrobeView.Item> items(final int slot) {
+		List<WardrobeView.Item> items = new ArrayList<>();
+		for (String cosmetic : ALL[slot]) {
+			if (!Allowed.offered(cosmetic)) {
+				continue;
+			}
+			boolean locked = locked(cosmetic);
+			WardrobeView.Item item = new WardrobeView.Item(Outfit.name(cosmetic), "none", picture(slot, cosmetic, !locked),
+				() -> cosmetic.equals(this.worn[slot]), () -> Extras.equip(SLOTS[slot], cosmetic));
+			if (locked) {
+				item.locked(text(Outfit.TEAM_CAPE.equals(cosmetic) ? "misty.wardrobe.locked.team"
+					: Outfit.SHATTERED_CAPE.equals(cosmetic) ? "misty.wardrobe.locked.shattered" : "misty.wardrobe.locked"));
+			}
+			items.add(Extras.MINIME.equals(cosmetic) ? item.drawn(WardrobeScreen::minime) : item);
+		}
+		return items;
+	}
+
+	/** What shows it; null: an icon. {@code moves}: a cape that burns does. */
+	private static Supplier<Sprites.Sprite> picture(final int slot, final String cosmetic, final boolean moves) {
+		if (Outfit.NONE.equals(cosmetic) || slot == PET) {
+			return null;
+		}
+		if (slot == BACK) {
+			Sprites.Sprite[] cape = CosmeticPictures.cape(VIEW.sprites, PICTURE, cosmetic, moves);
+			return cape.length == 1 ? () -> cape[0] : () -> cape[Outfit.frame()];
+		}
+		if (slot == HEAD) {
+			Sprites.Sprite hat = CosmeticPictures.hat(VIEW.sprites, PICTURE, cosmetic);
+			return () -> hat;
+		}
+		if (Extras.WINGS.equals(cosmetic)) {
+			Sprites.Sprite[] wings = new Sprites.Sprite[Extras.TINTS.length];
+			for (int i = 0; i < wings.length; i++) {
+				wings[i] = CosmeticPictures.wings(VIEW.sprites, WINGS, Extras.TINTS[i]);
+			}
+			return () -> wings[tint()];
+		}
+		Sprites.Sprite wings = CosmeticPictures.wings(VIEW.sprites, WINGS, Extras.DEMON_WINGS.equals(cosmetic) ? Extras.DEMON : Extras.ANGEL);
+		return () -> wings;
+	}
+
+	/** The colour of the mist wings, as its number. */
+	private static int tint() {
+		return Arrays.asList(Extras.TINTS).indexOf(Extras.tint(Config.get().wingsTint));
+	}
+
+	/** The capes of the account at Mojang's, "none" first. */
+	private List<WardrobeView.Item> official() {
+		List<WardrobeView.Item> items = new ArrayList<>();
+		items.add(official(OfficialCapes.NONE, text("misty.wardrobe.official.none"), null));
+		for (OfficialCapes.Cape cape : OfficialCapes.capes()) {
+			Sprites.Sprite[] picture = new Sprites.Sprite[1];
+			items.add(official(cape.id, cape.name, () -> {
+				if (picture[0] == null) {
+					Pixels texture = OfficialCapes.pixels(cape.id);
+					picture[0] = texture == null ? null : CosmeticPictures.official(VIEW.small, WardrobeView.SMALL_PICTURE, cape.id, texture);
+				}
+				return picture[0];
+			}));
+		}
+		return items;
+	}
+
+	private static WardrobeView.Item official(final String id, final String name, final Supplier<Sprites.Sprite> picture) {
+		return new WardrobeView.Item(name, "none", picture, () -> id.equals(OfficialCapes.worn()), () -> {
+			OfficialCapes.choose(id);
+			// a Mistly cape would hide it
+			if (Outfit.mistlyCape(Outfit.back())) {
+				Extras.equip(Extras.BACK, Outfit.NONE);
+			}
+		});
 	}
 
 	/**
-	 * The early player cape is for the first Mistly players: the Mistly network says so at sign-in
-	 * (it is also open once the launcher equipped it, kept in the settings).
+	 * Not this account's (yet): the early player cape is for the accounts the Mistly site counts
+	 * among the first players, and the site says which others it may wear.
 	 */
 	private static boolean locked(final String cosmetic) {
-		if (!Allowed.has(cosmetic)) {
-			return true;
-		}
-		if (!Outfit.EARLY_CAPE.equals(cosmetic)) {
-			return false;
-		}
-		if (Outfit.EARLY_CAPE.equals(Outfit.back()) && !Config.get().earlyCape) {
-			Config.get().earlyCape = true;
-			Config.save();
-		}
-		return !Config.get().earlyCape && !online.mistylauncher.legacy.net.MistyNetwork.early();
+		return Outfit.EARLY_CAPE.equals(cosmetic) && !Config.get().earlyCape && !MistyNetwork.early() || !Allowed.has(cosmetic);
 	}
 
-	/** The cosmetics of a category the Misty team has not disabled. */
-	private static String[] offered(final String[] items) {
-		java.util.List<String> offered = new java.util.ArrayList<String>();
-		for (String item : items) {
-			if (Allowed.offered(item)) {
-				offered.add(item);
+	/** What is offered and what is locked, in one number. */
+	private static int allowed() {
+		int all = 1;
+		for (String[] slot : ALL) {
+			for (String cosmetic : slot) {
+				all = all * 31 + (!Allowed.offered(cosmetic) ? 0 : locked(cosmetic) ? 1 : 2);
 			}
 		}
-		return offered.toArray(new String[0]);
+		return all;
 	}
 
-	@Override
-	protected float veil() {
-		return 0.65F;
+	private static String text(final String key) {
+		return I18n.format(key);
 	}
 
-	private int frameW() {
-		return Math.min(this.width - 20, 580);
-	}
-
-	private int frameH() {
-		return Math.min(this.height - 20, 330);
-	}
-
-	private int frameX() {
-		return (this.width - this.frameW()) / 2;
-	}
-
-	private int frameY() {
-		return (this.height - this.frameH()) / 2;
-	}
-
-	private int leftW() {
-		return Math.max(84, Math.min(110, this.frameW() / 5));
-	}
-
-	private int rightW() {
-		return Math.max(110, Math.min(210, this.frameW() * 2 / 5));
-	}
-
-	private int middleX() {
-		return this.frameX() + this.leftW();
-	}
-
-	private int middleW() {
-		return this.frameW() - this.leftW() - this.rightW();
-	}
-
-	private int rightX() {
-		return this.frameX() + this.frameW() - this.rightW();
-	}
-
-	@Override
-	public void initGui() {
-		this.buttonList.clear();
-		this.minimeSkin = null;
-		int fy = this.frameY();
-		int fh = this.frameH();
-		Category[] all = Category.values();
-		for (int i = 0; i < all.length; i++) {
-			this.add(new CategoryRow(this.frameX() + 1, fy + HEADER + 4 + i * CATEGORY_ROW, this.leftW() - 2, all[i]));
+	/** Your Minime, from the front, in the skin it wears. */
+	private static void minime(final float left, final float top, final float right, final float bottom) {
+		String name = Config.get().minimeSkin;
+		ResourceLocation other = MinimeSkin.texture(name);
+		ResourceLocation texture = other != null ? other : SelfSkin.texture();
+		int arm = (other != null ? MinimeSkin.slim(name) : SelfSkin.slim()) ? 3 : 4;
+		// whole pixels: a skin is 16 of them wide and 32 tall
+		int pixel = Math.max(1, Math.round((bottom - top) * 0.8F / 32.0F));
+		int x = Math.round((left + right) / 2.0F) - 4 * pixel;
+		int y = Math.round((top + bottom) / 2.0F) - 16 * pixel;
+		float unit = 1.0F / Painter.pixels();
+		GlStateManager.pushMatrix();
+		GlStateManager.scale(unit, unit, 1.0F);
+		// the skin, then what is over it
+		for (int over = 0; over < 2; over++) {
+			part(texture, x, y + 20 * pixel, 4, over * 16 + 20, 4, 12, pixel);
+			part(texture, x + 4 * pixel, y + 20 * pixel, 20 - over * 16, 52, 4, 12, pixel);
+			part(texture, x, y + 8 * pixel, 20, over * 16 + 20, 8, 12, pixel);
+			part(texture, x - arm * pixel, y + 8 * pixel, 44, over * 16 + 20, arm, 12, pixel);
+			part(texture, x + 8 * pixel, y + 8 * pixel, 36 + over * 16, 52, arm, 12, pixel);
+			part(texture, x, y, 8 + over * 32, 8, 8, 8, pixel);
 		}
-		if (this.category.open) {
-			int room = this.middleW() - 2 * 10;
-			boolean capes = this.category == Category.CAPES;
-			int cardW = capes ? Math.min(76, (room - 2 * GAP) / 3) : Math.min(76, (room - GAP) / 2);
-			// the capes leave room under them for the official ones
-			int cardH = Math.min(capes ? 80 : 96, fh - HEADER - (capes ? 130 : 50));
-			int columns = Math.max(1, (room + GAP) / (cardW + GAP));
-			String[] items = offered(this.category.items);
-			int rows = (items.length + columns - 1) / columns;
-			int fitH = (fh - HEADER - 34 - (rows - 1) * GAP) / Math.max(1, rows);
-			cardH = Math.max(52, Math.min(cardH, fitH));
-			for (int i = 0; i < items.length; i++) {
-				int x = this.middleX() + 10 + i % columns * (cardW + GAP);
-				int y = fy + HEADER + 10 + i / columns * (cardH + GAP);
-				this.add(new Card(x, y, cardW, cardH, this.category.slot, items[i]));
-			}
-			int below = fy + HEADER + 10 + rows * (cardH + GAP) + 4;
-			this.optionsY = below;
-			if (this.category == Category.WINGS) {
-				// the colours of the wings, as on the Misty site
-				int size = 14;
-				for (int i = 0; i < Extras.TINTS.length; i++) {
-					this.add(new Swatch(this.middleX() + 10 + i * (size + 4), below + 12, size, i));
-				}
-			} else if (capes) {
-				// the account's official capes, small, under the Mistly ones
-				OfficialCapes.load();
-				this.official(below + 12, fy + fh - 34);
-			} else if (this.category == Category.PETS) {
-				// the shoulder the Minime sits on
-				this.add(new MistyButton(this.middleX() + 10, below + 12, Math.min(140, room), 18, shoulder(), new Runnable() {
-					@Override
-					public void run() {
-						Config.get().minimeRight = !Config.get().minimeRight;
-						Config.save();
-						WardrobeScreen.this.rebuild();
-					}
-				}));
-				// its skin: the one of a player chosen by name (empty: yours)
-				this.minimeSkin = new net.minecraft.client.gui.GuiTextField(0, this.fontRenderer, this.middleX() + 11, below + 37, Math.min(140, room) - 2, 16);
-				this.minimeSkin.setMaxStringLength(16);
-				this.minimeSkin.setText(Config.get().minimeSkin);
-			}
-		}
-		int previewH = fh - HEADER - 62;
-		int previewW = Math.min(this.rightW() - 20, previewH * 3 / 5);
-		this.add(new PlayerPreview(this.rightX() + (this.rightW() - previewW) / 2, fy + HEADER + 12, previewW, previewH).sideRoom((this.rightW() - previewW) / 2 - 2));
-		this.add(new MistyButton(this.rightX() + 10, fy + fh - 26, this.rightW() - 20, 18, I18n.format("gui.done"), new Runnable() {
-			@Override
-			public void run() {
-				WardrobeScreen.this.mc.displayGuiScreen(WardrobeScreen.this.parent);
-			}
-		}).primary());
+		GlStateManager.popMatrix();
 	}
 
-	/** The cards of the official capes (and "none"), in rows from {@code top} to {@code bottom}. */
-	private void official(final int top, final int bottom) {
-		int room = this.middleW() - 2 * 10;
-		int columns = Math.max(1, (room + 4) / (OFFICIAL_W + 4));
-		java.util.List<OfficialCapes.Cape> capes = OfficialCapes.capes();
-		int count = capes.isEmpty() ? 0 : capes.size() + 1;
-		int total = (count + columns - 1) / columns;
-		this.officialRows = Math.max(1, (bottom - top + 4) / (OFFICIAL_H + 4));
-		this.officialMaxScroll = Math.max(0, total - this.officialRows);
-		officialScroll = Math.min(officialScroll, this.officialMaxScroll);
-		this.officialShown = Math.min(total, this.officialRows);
-		for (int i = 0; i < count; i++) {
-			int row = i / columns - officialScroll;
-			if (row < 0 || row >= this.officialRows) {
-				continue;
-			}
-			int x = this.middleX() + 10 + i % columns * (OFFICIAL_W + 4);
-			int y = top + row * (OFFICIAL_H + 4);
-			OfficialCard card = i == 0 ? new OfficialCard(x, y, OfficialCapes.NONE, I18n.format("misty.wardrobe.official.none"))
-				: new OfficialCard(x, y, capes.get(i - 1).id, capes.get(i - 1).name);
-			card.tooltip(card.displayString);
-			this.add(card);
-		}
+	private static void part(final ResourceLocation texture, final int x, final int y, final int u, final int v, final int w, final int h, final int pixel) {
+		Ui.blit(texture, x, y, u, v, w * pixel, h * pixel, w, h, 64, 64, 0xFFFFFFFF);
 	}
 
-	@Override
-	protected boolean scrolled(final int mouseX, final int mouseY, final int direction) {
-		if (this.category == Category.CAPES && this.officialMaxScroll > 0 && direction != 0) {
-			int scrolled = Ui.clamp(officialScroll - Integer.signum(direction), 0, this.officialMaxScroll);
-			if (scrolled != officialScroll) {
-				officialScroll = scrolled;
-				this.rebuild();
-			}
-			return true;
-		}
-		return super.scrolled(mouseX, mouseY, direction);
-	}
+	// ── while it is open ──
 
 	@Override
 	public void updateScreen() {
-		super.updateScreen();
-		// the official capes came from Mojang while the wardrobe is open: their cards are laid out again
-		if (OfficialCapes.changed() && this.category == Category.CAPES) {
-			boolean focused = this.minimeSkin != null && this.minimeSkin.isFocused();
-			this.rebuild();
-			if (this.minimeSkin != null) {
-				this.minimeSkin.setFocused(focused);
-			}
+		if (this.typed > 0 && --this.typed == 0) {
+			this.wearSkin();
 		}
-		if (this.minimeSkin != null) {
-			this.minimeSkin.updateCursorCounter();
+		if (OfficialCapes.changed() || allowed() != this.allowed) {
+			this.again();
 		}
 	}
 
-	@Override
-	protected void mouseClicked(final int mouseX, final int mouseY, final int button) throws java.io.IOException {
-		super.mouseClicked(mouseX, mouseY, button);
-		if (this.minimeSkin != null) {
-			this.minimeSkin.mouseClicked(mouseX, mouseY, button);
-		}
-	}
-
-	private static String shoulder() {
-		return I18n.format("misty.wardrobe.shoulder", I18n.format(Config.get().minimeRight ? "misty.wardrobe.shoulder.right" : "misty.wardrobe.shoulder.left"));
-	}
-
-	@Override
-	protected void drawBackground() {
-		// the launcher's landscape behind the wardrobe (in the menu and in game), lightly veiled
-		MistyBackground.draw(this.width, this.height);
-		Ui.fill(0, 0, this.width, this.height, Ui.alpha(Ui.INK, 0.35F));
-	}
-
-	@Override
-	protected void drawUnder(final int mouseX, final int mouseY) {
-		int fx = this.frameX();
-		int fy = this.frameY();
-		int fw = this.frameW();
-		int fh = this.frameH();
-		Ui.card(fx, fy, fw, fh, 0xF00B1120, 0x33FFFFFF);
-		Ui.fill(fx + 1, fy + 1, fx + fw - 1, fy + HEADER, 0xFF111A30);
-		Ui.fill(fx + 1, fy + HEADER, fx + fw - 1, fy + HEADER + 1, Ui.LINE);
-		Ui.fill(this.middleX(), fy + 1, this.middleX() + 1, fy + fh - 1, Ui.LINE);
-		Ui.fill(this.rightX(), fy + 1, this.rightX() + 1, fy + fh - 1, Ui.LINE);
-		// the outfit stands on a pedestal of light, in a slightly lighter corner
-		Ui.fill(this.rightX() + 1, fy + HEADER + 1, fx + fw - 1, fy + fh - 1, 0x40111A30);
-		int center = this.rightX() + this.rightW() / 2;
-		int feet = fy + fh - 56;
-		for (int i = 0; i < 6; i++) {
-			int half = 50 - i * 8;
-			Ui.fill(center - half, feet + i, center + half, feet + i + 1, Ui.alpha(Ui.FILL, 0.10F + i * 0.05F));
-		}
-	}
-
-	@Override
-	protected void drawOver(final int mouseX, final int mouseY) {
-		int fy = this.frameY();
-		int fh = this.frameH();
-		int textY = fy + (HEADER - 8) / 2;
-		Ui.text(I18n.format("misty.wardrobe.title"), this.frameX() + 10, textY, Ui.TEXT);
-
-		// middle: the category and how many you have
-		String name = I18n.format(this.category.key);
-		Ui.text(name, this.middleX() + 10, textY, Ui.TEXT);
-		if (this.category.open) {
-			int owned = 0;
-			String[] offered = offered(this.category.items);
-			for (String item : offered) {
-				owned += locked(item) ? 0 : 1;
-			}
-			Ui.text(" [" + owned + "/" + offered.length + "]", this.middleX() + 10 + Ui.width(name), textY, Ui.DIM);
-			if (!Config.get().cape) {
-				Ui.text(I18n.format("misty.wardrobe.off"), this.middleX() + 10, fy + fh - 16, 0xFFFFB46B);
-			} else if (this.category == Category.HATS || this.category == Category.WINGS || this.category == Category.PETS) {
-				// the bunny ears, the wings and the Minime: Mistly Client's own for now
-				String self = I18n.format("misty.wardrobe.self");
-				float scale = Math.min(1.0F, (this.middleW() - 20) / (float)Ui.width(self));
-				Ui.centeredScaled(self, this.middleX() + this.middleW() / 2.0F, fy + fh - 14, scale, Ui.DIM);
-			}
-			if (this.category == Category.WINGS && !oneColour()) {
-				Ui.text(I18n.format("misty.wings.colour"), this.middleX() + 10, this.optionsY, Ui.MUTED);
-			}
-			if (this.category == Category.CAPES) {
-				this.drawOfficial();
-			}
-			if (this.minimeSkin != null) {
-				this.minimeSkin.drawTextBox();
-				if (this.minimeSkin.getText().isEmpty() && !this.minimeSkin.isFocused()) {
-					Ui.text(I18n.format("misty.wardrobe.minimeSkin"), this.middleX() + 15, this.optionsY + 41, Ui.DIM);
-				}
-			}
-		} else {
-			// a category to come: its icon, big, and a word
-			int cx = this.middleX() + this.middleW() / 2;
-			int cy = fy + fh / 2 - 10;
-			Ui.blit(this.category.icon, cx - 16, cy - 24, 32, 16, 0xFFFFFFFF);
-			Ui.centered(I18n.format("misty.wardrobe.coming"), cx, cy + 16, Ui.TEXT);
-			Ui.centered(I18n.format("misty.wardrobe.coming.text"), cx, cy + 28, Ui.DIM);
-		}
-
-		// right: your outfit
-		int center = this.rightX() + this.rightW() / 2;
-		Ui.centered(I18n.format("misty.wardrobe.outfit"), center, textY, Ui.ACCENT);
-		Ui.centered(SelfSkin.name(), center, fy + fh - 38, Ui.MUTED);
-	}
-
-	/** Under the Mistly capes: the title of the official ones, why there are none, the note and where the list is. */
-	private void drawOfficial() {
-		Ui.text(I18n.format("misty.wardrobe.official"), this.middleX() + 10, this.optionsY, Ui.MUTED);
-		if (OfficialCapes.capes().isEmpty()) {
-			String why = OfficialCapes.loading() ? "misty.wardrobe.official.loading"
-				: OfficialCapes.failed() ? "misty.wardrobe.official.failed" : "misty.wardrobe.official.empty";
-			int whyY = this.optionsY + 14;
-			for (Object line : Ui.font().listFormattedStringToWidth(I18n.format(why), this.middleW() - 20)) {
-				Ui.text((String)line, this.middleX() + 10, whyY, Ui.DIM);
-				whyY += 10;
-			}
-		} else {
-			String restart = I18n.format("misty.wardrobe.official.restart");
-			float scale = Math.min(1.0F, (this.middleW() - 20) / (float)Ui.width(restart));
-			int y = this.optionsY + 14 + this.officialShown * (OFFICIAL_H + 4);
-			Ui.centeredScaled(restart, this.middleX() + 10 + Ui.width(restart) * scale / 2.0F, y, scale, OfficialCapes.pending() ? Ui.ACCENT : Ui.DIM);
-		}
-		if (this.officialMaxScroll > 0) {
-			int top = this.optionsY + 12;
-			int h = this.officialRows * (OFFICIAL_H + 4) - 4;
-			int x = this.middleX() + this.middleW() - 6;
-			Ui.fill(x, top, x + 2, top + h, Ui.alpha(Ui.BORDER, 0.6F));
-			int bar = Math.max(8, h * this.officialRows / (this.officialRows + this.officialMaxScroll));
-			int at = top + (h - bar) * officialScroll / this.officialMaxScroll;
-			Ui.fill(x, at, x + 2, at + bar, Ui.ACCENT);
-		}
-	}
-
-	/** An official cape of the account: its front, framed when it is the one worn. */
-	private static final class OfficialCard extends MistyButton {
-		private final String id;
-
-		OfficialCard(final int x, final int y, final String id, final String name) {
-			super(x, y, OFFICIAL_W, OFFICIAL_H, name, null);
-			this.id = id;
-		}
-
-		@Override
-		public void press() {
-			OfficialCapes.choose(this.id);
-			// a Mistly cape stays on top of it: taken off so the official one shows (the rest is kept)
-			String back = Outfit.back();
-			if (Outfit.mistlyCape(back)) {
-				Extras.equip(Extras.BACK, Outfit.NONE);
-			}
-		}
-
-		@Override
-		protected void drawContents(final int mouseX, final int mouseY) {
-			int x = this.x;
-			int y = this.y;
-			int w = this.width;
-			int h = this.height;
-			boolean worn = this.id.equals(OfficialCapes.worn());
-			boolean hot = this.hovered(mouseX, mouseY);
-			Ui.card(x, y, w, h, worn ? 0xFF16223F : hot ? 0xFF131D36 : 0xFF0F172B, worn ? Ui.ACCENT : hot ? Ui.alpha(Ui.ACCENT, 0.6F) : Ui.BORDER);
-			int cx = x + w / 2;
-			if (this.id.equals(OfficialCapes.NONE)) {
-				int s = 12;
-				int top = y + (h - s) / 2;
-				for (int i = 0; i < s; i++) {
-					Ui.fill(cx - s / 2 + i, top + i, cx - s / 2 + i + 1, top + i + 1, Ui.DIM);
-					Ui.fill(cx + s / 2 - i - 1, top + i, cx + s / 2 - i, top + i + 1, Ui.DIM);
-				}
-				return;
-			}
-			ResourceLocation texture = OfficialCapes.path(this.id);
-			if (texture != null) {
-				// front of the cape: 10 × 16 at (1, 1) on a 64 × 32 texture (bigger ones scale it all)
-				int tw = OfficialCapes.width(this.id);
-				float k = tw / 64.0F;
-				Ui.blit(texture, cx - 10, y + (h - 32) / 2, k, k, 20, 32, Math.round(10 * k), Math.round(16 * k), tw, tw / 2, 0xFFFFFFFF);
-			}
-		}
-	}
-
-	/** A category in the left column: its icon and its name, coloured; the coming ones dimmed. */
-	private final class CategoryRow extends MistyButton {
-		private final Category row;
-
-		CategoryRow(final int x, final int y, final int width, final Category row) {
-			super(x, y, width, CATEGORY_ROW, I18n.format(row.key), null);
-			this.row = row;
-		}
-
-		@Override
-		public void press() {
-			WardrobeScreen.this.category = this.row;
-			WardrobeScreen.this.rebuild();
-		}
-
-		@Override
-		protected void drawContents(final int mouseX, final int mouseY) {
-			int x = this.x;
-			int y = this.y;
-			boolean chosen = WardrobeScreen.this.category == this.row;
-			if (chosen || this.hovered) {
-				Ui.fill(x, y, x + this.width, y + this.height, chosen ? 0xFF16223F : 0xFF111A30);
-			}
-			if (chosen) {
-				Ui.fill(x, y, x + 2, y + this.height, this.row.color);
-			}
-			float alpha = this.row.open ? 1.0F : 0.55F;
-			Ui.blit(this.row.icon, x + 8, y + 3, 16, 16, Ui.alpha(0xFFFFFFFF, alpha));
-			Ui.text(this.displayString, x + 29, y + 7, Ui.alpha(this.row.color, alpha));
-		}
-	}
-
-	/** The wings worn have one colour only (the demon or angel wings). */
-	private static boolean oneColour() {
-		String worn = Extras.worn(Extras.WINGS_SLOT);
-		return Extras.DEMON_WINGS.equals(worn) || Extras.ANGEL_WINGS.equals(worn);
-	}
-
-	/** A colour of the wings: a square of it, framed when it is the one worn. */
-	private static final class Swatch extends MistyButton {
-		private final int index;
-
-		Swatch(final int x, final int y, final int size, final int index) {
-			super(x, y, size, size, I18n.format("misty.wings.tint." + Extras.TINTS[index]), null);
-			this.index = index;
-		}
-
-		@Override
-		public void press() {
-			// the demon and angel wings take no colour: the squares are hidden with them
-			if (oneColour()) {
-				return;
-			}
-			Config.get().wingsTint = Extras.TINTS[this.index];
+	/** The skin typed for the Minime: the other players see it too. */
+	private void wearSkin() {
+		String skin = MinimeSkin.clean(this.minime);
+		if (!skin.equals(Config.get().minimeSkin)) {
+			Config.get().minimeSkin = skin;
 			Config.save();
 		}
-
-		@Override
-		protected void drawContents(final int mouseX, final int mouseY) {
-			int x = this.x;
-			int y = this.y;
-			int size = this.width;
-			if (oneColour()) {
-				return;
-			}
-			boolean chosen = Extras.tint(Config.get().wingsTint).equals(Extras.TINTS[this.index]);
-			Ui.fill(x, y, x + size, y + size, chosen ? 0xFFFFFFFF : this.hovered ? Ui.ACCENT : Ui.BORDER);
-			Ui.fill(x + 2, y + 2, x + size - 2, y + size - 2, Extras.SWATCHES[this.index]);
-		}
 	}
 
-	/** One cosmetic: its picture, its name, "equipped" when worn. */
-	private static final class Card extends MistyButton {
-		private final String slot;
-		private final String cosmetic;
-
-		Card(final int x, final int y, final int width, final int height, final String slot, final String cosmetic) {
-			super(x, y, width, height, Outfit.name(cosmetic), null);
-			this.slot = slot;
-			this.cosmetic = cosmetic;
-		}
-
-		@Override
-		public void press() {
-			if (!locked(this.cosmetic)) {
-				Extras.equip(this.slot, this.cosmetic);
-			}
-		}
-
-		@Override
-		protected void drawContents(final int mouseX, final int mouseY) {
-			int x = this.x;
-			int y = this.y;
-			int w = this.width;
-			int h = this.height;
-			boolean worn = Extras.worn(this.slot).equals(this.cosmetic);
-			boolean locked = locked(this.cosmetic);
-			boolean hot = this.hovered;
-			// picture area on top (lighter at the bottom, like a stand), name and state under it
-			int pictureH = h - 30;
-			Ui.card(x, y, w, h, worn ? 0xFF16223F : hot ? 0xFF131D36 : 0xFF0F172B, worn ? Ui.ACCENT : hot ? Ui.alpha(Ui.ACCENT, 0.6F) : Ui.BORDER);
-			Ui.gradient(x + 1, y + 1, x + w - 1, y + pictureH, 0x00000000, 0x30FFFFFF);
-
-			int cx = x + w / 2;
-			int zoom = Ui.clamp((pictureH - 8) / 16, 1, 4);
-			if (Outfit.animated(this.cosmetic)) {
-				// front of the cape: 40 × 64 at (4, 4) of its 256 × 128 pictures, moving
-				Ui.blit(Outfit.animatedTexture(this.cosmetic), cx - 5 * zoom, y + (pictureH - 16 * zoom) / 2, 4.0F, 4.0F, 10 * zoom, 16 * zoom, 40, 64, 256, 128, locked ? 0xFF6F7C99 : 0xFFFFFFFF);
-			} else if (Outfit.CAPE.equals(this.cosmetic) || Outfit.EARLY_CAPE.equals(this.cosmetic)) {
-				// front of the cape: 10 × 16 at (1, 1) of the 64 × 32 texture
-				ResourceLocation texture = Outfit.CAPE.equals(this.cosmetic) ? Outfit.MISTY_TEXTURE : Outfit.EARLY_TEXTURE;
-				Ui.blit(texture, cx - 5 * zoom, y + (pictureH - 16 * zoom) / 2, 1.0F, 1.0F, 10 * zoom, 16 * zoom, 10, 16, 64, 32, locked ? 0xFF6F7C99 : 0xFFFFFFFF);
-			} else if (Outfit.CLOUDLY.equals(this.cosmetic)) {
-				cloud(cx, y + pictureH / 2, Ui.clamp(pictureH / 18, 1, 3));
-			} else if (!Outfit.NONE.equals(this.cosmetic)) {
-				// the new ones: the icon of their category, big
-				String icon = Extras.BUNNY.equals(this.cosmetic) || Extras.shapedHat(this.cosmetic) ? "hats" : Extras.WINGS.equals(this.cosmetic) || Extras.DEMON_WINGS.equals(this.cosmetic) || Extras.ANGEL_WINGS.equals(this.cosmetic) ? "wings" : "pets";
-				int s = Ui.clamp((pictureH - 8) / 16, 1, 3) * 16;
-				Ui.blit(Ui.icon(icon), cx - s / 2, y + (pictureH - s) / 2, s, 16, 0xFFFFFFFF);
-			} else {
-				int s = Math.min(24, pictureH - 12);
-				int top = y + (pictureH - s) / 2;
-				for (int i = 0; i < s; i++) {
-					Ui.fill(cx - s / 2 + i, top + i, cx - s / 2 + i + 2, top + i + 2, Ui.DIM);
-					Ui.fill(cx + s / 2 - i - 2, top + i, cx + s / 2 - i, top + i + 2, Ui.DIM);
-				}
-			}
-			if (locked) {
-				// a padlock in the corner
-				int lx = x + w - 13;
-				int ly = y + 3;
-				Ui.fill(lx + 2, ly, lx + 8, ly + 1, Ui.MUTED);
-				Ui.fill(lx + 1, ly + 1, lx + 2, ly + 4, Ui.MUTED);
-				Ui.fill(lx + 8, ly + 1, lx + 9, ly + 4, Ui.MUTED);
-				Ui.fill(lx, ly + 4, lx + 10, ly + 10, 0xFFFFC46B);
-				Ui.fill(lx + 4, ly + 6, lx + 6, ly + 8, Ui.INK);
-			}
-			if (worn) {
-				// a small check in the corner
-				Ui.panel(x + w - 13, y + 3, 10, 10, Ui.FILL);
-				Ui.fill(x + w - 11, y + 8, x + w - 10, y + 10, Ui.INK);
-				Ui.fill(x + w - 10, y + 9, x + w - 9, y + 11, Ui.INK);
-				Ui.fill(x + w - 9, y + 5, x + w - 8, y + 10, Ui.INK);
-				Ui.fill(x + w - 8, y + 5, x + w - 7, y + 7, Ui.INK);
-			}
-
-			float nameScale = Math.min(1.0F, (w - 6) / (float)Ui.width(this.displayString));
-			Ui.centeredScaled(this.displayString, cx, y + h - 24, nameScale, worn ? 0xFFFFFFFF : Ui.TEXT);
-			String state = locked ? I18n.format(Outfit.TEAM_CAPE.equals(this.cosmetic) ? "misty.wardrobe.locked.team" : Outfit.SHATTERED_CAPE.equals(this.cosmetic) ? "misty.wardrobe.locked.shattered" : "misty.wardrobe.locked") : worn ? I18n.format("misty.wardrobe.equipped") : I18n.format("misty.wardrobe.equip");
-			// "Join shatteredsmp.net" is longer than a narrow card
-			Ui.centeredScaled(state, cx, y + h - 12, Math.min(0.75F, (w - 6) / (float)Ui.width(state)), locked ? 0xFFFFC46B : worn ? Ui.ACCENT : Ui.DIM);
-		}
-
-		/** Cloudly in the card: a pixel cloud, {@code px} screen pixels per cloud pixel. */
-		private static void cloud(final int cx, final int cy, final int px) {
-			int[][] rows = {{6, 4}, {4, 8}, {3, 10}, {1, 14}, {0, 16}, {0, 16}, {1, 14}};
-			for (int r = 0; r < rows.length; r++) {
-				int color = r < 2 ? 0xFFFFFFFF : r < 5 ? 0xFFF1F6FF : 0xFFD6E2FF;
-				Ui.fill(cx - 8 * px + rows[r][0] * px, cy - 4 * px + r * px, cx - 8 * px + (rows[r][0] + rows[r][1]) * px, cy - 4 * px + (r + 1) * px, color);
-			}
-		}
-	}
-
-	// the emote key opens the emote wheel over the wardrobe
 	@Override
-	protected void keyTyped(final char typed, final int key) throws java.io.IOException {
-		// the Minime's skin being typed: the keys are its letters
-		if (this.minimeSkin != null && this.minimeSkin.isFocused() && key != 1) {
-			if (this.minimeSkin.textboxKeyTyped(typed, key)) {
-				Config.get().minimeSkin = MinimeSkin.clean(this.minimeSkin.getText());
-				Config.save();
-			}
-			return;
+	public void onGuiClosed() {
+		if (this.typed > 0) {
+			this.typed = 0;
+			this.wearSkin();
 		}
-		if (online.mistylauncher.legacy.features.Emotes.menuKey(this, key)) {
-			return;
+		super.onGuiClosed();
+	}
+
+	/** The emote key opens the wheel over the wardrobe. */
+	@Override
+	protected void keyTyped(final char typed, final int key) {
+		if (this.spots.writing() || !Emotes.menuKey(this, key)) {
+			super.keyTyped(typed, key);
 		}
-		super.keyTyped(typed, key);
 	}
 }

@@ -33,11 +33,12 @@ public final class MistyMenuScreen extends Screen {
 
 	public MistyMenuScreen() {
 		super(Component.translatable("narrator.screen.title"));
+		MistyTitle.enter();
 	}
 
 	@Override
 	protected void init() {
-		MistyTitle.init(this, this.width, this.height, multiplayerDisabled(), this::addRenderableWidget);
+		MistyTitle.init(this, multiplayerDisabled(), this::addRenderableWidget);
 	}
 
 	@Override
@@ -49,13 +50,17 @@ public final class MistyMenuScreen extends Screen {
 		}
 	}
 
+	/** Nothing: the menu is its own background (from 1.20.2 to 1.21.5 the game would draw one over it). */
+	//? if >=1.20.2 {
+	@Override
+	//?}
+	public void extractBackground(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final float a) {
+	}
+
 	@Override
 	public void extractRenderState(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final float a) {
-		// the launcher's landscape instead of the Minecraft panorama
-		MistyTitle.background(graphics, this.width, this.height);
-		MistyTitle.accountSwitcher(this, this.width);
+		MistyTitle.draw(this, graphics, mouseX);
 		super.extractRenderState(graphics, mouseX, mouseY, a);
-		MistyTitle.foreground(graphics, this.font, this.width, this.height);
 	}
 
 	// the emote key opens the emote wheel over the menu

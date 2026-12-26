@@ -18,9 +18,11 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import online.mistylauncher.client.config.MistyConfig;
+import online.mistylauncher.client.draw.Sprites;
 import online.mistylauncher.client.features.Sidebar;
 import online.mistylauncher.client.hud.HudModule;
 import online.mistylauncher.client.ui.Ui;
+import online.mistylauncher.client.view.Preview;
 
 /**
  * The leaderboard (the servers' sidebar) in the Mistly style, on every server: its title, its
@@ -37,6 +39,11 @@ public final class LeaderboardModule extends HudModule {
 
 	public LeaderboardModule() {
 		super("leaderboard", new MistyConfig.Module(true, 5, -4, 60));
+	}
+
+	@Override
+	public Preview preview(final Sprites sprites) {
+		return Preview.icon("list");
 	}
 
 	private static List<Sidebar.Row> rows(final Minecraft minecraft, final boolean preview) {

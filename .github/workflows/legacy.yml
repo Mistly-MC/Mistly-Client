@@ -6,12 +6,14 @@ on:
   pull_request:
     paths:
       - "legacy/**"
+      - "shared/**"
       - "stonecutter.properties.toml"
       - ".github/workflows/legacy.yml"
   push:
     branches: [main]
     paths:
       - "legacy/**"
+      - "shared/**"
       - "stonecutter.properties.toml"
       - ".github/workflows/legacy.yml"
   workflow_dispatch:

@@ -20,7 +20,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** The menus out of a world: the launcher's landscape instead of the dirt. */
+/** The menus out of a world: the clouds of the Mistly menu instead of the dirt. */
 @Mixin(GuiScreen.class)
 abstract class GuiScreenMixin {
 	@Inject(method = "drawBackground", at = @At("HEAD"), cancellable = true)

@@ -16,8 +16,10 @@ package online.mistylauncher.client.hud.modules;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import online.mistylauncher.client.config.MistyConfig;
+import online.mistylauncher.client.draw.Sprites;
 import online.mistylauncher.client.hud.Clicks;
 import online.mistylauncher.client.hud.TextModule;
+import online.mistylauncher.client.view.Preview;
 
 /** Clicks per second: left | right. */
 public final class CpsModule extends TextModule {
@@ -28,5 +30,10 @@ public final class CpsModule extends TextModule {
 	@Override
 	protected Component text(final Minecraft minecraft, final boolean preview) {
 		return value(Clicks.left() + " | " + Clicks.right(), "CPS");
+	}
+
+	@Override
+	public Preview preview(final Sprites sprites) {
+		return Preview.clicks(Preview.said(Clicks::left, Integer::toString), Preview.said(Clicks::right, Integer::toString), "CPS");
 	}
 }

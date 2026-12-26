@@ -13,17 +13,15 @@
 
 package online.mistylauncher.legacy.ui;
 
-import java.io.IOException;
-import java.util.Arrays;
-import net.minecraft.client.gui.GuiButton;
 import net.minecraft.client.gui.GuiScreen;
+import online.mistylauncher.client.view.View;
+import online.mistylauncher.legacy.Config;
 import online.mistylauncher.legacy.menu.MistyBackground;
-import org.lwjgl.input.Mouse;
+import online.mistylauncher.legacy.menu.MistyTitle;
+import org.lwjgl.input.Keyboard;
+import org.lwjgl.opengl.GL11;
 
-/**
- * Base of the Mistly screens: the game (or, in the menus, the night landscape) stays visible
- * behind a night veil. Its buttons are {@link MistyButton}s: a click runs their action.
- */
+/** A screen of Mistly, over the game or over the menu it was opened from: Escape goes back there. */
 public abstract class MistyScreen extends GuiScreen {
 	protected final GuiScreen parent;
 
@@ -31,117 +29,61 @@ public abstract class MistyScreen extends GuiScreen {
 		this.parent = parent;
 	}
 
-	public final GuiScreen parent() {
-		return this.parent;
-	}
-
-	/** Opacity of the veil over what is behind (0..1). */
-	protected abstract float veil();
-
-	protected <T extends GuiButton> T add(final T button) {
-		this.buttonList.add(button);
-		return button;
-	}
-
-	/** Builds the screen again (a category chosen, a setting that changes the layout). */
-	protected void rebuild() {
-		if (this.clicking) {
-			this.rebuildLater = true;
-			return;
-		}
-		this.buttonList.clear();
-		this.initGui();
-	}
-
-	/** Set while the game goes through the buttons under a click. */
-	private boolean clicking;
-	private boolean rebuildLater;
-
-	/**
-	 * The game goes on through the button list after a press: a screen built again at once would
-	 * have its new button under the mouse pressed too (a tab that sends straight back). It is built
-	 * again once the click is over.
-	 */
-	@Override
-	protected void mouseClicked(final int mouseX, final int mouseY, final int button) {
-		this.clicking = true;
-		try {
-			super.mouseClicked(mouseX, mouseY, button);
-		} finally {
-			this.clicking = false;
-		}
-		if (this.rebuildLater) {
-			this.rebuildLater = false;
-			this.rebuild();
-		}
-	}
-
-	protected void drawBackground() {
-		if (this.mc.theWorld == null) {
-			MistyBackground.draw(this.width, this.height);
-		}
-		Ui.fill(0, 0, this.width, this.height, Ui.alpha(Ui.INK, this.veil()));
-	}
-
-	@Override
-	public void drawScreen(final int mouseX, final int mouseY, final float partialTicks) {
-		this.drawBackground();
-		this.drawUnder(mouseX, mouseY);
-		for (GuiButton button : (java.util.List<GuiButton>)this.buttonList) {
-			button.drawButton(this.mc, mouseX, mouseY);
-		}
-		this.drawOver(mouseX, mouseY);
-		for (GuiButton button : (java.util.List<GuiButton>)this.buttonList) {
-			if (button instanceof MistyButton && ((MistyButton)button).tooltip != null && ((MistyButton)button).hovered(mouseX, mouseY)) {
-				this.func_146283_a(Arrays.asList(this.fontRendererObj.listFormattedStringToWidth(((MistyButton)button).tooltip, 200).toArray(new String[0])), mouseX, mouseY);
-				online.mistylauncher.legacy.compat.GlStateManager.disableLighting();
-				break;
-			}
-		}
-	}
-
-	/** Under the buttons: frames and panels. */
-	protected void drawUnder(final int mouseX, final int mouseY) {
-	}
-
-	/** Over the buttons: texts and previews. */
-	protected void drawOver(final int mouseX, final int mouseY) {
-	}
-
-	@Override
-	protected void actionPerformed(final GuiButton button) {
-		if (button instanceof MistyButton) {
-			((MistyButton)button).press();
-		}
-	}
-
-	/** The mouse wheel: {@code direction} 1 up, -1 down. False: not used. */
-	protected boolean scrolled(final int mouseX, final int mouseY, final int direction) {
-		return false;
-	}
-
-	@Override
-	public void handleMouseInput() {
-		super.handleMouseInput();
-		int wheel = Mouse.getEventDWheel();
-		if (wheel != 0) {
-			int x = Mouse.getEventX() * this.width / this.mc.displayWidth;
-			int y = this.height - Mouse.getEventY() * this.height / this.mc.displayHeight - 1;
-			this.scrolled(x, y, wheel > 0 ? 1 : -1);
-		}
+	/** Back to where it was opened from. */
+	protected void close() {
+		this.mc.displayGuiScreen(this.parent);
 	}
 
 	@Override
 	protected void keyTyped(final char typed, final int key) {
-		if (key == 1) {
-			this.mc.displayGuiScreen(this.parent);
-			return;
+		if (key == Keyboard.KEY_ESCAPE) {
+			this.close();
 		}
-		super.keyTyped(typed, key);
 	}
 
 	@Override
 	public boolean doesGuiPauseGame() {
 		return false;
+	}
+
+	// ── what is behind ──
+
+	/** How dark what is behind gets, from 0 to 1. */
+	protected float veil() {
+		return 0.6F;
+	}
+
+	/** It has you in 3D: the menu behind it does not then. */
+	protected boolean hasYou() {
+		return false;
+	}
+
+	/** Out of a world, the menu under this screen and those it was opened from stays behind; null: there is none. */
+	private MistyTitle menu() {
+		if (this.mc.theWorld != null || !Config.get().customMenu) {
+			return null;
+		}
+		GuiScreen under = this.parent;
+		while (under instanceof MistyScreen) {
+			under = ((MistyScreen)under).parent;
+		}
+		return under instanceof MistyTitle ? (MistyTitle)under : null;
+	}
+
+	/** The game, the menu, or the clouds of Mistly's background, darker. */
+	protected final void drawBehind(final float partial) {
+		MistyTitle menu = this.menu();
+		if (menu != null) {
+			// no mouse for it: nothing lights up under the panel
+			MistyTitle.without = this.hasYou();
+			menu.drawScreen(-1, -1, partial);
+			MistyTitle.without = false;
+			// your 3D is drawn in depth: the panel would go through it
+			GL11.glClear(GL11.GL_DEPTH_BUFFER_BIT);
+		} else if (this.mc.theWorld == null) {
+			MistyBackground.draw();
+			return;
+		}
+		Ui.fill(0, 0, this.width, this.height, Ui.alpha(View.BLACK, this.veil()));
 	}
 }

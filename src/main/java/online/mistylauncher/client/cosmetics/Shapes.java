@@ -13,8 +13,8 @@
 
 package online.mistylauncher.client.cosmetics;
 
-import java.util.HashMap;
-import java.util.Map;
+import java.util.ArrayList;
+import java.util.List;
 import net.minecraft.client.model.geom.ModelPart;
 //? if >=1.17 {
 import net.minecraft.client.model.geom.PartPose;
@@ -23,6 +23,7 @@ import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 //?}
+import online.mistylauncher.client.draw.Model;
 
 /**
  * The shapes of the cosmetics made in Blockbench for the Misty site (public/models/*.bbmodel),
@@ -348,6 +349,31 @@ final class Shapes {
 		new Box(7, 0, 0, false, -2F, -0.5F, -5F, 4F, 1F, 1F),
 		new Box(8, 0, 0, false, -2F, -0.5F, -5F, 4F, 1F, 1F),
 	});
+
+	/** Cloudly, for its picture only: {@link CloudHatLayer} draws the one on the heads. */
+	static final Shape CLOUDLY = new Shape(64, 64, new Part[] {
+		new Part(-1, "cloud", 0F, 0F, 0F, 0F, 0F, 0F),
+	}, new Box[] {
+		new Box(0, 0, 0, false, -5F, -12.5F, -4F, 10F, 3F, 8F),
+		new Box(0, 0, 12, false, -3F, -15F, -3F, 6F, 3F, 6F),
+		new Box(0, 26, 12, false, 0F, -14F, 0.5F, 4F, 2F, 4F),
+		new Box(0, 0, 22, false, -7F, -12F, -3F, 3F, 2F, 6F),
+		new Box(0, 20, 22, false, 4F, -12F, -2.5F, 3F, 2F, 5F),
+	});
+
+	/** This shape with its texture, for a picture of it. */
+	static Model model(final Shape shape, final Model.Texture texture) {
+		Model model = new Model(texture, shape.textureWidth(), shape.textureHeight());
+		for (Box b : shape.boxes()) {
+			List<float[]> parts = new ArrayList<>();
+			for (int i = b.part(); i >= 0; i = shape.parts()[i].parent()) {
+				Part p = shape.parts()[i];
+				parts.add(new float[] {p.x(), p.y(), p.z(), p.xRot(), p.yRot(), p.zRot()});
+			}
+			model.box(b.u(), b.v(), b.mirror(), b.x(), b.y(), b.z(), b.w(), b.h(), b.d(), parts.toArray(new float[0][]));
+		}
+		return model;
+	}
 
 	static Baked bake(final Shape shape) {
 		ModelPart[] parts = new ModelPart[shape.parts().length];

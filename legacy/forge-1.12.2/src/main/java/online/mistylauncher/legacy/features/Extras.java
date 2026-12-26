@@ -13,6 +13,8 @@
 
 package online.mistylauncher.legacy.features;
 
+import java.util.ArrayList;
+import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.AbstractClientPlayer;
 import net.minecraft.client.model.ModelBase;
@@ -22,6 +24,7 @@ import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.client.renderer.entity.RenderPlayer;
 import net.minecraft.client.renderer.entity.layers.LayerRenderer;
 import net.minecraft.util.ResourceLocation;
+import online.mistylauncher.client.draw.Model;
 import online.mistylauncher.legacy.Config;
 import online.mistylauncher.legacy.ui.SelfSkin;
 
@@ -96,14 +99,12 @@ public final class Extras {
 		if (!shapedHat(hat)) {
 			return;
 		}
-		boolean christmas = CHRISTMAS_HAT.equals(hat);
-		boolean horns = DEMON_HORNS.equals(hat);
 		boolean halo = HALO.equals(hat);
-		Shape shape = (christmas ? CHRISTMAS_SHAPE : horns ? HORNS_SHAPE : halo ? HALO_SHAPE : WITCH_SHAPE).baked();
+		Shape shape = hatShape(hat).baked();
 		float unit = 0.0625F;
 		GlStateManager.pushMatrix();
 		head.postRender(unit);
-		Minecraft.getMinecraft().getTextureManager().bindTexture(christmas ? CHRISTMAS_HAT_TEXTURE : horns ? DEMON_HORNS_TEXTURE : halo ? HALO_TEXTURE : WITCH_HAT_TEXTURE);
+		Minecraft.getMinecraft().getTextureManager().bindTexture(hatTexture(hat));
 		if (halo) {
 			// the halo floats slowly up and down, and glows: as bright in the dark as in the sun
 			shape.part("halo").rotationPointY = shape.rest("halo")[2] + (float)Math.sin(System.currentTimeMillis() / 1000.0 * 1.6) * 0.6F;
@@ -251,6 +252,11 @@ public final class Extras {
 				player.getLocationSkin(), "slim".equals(player.getSkinType()));
 		}
 
+		/** The same, the wings folded away. */
+		public Look withoutWings() {
+			return new Look(this.hat, null, this.minime, this.minimeSkin, this.skin, this.slim);
+		}
+
 		boolean empty() {
 			return !BUNNY.equals(this.hat) && !shapedHat(this.hat) && this.wings == null && this.minime == 0;
 		}
@@ -317,7 +323,7 @@ public final class Extras {
 			drawHat(head, shaped);
 		}
 		if (tint != null) {
-			Shape wings = (DEMON.equals(tint) ? DEMON_WINGS_SHAPE : ANGEL.equals(tint) ? ANGEL_WINGS_SHAPE : WINGS_SHAPE).baked();
+			Shape wings = wingsShape(tint).baked();
 			GlStateManager.pushMatrix();
 			body.postRender(unit);
 			// against the back, or a little further when a cape hangs there
@@ -332,7 +338,7 @@ public final class Extras {
 				float tip = wings.rest(wing + "_tip")[6];
 				wings.part(wing + "_tip").rotateAngleZ = tip + Math.signum(tip) * amplitude * 0.4F * (0.5F + 0.5F * (float)Math.sin(t * speed - 0.7F));
 			}
-			minecraft.getTextureManager().bindTexture(DEMON.equals(tint) ? DEMON_WINGS_TEXTURE : ANGEL.equals(tint) ? ANGEL_WINGS_TEXTURE : new ResourceLocation("misty", "textures/entity/wings/" + tint + ".png"));
+			minecraft.getTextureManager().bindTexture(wingsTexture(tint));
 			oneSided(wings.root, unit);
 			GlStateManager.popMatrix();
 		}
@@ -459,6 +465,32 @@ public final class Extras {
 		}
 	}
 
+	private static Shape hatShape(final String hat) {
+		return BUNNY.equals(hat) ? EARS_SHAPE : CHRISTMAS_HAT.equals(hat) ? CHRISTMAS_SHAPE : DEMON_HORNS.equals(hat) ? HORNS_SHAPE : HALO.equals(hat) ? HALO_SHAPE : WITCH_SHAPE;
+	}
+
+	private static ResourceLocation hatTexture(final String hat) {
+		return BUNNY.equals(hat) ? BUNNY_TEXTURE : CHRISTMAS_HAT.equals(hat) ? CHRISTMAS_HAT_TEXTURE : DEMON_HORNS.equals(hat) ? DEMON_HORNS_TEXTURE
+			: HALO.equals(hat) ? HALO_TEXTURE : WITCH_HAT_TEXTURE;
+	}
+
+	private static Shape wingsShape(final String tint) {
+		return DEMON.equals(tint) ? DEMON_WINGS_SHAPE : ANGEL.equals(tint) ? ANGEL_WINGS_SHAPE : WINGS_SHAPE;
+	}
+
+	private static ResourceLocation wingsTexture(final String tint) {
+		return DEMON.equals(tint) ? DEMON_WINGS_TEXTURE : ANGEL.equals(tint) ? ANGEL_WINGS_TEXTURE : new ResourceLocation("misty", "textures/entity/wings/" + tint + ".png");
+	}
+
+	/** A hat (not Cloudly), and wings of this colour, for the pictures of the wardrobe. */
+	static Model hatModel(final String hat) {
+		return hatShape(hat).model(hatTexture(hat));
+	}
+
+	static Model wingsModel(final String tint) {
+		return wingsShape(tint).model(wingsTexture(tint));
+	}
+
 	// ── their shapes: the site's Blockbench models, y down, the neck at 0, the front towards -z ──
 
 	/**
@@ -513,6 +545,20 @@ public final class Extras {
 				this.made[i] = part;
 			}
 			return this;
+		}
+
+		/** The same shape at rest, for a picture of it. */
+		Model model(final ResourceLocation texture) {
+			Model model = new Model(CosmeticPictures.file(texture), this.textureWidth, this.textureHeight);
+			for (float[] b : this.boxes) {
+				List<float[]> parts = new ArrayList<float[]>();
+				for (int i = (int)b[0]; i >= 0; i = (int)this.parts[i][0]) {
+					float[] p = this.parts[i];
+					parts.add(new float[] {p[1], p[2], p[3], p[4], p[5], p[6]});
+				}
+				model.box((int)b[1], (int)b[2], b[3] != 0.0F, b[4], b[5], b[6], b[7], b[8], b[9], parts.toArray(new float[0][]));
+			}
+			return model;
 		}
 
 		private int index(final String name) {
@@ -796,5 +842,4 @@ public final class Extras {
 		{6F, 0F, 6F, 1F, -1F, -2F, -1F, 2F, 2F, 2F},
 		{7F, 0F, 11F, 1F, -0.75F, -2.5F, -0.75F, 1.5F, 2.5F, 1.5F},
 		{8F, 0F, 15F, 1F, -0.5F, -2F, -0.5F, 1F, 2F, 1F}});
-
 }

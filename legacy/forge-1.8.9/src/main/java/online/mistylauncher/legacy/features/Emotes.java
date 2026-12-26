@@ -33,8 +33,8 @@ import online.mistylauncher.legacy.ui.EmoteWheelScreen;
 public final class Emotes {
 	/** The emotes, in the order of the wheel, clockwise from the top: their ids (the launcher's and the website's names). */
 	public static final String[] IDS = {"wave", "clap", "dance", "cheer", "facepalm", "hug"};
-	/** Their colours on the wheel. */
-	public static final int[] COLORS = {0xFF9CC0FF, 0xFFFFC46B, 0xFFC9A8FF, 0xFF7BE0A0, 0xFFFF9C9C, 0xFFFF9CB7};
+	/** How you greet in the main menu, as you come out of the clouds: not on the wheel. */
+	public static final int GREET = IDS.length;
 
 	/** The player model last posed was moved by an emote: its cape then follows the body. */
 	public static boolean bodyMoved;
@@ -138,6 +138,30 @@ public final class Emotes {
 		}
 	}
 
+	/** An emote and for how long it has been played. */
+	public static final class Playing {
+		public final int emote;
+		public final float seconds;
+
+		public Playing(final int emote, final float seconds) {
+			this.emote = emote;
+			this.seconds = seconds;
+		}
+	}
+
+	/** The emote being played, null: none. */
+	public static Playing playing() {
+		float seconds = seconds();
+		return seconds < 0.0F ? null : new Playing(current, seconds);
+	}
+
+	/** Plays an emote where it is shown only (the wardrobe): nobody else sees it. */
+	public static void preview(final int emote) {
+		stop();
+		current = emote;
+		startedAt = System.currentTimeMillis();
+	}
+
 	/** For how long the emote has been played (seconds), -1: none. */
 	private static float seconds() {
 		if (debugEmote != null) {
@@ -163,10 +187,11 @@ public final class Emotes {
 	}
 
 	private static EmoteAnimations.Animation animation(final int emote) {
-		EmoteAnimations.Animation animation = ANIMATIONS.get(IDS[emote]);
+		String id = emote == GREET ? "greet" : IDS[emote];
+		EmoteAnimations.Animation animation = ANIMATIONS.get(id);
 		if (animation == null) {
-			animation = EmoteAnimations.of(IDS[emote]);
-			ANIMATIONS.put(IDS[emote], animation);
+			animation = EmoteAnimations.of(id);
+			ANIMATIONS.put(id, animation);
 		}
 		return animation;
 	}

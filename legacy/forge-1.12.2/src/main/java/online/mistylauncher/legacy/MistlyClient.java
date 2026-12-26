@@ -14,12 +14,16 @@
 package online.mistylauncher.legacy;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.resources.IReloadableResourceManager;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.event.FMLInitializationEvent;
 import net.minecraftforge.fml.common.event.FMLPreInitializationEvent;
+import online.mistylauncher.legacy.compat.Painter;
 import online.mistylauncher.legacy.features.Splash;
 import online.mistylauncher.legacy.net.Badge;
 import online.mistylauncher.legacy.net.MistyNetwork;
+import online.mistylauncher.legacy.ui.GridScreen;
+import online.mistylauncher.legacy.ui.WardrobeScreen;
 
 /**
  * Mistly Client for Forge 1.12.2: the Mistly menus, HUD, settings and cosmetics of the Fabric
@@ -46,12 +50,18 @@ public final class MistlyClient {
 	@Mod.EventHandler
 	public void init(final FMLInitializationEvent event) {
 		Minecraft minecraft = Minecraft.getMinecraft();
+		Painter.prepare();
 		Keys.register();
 		Badge.install(minecraft.fontRenderer);
 		MistyNetwork.start(minecraft);
 		// the Discord status once the launcher is closed
 		online.mistylauncher.legacy.features.DiscordPresence.start(minecraft.getSession().getUsername(), "1.12.2", "Forge", minecraft.gameDir);
 		Splash.configure();
+		// their pictures come from the game's: made again with another resource pack
+		((IReloadableResourceManager)minecraft.getResourceManager()).registerReloadListener(manager -> {
+			GridScreen.reloaded();
+			WardrobeScreen.reloaded();
+		});
 		Presets.starter();
 	}
 }

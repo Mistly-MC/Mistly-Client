@@ -38,7 +38,7 @@ stonecutter parameters {
 	avance("final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final float a((?:, [^)]*)?)\\) \\{",
 		"final GuiGraphicsExtractor graphics$1) { final int mouseX = graphics.mouseX(); final int mouseY = graphics.mouseY(); final float a = graphics.partialTicks();", "26.4")
 	avance("(?<=extractRenderState|extractBackground|extractRenderStateWithTooltipAndSubtitles)\\(graphics, (?:mouseX, mouseY|0, 0), a\\)", "(graphics)", "26.4")
-	avance("this\\.parent\\.extractRenderState\\(graphics, -1, -1, a\\);", "graphics.extractWithoutMouse(() -> this.parent.extractRenderState(graphics));", "26.4")
+	avance("(this\\.parent|menu)\\.(extractRenderState|extractBackground)\\(graphics, -1, -1, a\\);", "graphics.extractWithoutMouse(() -> $1.$2(graphics));", "26.4")
 	avance("extractPanorama\\(graphics, a\\)", "extractPanorama(graphics)", "26.4")
 	avance("final GuiGraphicsExtractor graphics, final float a, final CallbackInfo ci\\) \\{",
 		"final GuiGraphicsExtractor graphics, final CallbackInfo ci) { final float a = graphics.partialTicks();", "26.4")
@@ -48,7 +48,7 @@ stonecutter parameters {
 		"final GuiGraphicsExtractor graphics, final CallbackInfo ci) { final DeltaTracker deltaTracker = net.minecraft.client.Minecraft.getInstance().getDeltaTracker();", "26.4")
 	avance("\\b(this|self)\\.isHoveredOrFocused\\(\\)", "($1.isHovered() || $1.isFocused())", "26.4")
 	avance("\\bMth\\.clamp\\(", "Math.clamp(", "26.4")
-	avance("widget\\.visible = false;", "widget.setVisible(false);", "26.4")
+	avance("widget\\.visible = (false|spot\\.shown);", "widget.setVisible($1);", "26.4")
 	// the interface's pictures are drawn with a GUI pipeline of their own
 	avance("import net\\.minecraft\\.client\\.renderer\\.RenderPipelines;", "import net.minecraft.client.gui.GuiPipeline;", "26.4")
 	avance("RenderPipelines\\.GUI_TEXTURED\\b", "GuiPipeline.TEXTURED", "26.4")
@@ -165,9 +165,8 @@ stonecutter parameters {
 		"method = \"<init>(Lnet/minecraft/client/renderer/entity/EntityRenderDispatcher;Z)V\", at = @At(\"TAIL\"))$1", "1.17")
 	remplace("import net\\.minecraft\\.client\\.gui\\.narration\\.NarrationElementOutput;", "", "1.17")
 	remplace("@Override\\s+protected void updateWidgetNarration\\(final NarrationElementOutput output\\) \\{\\s*(?:this\\.defaultButtonNarrationText\\(output\\);\\s*)?\\}", "", "1.17")
-	// models were made directly (no baked layers), with the GL light of the GUI
+	// models were made directly (no baked layers)
 	remplace("Minecraft\\.getInstance\\(\\)\\.getEntityModels\\(\\)\\.bakeLayer\\(net\\.minecraft\\.client\\.model\\.geom\\.ModelLayers\\.PLAYER(?:_SLIM)?\\), ", "0.0F, ", "1.17")
-	remplace("com\\.mojang\\.blaze3d\\.platform\\.Lighting\\.setupForEntityInInventory\\(\\);", "com.mojang.blaze3d.platform.Lighting.setupFor3DItems();", "1.17")
 	remplace("import net\\.minecraft\\.core\\.Holder;", "", "1.17")
 	remplace("import net\\.minecraft\\.client\\.gui\\.components\\.PlainTextButton;", "", "1.17")
 	remplace("com\\.mojang\\.blaze3d\\.systems\\.RenderSystem\\.resetTextureMatrix\\(\\);", "", "1.17")

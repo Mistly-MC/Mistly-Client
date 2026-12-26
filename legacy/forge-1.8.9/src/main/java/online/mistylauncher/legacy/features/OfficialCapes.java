@@ -43,7 +43,9 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.GuiConnecting;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.util.ResourceLocation;
+import online.mistylauncher.client.draw.Pixels;
 import online.mistylauncher.legacy.achievements.Game;
+import online.mistylauncher.legacy.compat.Pictures;
 
 /**
  * The account's official capes (Minecon, Migrator, Vanilla…), chosen in the wardrobe.
@@ -91,8 +93,8 @@ public final class OfficialCapes {
 	/** Set when Mojang answered: an open wardrobe lays its cards out again. */
 	private static volatile boolean changed;
 
-	/** The textures of the capes, once uploaded: their width (64 or more). */
-	private static final Map<String, Integer> WIDTHS = new ConcurrentHashMap<String, Integer>();
+	/** The pictures of the capes, once uploaded as textures. */
+	private static final Map<String, Pixels> PIXELS = new ConcurrentHashMap<String, Pixels>();
 	/** What the game's thread does at its next tick (the textures are made there). */
 	private static final Queue<Runnable> LATER = new ConcurrentLinkedQueue<Runnable>();
 
@@ -211,19 +213,18 @@ public final class OfficialCapes {
 
 	/** Where the texture of a cape is, once uploaded (null before). */
 	public static ResourceLocation path(final String id) {
-		return WIDTHS.containsKey(id) ? new ResourceLocation("misty", "textures/cape/official/" + id + ".png") : null;
+		return PIXELS.containsKey(id) ? new ResourceLocation("misty", "textures/cape/official/" + id + ".png") : null;
 	}
 
-	/** The width of a cape's texture (64 for most; the height is half of it). */
-	public static int width(final String id) {
-		Integer width = WIDTHS.get(id);
-		return width != null ? width : 64;
+	/** The picture of a cape, for the wardrobe's own of it (null before). */
+	public static Pixels pixels(final String id) {
+		return PIXELS.get(id);
 	}
 
 	/** Whether the cape seen on yourself is the one chosen this session (then {@link #onSelf()} gives it). */
 	public static boolean decides() {
 		String id = shown;
-		return id != null && (id.equals(NONE) || WIDTHS.containsKey(id));
+		return id != null && (id.equals(NONE) || PIXELS.containsKey(id));
 	}
 
 	/** The cape chosen this session, on yourself (null: none). */
@@ -258,7 +259,7 @@ public final class OfficialCapes {
 
 	private static void textures() {
 		for (final Cape cape : capes) {
-			if (WIDTHS.containsKey(cape.id)) {
+			if (PIXELS.containsKey(cape.id)) {
 				continue;
 			}
 			URL texture = mojangTexture(cape.url);
@@ -277,12 +278,12 @@ public final class OfficialCapes {
 				if (image == null || image.getWidth() > 2048 || image.getHeight() > 1024 || image.getWidth() < 64) {
 					continue;
 				}
+				Pixels pixels = Pictures.copy(image);
 				LATER.add(new Runnable() {
 					@Override
 					public void run() {
 						Minecraft.getMinecraft().getTextureManager().loadTexture(new ResourceLocation("misty", "textures/cape/official/" + cape.id + ".png"), new DynamicTexture(image));
-						WIDTHS.put(cape.id, image.getWidth());
-						changed = true;
+						PIXELS.put(cape.id, pixels);
 					}
 				});
 			} catch (IOException | RuntimeException e) {

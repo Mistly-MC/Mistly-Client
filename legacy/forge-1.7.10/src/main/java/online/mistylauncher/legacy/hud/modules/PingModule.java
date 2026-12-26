@@ -16,6 +16,8 @@ package online.mistylauncher.legacy.hud.modules;
 import java.util.Collections;
 import java.util.List;
 import net.minecraft.client.Minecraft;
+import online.mistylauncher.client.draw.Sprites;
+import online.mistylauncher.client.view.Preview;
 import online.mistylauncher.legacy.Config;
 import online.mistylauncher.legacy.hud.TextModule;
 import online.mistylauncher.legacy.ui.Ui;
@@ -79,5 +81,11 @@ public final class PingModule extends TextModule {
 			return Ui.TEXT;
 		}
 		return 0xFF000000 | (ms < 80 ? 0x55E07A : ms < 150 ? 0xE8D44D : ms < 250 ? 0xF2994A : 0xEB5757);
+	}
+
+	@Override
+	public Preview preview(final Sprites sprites) {
+		Minecraft minecraft = Minecraft.getMinecraft();
+		return Preview.value(Preview.said(() -> shown(minecraft, true), Integer::toString), "ms").tint(() -> this.valueColor(minecraft, true));
 	}
 }

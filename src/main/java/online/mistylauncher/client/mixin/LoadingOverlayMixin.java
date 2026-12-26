@@ -23,18 +23,23 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.Util;
 import online.mistylauncher.client.MistyClient;
 import online.mistylauncher.client.menu.MistyLoading;
+import online.mistylauncher.client.menu.MistyMenuScreen;
+import online.mistylauncher.client.menu.MistyTitle;
+import online.mistylauncher.client.menu.TitleGuard;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Misty loading screen, instead of Mojang's red one. The game's own logic is kept as it is
- * (the screen underneath during the fades, the smoothed progress, closing two seconds after the
- * fade out starts): only the drawing is Misty's. With the Misty main menu turned off, the game's
- * screen stays.
+ * Mistly's loading screen, instead of Mojang's red one. The game's own logic is kept as it is (what
+ * ends the loading, the screen underneath during the fades). When the game starts, the main menu
+ * takes over from it at once: the logo dives into its clouds. The later loadings (a resource pack, a
+ * language…) come and leave over the screen. With the Mistly main menu turned off, the game's screen
+ * stays.
  */
 @Mixin(LoadingOverlay.class)
 abstract class LoadingOverlayMixin {
@@ -51,56 +56,49 @@ abstract class LoadingOverlayMixin {
 	@Final
 	private boolean fadeIn;
 	@Shadow
-	private float currentProgress;
-	@Shadow
 	private long fadeOutStart;
 	@Shadow
 	private long fadeInStart;
+	@Unique
+	private boolean misty$started;
 
 	@Inject(method = "extractRenderState", at = @At("HEAD"), cancellable = true)
 	private void misty$extract(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final float a, final CallbackInfo ci) {
 		if (!MistyClient.config().customMenu) {
 			return;
 		}
+		ci.cancel();
 		long now = Util.getMillis();
-		if (this.fadeIn && this.fadeInStart == -1L) {
-			this.fadeInStart = now;
+		if (!this.misty$started) {
+			this.misty$started = true;
+			this.fadeInStart = this.fadeIn ? now : -1L;
+			MistyLoading.start(!this.fadeIn);
 		}
-		float fadeOut = this.fadeOutStart > -1L ? (now - this.fadeOutStart) / 1000.0F : -1.0F;
-		float fadeInAnim = this.fadeInStart > -1L ? (now - this.fadeInStart) / 500.0F : -1.0F;
 		Screen screen = Versions.screen();
-
-		// same fades as the game: what is underneath shows through while fading
-		float alpha;
-		if (fadeOut >= 1.0F) {
-			if (screen != null) {
-				screen.extractRenderStateWithTooltipAndSubtitles(graphics, 0, 0, a);
-			} else {
-				Versions.extractDeferredSubtitles();
-			}
-			alpha = 1.0F - Mth.clamp(fadeOut - 1.0F, 0.0F, 1.0F);
-		} else if (this.fadeIn) {
-			if (screen != null && fadeInAnim < 1.0F) {
-				screen.extractRenderStateWithTooltipAndSubtitles(graphics, mouseX, mouseY, a);
-			} else {
-				Versions.extractDeferredSubtitles();
-			}
-			alpha = Mth.clamp(fadeInAnim, 0.15F, 1.0F);
-		} else {
-			alpha = 1.0F;
+		boolean menu = screen != null && (screen instanceof MistyMenuScreen || TitleGuard.mainMenu(screen));
+		if (!this.fadeIn && menu && MistyLoading.ready()) {
+			MistyTitle.dive();
+			Versions.setOverlay(null);
+			screen.extractRenderStateWithTooltipAndSubtitles(graphics, 0, 0, a);
+			return;
 		}
 
+		float in = this.fadeIn ? (now - this.fadeInStart) / 500.0F : 1.0F;
+		float alpha = Mth.clamp(in, 0.15F, 1.0F) * MistyLoading.opacity();
+		if (alpha < 1.0F && screen != null) {
+			screen.extractRenderStateWithTooltipAndSubtitles(graphics, 0, 0, a);
+		} else {
+			Versions.extractDeferredSubtitles();
+		}
 		//? if >=1.21.6 {
 		graphics.nextStratum();
 		//?}
-		// smoothed progress, as the game does it
-		float actual = this.reload.getActualProgress();
-		this.currentProgress = Mth.clamp(this.currentProgress * 0.95F + actual * 0.050000012F, 0.0F, 1.0F);
-		MistyLoading.draw(graphics, graphics.guiWidth(), graphics.guiHeight(), alpha, this.currentProgress);
+		// the game says that the loading is over by starting its fade out
+		MistyLoading.draw(graphics, this.reload.getActualProgress(), this.fadeOutStart > -1L, alpha);
 
 		// before 1.21.9 the overlay ended the loading while drawn (since, in tick()): done here then
 		//? if <1.21.9 {
-		/*if (this.fadeOutStart == -1L && this.reload.isDone() && (!this.fadeIn || fadeInAnim >= 2.0F)) {
+		/*if (this.fadeOutStart == -1L && this.reload.isDone() && (!this.fadeIn || in >= 2.0F)) {
 			try {
 				this.reload.checkExceptions();
 				this.onFinish.accept(java.util.Optional.empty());
@@ -108,14 +106,14 @@ abstract class LoadingOverlayMixin {
 				this.onFinish.accept(java.util.Optional.of(e));
 			}
 			this.fadeOutStart = Util.getMillis();
-			if (screen != null) {
-				screen.init(this.minecraft, graphics.guiWidth(), graphics.guiHeight());
+			Screen opened = Versions.screen();
+			if (opened != null) {
+				opened.init(this.minecraft, graphics.guiWidth(), graphics.guiHeight());
 			}
 		}
 		*///?}
-		if (fadeOut >= 2.0F) {
+		if (alpha <= 0.0F) {
 			Versions.setOverlay(null);
 		}
-		ci.cancel();
 	}
 }

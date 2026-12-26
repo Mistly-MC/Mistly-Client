@@ -13,10 +13,13 @@
 
 package online.mistylauncher.legacy.hud.modules;
 
+import java.util.List;
 import java.util.Locale;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.util.ResourceLocation;
+import online.mistylauncher.client.draw.Sprites;
+import online.mistylauncher.client.view.Preview;
 import online.mistylauncher.legacy.Config;
 import online.mistylauncher.legacy.features.Media;
 import online.mistylauncher.legacy.hud.HudModule;
@@ -93,5 +96,10 @@ public final class ServerModule extends HudModule {
 			Ui.blit(flag, x, y, 0.0F, 0.0F, flagW, FLAG_H, Media.flagWidth(), Media.flagHeight(), Media.flagWidth(), Media.flagHeight(), 0xFFFFFFFF);
 		}
 		Ui.text(text, x + shift, 3, Ui.TEXT);
+	}
+
+	@Override
+	public Preview preview(final Sprites sprites) {
+		return Preview.icon("server");
 	}
 }

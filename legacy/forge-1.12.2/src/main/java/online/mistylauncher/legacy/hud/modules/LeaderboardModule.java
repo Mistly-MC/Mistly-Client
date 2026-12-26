@@ -16,6 +16,8 @@ package online.mistylauncher.legacy.hud.modules;
 import java.util.Arrays;
 import java.util.List;
 import net.minecraft.client.Minecraft;
+import online.mistylauncher.client.draw.Sprites;
+import online.mistylauncher.client.view.Preview;
 import online.mistylauncher.legacy.Config;
 import online.mistylauncher.legacy.features.Sidebar;
 import online.mistylauncher.legacy.hud.HudModule;
@@ -86,5 +88,10 @@ public final class LeaderboardModule extends HudModule {
 			}
 			y += ROW;
 		}
+	}
+
+	@Override
+	public Preview preview(final Sprites sprites) {
+		return Preview.icon("list");
 	}
 }

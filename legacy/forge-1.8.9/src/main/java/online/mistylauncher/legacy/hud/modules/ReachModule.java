@@ -17,6 +17,8 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 import net.minecraft.client.Minecraft;
+import online.mistylauncher.client.draw.Sprites;
+import online.mistylauncher.client.view.Preview;
 import online.mistylauncher.legacy.Config;
 import online.mistylauncher.legacy.features.Combat;
 import online.mistylauncher.legacy.hud.TextModule;
@@ -80,5 +82,11 @@ public final class ReachModule extends TextModule {
 		int g = Math.round(Ui.lerp(t, from >> 8 & 0xFF, to >> 8 & 0xFF));
 		int b = Math.round(Ui.lerp(t, from & 0xFF, to & 0xFF));
 		return r << 16 | g << 8 | b;
+	}
+
+	@Override
+	public Preview preview(final Sprites sprites) {
+		return Preview.value(Preview.said(() -> (int)Math.round(reach(true) * 100.0), hundredths -> String.format(Locale.ROOT, "%.2f", hundredths / 100.0)), "m")
+			.tint(() -> this.valueColor(Minecraft.getMinecraft(), true));
 	}
 }

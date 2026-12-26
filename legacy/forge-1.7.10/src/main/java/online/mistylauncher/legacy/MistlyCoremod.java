@@ -63,6 +63,7 @@ public final class MistlyCoremod implements IFMLLoadingPlugin {
 		static void mixin() {
 			MixinBootstrap.init();
 			Mixins.addConfiguration("mixins.mistlyclient.json");
+			Mixins.addConfiguration("mixins.mistlyclient.loading.json");
 		}
 	}
 

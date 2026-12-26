@@ -17,12 +17,13 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.AbstractClientPlayer;
 import net.minecraft.client.model.ModelBase;
 import net.minecraft.client.model.ModelRenderer;
-import online.mistylauncher.legacy.compat.GlStateManager;
 import net.minecraft.client.renderer.OpenGlHelper;
 import net.minecraft.client.renderer.entity.RenderPlayer;
 import net.minecraft.util.MathHelper;
 import net.minecraft.util.ResourceLocation;
+import online.mistylauncher.client.draw.Model;
 import online.mistylauncher.legacy.Config;
+import online.mistylauncher.legacy.compat.GlStateManager;
 import online.mistylauncher.legacy.net.MistyPlayers;
 
 /**
@@ -32,6 +33,14 @@ import online.mistylauncher.legacy.net.MistyPlayers;
  */
 public final class Cape {
 	private static final ResourceLocation CLOUDLY = new ResourceLocation("misty", "textures/entity/cloudly.png");
+	/** Cloudly's cubes: their place in the texture, their corner and their size. */
+	private static final float[][] CLOUD = {
+		{0.0F, 0.0F, -5.0F, -12.5F, -4.0F, 10.0F, 3.0F, 8.0F},
+		{0.0F, 12.0F, -3.0F, -15.0F, -3.0F, 6.0F, 3.0F, 6.0F},
+		{26.0F, 12.0F, 0.0F, -14.0F, 0.5F, 4.0F, 2.0F, 4.0F},
+		{0.0F, 22.0F, -7.0F, -12.0F, -3.0F, 3.0F, 2.0F, 6.0F},
+		{20.0F, 22.0F, 4.0F, -12.0F, -2.5F, 3.0F, 2.0F, 5.0F},
+	};
 	private static ModelRenderer cloud;
 
 	private Cape() {
@@ -45,13 +54,20 @@ public final class Cape {
 			model.textureWidth = 64;
 			model.textureHeight = 64;
 			cloud = new ModelRenderer(model);
-			cloud.setTextureOffset(0, 0).addBox(-5.0F, -12.5F, -4.0F, 10, 3, 8);
-			cloud.setTextureOffset(0, 12).addBox(-3.0F, -15.0F, -3.0F, 6, 3, 6);
-			cloud.setTextureOffset(26, 12).addBox(0.0F, -14.0F, 0.5F, 4, 2, 4);
-			cloud.setTextureOffset(0, 22).addBox(-7.0F, -12.0F, -3.0F, 3, 2, 6);
-			cloud.setTextureOffset(20, 22).addBox(4.0F, -12.0F, -2.5F, 3, 2, 5);
+			for (float[] b : CLOUD) {
+				cloud.setTextureOffset((int)b[0], (int)b[1]).addBox(b[2], b[3], b[4], (int)b[5], (int)b[6], (int)b[7]);
+			}
 		}
 		return cloud;
+	}
+
+	/** The same, for its picture in the wardrobe. */
+	static Model cloudModel() {
+		Model model = new Model(CosmeticPictures.file(CLOUDLY), 64, 64);
+		for (float[] b : CLOUD) {
+			model.box((int)b[0], (int)b[1], false, b[2], b[3], b[4], b[5], b[6], b[7]);
+		}
+		return model;
 	}
 
 	/**
@@ -80,7 +96,7 @@ public final class Cape {
 	 * then not, as on the newer versions where the Mistly cape takes its place (two capes otherwise,
 	 * apart when the player sneaks).
 	 */
-	public static boolean mistlyCape(final net.minecraft.client.entity.AbstractClientPlayer player) {
+	public static boolean mistlyCape(final AbstractClientPlayer player) {
 		return !player.isInvisible() && Config.get().cape && Outfit.capeTexture(MistyPlayers.back(player.getUniqueID())) != null;
 	}
 

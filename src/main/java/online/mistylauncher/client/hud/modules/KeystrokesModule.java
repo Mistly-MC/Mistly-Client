@@ -20,8 +20,10 @@ import net.minecraft.client.Options;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import online.mistylauncher.client.config.MistyConfig;
+import online.mistylauncher.client.draw.Sprites;
 import online.mistylauncher.client.hud.HudModule;
 import online.mistylauncher.client.ui.Ui;
+import online.mistylauncher.client.view.Preview;
 
 /** The movement keys, the two mouse buttons and the jump key, lit while they are held. */
 public final class KeystrokesModule extends HudModule {
@@ -33,6 +35,12 @@ public final class KeystrokesModule extends HudModule {
 
 	public KeystrokesModule() {
 		super("keystrokes", new MistyConfig.Module(true, 3, 4, 0));
+	}
+
+	@Override
+	public Preview preview(final Sprites sprites) {
+		Options options = Minecraft.getInstance().options;
+		return Preview.keys(label(options.keyUp), label(options.keyLeft), label(options.keyDown), label(options.keyRight));
 	}
 
 	@Override

@@ -21,6 +21,7 @@ import net.minecraft.client.settings.KeyBinding;
 import net.minecraft.entity.player.InventoryPlayer;
 import online.mistylauncher.legacy.Config;
 import online.mistylauncher.legacy.Events;
+import online.mistylauncher.legacy.menu.MistyLoading;
 import online.mistylauncher.legacy.menu.MistyTitle;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -50,6 +51,8 @@ abstract class MinecraftMixin {
 		if (title && Config.get().customMenu) {
 			this.displayGuiScreen(new MistyTitle());
 			ci.cancel();
+		} else if (!(screen instanceof MistyTitle)) {
+			MistyLoading.skip();
 		}
 	}
 

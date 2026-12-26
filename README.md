@@ -29,20 +29,21 @@ A mod for **Minecraft 1.7.10 to 26.4.1** (Fabric, and Forge for 1.7.10, 1.8.9, 1
 
 </div>
 
-- **Misty main menu**: replaces the Minecraft title screen (can be turned off)
-- **HUD**: FPS, ping (coloured by latency), CPS, reach (coloured by distance), combo, coordinates, keystrokes, armor, clock. Right Shift opens the editor: drag to move, click to turn on or off, scroll to resize, right-click to reset
+- **Loading screen and main menu**: the Mistly cloud lights up brick by brick while the game loads, then its bricks dive into a sea of clouds, where your character stands waist-deep and looks at the mouse. Your friends, Mistly Network and Mist ID are one click away. The game's own menus take the same look (all of it can be turned off)
+- **Everything on a grid**: Right Shift in game, the gear in the main menu. Each module has a tile that shows what it does: a click turns it on or off, its gear opens its settings. There is a search, five presets and the achievements
+- **HUD**: FPS, ping (coloured by latency), CPS, reach (coloured by distance), combo, coordinates, keystrokes, armor, clock and more. "Place the HUD", on the grid, opens the editor: drag to move, click to turn on or off, scroll to resize, right-click to reset
 - **Misty badge**: the Misty cloud in front of the Misty players, in the player list and in the chat
 - **Misty cosmetics**: the Misty cape and elytra equipped in the launcher, on you and on the other Misty players
 
-Settings: the cloud button of the main menu, or "Misty settings" in the pause menu. They are kept in `config/misty-client.json` of the profile.
+Settings are kept in `config/misty-client.json` of the profile.
 
 ## Build
 
 Requirements: JDK 25.
 
 ```bash
-./gradlew build      # build/libs/misty-client-<version>+mc<minecraft>.jar
-./gradlew runClient  # starts the game with the mod
+./gradlew build            # build/libs/misty-client-<version>+mc<minecraft>.jar
+./gradlew :26.3:runClient  # starts the game with the mod, in this version of Minecraft
 ```
 
 The launcher ([Mistly-MC/Mistly-Launcher](https://github.com/Mistly-MC/Mistly-Launcher)) downloads the mod from the latest release of this repository. Publishing a release runs `.github/workflows/release.yml`, which builds every Minecraft version and attaches the jars and `misty-client.json` (each jar with the Minecraft versions it runs on) to the release.
@@ -57,6 +58,8 @@ The launcher ([Mistly-MC/Mistly-Launcher](https://github.com/Mistly-MC/Mistly-La
 ```
 src/                   the Fabric mod (1.16.5 to 26.4.1), one source for every version (Stonecutter),
                        also built for Forge 1.20.1 (build.forge.gradle.kts)
+shared/                the interface's drawing and screens, the same in every version (plain Java 8)
+art/                   what its pictures are made from (font, icons, Blockbench clouds) and the scripts
 legacy/                older Minecraft versions, each with its own sources and Gradle
 ├── fabric-1.14-1.15/  Fabric 1.14.4 and 1.15.2
 ├── forge-1.12.2/      Forge 1.12.2
@@ -71,13 +74,16 @@ rust/
 ```
 src/main/java/online/mistylauncher/client/
 ├── MistyClient.java   entry point
+├── compat/            the loader, what changes between two versions, the drawing
 ├── config/            settings, link with the launcher
 ├── net/               Misty network (who plays with Misty, what they wear)
 ├── cosmetics/         Misty cape and elytra
 ├── social/            Misty badge (player list, chat)
 ├── hud/               HUD modules, their placement and the editor
-├── menu/              Misty main menu
-├── ui/                colours, buttons, settings screen
+├── features/          what one turns on: zoom, clips, crosshair, emotes, auto GG…
+├── achievements/      the achievements
+├── menu/              loading screen, main menu, background of the game's menus
+├── ui/                the grid and the other screens
 └── mixin/             hooks into the game
 src/main/resources/assets/misty/   textures, badge font, translations (en, fr, es, it, ru)
 ```

@@ -16,13 +16,10 @@ package online.mistylauncher.client.ui;
 import com.mojang.authlib.GameProfile;
 import java.util.UUID;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.components.AbstractButton;
-import net.minecraft.client.gui.narration.NarrationElementOutput;
-import net.minecraft.client.input.InputWithModifiers;
-import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.PlayerSkin;
 import online.mistylauncher.client.compat.Gui2D;
+import online.mistylauncher.client.compat.Painter;
 import online.mistylauncher.client.cosmetics.SkinsByName;
 
 /** A player's head from their skin (face and hat layer), for the lists and the profiles. */
@@ -46,44 +43,31 @@ public final class Heads {
 		Gui2D.blit(graphics, texture, x, y, 40.0F, 8.0F, size, size, 8, 8, 64, 64);
 	}
 
+	/** The same in a view of Mistly: in pixels of the window, nothing above {@code top} nor under {@code bottom}. */
+	static void head(final String uuid, final String name, final float x, final float y, final float size, final float top, final float bottom) {
+		GuiGraphicsExtractor graphics = Painter.graphics();
+		var window = net.minecraft.client.Minecraft.getInstance().getWindow();
+		float unit = (float)(1.0 / window.getGuiScale());
+		boolean cut = y < top || y + size > bottom;
+		if (cut) {
+			graphics.enableScissor(0, Math.round(top * unit), window.getGuiScaledWidth(), Math.round(bottom * unit));
+		}
+		Gui2D.push(graphics);
+		Gui2D.translate(graphics, x * unit, y * unit);
+		Gui2D.scale(graphics, unit, unit);
+		draw(graphics, uuid, name, 0, 0, Math.round(size));
+		Gui2D.pop(graphics);
+		if (cut) {
+			graphics.disableScissor();
+		}
+	}
+
 	private static UUID id(final String uuid) {
 		try {
 			String hex = uuid.replace("-", "");
 			return new UUID(Long.parseUnsignedLong(hex.substring(0, 16), 16), Long.parseUnsignedLong(hex.substring(16, 32), 16));
 		} catch (RuntimeException e) {
 			return new UUID(0L, 0L);
-		}
-	}
-
-	/** A player's head in a small card, as a button (the conversations' list: it opens the profile). */
-	public static final class Button extends AbstractButton {
-		private final String uuid;
-		private final String name;
-		private final Runnable onPress;
-
-		public Button(final int x, final int y, final int size, final String uuid, final String name, final Runnable onPress) {
-			super(x, y, size, size, Component.translatable("misty.profile.open", name));
-			this.uuid = uuid;
-			this.name = name;
-			this.onPress = onPress;
-		}
-
-		@Override
-		public void onPress(final InputWithModifiers input) {
-			this.onPress.run();
-		}
-
-		@Override
-		protected void extractContents(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final float a) {
-			int size = this.getWidth();
-			boolean hot = this.isHoveredOrFocused();
-			Ui.card(graphics, this.getX(), this.getY(), size, size, hot ? Ui.GLASS_HOVER : Ui.GLASS, hot ? Ui.ACCENT : Ui.BORDER);
-			draw(graphics, this.uuid, this.name, this.getX() + 3, this.getY() + 3, size - 6);
-		}
-
-		@Override
-		protected void updateWidgetNarration(final NarrationElementOutput output) {
-			this.defaultButtonNarrationText(output);
 		}
 	}
 }

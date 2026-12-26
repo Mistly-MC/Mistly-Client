@@ -14,7 +14,6 @@
 package online.mistylauncher.legacy.hud.modules;
 
 import java.util.Arrays;
-import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 import net.minecraft.client.Minecraft;
@@ -23,11 +22,12 @@ import net.minecraft.init.Items;
 import net.minecraft.item.ItemFood;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.ResourceLocation;
+import online.mistylauncher.client.draw.Sprites;
+import online.mistylauncher.client.view.Preview;
 import online.mistylauncher.legacy.Config;
 import online.mistylauncher.legacy.hud.Hud;
 import online.mistylauncher.legacy.hud.HudModule;
 import online.mistylauncher.legacy.hud.TextModule;
-import online.mistylauncher.legacy.ui.MistySlider;
 import online.mistylauncher.legacy.ui.Palette;
 
 /**
@@ -61,23 +61,8 @@ public final class SaturationModule extends TextModule {
 	}
 
 	@Override
-	public List<HudModule.Slider> sliders() {
-		return Collections.<HudModule.Slider>singletonList(new HudModule.Slider() {
-			@Override
-			public MistySlider create(final int x, final int y, final int width, final int height) {
-				return Palette.slider(x, y, width, height, "misty.option.color", new Palette.Value() {
-					@Override
-					public int get() {
-						return SaturationModule.this.state().value(COLOR, DEFAULT_COLOR);
-					}
-
-					@Override
-					public void set(final int value) {
-						SaturationModule.this.state().setValue(COLOR, value);
-					}
-				});
-			}
-		});
+	public Tint tint() {
+		return new Tint(COLOR, DEFAULT_COLOR);
 	}
 
 	private int color() {
@@ -185,5 +170,14 @@ public final class SaturationModule extends TextModule {
 			int quarter = held >= 1.0F ? 3 : held > 0.5F ? 2 : held > 0.25F ? 1 : 0;
 			online.mistylauncher.legacy.ui.Ui.blit(OUTLINES, drumstick(xRight, i), yLine, quarter * ICON, 0.0F, ICON, ICON, ICON, ICON, 4 * ICON, ICON, white(alpha));
 		}
+	}
+
+	@Override
+	public Preview preview(final Sprites sprites) {
+		Minecraft minecraft = Minecraft.getMinecraft();
+		// its colour is the text's
+		return Preview.value(Preview.said(() -> Math.round((minecraft.player == null ? 5.0F : minecraft.player.getFoodStats().getSaturationLevel()) * 10.0F),
+			tenths -> String.format(Locale.ROOT, "%.1f", tenths / 10.0F)), null)
+			.after(sprites.item(48.0F, "item/cooked_chicken"), () -> true).tint(() -> this.setting(TEXT) ? this.color() : 0xFFFFFF);
 	}
 }

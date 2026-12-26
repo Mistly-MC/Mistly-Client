@@ -13,32 +13,19 @@
 
 package online.mistylauncher.client.ui;
 
-import online.mistylauncher.client.compat.Gui2D;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
-import online.mistylauncher.client.MistyClient;
 
-/** Colours and drawing helpers shared by the Misty screens: the launcher's "Night" theme. */
+/** Colours and drawing helpers of the HUD modules, drawn with the game's own font. The screens are drawn by the views ({@code shared/}). */
 public final class Ui {
 	public static final int INK = 0xFF0A0F1D;
-	public static final int GLASS = 0xB8111A30;
-	public static final int GLASS_HOVER = 0xF01C2A50;
-	public static final int SURFACE = 0xF50E1527;
-	public static final int BORDER = 0x1FFFFFFF;
-	public static final int LINE = 0x14FFFFFF;
 	public static final int ACCENT = 0xFF9CC0FF;
 	public static final int FILL = 0xFF6F9CFF;
-	public static final int FILL_HOVER = 0xFF8AAEFF;
 	public static final int TEXT = 0xFFEEF3FF;
 	public static final int MUTED = 0xFFA3B0CB;
 	public static final int DIM = 0xFF6F7C99;
-	public static final int SLATE = 0xFF3C5486;
 	public static final int TRACK = 0x26FFFFFF;
-
-	private static final Identifier LOGO = MistyClient.id("textures/gui/logo.png");
-	private static final int LOGO_SIZE = 128;
 
 	private Ui() {
 	}
@@ -58,36 +45,6 @@ public final class Ui {
 		graphics.fill(x + 1, y, x + width - 1, y + 1, color);
 		graphics.fill(x, y + 1, x + width, y + height - 1, color);
 		graphics.fill(x + 1, y + height - 1, x + width - 1, y + height, color);
-	}
-
-	/** One-pixel border following the cut corners of {@link #panel}. */
-	public static void border(final GuiGraphicsExtractor graphics, final int x, final int y, final int width, final int height, final int color) {
-		graphics.fill(x + 1, y, x + width - 1, y + 1, color);
-		graphics.fill(x + 1, y + height - 1, x + width - 1, y + height, color);
-		graphics.fill(x, y + 1, x + 1, y + height - 1, color);
-		graphics.fill(x + width - 1, y + 1, x + width, y + height - 1, color);
-	}
-
-	/** Panel and its border. */
-	public static void card(final GuiGraphicsExtractor graphics, final int x, final int y, final int width, final int height, final int color, final int borderColor) {
-		panel(graphics, x, y, width, height, color);
-		border(graphics, x, y, width, height, borderColor);
-	}
-
-	/** The Misty cloud. */
-	public static void logo(final GuiGraphicsExtractor graphics, final int x, final int y, final int size) {
-		Gui2D.blit(graphics, LOGO, x, y, 0.0F, 0.0F, size, size, LOGO_SIZE, LOGO_SIZE, LOGO_SIZE, LOGO_SIZE);
-	}
-
-	/** Text drawn bigger or smaller than the font, centred on {@code centerX}. */
-	public static void centeredScaled(
-		final GuiGraphicsExtractor graphics, final Font font, final Component text, final int centerX, final int y, final float scale, final int color, final boolean shadow
-	) {
-		Gui2D.push(graphics);
-		Gui2D.translate(graphics, centerX, y);
-		Gui2D.scale(graphics, scale, scale);
-		graphics.text(font, text, -font.width(text) / 2, 0, color, shadow);
-		Gui2D.pop(graphics);
 	}
 
 	public static void centered(final GuiGraphicsExtractor graphics, final Font font, final Component text, final int centerX, final int y, final int color) {

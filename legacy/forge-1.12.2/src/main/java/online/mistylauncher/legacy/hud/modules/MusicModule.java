@@ -16,6 +16,8 @@ package online.mistylauncher.legacy.hud.modules;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.util.ResourceLocation;
+import online.mistylauncher.client.draw.Sprites;
+import online.mistylauncher.client.view.Preview;
 import online.mistylauncher.legacy.Config;
 import online.mistylauncher.legacy.features.Media;
 import online.mistylauncher.legacy.hud.HudModule;
@@ -135,5 +137,16 @@ public final class MusicModule extends HudModule {
 	private static String clock(final long millis) {
 		long seconds = Math.max(0, millis / 1000);
 		return seconds / 60 + ":" + String.format("%02d", seconds % 60);
+	}
+
+	@Override
+	public Preview preview(final Sprites sprites) {
+		return Preview.song(sprites, () -> song().title, () -> song().artist.isEmpty() ? song().app : song().artist);
+	}
+
+	/** The song playing, or a sample. */
+	private static Media.Song song() {
+		Media.Song song = Media.song();
+		return song == null ? SAMPLE : song;
 	}
 }

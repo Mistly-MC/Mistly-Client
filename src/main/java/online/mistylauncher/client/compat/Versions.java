@@ -13,6 +13,8 @@
 
 package online.mistylauncher.client.compat;
 
+import java.util.Locale;
+import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Overlay;
 import net.minecraft.client.gui.screens.Screen;
@@ -40,6 +42,12 @@ public final class Versions {
 		//?} else {
 		/*Minecraft.getInstance().setScreen(screen);
 		*///?}
+	}
+
+	/** A key's name as it is on the keyboard: some versions write its letter in lower case. */
+	public static String keyName(final KeyMapping key) {
+		String name = key.getTranslatedKeyMessage().getString();
+		return name.length() == 1 ? name.toUpperCase(Locale.ROOT) : name;
 	}
 
 	/** The screen open now ({@code null}: playing). */
@@ -94,6 +102,15 @@ public final class Versions {
 		/*Minecraft.getInstance().gui.renderDeferredSubtitles();
 		*///?}
 		// before 1.21.9 the subtitles are drawn with the rest of the interface
+	}
+
+	/** Opens a page in the browser. */
+	public static void openUri(final java.net.URI page) {
+		//? if >=26.3 {
+		com.mojang.blaze3d.Blaze3D.openUri(page);
+		//?} else {
+		/*net.minecraft.util.Util.getPlatform().openUri(page);
+		*///?}
 	}
 
 	/** The interface is hidden (F1). */
@@ -242,14 +259,33 @@ public final class Versions {
 	*///?}
 
 	//? if <1.21.2 {
-	/*// the matrix of a pose stack scaled, its normals left as they are (as the game's inventory does)
+	/*// the matrix of a pose stack scaled as the game's inventory does: its normals left as they are, or
+	// turned with it since 1.20.5 (lit from behind otherwise)
 	public static void scaleMatrix(final com.mojang.blaze3d.vertex.PoseStack stack, final float x, final float y, final float z) {
-		//? if >=1.19.3 {
-		stack.last().pose().mul(new org.joml.Matrix4f().scaling(x, y, z));
-		//?} else {
+		//? if >=1.20.5 {
+		stack.scale(x, y, z);
+		//?} else if >=1.19.3 {
+		/^stack.last().pose().mul(new org.joml.Matrix4f().scaling(x, y, z));
+		^///?} else {
 		/^stack.last().pose().multiply(com.mojang.math.Matrix4f.createScaleMatrix(x, y, z));
 		^///?}
 	}
+
+	// the light on a player drawn by hand: from above, as in the game's inventory. Before 1.17 it had none
+	// of its own, and the light of the items comes from the left: a face looking at you was in the shade
+	public static void figureLight() {
+		//? if >=1.17 {
+		com.mojang.blaze3d.platform.Lighting.setupForEntityInInventory();
+		//?} else {
+		/^com.mojang.blaze3d.systems.RenderSystem.setupLevelDiffuseLighting(FIGURE_LIGHT_0, FIGURE_LIGHT_1, STRAIGHT);
+		^///?}
+	}
+	*///?}
+
+	//? if <1.17 {
+	/*private static final com.mojang.math.Vector3f FIGURE_LIGHT_0 = new com.mojang.math.Vector3f(0.2F, -1.0F, -1.0F);
+	private static final com.mojang.math.Vector3f FIGURE_LIGHT_1 = new com.mojang.math.Vector3f(-0.2F, -1.0F, 0.0F);
+	private static final com.mojang.math.Matrix4f STRAIGHT = com.mojang.math.Matrix4f.createScaleMatrix(1.0F, 1.0F, 1.0F);
 	*///?}
 
 	/** The food of an item (null: not food): a data component since 1.20.5, the item's before. */

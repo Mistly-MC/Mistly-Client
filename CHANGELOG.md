@@ -3,6 +3,15 @@
 What changes in game with each release of Mistly Client.
 
 ## Unreleased
+- A new look for the whole client, black and quiet like Mist ID, on every version from 1.7.10 to 26.4: the loading, the main menu, the settings, the wardrobe, the conversations, the profiles, the emote wheel, the HUD editor, and the game's own menus
+- New loading screen: the Mistly cloud lights up brick by brick while the game loads, then its bricks jump into the main menu
+- New main menu: your character, as tall as the window and waist-deep in a sea of clouds, waves at you, then follows your mouse. Mistly Network, with your friends online, and Mist ID have their place on it
+- Right Shift now opens a grid of all the modules, each with a live preview. Click one to turn it on or off, its gear has the rest of its settings. There is a search, and your presets and achievements are there too; "Place the HUD" opens the editor. The gear of the main menu opens the same grid
+- Wardrobe: hats and wings are shown in 3D, and your character plays the emotes
+- Pause menu: conversations, settings and the Mistly players around are together in one corner
+- All these screens can be used with the keyboard alone (Tab, then Enter)
+- Smoother: drawing the main menu takes about a third of the time it took, and the settings are a little lighter too
+- Fixed: on Minecraft 1.15.2, 1.16.5 and 1.20.5 to 1.21.1, your character was too dark in the Mistly menus
 - Fixed: emotes that raise both arms, like Cheer, had stripes on the shoulders
 - Fixed: on Fabric, from Minecraft 1.16.5 to 1.21.11, the custom crosshair did not show (it only worked on 1.20 and 1.20.1)
 

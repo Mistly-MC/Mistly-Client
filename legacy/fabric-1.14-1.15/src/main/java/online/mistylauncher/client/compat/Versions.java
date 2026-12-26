@@ -13,6 +13,8 @@
 
 package online.mistylauncher.client.compat;
 
+import java.util.Locale;
+import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Overlay;
 import net.minecraft.client.gui.screens.Screen;
@@ -26,7 +28,7 @@ import org.jspecify.annotations.Nullable;
  * What changes from one Minecraft version to the next, in one place. The rest of the mod calls
  * these instead of the game, so a new version is mostly a matter of this class.
  *
- * <p>The {@code
+ * <p>The conditions in the comments are Stonecutter's: each jar is built with the code of its
  * Minecraft version (see stonecutter.gradle.kts, which also renames what only changed name).
  */
 public final class Versions {
@@ -36,6 +38,12 @@ public final class Versions {
 	/** Opens a screen ({@code null}: back to the game). */
 	public static void setScreen(final @Nullable Screen screen) {
 		Minecraft.getInstance().setScreen(screen);
+	}
+
+	/** A key's name as it is on the keyboard: some versions write its letter in lower case. */
+	public static String keyName(final KeyMapping key) {
+		String name = key.getTranslatedKeyMessage();
+		return name.length() == 1 ? name.toUpperCase(Locale.ROOT) : name;
 	}
 
 	/** The screen open now ({@code null}: playing). */
@@ -51,6 +59,11 @@ public final class Versions {
 	/** The subtitles drawn above the screens. */
 	public static void extractDeferredSubtitles() {
 		// before 1.21.9 the subtitles are drawn with the rest of the interface
+	}
+
+	/** Opens a page in the browser. */
+	public static void openUri(final java.net.URI page) {
+		net.minecraft.Util.getPlatform().openUri(page);
 	}
 
 	/** The interface is hidden (F1). */
@@ -127,9 +140,27 @@ public final class Versions {
 		model.renderToBuffer(pose, buffer, light, overlay, 1.0F, 1.0F, 1.0F, 1.0F);
 	}
 
-	// the matrix of a pose stack scaled, its normals left as they are (as the game's inventory does)
+	// the matrix of a pose stack scaled as the game's inventory does: its normals left as they are, or
+	// turned with it since 1.20.5 (lit from behind otherwise)
 	public static void scaleMatrix(final com.mojang.blaze3d.vertex.PoseStack stack, final float x, final float y, final float z) {
 		stack.last().pose().multiply(com.mojang.math.Matrix4f.createScaleMatrix(x, y, z));
+	}
+
+	private static final java.nio.FloatBuffer FIGURE_LIGHT_0 = light(0.2F, -1.0F, -1.0F);
+	private static final java.nio.FloatBuffer FIGURE_LIGHT_1 = light(-0.2F, -1.0F, 0.0F);
+
+	private static java.nio.FloatBuffer light(final float x, final float y, final float z) {
+		java.nio.FloatBuffer light = org.lwjgl.BufferUtils.createFloatBuffer(4);
+		light.put(x).put(y).put(z).put(0.0F).flip();
+		return light;
+	}
+
+	// the light on a player drawn by hand: from above, as in the game's inventory since 1.17. Here it had
+	// none of its own, and the light of the items comes from the left: a face looking at you was in the shade
+	public static void figureLight() {
+		com.mojang.blaze3d.platform.Lighting.setupFor3DItems();
+		com.mojang.blaze3d.platform.GlStateManager._light(org.lwjgl.opengl.GL11.GL_LIGHT0, org.lwjgl.opengl.GL11.GL_POSITION, FIGURE_LIGHT_0);
+		com.mojang.blaze3d.platform.GlStateManager._light(org.lwjgl.opengl.GL11.GL_LIGHT1, org.lwjgl.opengl.GL11.GL_POSITION, FIGURE_LIGHT_1);
 	}
 	//?}
 

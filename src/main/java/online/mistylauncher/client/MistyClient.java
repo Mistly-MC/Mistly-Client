@@ -23,7 +23,6 @@ import online.mistylauncher.client.config.LauncherLink;
 import online.mistylauncher.client.config.MistyConfig;
 import online.mistylauncher.client.features.Zoom;
 import net.minecraft.network.chat.Component;
-import online.mistylauncher.client.hud.HudEditorScreen;
 import online.mistylauncher.client.hud.HudManager;
 import online.mistylauncher.client.net.MistyNetwork;
 import org.slf4j.Logger;
@@ -67,7 +66,12 @@ public final class MistyClient {
 		loaded.save();
 	}
 
-	/** The fullbright switch key (shown in the settings). */
+	/** The key that opens the grid of the modules ({@link online.mistylauncher.client.ui.GridScreen}), and closes it. */
+	public static KeyMapping editorKey() {
+		return editorKey;
+	}
+
+	/** The fullbright switch key. */
 	public static KeyMapping fullbrightKey() {
 		return fullbrightKey;
 	}
@@ -90,6 +94,7 @@ public final class MistyClient {
 	//? if fabric
 	@Override
 	public void onInitializeClient() {
+		online.mistylauncher.client.compat.Painter.prepare();
 		config = MistyConfig.load();
 		HudManager.init(config);
 		online.mistylauncher.client.config.Presets.starter();
@@ -179,7 +184,7 @@ public final class MistyClient {
 		}
 		while (editorKey.consumeClick()) {
 			if (Versions.screen() == null) {
-				Versions.setScreen(new HudEditorScreen(null));
+				Versions.setScreen(new online.mistylauncher.client.ui.GridScreen(null));
 			}
 		}
 	}

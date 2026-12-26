@@ -20,7 +20,9 @@ import java.util.Locale;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import online.mistylauncher.client.config.MistyConfig;
+import online.mistylauncher.client.draw.Sprites;
 import online.mistylauncher.client.hud.TextModule;
+import online.mistylauncher.client.view.Preview;
 
 /**
  * Time of the computer: no need to leave the game to know how late it is. Its gear sets the
@@ -60,6 +62,17 @@ public final class ClockModule extends TextModule {
 
 	@Override
 	protected Component text(final Minecraft minecraft, final boolean preview) {
-		return new net.minecraft.network.chat.TextComponent(LocalTime.now().format(this.format()));
+		return new net.minecraft.network.chat.TextComponent(this.time());
+	}
+
+	private String time() {
+		return LocalTime.now().format(this.format());
+	}
+
+	@Override
+	public Preview preview(final Sprites sprites) {
+		// again each second, and when one changes its format
+		return Preview.value(Preview.said(() -> (int)(System.currentTimeMillis() / 1000L % 1_000_000L) * 8
+			+ (this.setting(SECONDS) ? 4 : 0) + (this.setting(TWELVE_HOURS) ? 2 : 0) + (this.setting(LETTER_H) ? 1 : 0), second -> this.time()), null);
 	}
 }

@@ -24,8 +24,10 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 import online.mistylauncher.client.config.MistyConfig;
+import online.mistylauncher.client.draw.Sprites;
 import online.mistylauncher.client.hud.HudModule;
 import online.mistylauncher.client.ui.Ui;
+import online.mistylauncher.client.view.Preview;
 
 /** The armor worn and the item held, with what is left of their durability. */
 public final class ArmorModule extends HudModule {
@@ -44,6 +46,12 @@ public final class ArmorModule extends HudModule {
 
 	public ArmorModule() {
 		super("armor", new MistyConfig.Module(false, 8, -4, -4));
+	}
+
+	@Override
+	public Preview preview(final Sprites sprites) {
+		return Preview.pictures(sprites.item(48.0F, "item/diamond_helmet"), sprites.item(48.0F, "item/diamond_chestplate"), sprites.item(48.0F, "item/diamond_leggings"),
+			sprites.item(48.0F, "item/diamond_boots"));
 	}
 
 	private static List<ItemStack> items(final Minecraft minecraft) {

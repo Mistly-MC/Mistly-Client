@@ -13,28 +13,31 @@
 
 package online.mistylauncher.client.hud;
 
-import online.mistylauncher.client.compat.Versions;
 import com.mojang.blaze3d.platform.InputConstants;
+import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import online.mistylauncher.client.MistyClient;
+import online.mistylauncher.client.compat.Painter;
+import online.mistylauncher.client.compat.Versions;
 import online.mistylauncher.client.config.MistyConfig;
-import online.mistylauncher.client.ui.MistyButton;
+import online.mistylauncher.client.draw.Canvas;
+import online.mistylauncher.client.ui.GridScreen;
 import online.mistylauncher.client.ui.MistyScreen;
-import online.mistylauncher.client.ui.MistySettingsScreen;
-import online.mistylauncher.client.ui.Ui;
+import online.mistylauncher.client.ui.Spots;
+import online.mistylauncher.client.view.EditorView;
+import online.mistylauncher.client.view.View;
 import org.jspecify.annotations.Nullable;
 
 /**
- * HUD editor (Right Shift in game): every module is shown where it sits. Drag to move, click
- * to turn off (a module turned off is not shown), scroll to resize, right-click to put back.
+ * HUD editor (from the grid of the modules): every module is shown where it sits, with the frames and
+ * the bar of {@link EditorView} over them. Drag to move, click to turn off (a module turned off is not
+ * shown), scroll to resize, right-click to put back.
  */
 public final class HudEditorScreen extends MistyScreen {
-	private static final int PANEL_WIDTH = 188;
-	private static final int PANEL_HEIGHT = 70;
+	private static final EditorView VIEW = new EditorView();
 	/** A module sticks to the screen edges (with this margin) and to the centre lines. */
 	private static final int MARGIN = 4;
 	private static final int SNAP = 5;
@@ -44,6 +47,7 @@ public final class HudEditorScreen extends MistyScreen {
 	private static final int HANDLE = 4;
 	private static final int HANDLE_REACH = 3;
 
+	private final Spots spots = new Spots();
 	private @Nullable HudModule dragged;
 	private double grabX;
 	private double grabY;
@@ -65,7 +69,7 @@ public final class HudEditorScreen extends MistyScreen {
 
 	@Override
 	protected float veil() {
-		return 0.35F;
+		return 0.3F;
 	}
 
 	@Override
@@ -75,18 +79,24 @@ public final class HudEditorScreen extends MistyScreen {
 
 	@Override
 	protected void init() {
-		int x = (this.width - PANEL_WIDTH) / 2;
-		int y = (this.height - PANEL_HEIGHT) / 2 + PANEL_HEIGHT - 26;
-		int buttonWidth = (PANEL_WIDTH - 16 - 8) / 3;
-		this.addRenderableWidget(new MistyButton(x + 8, y, buttonWidth, 18, Component.translatable("misty.editor.settings"), () -> {
+		VIEW.clear(text("misty.editor.title"), text("misty.editor.hint1"), text("misty.editor.hint2"));
+		VIEW.options.label = text("misty.editor.settings");
+		VIEW.options.action = () -> {
 			MistyClient.config().save();
-			Versions.setScreen(new MistySettingsScreen(this));
-		}));
-		this.addRenderableWidget(new MistyButton(x + 12 + buttonWidth, y, buttonWidth, 18, Component.translatable("misty.editor.reset"), () -> {
+			Versions.setScreen(new GridScreen(this));
+		};
+		VIEW.reset.label = text("misty.editor.reset");
+		VIEW.reset.action = () -> {
 			HudManager.resetAll(MistyClient.config());
 			MistyClient.config().save();
-		}));
-		this.addRenderableWidget(new MistyButton(x + 16 + 2 * buttonWidth, y, buttonWidth, 18, CommonComponents.GUI_DONE, this::onClose).primary());
+		};
+		VIEW.done.label = text("gui.done");
+		VIEW.done.action = this::onClose;
+		this.spots.put(VIEW, this::addRenderableWidget);
+	}
+
+	private static String text(final String key) {
+		return Component.translatable(key).getString();
 	}
 
 	private HudManager.Bounds bounds(final HudModule module) {
@@ -95,7 +105,7 @@ public final class HudEditorScreen extends MistyScreen {
 
 	/** The modules turned on: a module turned off is not on the screen, not even here (turned back on in the settings). */
 	private static List<HudModule> shown() {
-		List<HudModule> shown = new java.util.ArrayList<HudModule>();
+		List<HudModule> shown = new ArrayList<HudModule>();
 		for (HudModule module : HudManager.modules()) {
 			if (module.state().enabled) {
 				shown.add(module);
@@ -135,59 +145,37 @@ public final class HudEditorScreen extends MistyScreen {
 
 	@Override
 	public void extractRenderState(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final float a) {
-		if (this.dragged != null && this.moved) {
-			if (this.centeredX) {
-				graphics.fill(this.width / 2, 0, this.width / 2 + 1, this.height, Ui.alpha(Ui.ACCENT, 0.5F));
-			}
-			if (this.centeredY) {
-				graphics.fill(0, this.height / 2, this.width, this.height / 2 + 1, Ui.alpha(Ui.ACCENT, 0.5F));
-			}
-		}
-
-		// the panel first: a module dragged over it stays visible
-		int x = (this.width - PANEL_WIDTH) / 2;
-		int y = (this.height - PANEL_HEIGHT) / 2;
-		Ui.card(graphics, x, y, PANEL_WIDTH, PANEL_HEIGHT, Ui.SURFACE, Ui.BORDER);
-		Ui.logo(graphics, x + 10, y + 7, 22);
-		graphics.text(this.font, Component.literal("MISTLY"), x + 38, y + 9, Ui.TEXT, false);
-		graphics.text(this.font, Component.translatable("misty.editor.title"), x + 38, y + 20, Ui.ACCENT, false);
 		super.extractRenderState(graphics, mouseX, mouseY, a);
-		Ui.centered(graphics, this.font, Component.translatable("misty.editor.hint1"), this.width / 2, y + PANEL_HEIGHT + 8, Ui.TEXT);
-		Ui.centered(graphics, this.font, Component.translatable("misty.editor.hint2"), this.width / 2, y + PANEL_HEIGHT + 20, Ui.MUTED);
-
-		HudModule onHandle = this.resized != null ? this.resized : this.dragged == null ? this.handleAt(mouseX, mouseY) : null;
-		HudModule hovered = this.resized != null ? this.resized : this.dragged != null ? this.dragged : onHandle != null ? onHandle : this.moduleAt(mouseX, mouseY);
-		for (HudModule module : shown()) {
+		List<HudModule> modules = shown();
+		for (HudModule module : modules) {
+			HudManager.draw(graphics, this.minecraft, module, this.bounds(module), true);
+		}
+		float x = Painter.mouseX();
+		float y = Painter.mouseY();
+		boolean bar = VIEW.onBar(x, y);
+		HudModule onHandle = this.resized != null ? this.resized : this.dragged == null && !bar ? this.handleAt(mouseX, mouseY) : null;
+		HudModule hovered = this.resized != null ? this.resized : this.dragged != null ? this.dragged : onHandle != null ? onHandle : bar ? null : this.moduleAt(mouseX, mouseY);
+		boolean moving = this.dragged != null && this.moved;
+		Canvas canvas = Painter.begin(graphics);
+		VIEW.start(canvas, View.clock(), x, y, moving || this.resized != null);
+		if (moving) {
+			VIEW.middle(canvas, this.centeredX, this.centeredY);
+		}
+		float unit = Painter.unit();
+		for (HudModule module : modules) {
 			HudManager.Bounds bounds = this.bounds(module);
-			HudManager.draw(graphics, this.minecraft, module, bounds, true);
-			int outline = module == hovered ? 0xFFFFFFFF : Ui.ACCENT;
-			graphics.outline(bounds.x() - 1, bounds.y() - 1, bounds.width() + 2, bounds.height() + 2, outline);
-			// the resize handle, on the module under the pointer: a square over its bottom-right corner
-			if (module == hovered && this.dragged == null) {
-				int cx = bounds.x() + bounds.width() + 1;
-				int cy = bounds.y() + bounds.height() + 1;
-				graphics.fill(cx - HANDLE - 1, cy - HANDLE - 1, cx + 1, cy + 1, Ui.INK);
-				graphics.fill(cx - HANDLE, cy - HANDLE, cx, cy, module == onHandle ? Ui.ACCENT : 0xFFFFFFFF);
-			}
+			VIEW.module(canvas, bounds.x() / unit, bounds.y() / unit, bounds.width() / unit, bounds.height() / unit, module == hovered,
+				module == hovered && this.dragged == null, module == onHandle);
 		}
 		if (hovered != null) {
-			this.label(graphics, hovered);
-		}
-	}
-
-	/** Name of the module under the pointer, above it (below when it touches the top). */
-	private void label(final GuiGraphicsExtractor graphics, final HudModule module) {
-		HudManager.Bounds bounds = this.bounds(module);
-		Component text = Component.empty().append(module.name());
-		if (module == this.resized) {
+			HudManager.Bounds bounds = this.bounds(hovered);
 			// while it is resized: its size, in % of its normal size
-			text = Component.empty().append(module.name()).append(" · " + Math.round(module.state().scale * 100.0F) + " %");
+			String size = hovered == this.resized ? "  " + Math.round(hovered.state().scale * 100.0F) + " %" : "";
+			VIEW.label(canvas, hovered.name().getString() + size, bounds.x() / unit, bounds.y() / unit, bounds.width() / unit, bounds.height() / unit);
 		}
-		int width = this.font.width(text) + 8;
-		int x = Math.clamp(bounds.x() + (bounds.width() - width) / 2, 2, Math.max(2, this.width - width - 2));
-		int y = bounds.y() - 15 >= 2 ? bounds.y() - 15 : bounds.y() + bounds.height() + 3;
-		Ui.panel(graphics, x, y, width, 12, Ui.SURFACE);
-		graphics.text(this.font, text, x + 4, y + 2, Ui.TEXT, false);
+		VIEW.bar(canvas);
+		Painter.end();
+		this.spots.follow();
 	}
 
 	// The mouse events: one object since 1.21.9, the position and the button before
@@ -225,6 +213,9 @@ public final class HudEditorScreen extends MistyScreen {
 
 	/** A click on a module: right resets it, left grabs it. False: not on a module. */
 	private boolean press(final double x, final double y, final int button) {
+		if (VIEW.onBar(Painter.mouseX(), Painter.mouseY())) {
+			return false;
+		}
 		// the resize handle first: it sits over the corner, partly outside the module
 		HudModule handled = this.handleAt(x, y);
 		if (handled != null && button == InputConstants.MOUSE_BUTTON_LEFT) {
@@ -356,7 +347,7 @@ public final class HudEditorScreen extends MistyScreen {
 
 	@Override
 	public boolean mouseScrolled(final double x, final double y, final double scrollX, final double scrollY) {
-		HudModule module = this.moduleAt(x, y);
+		HudModule module = VIEW.onBar(Painter.mouseX(), Painter.mouseY()) ? null : this.moduleAt(x, y);
 		if (module == null || scrollY == 0.0) {
 			return super.mouseScrolled(x, y, scrollX, scrollY);
 		}

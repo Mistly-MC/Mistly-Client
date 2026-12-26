@@ -19,14 +19,15 @@ import java.util.Map;
 import java.util.UUID;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
+import online.mistylauncher.client.compat.Painter;
 import online.mistylauncher.client.compat.Versions;
 import online.mistylauncher.client.net.MistyPlayers;
-import online.mistylauncher.client.ui.Ui;
+import online.mistylauncher.client.view.NoticeView;
+import online.mistylauncher.client.view.View;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -70,6 +71,7 @@ public final class Piggyback {
 	/** You ride (the other player accepted). */
 	private static boolean riding;
 	/** Who asks to ride on your back (the popup), null: nobody. */
+	private static final NoticeView NOTICE = new NoticeView();
 	private static @Nullable UUID asking;
 	private static Component askingName = Component.empty();
 	/** The asks you said no to (player → when it started), not shown again. */
@@ -284,18 +286,14 @@ public final class Piggyback {
 	/** The popup of an ask, at the top of the screen: who asks, and the keys to answer. */
 	public static void render(final GuiGraphicsExtractor graphics, final Minecraft minecraft) {
 		if (asking == null || Versions.guiHidden()) {
+			NOTICE.gone();
 			return;
 		}
-		Font font = minecraft.font;
 		Component title = Component.translatable("misty.piggyback.request", askingName);
 		Component keys = Component.translatable("misty.piggyback.keys",
-			acceptKey != null ? acceptKey.getTranslatedKeyMessage() : Component.literal("Y"),
-			declineKey != null ? declineKey.getTranslatedKeyMessage() : Component.literal("N"));
-		int width = Math.max(font.width(title), font.width(keys)) + 24;
-		int x = (graphics.guiWidth() - width) / 2;
-		int y = 28;
-		Ui.card(graphics, x, y, width, 34, Ui.SURFACE, 0xFFFFB38A);
-		graphics.text(font, title, x + (width - font.width(title)) / 2, y + 7, Ui.TEXT, false);
-		graphics.text(font, keys, x + (width - font.width(keys)) / 2, y + 20, Ui.MUTED, false);
+			acceptKey != null ? Versions.keyName(acceptKey) : "Y",
+			declineKey != null ? Versions.keyName(declineKey) : "N");
+		NOTICE.draw(Painter.begin(graphics), "users", title.getString(), keys.getString(), 56.0F, View.clock());
+		Painter.end();
 	}
 }

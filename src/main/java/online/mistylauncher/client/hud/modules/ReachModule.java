@@ -15,13 +15,16 @@ package online.mistylauncher.client.hud.modules;
 
 import java.util.List;
 import java.util.Locale;
+import java.util.function.DoubleSupplier;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import online.mistylauncher.client.config.MistyConfig;
+import online.mistylauncher.client.draw.Sprites;
 import online.mistylauncher.client.hud.Reach;
 import online.mistylauncher.client.hud.TextModule;
 import online.mistylauncher.client.ui.Ui;
+import online.mistylauncher.client.view.Preview;
 
 /** Distance of the last player hit, in blocks. */
 public final class ReachModule extends TextModule {
@@ -30,6 +33,8 @@ public final class ReachModule extends TextModule {
 	private static final float NEAR = 2.0F;
 	private static final float MIDDLE = 2.6F;
 	private static final float FAR = 3.0F;
+	/** Shown while no player was hit yet. */
+	private static final double SAMPLE = 2.85;
 	private static final int GREEN = 0x55E07A;
 	private static final int YELLOW = 0xE8D44D;
 	private static final int RED = 0xEB5757;
@@ -50,10 +55,17 @@ public final class ReachModule extends TextModule {
 			if (!preview) {
 				return value("-", "m");
 			}
-			reach = 2.85;
+			reach = SAMPLE;
 		}
 		int color = this.setting(COLOR) ? color((float)reach) : Ui.TEXT;
 		return value(String.format(Locale.ROOT, "%.2f", reach), color, "m");
+	}
+
+	@Override
+	public Preview preview(final Sprites sprites) {
+		DoubleSupplier reach = () -> Reach.last() < 0.0 ? SAMPLE : Reach.last();
+		return Preview.value(Preview.said(() -> (int)Math.round(reach.getAsDouble() * 100.0), hundredths -> String.format(Locale.ROOT, "%.2f", hundredths / 100.0)), "m")
+			.tint(() -> this.setting(COLOR) ? color((float)reach.getAsDouble()) : Ui.TEXT);
 	}
 
 	/** The farther the hit, the redder: green, yellow, then red, blended in between. */

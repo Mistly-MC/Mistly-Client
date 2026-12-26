@@ -21,6 +21,8 @@ import net.minecraft.client.resources.I18n;
 import net.minecraft.potion.Potion;
 import net.minecraft.potion.PotionEffect;
 import net.minecraft.util.ResourceLocation;
+import online.mistylauncher.client.draw.Sprites;
+import online.mistylauncher.client.view.Preview;
 import online.mistylauncher.legacy.Config;
 import online.mistylauncher.legacy.hud.HudModule;
 import online.mistylauncher.legacy.ui.Ui;
@@ -165,5 +167,11 @@ public final class EffectsModule extends HudModule {
 			}
 			y += lineHeight + GAP;
 		}
+	}
+
+	@Override
+	public Preview preview(final Sprites sprites) {
+		String name = name(Potion.moveSpeed.getName(), 1);
+		return Preview.named(sprites.item(54.0F, "mob_effect/speed"), () -> this.setting(NAME) ? name : null, () -> this.setting(DURATION) ? "1:30" : null);
 	}
 }

@@ -14,13 +14,16 @@
 package online.mistylauncher.client.hud.modules;
 
 import java.util.List;
+import java.util.function.Supplier;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import online.mistylauncher.client.compat.GuiGraphics;
 import net.minecraft.client.player.LocalPlayer;
 import online.mistylauncher.client.config.MistyConfig;
+import online.mistylauncher.client.draw.Sprites;
 import online.mistylauncher.client.hud.HudModule;
 import online.mistylauncher.client.ui.Ui;
+import online.mistylauncher.client.view.Preview;
 
 /** Block position, and the direction the player faces. */
 public final class CoordinatesModule extends HudModule {
@@ -36,8 +39,17 @@ public final class CoordinatesModule extends HudModule {
 	}
 
 	private static int[] position(final Minecraft minecraft) {
+		return new int[] { position(minecraft, 0), position(minecraft, 1), position(minecraft, 2) };
+	}
+
+	/** Along one of the axes; a sample out of a world. */
+	private static int position(final Minecraft minecraft, final int axis) {
 		LocalPlayer player = minecraft.player;
-		return player == null ? new int[] { 128, 64, -256 } : new int[] { net.minecraft.util.Mth.floor(player.getX()), net.minecraft.util.Mth.floor(player.getY()), net.minecraft.util.Mth.floor(player.getZ()) };
+		return switch (axis) {
+			case 0 -> player == null ? 128 : net.minecraft.util.Mth.floor(player.getX());
+			case 1 -> player == null ? 64 : net.minecraft.util.Mth.floor(player.getY());
+			default -> player == null ? -256 : net.minecraft.util.Mth.floor(player.getZ());
+		};
 	}
 
 	private static String facing(final Minecraft minecraft) {
@@ -49,6 +61,20 @@ public final class CoordinatesModule extends HudModule {
 	@Override
 	public List<Setting> settings() {
 		return List.of(new Setting(DIRECTION, true));
+	}
+
+	@Override
+	public Preview preview(final Sprites sprites) {
+		Minecraft minecraft = Minecraft.getInstance();
+		List<Supplier<String>> axes = List.of(Preview.said(() -> position(minecraft, 0), Integer::toString), Preview.said(() -> position(minecraft, 1), Integer::toString),
+			Preview.said(() -> position(minecraft, 2), Integer::toString));
+		String[] now = new String[3];
+		return Preview.place(() -> {
+			for (int i = 0; i < now.length; i++) {
+				now[i] = axes.get(i).get();
+			}
+			return now;
+		}, () -> this.setting(DIRECTION) ? facing(minecraft) : null);
 	}
 
 	@Override

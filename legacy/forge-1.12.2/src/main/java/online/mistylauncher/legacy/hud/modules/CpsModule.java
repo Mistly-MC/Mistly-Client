@@ -14,6 +14,8 @@
 package online.mistylauncher.legacy.hud.modules;
 
 import net.minecraft.client.Minecraft;
+import online.mistylauncher.client.draw.Sprites;
+import online.mistylauncher.client.view.Preview;
 import online.mistylauncher.legacy.Config;
 import online.mistylauncher.legacy.features.Clicks;
 import online.mistylauncher.legacy.hud.TextModule;
@@ -32,5 +34,10 @@ public final class CpsModule extends TextModule {
 	@Override
 	protected String unit() {
 		return "CPS";
+	}
+
+	@Override
+	public Preview preview(final Sprites sprites) {
+		return Preview.clicks(Preview.said(Clicks::left, Integer::toString), Preview.said(Clicks::right, Integer::toString), "CPS");
 	}
 }

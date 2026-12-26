@@ -16,8 +16,10 @@ package online.mistylauncher.client.hud.modules;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import online.mistylauncher.client.config.MistyConfig;
+import online.mistylauncher.client.draw.Sprites;
 import online.mistylauncher.client.features.CubeCraftGame;
 import online.mistylauncher.client.hud.TextModule;
+import online.mistylauncher.client.view.Preview;
 
 /**
  * Kills of the current CubeCraft game, in Lucky Islands, EggWars, BedWars, SkyWars, Pillars of
@@ -44,5 +46,10 @@ public final class KillsModule extends TextModule {
 	protected Component text(final Minecraft minecraft, final boolean preview) {
 		int kills = CubeCraftGame.kills();
 		return value(Integer.toString(preview && !this.available(minecraft) ? 4 : kills), kills == 1 ? "kill" : "kills");
+	}
+
+	@Override
+	public Preview preview(final Sprites sprites) {
+		return Preview.value(Preview.said(() -> CubeCraftGame.countingKills() ? CubeCraftGame.kills() : 4, Integer::toString), "kills");
 	}
 }

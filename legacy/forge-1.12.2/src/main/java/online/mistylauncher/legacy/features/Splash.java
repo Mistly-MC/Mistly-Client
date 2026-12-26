@@ -25,10 +25,9 @@ import java.util.Properties;
 import net.minecraft.client.Minecraft;
 
 /**
- * The loading screen in the Mistly colours. On 1.8.9 it is Forge's (it draws while the mods load,
- * before any of them runs), set by {@code config/splash.properties}: the night background, the
- * Mistly cloud in place of the Mojang logo, the bars in the accent blue. Written here, it shows
- * from the next start. A splash.properties the player changed is left alone.
+ * Forge's own loading screen in the Mistly colours, for when Mistly's cannot take its place (see
+ * {@code MistyLoading}): it draws before any mod runs, and is set by {@code config/splash.properties}.
+ * Written here, it shows from the next start. A splash.properties the player changed is left alone.
  */
 public final class Splash {
 	/** Marks the file as written by Mistly Client (Forge keeps unknown keys when it saves it). */
@@ -73,11 +72,11 @@ public final class Splash {
 			properties.setProperty(MARK, "1");
 			properties.setProperty("resourcePackPath", PACK);
 			properties.setProperty("logoTexture", "misty:textures/gui/logo.png");
-			properties.setProperty("background", "0x0A0F1D");
-			properties.setProperty("font", "0xEEF3FF");
-			properties.setProperty("barBorder", "0x9CC0FF");
-			properties.setProperty("bar", "0x6F9CFF");
-			properties.setProperty("barBackground", "0x111A30");
+			properties.setProperty("background", "0x000000");
+			properties.setProperty("font", "0xFAFAFA");
+			properties.setProperty("barBorder", "0x1C1C20");
+			properties.setProperty("bar", "0xFAFAFA");
+			properties.setProperty("barBackground", "0x131316");
 			Files.createDirectories(file.getParentFile().toPath());
 			try (Writer writer = Files.newBufferedWriter(file.toPath(), StandardCharsets.ISO_8859_1)) {
 				properties.store(writer, "Splash screen properties (Mistly colours, written by Mistly Client)");

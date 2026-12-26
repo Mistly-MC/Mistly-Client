@@ -52,6 +52,9 @@ minecraft {
 
 // the resources next to the classes: Forge 1.7.10 looks for a mod's resources where its classes are
 sourceSets.main {
+    // the interface, the same in every version: its engine, its screens, its font and its pictures
+    java.srcDir(file("../../shared/src/main/java"))
+    resources.srcDir(file("../../shared/src/main/resources"))
     output.setResourcesDir(sourceSets.main.flatMap { it.java.classesDirectory })
 }
 
