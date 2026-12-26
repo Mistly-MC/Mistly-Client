@@ -46,6 +46,8 @@ Requirements: JDK 25.
 ./gradlew :26.3:runClient  # starts the game with the mod, in this version of Minecraft
 ```
 
+How the mod is made, and what to know before changing it: [AGENTS.md](AGENTS.md).
+
 The launcher ([Mistly-MC/Mistly-Launcher](https://github.com/Mistly-MC/Mistly-Launcher)) downloads the mod from the latest release of this repository. Publishing a release runs `.github/workflows/release.yml`, which builds every Minecraft version and attaches the jars and `misty-client.json` (each jar with the Minecraft versions it runs on) to the release.
 
 ## How it talks to the launcher and to the site
