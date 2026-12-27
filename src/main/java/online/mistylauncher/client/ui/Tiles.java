@@ -160,6 +160,9 @@ final class Tiles {
 		}, null);
 		this.option(this.visual, "tntCountdown", Preview.value(() -> "2.4", "s").after(sprites.item(56.0F, "block/tnt_side"), () -> true), () -> config().tntCountdown,
 			on -> config().tntCountdown = on, null);
+		//? if >=1.21.11 {
+		this.option(this.pvp, "pillarsTimer", Preview.value(() -> "2.4", "s"), () -> config().pillarsTimer, on -> config().pillarsTimer = on, null);
+		//?}
 		this.option(this.visual, "shulkerPreview", Preview.icon("shulker"), () -> config().shulkerPreview, on -> config().shulkerPreview = on, null);
 		this.option(this.visual, "hideScoreboard", Preview.icon("hidden"), () -> config().hideScoreboard, on -> config().hideScoreboard = on, null);
 		this.option(this.visual, "networkBars", Preview.bars(), () -> config().networkBars, on -> config().networkBars = on, null);

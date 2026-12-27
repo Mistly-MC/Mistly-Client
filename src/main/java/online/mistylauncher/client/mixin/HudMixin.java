@@ -52,6 +52,8 @@ abstract class HudMixin {
 	*///?}
 	private void misty$hud(final GuiGraphicsExtractor graphics, final DeltaTracker deltaTracker, final CallbackInfo ci) {
 		online.mistylauncher.client.features.Crosshair.renderPending(graphics, this.minecraft);
+		//? if >=1.21.11
+		online.mistylauncher.client.features.PillarsTimer.render(graphics, this.minecraft);
 		HudManager.render(graphics, this.minecraft);
 	}
 

@@ -119,6 +119,8 @@ public final class MistyConfig {
 	public String autoGGMessage = "gg";
 	/** TNT countdown: the seconds before a lit TNT explodes, over it. */
 	public boolean tntCountdown = true;
+	/** Pillars of Fortune (CubeCraft, 1.21.11 and later): the time left before the next item, over the health. */
+	public boolean pillarsTimer = true;
 	/** Kill sound: a ting when a player you hit dies. */
 	public boolean killSound = false;
 	/** Behind its gear: the ting for the players you kill, and for the mobs. */
