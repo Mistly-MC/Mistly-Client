@@ -20,20 +20,21 @@ import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.entity.player.Inventory;
 import online.mistylauncher.client.MistyClient;
-import online.mistylauncher.client.ui.Ui;
 import org.jspecify.annotations.Nullable;
 
 /**
  * Pillars of Fortune on CubeCraft (1.21.11 and later): every few seconds the server gives each
- * player an item. A thin bar over the health (and the armour) fills up until the next one, with
- * the seconds left beside it.
+ * player an item. Over the health, centred: "New item in:", a bar of green segments that fills
+ * up until the next one, and the seconds left.
  *
  * <ul>
  * <li>An item given: the items of the inventory add up to more than a tick before, with no
  * container open (a chest, a crafting table) and no item picked up from the ground around it (the
  * server says who picked an item up: {@link #pickedUp()}).</li>
- * <li>The time between two items is learnt: it is taken once two gaps in a row agree, so it
- * follows the server if it changes. Nothing is shown before.</li>
+ * <li>The time between two items is learnt (CubeCraft does not say it): the first gap is taken at
+ * once, the next ones that agree with it (within 15 %) refine it, and two in a row that agree
+ * with each other but not with it replace it (the server changed it). Nothing is shown before
+ * the second item.</li>
  * <li>Gone when the next item is late (dead, spectating, game over) or out of Pillars of Fortune.</li>
  * </ul>
  */
@@ -45,7 +46,9 @@ public final class PillarsTimer {
 	private static final int CONFIRM_TICKS = 4;
 	private static final long MIN_GAP = 1_500_000_000L;
 	private static final long MAX_GAP = 90_000_000_000L;
-	private static final int WIDTH = 81;
+	private static final int SEGMENTS = 30;
+	private static final int GREEN = 0xFF55FF55;
+	private static final int GREY = 0xFF4A4A4A;
 
 	private static @Nullable String game;
 	private static int ticks;
@@ -60,6 +63,9 @@ public final class PillarsTimer {
 	/** The seconds shown, in tenths, and their text (made again only when they change). */
 	private static int saidTenths = -1;
 	private static String said = "";
+	/** "New item in:" in the game's language, and the language it was read in. */
+	private static String label = "";
+	private static @Nullable String labelLanguage;
 
 	private PillarsTimer() {
 	}
@@ -130,9 +136,13 @@ public final class PillarsTimer {
 		if (lastGift != 0L) {
 			long gap = time - lastGift;
 			if (gap >= MIN_GAP && gap <= MAX_GAP) {
-				// two gaps in a row that agree (within 15 %): the time between two items
-				if (lastGap != 0L && Math.abs(gap - lastGap) * 100L <= lastGap * 15L) {
-					interval = interval == 0L ? gap : (interval + gap) / 2L;
+				if (interval == 0L) {
+					interval = gap;
+				} else if (agree(gap, interval)) {
+					interval = (interval * 3L + gap) / 4L;
+				} else if (lastGap != 0L && agree(gap, lastGap)) {
+					// the server changed it
+					interval = gap;
 				}
 				lastGap = gap;
 			}
@@ -140,7 +150,11 @@ public final class PillarsTimer {
 		lastGift = time;
 	}
 
-	/** With the HUD: the bar over the health and the armour, while the next item is awaited. */
+	private static boolean agree(final long one, final long other) {
+		return Math.abs(one - other) * 100L <= other * 15L;
+	}
+
+	/** With the HUD: the line over the health, while the next item is awaited. */
 	public static void render(final GuiGraphicsExtractor graphics, final Minecraft minecraft) {
 		if (!playing(minecraft) || interval == 0L || minecraft.gameMode == null || !minecraft.gameMode.canHurtPlayer()) {
 			return;
@@ -154,23 +168,32 @@ public final class PillarsTimer {
 		LocalPlayer player = minecraft.player;
 		int width = minecraft.getWindow().getGuiScaledWidth();
 		int height = minecraft.getWindow().getGuiScaledHeight();
-		// where the game puts the hearts (rows closer together when there are many) and the armour
+		// where the game puts the hearts (rows closer together when there are many) and the armour:
+		// the line goes where the game writes over the hotbar, or above the hearts when they reach it
 		float health = Math.max(player.getMaxHealth(), player.getHealth());
 		int rows = (int)Math.ceil((health + Math.ceil(player.getAbsorptionAmount())) / 2.0F / 10.0F);
 		int rowHeight = Math.max(10 - (rows - 2), 3);
-		int top = height - 39 - (rows - 1) * rowHeight;
-		if (player.getArmorValue() > 0) {
-			top -= 10;
+		int top = height - 39 - (rows - 1) * rowHeight - (player.getArmorValue() > 0 ? 10 : 0);
+		int y = Math.min(height - 72, top - 23);
+		String language = minecraft.options.languageCode;
+		if (!language.equals(labelLanguage)) {
+			labelLanguage = language;
+			label = net.minecraft.network.chat.Component.translatable("misty.pillars.next").getString();
 		}
-		int left = width / 2 - 91;
-		int y = top - 4;
-		graphics.fill(left, y, left + WIDTH, y + 2, 0x90000000);
-		graphics.fill(left, y, left + Math.round(WIDTH * done), y + 2, Ui.ACCENT);
 		int tenths = (int)Math.ceil((interval - Math.min(since, interval)) / 100_000_000.0);
 		if (tenths != saidTenths) {
 			saidTenths = tenths;
 			said = tenths / 10 + "." + tenths % 10 + "s";
 		}
-		graphics.text(minecraft.font, said, left + WIDTH + 3, y - 3, Ui.TEXT, true);
+		int labelWidth = minecraft.font.width(label);
+		int barWidth = SEGMENTS * 2 - 1;
+		int x = (width - (labelWidth + 4 + barWidth + 4 + minecraft.font.width(said))) / 2;
+		graphics.text(minecraft.font, label, x, y, 0xFFE0E0E0, true);
+		x += labelWidth + 4;
+		int green = Math.round(SEGMENTS * done);
+		for (int segment = 0; segment < SEGMENTS; segment++) {
+			graphics.fill(x + segment * 2, y, x + segment * 2 + 1, y + 7, segment < green ? GREEN : GREY);
+		}
+		graphics.text(minecraft.font, said, x + barWidth + 4, y, 0xFFFFFFFF, true);
 	}
 }
