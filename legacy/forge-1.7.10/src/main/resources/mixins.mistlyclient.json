@@ -23,6 +23,7 @@
     "GuiScrollingListMixin",
     "GuiSlotMixin",
     "GuiTextFieldMixin",
+    "ImageBufferDownloadMixin",
     "ItemRendererMixin",
     "MinecraftMixin",
     "ModelBipedMixin",
@@ -34,6 +35,7 @@
     "RendererLivingEntityMixin",
     "ServerColumnsListMixin",
     "ServerColumnsSlotMixin",
-    "ServerPingBarsMixin"
+    "ServerPingBarsMixin",
+    "ThreadDownloadImageDataMixin"
   ]
 }

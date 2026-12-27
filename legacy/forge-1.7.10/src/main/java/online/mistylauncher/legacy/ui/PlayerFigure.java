@@ -24,6 +24,7 @@ import online.mistylauncher.legacy.compat.GlStateManager;
 import online.mistylauncher.legacy.features.Cape;
 import online.mistylauncher.legacy.features.Emotes;
 import online.mistylauncher.legacy.features.Extras;
+import online.mistylauncher.legacy.features.ModernSkins;
 import online.mistylauncher.legacy.features.OfficialCapes;
 import online.mistylauncher.legacy.features.Outfit;
 import org.lwjgl.opengl.GL11;
@@ -48,21 +49,47 @@ public final class PlayerFigure {
 	/** What you do, null: you stand. */
 	public Emotes.Playing emote;
 
-	/** The model of the game, made once, and how its parts are at rest: no slim arms before 1.8, and only a hat over the skin. */
+	/**
+	 * A model, made once, and how its parts are at rest: the game's (64 × 32, a hat over the skin)
+	 * or, for a whole skin, the 1.8 one with its second layer and its slim arms (ModernSkins).
+	 */
 	private static final class Body {
 		final ModelBiped model;
 		final ModelRenderer[] skin;
 		final Emotes.Rest rest;
 
-		Body() {
-			ModelBiped model = new ModelBiped(0.0F);
+		Body(final ModelBiped model) {
 			this.model = model;
 			this.skin = new ModelRenderer[] {model.bipedHead, model.bipedBody, model.bipedRightArm, model.bipedLeftArm, model.bipedRightLeg, model.bipedLeftLeg};
 			this.rest = new Emotes.Rest(this.skin);
 		}
 	}
 
+	private static Body vanilla;
+	private static Body wide;
+	private static Body slim;
+	/** The model drawn this frame (pose and draw). */
 	private static Body body;
+
+	/** The model for your skin now: the 1.8 one when Mistly has it whole, the game's one else. */
+	private static Body body(final ResourceLocation skin) {
+		if (ModernSkins.texture(skin) == null) {
+			if (vanilla == null) {
+				vanilla = new Body(new ModelBiped(0.0F));
+			}
+			return vanilla;
+		}
+		if (ModernSkins.slim(skin)) {
+			if (slim == null) {
+				slim = new Body(ModernSkins.model(true));
+			}
+			return slim;
+		}
+		if (wide == null) {
+			wide = new Body(ModernSkins.model(false));
+		}
+		return wide;
+	}
 
 	/**
 	 * Draws you, with what you wear: the feet at ({@code centerX}, {@code feetY}), {@code scale} GUI
@@ -76,9 +103,8 @@ public final class PlayerFigure {
 			cape = OfficialCapes.preview();
 		}
 		float age = (Minecraft.getSystemTime() % 1_000_000L) / 50.0F;
-		if (body == null) {
-			body = new Body();
-		}
+		ResourceLocation skin = SelfSkin.texture();
+		body = body(skin);
 		ModelBiped model = body.model;
 		this.pose(age);
 
@@ -103,12 +129,16 @@ public final class PlayerFigure {
 		GlStateManager.enableRescaleNormal();
 		GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
 		Minecraft minecraft = Minecraft.getMinecraft();
-		minecraft.getTextureManager().bindTexture(SelfSkin.texture());
+		ResourceLocation whole = ModernSkins.texture(skin);
+		minecraft.getTextureManager().bindTexture(whole != null ? whole : skin);
 		float unit = 0.0625F;
 		for (ModelRenderer part : body.skin) {
 			part.render(unit);
 		}
 		model.bipedHeadwear.render(unit);
+		if (model instanceof ModernSkins.Model) {
+			((ModernSkins.Model)model).renderLayers(unit);
+		}
 		if (cape != null) {
 			// as the game's cape layer, for a player standing still
 			minecraft.getTextureManager().bindTexture(cape);
