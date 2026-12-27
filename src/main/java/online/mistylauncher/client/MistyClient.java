@@ -164,6 +164,8 @@ public final class MistyClient {
 		online.mistylauncher.client.features.KillSound.tick(minecraft);
 		online.mistylauncher.client.features.AutoGG.tick(minecraft);
 		online.mistylauncher.client.features.CubeCraftGame.tick(minecraft);
+		//? if >=1.21.11
+		online.mistylauncher.client.features.PillarsTimer.tick(minecraft);
 		online.mistylauncher.client.features.ServerFlag.tick(minecraft);
 		online.mistylauncher.client.features.GlintColor.tick(minecraft);
 		Zoom.tick();

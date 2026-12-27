@@ -40,6 +40,19 @@ abstract class ClientPacketListenerMixin {
 	//?}
 	// before 1.20.5 there is no ping request while playing: nothing to answer
 
+	//? if >=1.21.11 {
+	/** An item on the ground picked up: no gift of Pillars of Fortune (PillarsTimer). Called again on the game's thread. */
+	@org.spongepowered.asm.mixin.injection.Inject(method = "handleTakeItemEntity", at = @org.spongepowered.asm.mixin.injection.At("TAIL"))
+	private void misty$pickedUp(final net.minecraft.network.protocol.game.ClientboundTakeItemEntityPacket packet,
+		final org.spongepowered.asm.mixin.injection.callback.CallbackInfo ci) {
+		//? if >=26.4 {
+		/*online.mistylauncher.client.features.PillarsTimer.pickedUp(packet.playerId());
+		*///?} else {
+		online.mistylauncher.client.features.PillarsTimer.pickedUp(packet.getPlayerId());
+		//?}
+	}
+	//?}
+
 	//? if >=1.19 {
 	@org.spongepowered.asm.mixin.injection.Inject(method = "sendCommand", at = @org.spongepowered.asm.mixin.injection.At("HEAD"))
 	private void misty$command(final String command, final org.spongepowered.asm.mixin.injection.callback.CallbackInfo ci) {
