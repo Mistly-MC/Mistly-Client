@@ -44,8 +44,8 @@ import org.jspecify.annotations.Nullable;
  * "Red team's bed has been broken by You." is no kill.</li>
  * <li>A death, for the K/D: a message that starts with the player's name and names another player
  * of the tab list after it ("You was slain by Killer."), or says how one died ("You fell into the
- * void."). Not one that says the player came, left or broke something. The K/D counts every game
- * since the player joined CubeCraft, as one game has a death or none in most modes.</li>
+ * void."). Not one that says the player came, left or broke something. Like the kills, the
+ * deaths go back to 0 with each game.</li>
  * </ul>
  */
 public final class CubeCraftGame {
@@ -75,9 +75,8 @@ public final class CubeCraftGame {
 
 	private static @Nullable String mode;
 	private static int kills;
-	/** Kills and deaths since the player joined CubeCraft, for the K/D. */
-	private static int sessionKills;
-	private static int sessionDeaths;
+	/** The player's deaths in the current game, for the K/D. */
+	private static int deaths;
 	private static @Nullable ClientPacketListener connection;
 	private static int ticks;
 
@@ -100,14 +99,14 @@ public final class CubeCraftGame {
 		return kills;
 	}
 
-	/** Kills per death since the player joined CubeCraft (the kills alone before a first death). */
+	/** Kills per death in the current game (the kills alone before a first death). */
 	public static float killsPerDeath() {
-		return sessionKills / (float) Math.max(1, sessionDeaths);
+		return kills / (float) Math.max(1, deaths);
 	}
 
-	/** A kill or a death counted since the player joined CubeCraft. */
+	/** A kill or a death counted in the current game. */
 	public static boolean hasKillsPerDeath() {
-		return sessionKills + sessionDeaths > 0;
+		return kills + deaths > 0;
 	}
 
 	/**
@@ -134,12 +133,14 @@ public final class CubeCraftGame {
 		if (LOBBY.matcher(text).find()) {
 			mode = null;
 			kills = 0;
+			deaths = 0;
 			return;
 		}
 		Matcher countdown = COUNTDOWN.matcher(text);
 		if (countdown.matches()) {
 			mode = countdown.group(1);
 			kills = 0;
+			deaths = 0;
 			AutoGG.newGame();
 			return;
 		}
@@ -152,10 +153,9 @@ public final class CubeCraftGame {
 			if (!death.group(1).equals(self)) {
 				if (isPlayer(minecraft, death.group(1)) && Pattern.compile("(?<![\\w])" + Pattern.quote(self) + "(?![\\w])").matcher(death.group(2)).find()) {
 					kills++;
-					sessionKills++;
 				}
 			} else if (!NOT_SELF_DEATH.matcher(death.group(2)).find() && (DIED.matcher(death.group(2)).find() || namesPlayer(minecraft, death.group(2), self))) {
-				sessionDeaths++;
+				deaths++;
 			}
 		}
 	}
@@ -167,8 +167,7 @@ public final class CubeCraftGame {
 			connection = current;
 			mode = null;
 			kills = 0;
-			sessionKills = 0;
-			sessionDeaths = 0;
+			deaths = 0;
 		}
 		if (++ticks % 20 != 0 || !onCubeCraft(minecraft)) {
 			return;
@@ -177,9 +176,11 @@ public final class CubeCraftGame {
 		if (ffa && !"FFA".equals(mode)) {
 			mode = "FFA";
 			kills = 0;
+			deaths = 0;
 		} else if (!ffa && "FFA".equals(mode)) {
 			mode = null;
 			kills = 0;
+			deaths = 0;
 		}
 	}
 
