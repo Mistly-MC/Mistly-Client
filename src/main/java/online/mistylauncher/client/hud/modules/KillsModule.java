@@ -31,7 +31,7 @@ import org.jspecify.annotations.Nullable;
  * Kills of the current CubeCraft game, in Lucky Islands, EggWars, BedWars, SkyWars, Pillars of
  * Fortune and FFA (see CubeCraftGame). Shown only while the player is in one of them: it stays
  * on, and comes back with the next game. Behind the gear, "K/D": a second line with the kills per
- * death since the player joined CubeCraft.
+ * death of the current game.
  */
 public final class KillsModule extends TextModule {
 	private static final String KD = "kd";

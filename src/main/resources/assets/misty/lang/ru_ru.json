@@ -431,7 +431,7 @@
 	"misty.module.combo.record.tip": "После комбо — строка «Рекорд» с лучшим за минуту; исчезает через минуту.",
 	"misty.module.combo.recordLine": "Рекорд",
 	"misty.module.kills.kd": "K/D",
-	"misty.module.kills.kd.tip": "Под убийствами: твои убийства на смерть с момента входа на CubeCraft, за все игры.",
+	"misty.module.kills.kd.tip": "Под убийствами: твои убийства на смерть в текущей игре.",
 	"misty.module.saturation.preview": "Предпросмотр еды",
 	"misty.module.saturation.preview.tip": "С едой в руке то, что она восстановит, мигает на шкале голода, как в AppleSkin.",
 	"misty.module.saturation.text": "Текстом",
