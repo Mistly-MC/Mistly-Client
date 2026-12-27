@@ -430,6 +430,8 @@
 	"misty.module.combo.record": "Record",
 	"misty.module.combo.record.tip": "Once a combo is over, a \"Record\" line with the best of the last minute; it goes after a minute.",
 	"misty.module.combo.recordLine": "Record",
+	"misty.module.kills.kd": "K/D",
+	"misty.module.kills.kd.tip": "Under the kills, your kills per death since you joined CubeCraft, over every game.",
 	"misty.module.saturation.preview": "Food preview",
 	"misty.module.saturation.preview.tip": "With food in hand, what eating it gives blinks on the hunger bar, like AppleSkin.",
 	"misty.module.saturation.text": "As text",

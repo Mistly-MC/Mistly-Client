@@ -42,6 +42,10 @@ import org.jspecify.annotations.Nullable;
  * ("Victim was slain by You.", "Victim died in the void while escaping You.", "… by You's pet
  * Slime."), as CubeCraft counts all of them. The victim must be a player of the tab list, so
  * "Red team's bed has been broken by You." is no kill.</li>
+ * <li>A death, for the K/D: a message that starts with the player's name and names another player
+ * of the tab list after it ("You was slain by Killer."), or says how one died ("You fell into the
+ * void."). Not one that says the player came, left or broke something. The K/D counts every game
+ * since the player joined CubeCraft, as one game has a death or none in most modes.</li>
  * </ul>
  */
 public final class CubeCraftGame {
@@ -60,9 +64,20 @@ public final class CubeCraftGame {
 	private static final Pattern DEATH = Pattern.compile("^(\\w{3,16}) (\\p{L}.*)$");
 	/** Not deaths although they name two players ("X showcased their weapon to Y."). */
 	private static final Pattern NOT_DEATH = Pattern.compile("(?i)\\bshowcased\\b");
+	/** How a player dies without a killer, in the server's languages ("fell into the void", "est mort"). */
+	private static final Pattern DIED = Pattern.compile("(?iu)\\b(?:died|slain|killed|void|fell|burn\\w*|lava|drown\\w*|blew up|exploded|starved|suffocated|shot|"
+		+ "mort\\w*|tu\u00e9\\w*|vide|tomb\u00e9\\w*|br\u00fbl\\w*|noy\u00e9\\w*|explos\\w*)\\b");
+	/** Messages that start with a player's name and are no death (came, left, broke a bed or an egg, won). */
+	private static final Pattern NOT_SELF_DEATH = Pattern.compile("(?iu)\\b(?:joined|left|quit|rejoint|quitt\u00e9|destroyed|broke|broken|d\u00e9truit|cass\u00e9|won|gagn\u00e9|wins)\\b");
+
+	/** A word that could be a player's name. */
+	private static final Pattern WORD = Pattern.compile("\\w{3,16}");
 
 	private static @Nullable String mode;
 	private static int kills;
+	/** Kills and deaths since the player joined CubeCraft, for the K/D. */
+	private static int sessionKills;
+	private static int sessionDeaths;
 	private static @Nullable ClientPacketListener connection;
 	private static int ticks;
 
@@ -83,6 +98,16 @@ public final class CubeCraftGame {
 	/** The player's kills in the current game. */
 	public static int kills() {
 		return kills;
+	}
+
+	/** Kills per death since the player joined CubeCraft (the kills alone before a first death). */
+	public static float killsPerDeath() {
+		return sessionKills / (float) Math.max(1, sessionDeaths);
+	}
+
+	/** A kill or a death counted since the player joined CubeCraft. */
+	public static boolean hasKillsPerDeath() {
+		return sessionKills + sessionDeaths > 0;
 	}
 
 	/**
@@ -121,9 +146,16 @@ public final class CubeCraftGame {
 		if (mode != null && minecraft.player != null && text.indexOf(':') < 0 && !NOT_DEATH.matcher(text).find()) {
 			Matcher death = DEATH.matcher(text);
 			String self = minecraft.player.getName().getString();
-			if (death.matches() && !death.group(1).equals(self) && isPlayer(minecraft, death.group(1))
-				&& Pattern.compile("(?<![\\w])" + Pattern.quote(self) + "(?![\\w])").matcher(death.group(2)).find()) {
-				kills++;
+			if (!death.matches()) {
+				return;
+			}
+			if (!death.group(1).equals(self)) {
+				if (isPlayer(minecraft, death.group(1)) && Pattern.compile("(?<![\\w])" + Pattern.quote(self) + "(?![\\w])").matcher(death.group(2)).find()) {
+					kills++;
+					sessionKills++;
+				}
+			} else if (!NOT_SELF_DEATH.matcher(death.group(2)).find() && (DIED.matcher(death.group(2)).find() || namesPlayer(minecraft, death.group(2), self))) {
+				sessionDeaths++;
 			}
 		}
 	}
@@ -135,6 +167,8 @@ public final class CubeCraftGame {
 			connection = current;
 			mode = null;
 			kills = 0;
+			sessionKills = 0;
+			sessionDeaths = 0;
 		}
 		if (++ticks % 20 != 0 || !onCubeCraft(minecraft)) {
 			return;
@@ -164,6 +198,21 @@ public final class CubeCraftGame {
 		}
 		for (PlayerTeam team : scoreboard.getPlayerTeams()) {
 			if (words.matcher(team.getPlayerPrefix().getString() + team.getPlayerSuffix().getString()).find()) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/** The rest of a message names a player of the tab list other than the player. */
+	private static boolean namesPlayer(final Minecraft minecraft, final String rest, final String self) {
+		ClientPacketListener listener = minecraft.getConnection();
+		if (listener == null) {
+			return false;
+		}
+		Matcher word = WORD.matcher(rest);
+		while (word.find()) {
+			if (!word.group().equals(self) && listener.getPlayerInfo(word.group()) != null) {
 				return true;
 			}
 		}

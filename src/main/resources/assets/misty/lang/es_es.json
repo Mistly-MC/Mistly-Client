@@ -430,6 +430,8 @@
 	"misty.module.combo.record": "Récord",
 	"misty.module.combo.record.tip": "Tras un combo, una línea «Récord» con el mejor del último minuto; desaparece tras un minuto.",
 	"misty.module.combo.recordLine": "Récord",
+	"misty.module.kills.kd": "K/D",
+	"misty.module.kills.kd.tip": "Debajo de los kills, tus kills por muerte desde que entraste en CubeCraft, en todas las partidas.",
 	"misty.module.saturation.preview": "Vista previa de la comida",
 	"misty.module.saturation.preview.tip": "Con comida en la mano, lo que daría al comerla parpadea en la barra de hambre, como AppleSkin.",
 	"misty.module.saturation.text": "Como texto",
