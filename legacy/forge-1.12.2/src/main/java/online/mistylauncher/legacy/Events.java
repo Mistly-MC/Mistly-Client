@@ -124,6 +124,7 @@ public final class Events {
 	/** Once the game's tick is done. */
 	public static void tick() {
 		Minecraft minecraft = Minecraft.getMinecraft();
+		online.mistylauncher.legacy.ui.KeyBinds.moveOld();
 		Zoom.tick(minecraft);
 		Fullbright.tick(minecraft);
 		online.mistylauncher.legacy.features.Emotes.tick(minecraft);

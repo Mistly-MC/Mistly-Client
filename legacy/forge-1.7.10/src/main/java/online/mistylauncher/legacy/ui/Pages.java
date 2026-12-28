@@ -20,6 +20,7 @@ import java.util.function.IntConsumer;
 import java.util.function.IntSupplier;
 import java.util.function.Supplier;
 import net.minecraft.client.Minecraft;
+import online.mistylauncher.client.view.Look;
 import online.mistylauncher.client.view.Option;
 import online.mistylauncher.client.view.Page;
 import online.mistylauncher.client.view.View;
@@ -47,6 +48,32 @@ final class Pages {
 
 	private static String text(final String key, final Object... with) {
 		return Tiles.text(key, with);
+	}
+
+	// ── the interface ──
+
+	/** The size and the colour of the screens, and Mistly's keys; the switch of the page is the one of the animations. */
+	static Page look() {
+		IntSupplier[] colors = new IntSupplier[Look.NAMES.length];
+		String[] names = new String[colors.length];
+		for (int i = 0; i < colors.length; i++) {
+			int color = i;
+			colors[i] = () -> Look.swatch(color);
+			names[i] = text("misty.color." + Look.NAMES[i]);
+		}
+		Page page = new Page().tab(text("misty.look.interface"))
+			.add(Option.choice(text("misty.look.size"), new String[] { text("misty.look.size.small"), text("misty.look.size.normal"), text("misty.look.size.large") },
+				() -> config().interfaceSize, to -> {
+					config().interfaceSize = to;
+					config().look();
+				}))
+			.add(Option.colors(text("misty.look.color"), colors, names, () -> config().interfaceColor, to -> {
+				config().interfaceColor = to;
+				config().look();
+			}));
+		page.tab(text("misty.look.keys"));
+		KeyBinds.fill(page);
+		return page.closed(KeyBinds::stop);
 	}
 
 	// ── what several of them have ──

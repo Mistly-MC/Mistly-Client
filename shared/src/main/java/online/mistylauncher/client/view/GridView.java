@@ -43,6 +43,8 @@ public final class GridView extends Panel {
 	public static final class Words {
 		public String search;
 		public String place;
+		/** The settings of the interface and the keys. */
+		public String look;
 		public String nothing;
 		/** With %s in place of the module's name. */
 		public String settings;
@@ -187,6 +189,7 @@ public final class GridView extends Panel {
 	private String kept = "";
 	private final Field search = new Field("", "", 40, text -> this.searched());
 	private Spot place = new Spot("", null);
+	private Spot look = new Spot("", null);
 	private Spot account = new Spot("", null);
 	private Spot network = new Spot("", null);
 	private final Spot backSpot = new Spot("", this::leavePage);
@@ -324,6 +327,21 @@ public final class GridView extends Panel {
 			};
 		}
 		this.family = Math.min(this.family, this.feats.size() - 1);
+	}
+
+	/** The key that closes it is another one now. */
+	public void key(final String name) {
+		this.words.key = name;
+	}
+
+	/** The round button at the end of the header opens the settings of this tile. */
+	public void look(final String id) {
+		this.look = new Spot(this.words.look, () -> {
+			if (!this.paged || !this.tile.id.equals(id)) {
+				this.open(id, null);
+			}
+		});
+		this.look.tip = this.words.look;
 	}
 
 	public void actions(final Runnable place, final String name, final String id, final Runnable account, final Supplier<String> friends, final BooleanSupplier online, final Runnable network) {
@@ -478,6 +496,7 @@ public final class GridView extends Panel {
 		this.spots.addAll(this.tabs);
 		this.spots.add(this.search);
 		this.spots.add(this.place);
+		this.spots.add(this.look);
 		if (this.paged) {
 			this.spots.add(this.backSpot);
 			this.spots.add(this.flipSpot);
@@ -553,7 +572,7 @@ public final class GridView extends Panel {
 		this.start(canvas, 1560.0F, 912.0F, FOOT, time, mouseX, mouseY);
 		this.columns = Math.max(2, (int)((this.innerW + GAP) / (WIDE + GAP) + 0.02F));
 		this.tileW = (this.innerW - GAP * (this.columns - 1)) / this.columns;
-		float speed = this.passed / 0.28F;
+		float speed = Ease.step(this.passed, 0.28F);
 		this.turn = Ease.clamp(this.turn + (this.paged ? speed : -speed));
 		if (!this.paged && this.turn == 0.0F) {
 			this.page = null;
@@ -567,7 +586,7 @@ public final class GridView extends Panel {
 		}
 		this.hover();
 
-		this.panel(canvas, this.blurred ? PANEL : BLACK);
+		this.panel(canvas, this.blurred ? Look.panel() : BLACK);
 		float turned = Ease.smooth(this.turn);
 		if (turned < 1.0F) {
 			canvas.push();
@@ -602,7 +621,7 @@ public final class GridView extends Panel {
 			names += canvas.width(TAB_ON, this.tabs.get(i).label);
 		}
 		float pad = 22.0F;
-		float room = this.innerW - 74.0F - names - (this.tabs.size() - 1) * 4.0F - 22.0F;
+		float room = this.innerW - 74.0F - names - (this.tabs.size() - 1) * 4.0F - 22.0F - 56.0F - 10.0F;
 		// long names or a narrow window: the button keeps its icon, the search gets smaller, then the tabs get closer
 		float tabsPad = this.tabs.size() * pad * 2.0F;
 		this.smallPlace = room - tabsPad < searchW + 22.0F + placeW;
@@ -618,7 +637,8 @@ public final class GridView extends Panel {
 			one.at(x, y, wide, 56.0F);
 			x += wide + 4.0F;
 		}
-		this.place.at(this.innerX + this.innerW - placeW, y, placeW, 56.0F);
+		this.look.at(this.innerX + this.innerW - 56.0F, y, 56.0F, 56.0F);
+		this.place.at(this.look.x - 10.0F - placeW, y, placeW, 56.0F);
 		this.place.tip = this.smallPlace ? this.place.label : null;
 		this.search.at(this.place.x - 22.0F - searchW, y, searchW, 56.0F);
 
@@ -644,6 +664,7 @@ public final class GridView extends Panel {
 		if (!this.smallPlace) {
 			canvas.text(BUTTON_TEXT, this.place.label, this.place.x + 61.0F, this.place.y + 28.0F, TEXT);
 		}
+		iconButton(canvas, this.look, "gear");
 		this.keyboard(canvas);
 	}
 

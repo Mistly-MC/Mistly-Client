@@ -142,7 +142,8 @@ public final class Landscape {
 	}
 
 	/** Draws it over the whole window. */
-	public void draw(final Canvas canvas, final float time) {
+	public void draw(final Canvas canvas, final float now) {
+		float time = Ease.still ? 0.0F : now;
 		float width = canvas.width();
 		float height = canvas.height();
 		float cell = cell(canvas);

@@ -395,5 +395,20 @@
 	"misty.achievements.blocked.command": "Использована чит-команда",
 	"misty.achievements.blocked.mod": "Загружен чит-мод",
 	"misty.achievements.blocked.flying": "Полёт без разрешения",
-	"misty.achievements.blocked.server": "На сервере, где достижения не засчитываются"
+	"misty.achievements.blocked.server": "На сервере, где достижения не засчитываются",
+	"misty.option.look": "Интерфейс и клавиши",
+	"misty.tile.look": "Анимации",
+	"misty.option.look.tip": "Размер и цвет экранов Mistly и все его клавиши. Переключатель отключает анимации: меню открываются сразу, и за ними ничего не движется.",
+	"misty.look.animations": "Анимации",
+	"misty.look.interface": "Интерфейс",
+	"misty.look.keys": "Клавиши",
+	"misty.look.size": "Размер",
+	"misty.look.size.small": "Мелкий",
+	"misty.look.size.normal": "Обычный",
+	"misty.look.size.large": "Крупный",
+	"misty.look.color": "Цвет",
+	"misty.look.key.press": "Нажмите клавишу",
+	"misty.look.key.tip": "Щёлкните и нажмите новую клавишу. Escape: без клавиши.",
+	"misty.look.key.reset": "Вернуть исходную клавишу",
+	"misty.look.key.also": "Также: %s"
 }

@@ -28,19 +28,20 @@ public final class Keys {
 	public static final KeyBinding FULLBRIGHT = new KeyBinding("key.mistly.fullbright", Keyboard.KEY_NONE, CATEGORY);
 
 	/** Opens the emote wheel (held: released, it plays the picked emote). */
-	public static final KeyBinding EMOTES = new KeyBinding("key.mistly.emotes", Keyboard.KEY_B, CATEGORY);
+	public static final KeyBinding EMOTES = new KeyBinding("key.mistly.emotes", Keyboard.KEY_HOME, CATEGORY);
 
 	/** Opens the Mistly conversations (the last friend who wrote). */
-	public static final KeyBinding REPLY = new KeyBinding("key.mistly.reply", Keyboard.KEY_R, CATEGORY);
+	public static final KeyBinding REPLY = new KeyBinding("key.mistly.reply", Keyboard.KEY_INSERT, CATEGORY);
+
+	/** All of them, as they are listed in the settings. The last two are on keys that almost nothing uses: a key is for one action only here, and one shared with another mod is lost for it. */
+	public static final KeyBinding[] ALL = { EDITOR, ZOOM, FULLBRIGHT, EMOTES, REPLY };
 
 	private Keys() {
 	}
 
 	static void register() {
-		ClientRegistry.registerKeyBinding(EDITOR);
-		ClientRegistry.registerKeyBinding(ZOOM);
-		ClientRegistry.registerKeyBinding(FULLBRIGHT);
-		ClientRegistry.registerKeyBinding(EMOTES);
-		ClientRegistry.registerKeyBinding(REPLY);
+		for (KeyBinding key : ALL) {
+			ClientRegistry.registerKeyBinding(key);
+		}
 	}
 }

@@ -23,6 +23,7 @@ import online.mistylauncher.client.cosmetics.Cosmetic;
 import online.mistylauncher.client.cosmetics.Cosmetics;
 import online.mistylauncher.client.cosmetics.Extras;
 import online.mistylauncher.client.cosmetics.Outfit;
+import online.mistylauncher.client.draw.Ease;
 import online.mistylauncher.client.features.Emotes;
 import org.jspecify.annotations.Nullable;
 
@@ -58,7 +59,7 @@ public final class PlayerFigure {
 		PlayerSkin own = online.mistylauncher.client.cosmetics.OfficialCapes.onSelf(PlayerPreview.skin());
 		PlayerSkin skin = worn.back() == Cosmetic.ELYTRA ? own : Cosmetics.wear(worn.back(), own);
 		boolean cape = worn.back() != Cosmetic.ELYTRA && Cosmetics.hasCape(skin);
-		float ageInTicks = (Util.getMillis() % 1_000_000L) / 50.0F;
+		float ageInTicks = Ease.still ? 0.0F : (Util.getMillis() % 1_000_000L) / 50.0F;
 		String span = this.wings ? Extras.wings() : null;
 		// the player model is drawn by hand, as the game's player renderer would (body turned,
 		// flipped, a little smaller), with its cape and hat

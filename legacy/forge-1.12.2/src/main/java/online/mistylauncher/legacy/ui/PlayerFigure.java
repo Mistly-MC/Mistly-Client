@@ -21,6 +21,7 @@ import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.client.renderer.RenderHelper;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.math.MathHelper;
+import online.mistylauncher.client.draw.Ease;
 import online.mistylauncher.legacy.Config;
 import online.mistylauncher.legacy.features.Cape;
 import online.mistylauncher.legacy.features.Emotes;
@@ -93,7 +94,7 @@ public final class PlayerFigure {
 			// the account's official cape, as the wardrobe chose it
 			cape = OfficialCapes.preview();
 		}
-		float age = (Minecraft.getSystemTime() % 1_000_000L) / 50.0F;
+		float age = Ease.still ? 0.0F : (Minecraft.getSystemTime() % 1_000_000L) / 50.0F;
 		Body body = body(SelfSkin.slim());
 		ModelPlayer model = body.model;
 		this.pose(body, age);

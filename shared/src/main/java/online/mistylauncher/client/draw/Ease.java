@@ -15,6 +15,9 @@ package online.mistylauncher.client.draw;
 
 /** The movements of the interface. */
 public final class Ease {
+	/** The player turned the animations off: everything is at once where it goes, and nothing moves on its own. */
+	public static boolean still;
+
 	private Ease() {
 	}
 
@@ -33,7 +36,7 @@ public final class Ease {
 
 	/** Fast, then settling: from 0 to 1. */
 	public static float out(final float time) {
-		float left = 1.0F - clamp(time);
+		float left = still ? 0.0F : 1.0F - clamp(time);
 		return 1.0F - left * left * left * left;
 	}
 
@@ -45,12 +48,17 @@ public final class Ease {
 
 	/** Goes a little past 1 and comes back to it. */
 	public static float spring(final float time) {
-		return time <= 0.0F ? 0.0F : 1.0F - (float)(Math.exp(-7.5F * time) * (Math.cos(6.0F * time) + 0.5F * Math.sin(6.0F * time)));
+		return still ? 1.0F : time <= 0.0F ? 0.0F : 1.0F - (float)(Math.exp(-7.5F * time) * (Math.cos(6.0F * time) + 0.5F * Math.sin(6.0F * time)));
 	}
 
 	/** The part of the way to do in {@code seconds} to follow something at this speed, whatever the frame rate. */
 	public static float follow(final float seconds, final float speed) {
-		return 1.0F - (float)Math.exp(-seconds * speed);
+		return still ? 1.0F : 1.0F - (float)Math.exp(-seconds * speed);
+	}
+
+	/** The part of a movement of {@code lasts} seconds to do in {@code seconds}. */
+	public static float step(final float seconds, final float lasts) {
+		return still ? 1.0F : seconds / lasts;
 	}
 
 	/** A colour with this much of its opacity. */

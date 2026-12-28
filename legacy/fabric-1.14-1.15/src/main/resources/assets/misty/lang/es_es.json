@@ -395,5 +395,20 @@
 	"misty.achievements.blocked.command": "Se usó un comando de trampa",
 	"misty.achievements.blocked.mod": "Hay un mod de trampas cargado",
 	"misty.achievements.blocked.flying": "Volar sin tener permiso",
-	"misty.achievements.blocked.server": "En un servidor cuyos logros no cuentan"
+	"misty.achievements.blocked.server": "En un servidor cuyos logros no cuentan",
+	"misty.option.look": "Interfaz y teclas",
+	"misty.tile.look": "Animaciones",
+	"misty.option.look.tip": "El tamaño y el color de las pantallas de Mistly, y todas sus teclas. Su interruptor quita las animaciones: los menús se abren de golpe y nada se mueve detrás.",
+	"misty.look.animations": "Animaciones",
+	"misty.look.interface": "Interfaz",
+	"misty.look.keys": "Teclas",
+	"misty.look.size": "Tamaño",
+	"misty.look.size.small": "Pequeño",
+	"misty.look.size.normal": "Normal",
+	"misty.look.size.large": "Grande",
+	"misty.look.color": "Color",
+	"misty.look.key.press": "Pulsa una tecla",
+	"misty.look.key.tip": "Haz clic y pulsa la nueva tecla. Escape: ninguna tecla.",
+	"misty.look.key.reset": "Volver a la tecla original",
+	"misty.look.key.also": "También: %s"
 }

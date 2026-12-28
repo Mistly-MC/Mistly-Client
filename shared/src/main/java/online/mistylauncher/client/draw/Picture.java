@@ -24,6 +24,9 @@ public final class Picture {
 		void paint(int[] argb, int width, int height, float scale);
 	}
 
+	/** How many times what the pictures are made from changed: a colour of the interface. */
+	private static int changes;
+
 	private final int texture;
 	private final Painter painter;
 	/** It is always this big, in pixels: {@link #part} draws what is in it. */
@@ -31,6 +34,8 @@ public final class Picture {
 	private int width;
 	private int height;
 	private boolean coming;
+	/** {@link #changes} when it was made. */
+	private int made;
 	/** It was made at least once. */
 	private boolean ready;
 
@@ -50,6 +55,11 @@ public final class Picture {
 		this.height = height;
 	}
 
+	/** A colour they are made with changed: those that fit the size of the window are made again. */
+	public static void changed() {
+		changes++;
+	}
+
 	/** Has it made at this size, in units, when it is not yet. */
 	public void ask(final Canvas canvas, final float w, final float h) {
 		if (this.fixed) {
@@ -57,9 +67,10 @@ public final class Picture {
 		}
 		int wide = Math.max(1, Math.round(w * canvas.scale()));
 		int high = Math.max(1, Math.round(h * canvas.scale()));
-		if (this.coming || wide == this.width && high == this.height) {
+		if (this.coming || wide == this.width && high == this.height && this.made == changes) {
 			return;
 		}
+		this.made = changes;
 		this.coming = true;
 		this.make(canvas, wide, high, () -> this.coming = false);
 	}

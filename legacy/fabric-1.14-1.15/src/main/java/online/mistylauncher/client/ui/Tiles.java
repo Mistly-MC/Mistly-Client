@@ -76,6 +76,7 @@ final class Tiles {
 		new Tiles(view, screen).tiles();
 		view.slots(view.tab(text("misty.settings.presets")), Presets.COUNT, new Shelf());
 		view.feats(view.tab(text("misty.settings.achievements")), AchievementsTab::make);
+		view.look("look");
 		view.actions(() -> {
 			// opened from the editor: back to it, as it was left
 			Screen parent = screen.parent();
@@ -96,6 +97,7 @@ final class Tiles {
 		GridView.Words words = new GridView.Words();
 		words.search = text("misty.settings.search");
 		words.place = text("misty.settings.layout");
+		words.look = text("misty.option.look");
 		words.nothing = text("misty.settings.nothing");
 		words.settings = text("misty.module.settings", "%s");
 		words.back = text("gui.back");
@@ -107,10 +109,15 @@ final class Tiles {
 		words.empty = text("misty.preset.empty");
 		words.overwrite = text("misty.preset.overwrite");
 		words.sure = text("misty.preset.sure");
-		KeyMapping key = MistyClient.editorKey();
-		words.key = key.isUnbound() ? text("key.keyboard.escape") : Versions.keyName(key);
+		words.key = closeKey();
 		words.close = text("misty.settings.close");
 		return words;
+	}
+
+	/** The key that closes the grid. */
+	static String closeKey() {
+		KeyMapping key = MistyClient.editorKey();
+		return key.isUnbound() ? text("key.keyboard.escape") : Versions.keyName(key);
 	}
 
 	/** The tiles, in the order of the first tab. */
@@ -158,6 +165,10 @@ final class Tiles {
 		this.option(this.visual, "ownNametag", Preview.icon("user"), () -> config().ownNametag, on -> config().ownNametag = on, null);
 		this.option(this.visual, "customMenu", Preview.icon("home"), () -> config().customMenu, on -> config().customMenu = on, null);
 		this.option(this.visual, "classicMenu", Preview.icon("classic"), () -> config().classicMenu, MistyTitle::choose, null);
+		this.option(this.visual, "look", Preview.icon("options"), () -> config().animations, on -> {
+			config().animations = on;
+			config().look();
+		}, Pages::look).shown(text("misty.look.animations"));
 		this.option(this.visual, "serverColumns", Preview.icon("columns"), () -> config().serverColumns, on -> config().serverColumns = on, null);
 
 		this.option(this.network, "network", Preview.icon("signal"), () -> config().network, on -> config().network = on, Pages::network);

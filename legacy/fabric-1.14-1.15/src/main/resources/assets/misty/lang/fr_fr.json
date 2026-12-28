@@ -395,5 +395,20 @@
 	"misty.achievements.blocked.command": "Une commande de triche a été utilisée",
 	"misty.achievements.blocked.mod": "Un mod de triche est chargé",
 	"misty.achievements.blocked.flying": "Vol sans en avoir le droit",
-	"misty.achievements.blocked.server": "Sur un serveur dont les succès ne comptent pas"
+	"misty.achievements.blocked.server": "Sur un serveur dont les succès ne comptent pas",
+	"misty.option.look": "Interface et touches",
+	"misty.tile.look": "Animations",
+	"misty.option.look.tip": "La taille et la couleur des écrans de Mistly, et toutes ses touches. Son interrupteur coupe leurs animations : les menus s'ouvrent d'un coup, et rien ne bouge derrière.",
+	"misty.look.animations": "Animations",
+	"misty.look.interface": "Interface",
+	"misty.look.keys": "Touches",
+	"misty.look.size": "Taille",
+	"misty.look.size.small": "Petite",
+	"misty.look.size.normal": "Normale",
+	"misty.look.size.large": "Grande",
+	"misty.look.color": "Couleur",
+	"misty.look.key.press": "Appuie sur une touche",
+	"misty.look.key.tip": "Clique, puis appuie sur la nouvelle touche. Échap : aucune touche.",
+	"misty.look.key.reset": "Remettre la touche d'origine",
+	"misty.look.key.also": "Aussi : %s"
 }

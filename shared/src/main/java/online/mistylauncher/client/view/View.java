@@ -68,9 +68,9 @@ public abstract class View {
 		return (System.nanoTime() - START) / 1.0E9F;
 	}
 
-	/** Pixels for one unit in a window of this size: whole on 1920 × 1080, never too small to read. */
+	/** Pixels for one unit in a window of this size: whole on 1920 × 1080 at the usual size, never too small to read. */
 	public static float scale(final float pixelsWide, final float pixelsHigh) {
-		return Math.max(0.62F, Math.min(pixelsWide / 1920.0F, pixelsHigh / 1080.0F));
+		return Math.max(0.62F, Math.min(pixelsWide / 1920.0F, pixelsHigh / 1080.0F) * Look.size());
 	}
 
 	protected static Type regular(final float size, final float tracking) {

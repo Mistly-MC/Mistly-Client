@@ -13,6 +13,7 @@
 
 package online.mistylauncher.client.ui;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import online.mistylauncher.client.MistyClient;
@@ -113,14 +114,29 @@ public final class GridScreen extends ViewScreen {
 	//? if >=1.21.9 {
 	@Override
 	public boolean keyPressed(final net.minecraft.client.input.KeyEvent event) {
-		return this.closes(MistyClient.editorKey().matches(event)) || super.keyPressed(event);
+		return KeyBinds.pressed(InputConstants.getKey(event), event.key() == InputConstants.KEY_ESCAPE) || this.closes(MistyClient.editorKey().matches(event)) || super.keyPressed(event);
+	}
+
+	@Override
+	public boolean mouseClicked(final net.minecraft.client.input.MouseButtonEvent event, final boolean doubleClick) {
+		return KeyBinds.clicked(event.button(), event.button() == InputConstants.MOUSE_BUTTON_LEFT) || super.mouseClicked(event, doubleClick);
 	}
 	//?} else {
-	/*@Override
+	/*	@Override
+	public boolean mouseClicked(final double x, final double y, final int button) {
+		return KeyBinds.clicked(button, button == 0) || super.mouseClicked(x, y, button);
+	}
+
+	@Override
 	public boolean keyPressed(final int keyCode, final int scanCode, final int modifiers) {
-		return this.closes(MistyClient.editorKey().matches(keyCode, scanCode)) || super.keyPressed(keyCode, scanCode, modifiers);
+		return KeyBinds.pressed(InputConstants.getKey(keyCode, scanCode), keyCode == org.lwjgl.glfw.GLFW.GLFW_KEY_ESCAPE) || this.closes(MistyClient.editorKey().matches(keyCode, scanCode)) || super.keyPressed(keyCode, scanCode, modifiers);
 	}
 	*///?}
+
+	/** The keys were changed: the one that closes the grid may be another. */
+	static void keyChanged() {
+		VIEW.key(Tiles.closeKey());
+	}
 
 	/** Mistly's key closes it, and the editor it was opened from; not while one writes: Shift makes the capitals. */
 	private boolean closes(final boolean key) {

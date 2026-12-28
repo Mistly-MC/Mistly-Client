@@ -104,8 +104,23 @@ public final class GridScreen extends ViewScreen {
 		VIEW.kept(AchievementsTab.kept());
 	}
 
+	/** The keys were changed: the one that closes the grid may be another. */
+	static void keyChanged() {
+		VIEW.key(Tiles.closeKey());
+	}
+
+	@Override
+	protected void mouseClicked(final int mouseX, final int mouseY, final int button) {
+		if (!KeyBinds.clicked(button)) {
+			super.mouseClicked(mouseX, mouseY, button);
+		}
+	}
+
 	@Override
 	protected void keyTyped(final char typed, final int key) {
+		if (KeyBinds.pressed(typed, key)) {
+			return;
+		}
 		// Mistly's key closes it, and the editor it was opened from: not while one writes (Shift makes the capitals), nor while it is still down
 		if (key != 0 && key == Keys.EDITOR.getKeyCode() && !this.spots.writing()) {
 			if (!Keyboard.isRepeatEvent()) {
