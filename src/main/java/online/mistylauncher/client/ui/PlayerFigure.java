@@ -109,13 +109,29 @@ public final class PlayerFigure {
 	//?}
 
 	/**
+	 * False while the game still loads what it draws a player with: {@link #draw} then draws nothing.
+	 * Mods such as RRLS show the title screen before that, and the game crashed ("No model for layer
+	 * minecraft:player", "Block models not yet initialized").
+	 */
+	public boolean ready() {
+		//? if >=1.21.2 {
+		// made once the shaders and the models are there
+		return Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(this.state) != null;
+		//?} else if >=1.17 {
+		/*// the shaders come last, after the models
+		return net.minecraft.client.renderer.GameRenderer.getRendertypeEntityTranslucentShader() != null;
+		*///?} else {
+		/*return true;
+		*///?}
+	}
+
+	/**
 	 * Draws you, with what is in {@code worn} and the other cosmetics you have on: the feet at
 	 * ({@code centerX}, {@code feetY}), {@code scale} GUI pixels for one block, and nothing out of the area.
 	 */
 	public void draw(final GuiGraphicsExtractor graphics, final Outfit worn, final float centerX, final float feetY, final float scale,
 		final int left, final int top, final int right, final int bottom) {
-		// the title screen can show while the game still loads (RRLS): the player comes once it is done
-		if (!Versions.modelsReady()) {
+		if (!this.ready()) {
 			return;
 		}
 		// what is worn: a Misty cape (its texture also holds the elytra), or the own Mojang cape;

@@ -47,6 +47,7 @@ import online.mistylauncher.client.ui.PlayerPreview;
 import online.mistylauncher.client.ui.Spots;
 import online.mistylauncher.client.ui.WardrobeScreen;
 import online.mistylauncher.client.view.MenuView;
+import online.mistylauncher.client.view.Spot;
 import online.mistylauncher.client.view.View;
 import org.jspecify.annotations.Nullable;
 
@@ -99,8 +100,8 @@ public final class MistyTitle {
 		} else {
 			VIEW.entry("mods", text("misty.title.mods"), text("misty.title.mods.text"), null, () -> Versions.setScreen(ModsScreen.open(screen)));
 		}
-		VIEW.entry("options", text("menu.options"), text("misty.title.options"), null, () -> Versions.setScreen(Versions.options(screen)));
-		VIEW.entry("power", text("misty.menu.quit"), text("misty.title.quit"), null, minecraft::stop);
+		named("menu.options", VIEW.entry("options", text("menu.options"), text("misty.title.options"), null, () -> Versions.setScreen(Versions.options(screen))));
+		named("menu.quit", VIEW.entry("power", text("misty.menu.quit"), text("misty.title.quit"), null, minecraft::stop));
 
 		friendsSaid = UNSAID;
 		VIEW.cards(MistyTitle::friends, MistyNetwork::signedIn, MistyNetwork::hasUnread, () -> Versions.setScreen(new ConversationsScreen(null, screen)),
@@ -110,13 +111,21 @@ public final class MistyTitle {
 		Runnable wardrobe = () -> Versions.setScreen(new WardrobeScreen(screen));
 		VIEW.you(minecraft.getUser().getName(), accounts, accounts ? () -> AccountsScreen.open(screen) : wardrobe, text("misty.wardrobe.open"), wardrobe);
 		VIEW.tool("news", text("misty.patchNotes.title"), () -> Versions.setScreen(new PatchNotesScreen(screen)));
-		VIEW.tool("language", text("options.language"), () -> Versions.setScreen(new LanguageSelectScreen(screen, minecraft.options, minecraft.getLanguageManager())));
-		VIEW.tool("accessibility", text("options.accessibility"), () -> Versions.setScreen(new AccessibilityOptionsScreen(screen, minecraft.options)));
+		named("options.language", VIEW.tool("language", text("options.language"), () -> Versions.setScreen(new LanguageSelectScreen(screen, minecraft.options, minecraft.getLanguageManager()))));
+		named("options.accessibility", VIEW.tool("accessibility", text("options.accessibility"), () -> Versions.setScreen(new AccessibilityOptionsScreen(screen, minecraft.options))));
 		VIEW.tool("gear", text("misty.settings.title"), () -> Versions.setScreen(new GridScreen(screen)));
 		// the copyright line, which opens the credits: Mojang asks for it on every title screen
 		VIEW.foot("Mistly Client " + MistyClient.version() + " · Minecraft " + Versions.minecraftVersion(), COPYRIGHT.getString(),
 			() -> Versions.setScreen(new CreditsAndAttributionScreen(screen)), Java4Shell.exposed() ? text("misty.java4shell.banner") : null);
 		SPOTS.put(VIEW, add);
+	}
+
+	/**
+	 * Gives a button the whole name it has in the game: other mods look for the buttons of the title
+	 * screen by it, and Controlify stops the game when "Quit Game" or "Options..." is not there.
+	 */
+	private static void named(final String key, final Spot button) {
+		button.said = Component.translatable(key).getString();
 	}
 
 	/** A text of the game or of the mod, without the dots that end some of the game's ("Options..."). */
@@ -201,6 +210,11 @@ public final class MistyTitle {
 			// spread, they would hide the whole menu
 			this.figure.wings = false;
 			this.figure.tilt = TILT;
+		}
+
+		@Override
+		public boolean ready() {
+			return this.figure.ready();
 		}
 
 		@Override

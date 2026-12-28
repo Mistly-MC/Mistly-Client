@@ -114,6 +114,7 @@ Players install a client for its frame rate. A feature that costs frames is a bu
 - `shared/` is compiled for Java 8, also by the legacy versions: no `var`, no records, no `List.of`, nothing of Minecraft. What a view needs from the game goes through a small interface that the screen fills.
 - Lengths are the pixels of a 1920 × 1080 window. `place` puts something on whole pixels; `move`, `zoom` and `fade` are for animations and end at rest, or the text stays blurred.
 - What answers the mouse is a `Spot`. The screen lays an invisible widget of the game on it (`Spots`), and that is what gives Tab, the narrator and the click sound (up to 1.12.2, `Spots` handles the keys and the sound itself). What is scrolled out of sight has `shown = false`.
+- Other mods act on these screens too. RRLS shows the main menu while the game still loads, so what needs the game's models waits for them (`PlayerFigure.ready`), and it hides the later loadings by giving them a surface that draws nothing (`Versions.blank`). Controlify looks for the buttons of the title screen by their name in the game, and crashes without them: `Spot.said` holds that name.
 - Two `Picture`s never share a texture number (`Target`).
 - The game blurs once a frame, and since 1.21.6 draws one 3D figure a frame: a second one replaces the first (`ViewScreen.hasYou`).
 - The game's own buttons, sliders and lists get their look from pictures that `art/widgets.mjs` makes, not from code.
@@ -156,7 +157,7 @@ Every code file starts with the Mistly header: copy it from another one.
 There are no unit tests: the game is the test.
 
 1. `./gradlew build` and `check-lang.js` pass: CI runs both on every pull request (`ci.yml`), with `rust/audio`. If `shared/` or `legacy/` changed, build the legacy versions too (`legacy.yml`).
-2. You ran it in the game and looked at it: in 26.3, and in the oldest version your change touches. For a screen, also in a small window (1280 × 720), with the keyboard alone, and in a world as well as in the menu.
+2. You ran it in the game and looked at it: in 26.3, and in the oldest version your change touches. For a screen, also in a small window (1280 × 720), with the keyboard alone, and in a world as well as in the menu. For the loading or the main menu, also in a modpack: Fabulously Optimized has RRLS and Controlify.
 3. The log has no hook that found nothing and no new error.
 4. If it runs each frame, you measured it.
 5. You say what you did **not** run. "Compiles, not tested on 1.16.5" helps; silence does not.

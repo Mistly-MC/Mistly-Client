@@ -16,6 +16,7 @@ package online.mistylauncher.client.compat;
 import java.util.Locale;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Overlay;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.options.OptionsScreen;
@@ -59,19 +60,15 @@ public final class Versions {
 		*///?}
 	}
 
-	/**
-	 * False while the game's models are still loading. Mods such as RRLS show the title screen
-	 * before that: drawing a player then crashed the game ("Block models not yet initialized").
-	 */
-	public static boolean modelsReady() {
-		//? if >=26.1 {
-		try {
-			Minecraft.getInstance().getModelManager().getBlockStateModelSet();
-		} catch (NullPointerException e) {
-			return false;
-		}
-		//?}
-		return true;
+	/** Nothing drawn on it shows: RRLS gives such a one to the loading screens it hides. */
+	public static boolean blank(final GuiGraphicsExtractor graphics) {
+		//? if >=1.21.6 {
+		return ((online.mistylauncher.client.mixin.GuiGraphicsAccessor)graphics).misty$state() == null;
+		//?} else if >=1.20 {
+		/*return graphics.bufferSource() == null;
+		*///?} else {
+		/*return false;
+		*///?}
 	}
 
 	/** The overlay over the screens (the loading screen), or null. */

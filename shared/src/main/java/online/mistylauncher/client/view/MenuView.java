@@ -29,6 +29,11 @@ import online.mistylauncher.client.draw.Type;
 public final class MenuView extends View {
 	/** What only the game can draw, or knows. */
 	public interface Host {
+		/** You can be drawn: not while the game still loads, when a mod shows the menu that early. */
+		default boolean ready() {
+			return true;
+		}
+
 		/**
 		 * You, seen from the front: the belt at this place in pixels, {@code pixel} pixels for one of
 		 * the skin's. Angles are in radians; {@code wave} is the seconds since you started waving
@@ -101,6 +106,8 @@ public final class MenuView extends View {
 
 	/** When it opened. */
 	private float opened = -100.0F;
+	/** When you could not be drawn yet, for the last time. */
+	private float absent = -100.0F;
 	/** The logo of the loading dives into it. */
 	private boolean diving;
 	private float lookX;
@@ -127,12 +134,13 @@ public final class MenuView extends View {
 	}
 
 	/** The next entry on the left (before anything else is added); {@code why}: it is off, and why. */
-	public void entry(final String icon, final String name, final String hint, final String why, final Runnable action) {
+	public Spot entry(final String icon, final String name, final String hint, final String why, final Runnable action) {
 		Entry entry = this.add(new Entry(icon, name, hint, action));
 		entry.enabled = why == null;
 		entry.tip = why;
 		this.navs++;
 		this.chosen = Math.min(this.chosen, this.navs - 1);
+		return entry;
 	}
 
 	/** The cards: {@code friends} is the line under Mistly Network, next to a green dot while {@code online}. */
@@ -153,9 +161,11 @@ public final class MenuView extends View {
 	}
 
 	/** The next small button of the top right corner, from the left. */
-	public void tool(final String icon, final String label, final Runnable action) {
-		this.add(new Tool(icon, label, action)).tip = label;
+	public Spot tool(final String icon, final String label, final Runnable action) {
+		Spot tool = this.add(new Tool(icon, label, action));
+		tool.tip = label;
 		this.tools++;
+		return tool;
 	}
 
 	/** {@code credits}: what the copyright line opens, null: nothing; {@code warning}: in red above the cards, null: none. */
@@ -241,7 +251,10 @@ public final class MenuView extends View {
 		canvas.pop();
 
 		// you come out of the clouds, wave while looking at us, then look at what the mouse does
-		float out = since - (this.diving ? 0.74F : 0.1F);
+		if (!host.ready()) {
+			this.absent = time;
+		}
+		float out = Math.min(since - (this.diving ? 0.74F : 0.1F), time - this.absent);
 		if (out > 0.0F) {
 			float facing = 1.0F - Ease.clamp((out - 2.1F) / 0.5F);
 			float body = -0.30F + this.lookX * 0.06F;

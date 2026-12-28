@@ -39,7 +39,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  * ends the loading, the screen underneath during the fades). When the game starts, the main menu
  * takes over from it at once: the logo dives into its clouds. The later loadings (a resource pack, a
  * language…) come and leave over the screen. With the Mistly main menu turned off, the game's screen
- * stays.
+ * stays; and when a mod hides the loading (RRLS), the game's code goes on with it, unseen.
  */
 @Mixin(LoadingOverlay.class)
 abstract class LoadingOverlayMixin {
@@ -64,7 +64,7 @@ abstract class LoadingOverlayMixin {
 
 	@Inject(method = "extractRenderState", at = @At("HEAD"), cancellable = true)
 	private void misty$extract(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final float a, final CallbackInfo ci) {
-		if (!MistyClient.config().customMenu) {
+		if (!MistyClient.config().customMenu || Versions.blank(graphics)) {
 			return;
 		}
 		ci.cancel();
@@ -99,13 +99,14 @@ abstract class LoadingOverlayMixin {
 		// before 1.21.9 the overlay ended the loading while drawn (since, in tick()): done here then
 		//? if <1.21.9 {
 		/*if (this.fadeOutStart == -1L && this.reload.isDone() && (!this.fadeIn || in >= 2.0F)) {
+			// said before, as Forge does: a world opened at once draws frames in there, and each one ended the loading again
+			this.fadeOutStart = Util.getMillis();
 			try {
 				this.reload.checkExceptions();
 				this.onFinish.accept(java.util.Optional.empty());
 			} catch (Throwable e) {
 				this.onFinish.accept(java.util.Optional.of(e));
 			}
-			this.fadeOutStart = Util.getMillis();
 			Screen opened = Versions.screen();
 			if (opened != null) {
 				opened.init(this.minecraft, graphics.guiWidth(), graphics.guiHeight());
