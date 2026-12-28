@@ -24,6 +24,7 @@ import java.nio.file.Files;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import net.minecraft.client.Minecraft;
+import online.mistylauncher.client.view.Look;
 
 /** The settings, kept in {@code config/misty-client.json} of the game folder. */
 public final class Config {
@@ -61,6 +62,14 @@ public final class Config {
 	public boolean customMenu = true;
 	/** The Mistly menu laid out as the game's own, over the night landscape. */
 	public boolean classicMenu = false;
+	/** The screens of Mistly move; off: everything is at once where it goes. */
+	public boolean animations = true;
+	/** Their size: 0 small, 1 the usual, 2 large. */
+	public int interfaceSize = 1;
+	/** The colour behind what is on (see Look). */
+	public int interfaceColor = 0;
+	/** The keys that were on R and B by default went to ones that no other mod uses (see KeyBinds): once only. */
+	public boolean keysMoved = false;
 	/** The multiplayer screen's servers in up to three columns (see ServerGrid). */
 	public boolean serverColumns = false;
 	/** The server you play on is shown to your Mistly friends (with a join button) and to the Mistly players of the same server. */
@@ -209,12 +218,26 @@ public final class Config {
 		}
 	}
 
+	/** Puts the look of the screens in use. */
+	public void look() {
+		Look.set(this.animations, this.interfaceSize, this.interfaceColor, 100);
+	}
+
+	/** What is not in a preset: the look of the screens stays, and the keys are not moved again. */
+	public void keep(final Config now) {
+		this.animations = now.animations;
+		this.interfaceSize = now.interfaceSize;
+		this.interfaceColor = now.interfaceColor;
+		this.keysMoved = now.keysMoved;
+	}
+
 	public static Config get() {
 		return current;
 	}
 
 	/** Puts other settings in use (a preset loaded). */
 	public static void use(final Config config) {
+		config.keep(current);
 		current = config;
 		save();
 	}
@@ -228,6 +251,7 @@ public final class Config {
 		if (read != null) {
 			current = read;
 		}
+		current.look();
 	}
 
 	/** Settings read from a file, null when it is missing or damaged. */

@@ -180,14 +180,14 @@ public final class ClassicView extends View {
 
 	/** Opens it with the logo of the loading going to its place. */
 	public void land(final float time) {
-		this.opened = time;
-		this.landing = true;
+		this.opened = Ease.still ? time - 10.0F : time;
+		this.landing = !Ease.still;
 	}
 
 	/** Opens it on its own: back from a world, or from the other menu. */
 	public void enter(final float time) {
 		if (time - this.opened > 2.0F) {
-			this.opened = time;
+			this.opened = Ease.still ? time - 10.0F : time;
 			this.landing = false;
 		}
 	}
@@ -201,7 +201,7 @@ public final class ClassicView extends View {
 
 	/** The landscape alone, for what the game shows over it; the same one goes on in the menu. */
 	public void behind(final Canvas canvas, final float time) {
-		this.gone += (time - this.seen) * this.speed;
+		this.gone += Ease.still ? 0.0F : (time - this.seen) * this.speed;
 		this.seen = time;
 		this.landscape.draw(canvas, this.gone);
 	}

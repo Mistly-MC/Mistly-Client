@@ -165,7 +165,7 @@ public final class Clouds {
 				}
 				b.since = time;
 			}
-			float flown = time - b.since;
+			float flown = Ease.still ? 10.0F : time - b.since;
 			float left = flight(flown);
 			float alpha = Ease.clamp(flown / 0.16F);
 			// the shadows its neighbours cast come once they are all there
@@ -195,7 +195,7 @@ public final class Clouds {
 	}
 
 	private static float settled(final Brick b, final float time) {
-		return b.since != b.since ? 0.0F : Ease.clamp((time - b.since - 0.26F) / 0.34F);
+		return b.since != b.since ? 0.0F : Ease.still ? 1.0F : Ease.clamp((time - b.since - 0.26F) / 0.34F);
 	}
 
 	/** The part of its way a brick still has to go, this long after it left. */
@@ -303,7 +303,7 @@ public final class Clouds {
 		boolean ripples = this.jumping && fallen > 0.0F && fallen < 3.2F;
 		for (Brick b : this.banks[bank]) {
 			float near = 1.0F + b.depth * 0.006F;
-			float wave = (float)Math.sin(time * 1.25664F - b.middleX / this.unit * 0.2F) * 0.16F * this.unit * scale;
+			float wave = Ease.still ? 0.0F : (float)Math.sin(time * 1.25664F - b.middleX / this.unit * 0.2F) * 0.16F * this.unit * scale;
 			if (ripples) {
 				wave += this.ripple(x + b.middleX * scale, fallen);
 			}

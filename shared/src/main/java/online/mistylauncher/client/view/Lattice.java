@@ -103,12 +103,14 @@ final class Lattice {
 
 	/** Uncovers them all from there. */
 	void open(final float x, final float y) {
-		this.first = this.wave(x, y, (float)Math.hypot(this.columns, this.rows), 0.9F, 0.75F);
+		this.first = Ease.still ? null : this.wave(x, y, (float)Math.hypot(this.columns, this.rows), 0.9F, 0.75F);
 	}
 
 	Wave wave(final float x, final float y, final float reach, final float lasts, final float much) {
 		Wave wave = new Wave(x, y, reach, lasts, much);
-		this.waves.add(wave);
+		if (!Ease.still) {
+			this.waves.add(wave);
+		}
 		return wave;
 	}
 
@@ -127,7 +129,7 @@ final class Lattice {
 	/** Time goes by: the lights go out, the waves go on. */
 	void pass(final float seconds) {
 		for (int i = 0; i < this.lights.length; i++) {
-			this.lights[i] = Math.max(0.0F, this.lights[i] - seconds / STAYS);
+			this.lights[i] = Math.max(0.0F, this.lights[i] - Ease.step(seconds, STAYS));
 		}
 		for (int i = this.waves.size() - 1; i >= 0; i--) {
 			Wave wave = this.waves.get(i);

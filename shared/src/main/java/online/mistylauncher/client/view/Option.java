@@ -39,6 +39,7 @@ public abstract class Option {
 	private static final Type VALUE = View.bold(23.0F, -0.02F);
 	private static final Type SMALL = View.medium(19.0F, -0.01F);
 	private static final Type SMALL_ON = View.bold(19.0F, -0.01F);
+	private static final Type CLASH = View.medium(16.0F, 0.0F);
 	private static final Type NOTE = View.regular(19.0F, 0.0F);
 	private static final Type BUTTON = View.bold(20.0F, -0.015F);
 	private static final Type INPUT = View.medium(21.0F, 0.0F);
@@ -336,6 +337,72 @@ public abstract class Option {
 			}
 		};
 		option.spots.add(field);
+		return option;
+	}
+
+	/** A key of the game that the player can change. */
+	public interface Key {
+		/** The one it is on now. */
+		String said();
+
+		/** What else is on the same one; null: nothing. */
+		String clash();
+
+		/** The next key pressed is for it. */
+		boolean waits();
+
+		/** It is not on its first one any more. */
+		boolean moved();
+
+		/** Waits for the next key pressed, or no longer does. */
+		void ask();
+
+		/** Puts it back on its first one. */
+		void reset();
+	}
+
+	/** A key: a click, then the next one pressed takes its place. {@code reset} says what the arrow next to it does. */
+	public static Option key(final String name, final Key key, final String press, final String tip, final String reset) {
+		Spot place = new Spot(name, key::ask);
+		place.tip = tip;
+		Spot first = new Spot(name + ", " + reset, key::reset);
+		first.tip = reset;
+		Option option = new Option() {
+			@Override
+			float lay(final Canvas canvas, final float labels) {
+				float wide = Math.max(120.0F, canvas.width(SMALL_ON, this.text()) + 40.0F);
+				place.label = name + ", " + this.text();
+				place.at(this.x + this.w - 12.0F - wide, this.y + 12.0F, wide, ROW - 24.0F);
+				// off the page when there is nothing to put back: no place for it
+				first.enabled = key.moved();
+				first.at(place.x - 8.0F - 44.0F, this.y + 16.0F, 44.0F, first.enabled ? 44.0F : 0.0F);
+				return ROW;
+			}
+
+			private String text() {
+				return key.waits() ? press : key.said();
+			}
+
+			@Override
+			void paint(final Canvas canvas, final float time, final float passed) {
+				float middle = this.y + ROW / 2.0F;
+				canvas.round(this.x, this.y, this.w, ROW, ROUND, View.CARD);
+				String clash = key.clash();
+				canvas.text(NAME, name, this.x + SIDE, clash == null ? middle : middle - 13.0F, View.TEXT);
+				if (clash != null) {
+					canvas.text(CLASH, canvas.cut(CLASH, clash, first.x - this.x - SIDE - 12.0F), this.x + SIDE, middle + 15.0F, View.MUTED);
+				}
+				if (first.enabled) {
+					canvas.round(first.x, this.y + 16.0F, 44.0F, 44.0F, 13.0F, Ease.fade(View.BUTTON_OVER, first.glow));
+					canvas.icon("undo", first.x + 22.0F, middle, 21.0F, 2.0F, Ease.blend(View.MUTED, View.TEXT, first.glow));
+				}
+				boolean waits = key.waits();
+				canvas.round(place.x, this.y + 12.0F, place.w, ROW - 24.0F, 14.0F, waits ? View.WHITE : Ease.blend(View.BUTTON, View.BUTTON_OVER, place.glow));
+				canvas.centered(SMALL_ON, this.text(), place.x + place.w / 2.0F, middle, waits ? View.INK : View.TEXT);
+			}
+		};
+		option.spots.add(place);
+		option.spots.add(first);
 		return option;
 	}
 

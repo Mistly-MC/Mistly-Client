@@ -96,7 +96,6 @@ public abstract class Panel extends View {
 
 	/** What the mouse is on: a tile, a line. */
 	static final int OVER = 0xFF1F1F24;
-	static final int PANEL = 0xE6000000;
 	static final int LINE = 0x12FFFFFF;
 	/** Behind what is off. */
 	static final int GREY_TOP = 0xFF17181D;
@@ -289,8 +288,11 @@ public abstract class Panel extends View {
 
 	// ── the pictures ──
 
-	/** Behind what is on: night blue, a light from above; round at the top, or all around. */
+	/** Behind what is on: night blue, or the colour the player chose, a light from above; round at the top, or all around. */
 	static void light(final int[] argb, final int width, final int height, final float scale, final boolean around) {
+		int top = Look.top();
+		int bottom = Look.bottom();
+		int glow = Look.glow();
 		for (int y = 0; y < height; y++) {
 			float down = (y + 0.5F) / height;
 			float dy = (down - 0.2F) * height / (130.0F * scale);
@@ -299,11 +301,16 @@ public abstract class Panel extends View {
 				float light = 0.35F * Math.max(0.0F, 1.0F - (float)Math.sqrt(dx * dx + dy * dy));
 				int at = y * width + x;
 				argb[at] = round(x, y, width, height, ROUND * scale, around)
-					| Picture.grain(Ease.mix(Ease.mix(27.0F, 59.0F, down), 130.0F, light), at * 3) << 16
-					| Picture.grain(Ease.mix(Ease.mix(48.0F, 90.0F, down), 170.0F, light), at * 3 + 1) << 8
-					| Picture.grain(Ease.mix(Ease.mix(100.0F, 163.0F, down), 255.0F, light), at * 3 + 2);
+					| Picture.grain(lit(top, bottom, glow, 16, down, light), at * 3) << 16
+					| Picture.grain(lit(top, bottom, glow, 8, down, light), at * 3 + 1) << 8
+					| Picture.grain(lit(top, bottom, glow, 0, down, light), at * 3 + 2);
 			}
 		}
+	}
+
+	/** The red, green or blue of this light, {@code down} the picture. */
+	private static float lit(final int top, final int bottom, final int glow, final int shift, final float down, final float light) {
+		return Ease.mix(Ease.mix(top >> shift & 0xFF, bottom >> shift & 0xFF, down), glow >> shift & 0xFF, light);
 	}
 
 	/** The alpha of this pixel in a picture with round corners. */

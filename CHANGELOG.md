@@ -13,6 +13,9 @@ What changes in game with each release of Mistly Client.
 - All the modules are on a grid, each with a live preview. Click one to turn it on or off, its gear has the rest of its settings. There is a search, and your presets and achievements are there too. The gear of the main menu opens the same grid
 - Wardrobe: hats and wings are shown in 3D, and your character plays the emotes
 - Pause menu: conversations, settings and the Mistly players around are together in one corner
+- The look of the Mistly screens is yours to choose, with the gear at the top of the modules: their size, their colour, how much of the game shows through, and a switch that turns off all their animations
+- Every Mistly key can be changed on that page too: click it, then press the new one. It says when another action already has that key
+- The conversations are now on Insert instead of R, the emote wheel on Home instead of B, and the answers to a piggyback on End and Delete instead of Y and N: other mods hardly ever use those keys. A key you had changed yourself stays where it is
 - All these screens can be used with the keyboard alone (Tab, then Enter)
 - Smoother: drawing the main menu takes about a third of the time it took, and the settings are a little lighter too
 - Fixed: on Minecraft 1.15.2, 1.16.5 and 1.20.5 to 1.21.1, your character was too dark in the Mistly menus

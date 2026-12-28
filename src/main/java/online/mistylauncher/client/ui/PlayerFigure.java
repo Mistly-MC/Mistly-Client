@@ -31,6 +31,7 @@ import online.mistylauncher.client.cosmetics.Extras;
 import online.mistylauncher.client.cosmetics.HatHolder;
 //?}
 import online.mistylauncher.client.cosmetics.Outfit;
+import online.mistylauncher.client.draw.Ease;
 import online.mistylauncher.client.features.Emotes;
 //? if >=1.21.2 {
 import org.joml.Quaternionf;
@@ -139,7 +140,7 @@ public final class PlayerFigure {
 		PlayerSkin own = online.mistylauncher.client.cosmetics.OfficialCapes.onSelf(PlayerPreview.skin());
 		PlayerSkin skin = worn.back() == Cosmetic.ELYTRA ? own : Cosmetics.wear(worn.back(), own);
 		boolean cape = worn.back() != Cosmetic.ELYTRA && Cosmetics.hasCape(skin);
-		float ageInTicks = (Util.getMillis() % 1_000_000L) / 50.0F;
+		float ageInTicks = Ease.still ? 0.0F : (Util.getMillis() % 1_000_000L) / 50.0F;
 		String span = this.wings ? Extras.wings() : null;
 		//? if >=1.21.2 {
 		// the game draws it from the middle of the area

@@ -51,6 +51,7 @@ public final class MistyClient implements ClientModInitializer {
 
 	/** Puts other settings in use (a preset loaded): the HUD modules follow them, and they are saved. */
 	public static void useConfig(final MistyConfig loaded) {
+		loaded.keep(config);
 		config = loaded;
 		HudManager.init(loaded);
 		online.mistylauncher.client.features.MotionBlur.retry();
@@ -88,6 +89,7 @@ public final class MistyClient implements ClientModInitializer {
 	public void onInitializeClient() {
 		online.mistylauncher.client.compat.Painter.prepare();
 		config = MistyConfig.load();
+		config.look();
 		HudManager.init(config);
 		online.mistylauncher.client.config.Presets.starter();
 		LauncherLink.refresh();
@@ -98,11 +100,12 @@ public final class MistyClient implements ClientModInitializer {
 		// zoom: held (C, like OptiFine); fullbright: a switch, no key until the player picks one
 		Zoom.bind(KeyBindingHelper.registerKeyBinding(new KeyMapping("key.misty.zoom", org.lwjgl.glfw.GLFW.GLFW_KEY_C, category)));
 		fullbrightKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.misty.fullbright", InputConstants.UNKNOWN.getValue(), category));
-		replyKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.misty.reply", org.lwjgl.glfw.GLFW.GLFW_KEY_R, category));
-		// the emote wheel: held (B)
-		online.mistylauncher.client.features.Emotes.bind(KeyBindingHelper.registerKeyBinding(new KeyMapping("key.misty.emotes", org.lwjgl.glfw.GLFW.GLFW_KEY_B, category)));
+		replyKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.misty.reply", org.lwjgl.glfw.GLFW.GLFW_KEY_INSERT, category));
+		// the emote wheel: held
+		online.mistylauncher.client.features.Emotes.bind(KeyBindingHelper.registerKeyBinding(new KeyMapping("key.misty.emotes", org.lwjgl.glfw.GLFW.GLFW_KEY_HOME, category)));
 
 		ClientTickEvents.END_CLIENT_TICK.register(MistyClient::tick);
+		ClientLifecycleEvents.CLIENT_STARTED.register(online.mistylauncher.client.ui.KeyBinds::moveOld);
 		ClientLifecycleEvents.CLIENT_STARTED.register(MistyNetwork::start);
 		// the Discord status once the launcher is closed
 		ClientLifecycleEvents.CLIENT_STARTED.register(minecraft -> online.mistylauncher.client.features.DiscordPresence.start(minecraft.getUser().getName(),

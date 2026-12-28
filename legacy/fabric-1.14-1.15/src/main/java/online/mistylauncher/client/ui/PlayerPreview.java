@@ -98,7 +98,7 @@ public final class PlayerPreview extends AbstractWidget {
 		long now = Util.getMillis();
 		float seconds = Math.min(0.1F, (now - this.lastFrame) / 1000.0F);
 		this.lastFrame = now;
-		if (now - this.draggedAt > 2500L) {
+		if (!Ease.still && now - this.draggedAt > 2500L) {
 			this.rotationY = Mth.wrapDegrees(this.rotationY + AUTO_TURN * seconds);
 		}
 		// as big as the window lets everything be seen; it goes a little further when wings are put on

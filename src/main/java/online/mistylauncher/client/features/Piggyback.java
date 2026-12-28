@@ -291,8 +291,8 @@ public final class Piggyback {
 		}
 		Component title = Component.translatable("misty.piggyback.request", askingName);
 		Component keys = Component.translatable("misty.piggyback.keys",
-			acceptKey != null ? Versions.keyName(acceptKey) : "Y",
-			declineKey != null ? Versions.keyName(declineKey) : "N");
+			acceptKey != null ? Versions.keyName(acceptKey) : "—",
+			declineKey != null ? Versions.keyName(declineKey) : "—");
 		NOTICE.draw(Painter.begin(graphics), "users", title.getString(), keys.getString(), 56.0F, View.clock());
 		Painter.end();
 	}

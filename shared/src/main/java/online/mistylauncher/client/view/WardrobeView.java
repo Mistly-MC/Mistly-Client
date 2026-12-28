@@ -141,8 +141,6 @@ public final class WardrobeView extends Panel {
 	/** The size of the pictures, in a card and in a small one. */
 	public static final float PICTURE = 128.0F;
 	public static final float SMALL_PICTURE = 96.0F;
-	private static final int BLUE_TOP = 0xFF22397A;
-	private static final int BLUE_BOTTOM = 0xFF3B5AA3;
 
 	private static final Type CARD_NAME = bold(19.5F, -0.02F);
 	private static final Type STATE = medium(16.0F, -0.01F);
@@ -521,8 +519,8 @@ public final class WardrobeView extends Panel {
 				follow(item, passed);
 				float x = this.x + i % this.columns * (this.wide + 12.0F);
 				float y = this.y + i / this.columns * (SMALL_HIGH + 12.0F);
-				canvas.round(x, y, this.wide, SMALL_HIGH, 18.0F, Ease.blend(Ease.blend(GREY_TOP, OVER, item.spot.glow), BLUE_TOP, item.lit),
-					Ease.blend(Ease.blend(GREY_BOTTOM, 0xFF2A2A30, item.spot.glow), BLUE_BOTTOM, item.lit));
+				canvas.round(x, y, this.wide, SMALL_HIGH, 18.0F, Ease.blend(Ease.blend(GREY_TOP, OVER, item.spot.glow), Look.top(), item.lit),
+					Ease.blend(Ease.blend(GREY_BOTTOM, 0xFF2A2A30, item.spot.glow), Look.bottom(), item.lit));
 				if (item.picture == null) {
 					canvas.icon(item.icon, x + this.wide / 2.0F, y + SMALL_HIGH / 2.0F, 38.0F, 1.9F, Ease.blend(PALE, WHITE, Math.max(item.lit, item.spot.glow * 0.6F)));
 				}

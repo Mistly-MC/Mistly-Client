@@ -23,6 +23,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import net.fabricmc.loader.api.FabricLoader;
 import online.mistylauncher.client.MistyClient;
+import online.mistylauncher.client.view.Look;
 import org.jspecify.annotations.Nullable;
 
 /** Settings of the mod, kept in {@code config/misty-client.json} of the profile. */
@@ -33,6 +34,14 @@ public final class MistyConfig {
 	public boolean customMenu = true;
 	/** The Mistly menu laid out as the game's own, over the night landscape. */
 	public boolean classicMenu = false;
+	/** The screens of Mistly move; off: everything is at once where it goes. */
+	public boolean animations = true;
+	/** Their size: 0 small, 1 the usual, 2 large. */
+	public int interfaceSize = 1;
+	/** The colour behind what is on (see Look). */
+	public int interfaceColor = 0;
+	/** The keys that were on R, B, Y and N by default went to ones that no other mod uses (see KeyBinds): once only. */
+	public boolean keysMoved = false;
 	/** The multiplayer screen's servers in up to three columns (see ServerGrid). */
 	public boolean serverColumns = false;
 	/** The server you play on is shown to your Mistly friends (with a join button) and to the Mistly players of the same server. */
@@ -194,6 +203,19 @@ public final class MistyConfig {
 			copy.values = this.values == null ? new LinkedHashMap<>() : new LinkedHashMap<>(this.values);
 			return copy;
 		}
+	}
+
+	/** Puts the look of the screens in use. */
+	public void look() {
+		Look.set(this.animations, this.interfaceSize, this.interfaceColor, 100);
+	}
+
+	/** What is not in a preset: the look of the screens stays, and the keys are not moved again. */
+	public void keep(final MistyConfig now) {
+		this.animations = now.animations;
+		this.interfaceSize = now.interfaceSize;
+		this.interfaceColor = now.interfaceColor;
+		this.keysMoved = now.keysMoved;
 	}
 
 	private static Path file() {

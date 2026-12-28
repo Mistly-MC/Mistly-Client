@@ -107,7 +107,7 @@ Players install a client for its frame rate. A feature that costs frames is a bu
 - **A frame creates as little as it can.** `Type`s are constants, a text is built again only when its value changes (`Preview.said`), an identifier is made once and never while drawing.
 - **Few draw calls.** `Canvas` sends together what follows in the same texture. Draw all the backgrounds, then the pictures, then the texts; alternating them costs a call each time.
 - **Opening a screen again is instant.** Its view is static and keeps its pictures, made on another thread at their exact size. The editor and the grid open in the middle of a game: they are drawn once under the loading screen (`HudEditorScreen.warm`, `GridScreen.warm`), so that their first opening is instant too.
-- **Movement follows time**, never frames: `Ease`, with the seconds since the last frame.
+- **Movement follows time**, never frames: `Ease`, with the seconds since the last frame. The player can turn it all off, and choose the size and the colour (`Look`): what moves by itself asks `Ease.still`, and what is on takes `Look.top()` and `Look.bottom()`, never a blue of its own.
 - **Measure, don't guess.** Same world, same place, nothing else running, before and after: the median, the slowest 5 % and the longest frame. Give the numbers in the pull request. In a world, a frame over 200 ms is written in the log with where the game was stuck (`Stutters`): look for it after a test.
 
 ## The interface
@@ -128,7 +128,9 @@ Players install a client for its frame rate. A feature that costs frames is a bu
 
 **A HUD module.** A class in `hud/modules/` (extend `TextModule` for one line of text), added to the list of `HudManager`. It draws itself from (0, 0); the manager places it. Its texts are `misty.module.<id>`, and `misty.module.<id>.<setting>` with `.tip` for each switch. `preview()` is its picture on the grid, where it gets its tile without anything else to do. `available()` hides it when it has nothing to show.
 
-**An option.** A public field in `MistyConfig` with its default value (old settings files do not have it), a line in `ui/Tiles`, the texts `misty.option.<key>` and `.tip`, and `misty.tile.<key>` when the name is longer than about 17 letters. If there is more to choose, a page in `ui/Pages`.
+**An option.** A public field in `MistyConfig` with its default value (old settings files do not have it), a line in `ui/Tiles`, the texts `misty.option.<key>` and `.tip`, and `misty.tile.<key>` when the name is longer than about 17 letters. If there is more to choose, a page in `ui/Pages`. If it is about the screens and not the game, a preset must not change it: add it to `MistyConfig.keep`.
+
+**A key.** Its default is one that other mods do not use (before 1.21.9 a key shared by two actions works for one only). `ui/KeyBinds` lists those named `key.misty.` in the settings by itself, except in the legacy Forge trees, where it goes in `Keys.ALL`.
 
 **A screen.** A view in `shared/…/view/` that extends `Panel`, then a class that extends `ViewScreen`: `fill()` gives it its texts and actions, `draw()` calls it. An answer that comes later checks that the view still belongs to its screen (`VIEW.owner == this`).
 

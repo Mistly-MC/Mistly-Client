@@ -513,5 +513,22 @@
 	"misty.achievements.blocked.command": "A cheat command was used for it",
 	"misty.achievements.blocked.mod": "A cheat mod is loaded",
 	"misty.achievements.blocked.flying": "Flying without being allowed to",
-	"misty.achievements.blocked.server": "On a server whose achievements do not count"
+	"misty.achievements.blocked.server": "On a server whose achievements do not count",
+	"misty.option.look": "Interface and keys",
+	"misty.tile.look": "Animations",
+	"misty.option.look.tip": "The size and the colour of the Mistly screens, and all its keys. Its switch turns off their animations: the menus open at once, and nothing moves behind them.",
+	"misty.look.animations": "Animations",
+	"misty.look.interface": "Interface",
+	"misty.look.keys": "Keys",
+	"misty.look.size": "Size",
+	"misty.look.size.small": "Small",
+	"misty.look.size.normal": "Normal",
+	"misty.look.size.large": "Large",
+	"misty.look.color": "Colour",
+	"misty.look.opacity": "Panel opacity",
+	"misty.look.opacity.tip": "How much of the game shows through this panel.",
+	"misty.look.key.press": "Press a key",
+	"misty.look.key.tip": "Click, then press the new key. Escape: no key.",
+	"misty.look.key.reset": "Back to the default key",
+	"misty.look.key.also": "Also: %s"
 }

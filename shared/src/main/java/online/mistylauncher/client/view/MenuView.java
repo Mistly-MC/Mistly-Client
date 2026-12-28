@@ -180,14 +180,14 @@ public final class MenuView extends View {
 
 	/** Opens it with the logo of the loading diving in its clouds. */
 	public void dive(final float time) {
-		this.opened = time;
-		this.diving = true;
+		this.opened = Ease.still ? time - 10.0F : time;
+		this.diving = !Ease.still;
 	}
 
 	/** Opens it on its own (back from a world); while the logo dives, nothing changes. */
 	public void enter(final float time) {
 		if (time - this.opened > 4.0F) {
-			this.opened = time;
+			this.opened = Ease.still ? time - 10.0F : time;
 			this.diving = false;
 		}
 	}
@@ -260,7 +260,7 @@ public final class MenuView extends View {
 			float body = -0.30F + this.lookX * 0.06F;
 			float headYaw = Ease.mix(Ease.clamp(this.lookX * 0.34F, -0.6F, 0.5F), -body * 0.75F, facing);
 			float headPitch = Ease.mix(Ease.clamp(this.lookY * 0.32F, -0.16F, 0.24F), -0.02F, facing);
-			float wave = out - WAVE_AT;
+			float wave = Ease.still ? WAVE : out - WAVE_AT;
 			canvas.flush();
 			host.player(canvas.pixelX(playerX) - slideX * 0.3F * canvas.scale(), canvas.pixelY(beltY) + (1.0F - Ease.spring(out)) * 930.0F * size * canvas.scale(), 44.5F * size * canvas.scale(),
 				body, headYaw, headPitch, wave < WAVE ? wave : -1.0F);

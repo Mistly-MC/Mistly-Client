@@ -30,7 +30,7 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * The emote wheel ({@link WheelView}): the emotes around the middle of the screen, the one in the
- * mouse's direction picked. Held key (B by default): released, it plays the picked emote; a short
+ * mouse's direction picked. Held key: released, it plays the picked emote; a short
  * press keeps the wheel open, to click one. Escape or a right click closes it. The game goes on
  * behind it; in a menu (the title screen, the wardrobe), the menu stays behind it and your player
  * there plays it.

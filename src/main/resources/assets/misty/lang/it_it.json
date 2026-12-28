@@ -513,5 +513,22 @@
 	"misty.achievements.blocked.command": "È stato usato un comando di trucco",
 	"misty.achievements.blocked.mod": "È caricata una mod di trucchi",
 	"misty.achievements.blocked.flying": "Volo senza permesso",
-	"misty.achievements.blocked.server": "Su un server i cui progressi non contano"
+	"misty.achievements.blocked.server": "Su un server i cui progressi non contano",
+	"misty.option.look": "Interfaccia e tasti",
+	"misty.tile.look": "Animazioni",
+	"misty.option.look.tip": "La dimensione e il colore delle schermate di Mistly, e tutti i suoi tasti. L'interruttore toglie le animazioni: i menu si aprono subito e dietro non si muove nulla.",
+	"misty.look.animations": "Animazioni",
+	"misty.look.interface": "Interfaccia",
+	"misty.look.keys": "Tasti",
+	"misty.look.size": "Dimensione",
+	"misty.look.size.small": "Piccola",
+	"misty.look.size.normal": "Normale",
+	"misty.look.size.large": "Grande",
+	"misty.look.color": "Colore",
+	"misty.look.opacity": "Opacità del pannello",
+	"misty.look.opacity.tip": "Più è bassa, più si vede il gioco attraverso questo pannello.",
+	"misty.look.key.press": "Premi un tasto",
+	"misty.look.key.tip": "Clicca, poi premi il nuovo tasto. Esc: nessun tasto.",
+	"misty.look.key.reset": "Rimetti il tasto originale",
+	"misty.look.key.also": "Anche: %s"
 }

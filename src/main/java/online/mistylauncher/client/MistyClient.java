@@ -60,6 +60,7 @@ public final class MistyClient {
 
 	/** Puts other settings in use (a preset loaded): the HUD modules follow them, and they are saved. */
 	public static void useConfig(final MistyConfig loaded) {
+		loaded.keep(config);
 		config = loaded;
 		HudManager.init(loaded);
 		online.mistylauncher.client.features.MotionBlur.retry();
@@ -96,6 +97,7 @@ public final class MistyClient {
 	public void onInitializeClient() {
 		online.mistylauncher.client.compat.Painter.prepare();
 		config = MistyConfig.load();
+		config.look();
 		HudManager.init(config);
 		online.mistylauncher.client.config.Presets.starter();
 		LauncherLink.refresh();
@@ -110,16 +112,21 @@ public final class MistyClient {
 		// zoom: held (C, like OptiFine); fullbright: a switch, no key until the player picks one
 		Zoom.bind(Platform.key(new KeyMapping("key.misty.zoom", InputConstants.KEY_C, category)));
 		fullbrightKey = Platform.key(new KeyMapping("key.misty.fullbright", InputConstants.UNKNOWN.getValue(), category));
-		// the emote wheel: held (B)
-		online.mistylauncher.client.features.Emotes.bind(Platform.key(new KeyMapping("key.misty.emotes", InputConstants.KEY_B, category)));
-		// the answer to a piggyback ask: Y yes, N no
+		// the others are on keys that almost nothing uses: before 1.21.9 a key is for one action only, and one shared with another mod is lost for it
 		//? if >=1.17 {
-		int yes = InputConstants.KEY_Y;
-		int no = InputConstants.KEY_N;
+		int emotes = InputConstants.KEY_HOME;
+		int reply = InputConstants.KEY_INSERT;
+		int yes = InputConstants.KEY_END;
+		int no = InputConstants.KEY_DELETE;
 		//?} else {
-		/*int yes = org.lwjgl.glfw.GLFW.GLFW_KEY_Y;
-		int no = org.lwjgl.glfw.GLFW.GLFW_KEY_N;
+		/*int emotes = org.lwjgl.glfw.GLFW.GLFW_KEY_HOME;
+		int reply = org.lwjgl.glfw.GLFW.GLFW_KEY_INSERT;
+		int yes = org.lwjgl.glfw.GLFW.GLFW_KEY_END;
+		int no = org.lwjgl.glfw.GLFW.GLFW_KEY_DELETE;
 		*///?}
+		// the emote wheel: held
+		online.mistylauncher.client.features.Emotes.bind(Platform.key(new KeyMapping("key.misty.emotes", emotes, category)));
+		// the answer to a piggyback ask
 		online.mistylauncher.client.features.Piggyback.bind(Platform.key(new KeyMapping("key.misty.piggyback_yes", yes, category)),
 			Platform.key(new KeyMapping("key.misty.piggyback_no", no, category)));
 		// clips: F8 saves the last seconds, as in Medal
@@ -129,15 +136,11 @@ public final class MistyClient {
 		/*int clipKey = org.lwjgl.glfw.GLFW.GLFW_KEY_F8;
 		*///?}
 		online.mistylauncher.client.features.Clips.bind(Platform.key(new KeyMapping("key.misty.clip", clipKey, category)));
-		// R answers the last message of a Mistly friend
-		//? if >=1.17 {
-		int reply = InputConstants.KEY_R;
-		//?} else {
-		/*int reply = org.lwjgl.glfw.GLFW.GLFW_KEY_R;
-		*///?}
+		// the conversations, on the last message of a Mistly friend
 		replyKey = Platform.key(new KeyMapping("key.misty.reply", reply, category));
 
 		Platform.onTick(MistyClient::tick);
+		Platform.onStarted(online.mistylauncher.client.ui.KeyBinds::moveOld);
 		Platform.onStarted(MistyNetwork::start);
 		// the Discord status once the launcher is closed
 		Platform.onStarted(minecraft -> online.mistylauncher.client.features.DiscordPresence.start(minecraft.getUser().getName(),

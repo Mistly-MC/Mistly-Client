@@ -247,9 +247,6 @@ public final class EditorView extends View {
 	private static final int CHOSEN = 0x26FFFFFF;
 	private static final int BEHIND = 0xF2000000;
 	private static final int UNDONE = 0xFF45454C;
-	/** Behind what is on, as in the grid of the modules. */
-	private static final int ON_TOP = 0xFF1B3064;
-	private static final int ON_BOTTOM = 0xFF3B5AA3;
 
 	private static final Type NAME = bold(18.0F, -0.01F);
 	private static final Type SAID = medium(17.0F, -0.005F);
@@ -561,7 +558,7 @@ public final class EditorView extends View {
 		int chosen = this.chosen();
 		for (int i = 0; i < this.pieces.size(); i++) {
 			Piece piece = this.pieces.get(i);
-			piece.flash = Math.max(0.0F, piece.flash - this.passed / 0.9F);
+			piece.flash = Math.max(0.0F, piece.flash - Ease.step(this.passed, 0.9F));
 			if (!piece.on) {
 				continue;
 			}
@@ -664,7 +661,7 @@ public final class EditorView extends View {
 			boolean on = tool.on != null && tool.on.getAsBoolean();
 			boolean none = tool == this.undo && this.stepped == 0 || tool == this.redo && this.stepped == this.steps.size();
 			if (on) {
-				canvas.round(tool.x, tool.y, TOOL, TOOL, 16.0F, Ease.blend(ON_TOP, ON_BOTTOM, tool.glow * 0.5F), ON_BOTTOM);
+				canvas.round(tool.x, tool.y, TOOL, TOOL, 16.0F, Ease.blend(Look.top(), Look.bottom(), tool.glow * 0.5F), Look.bottom());
 			} else if (tool.glow > 0.01F) {
 				canvas.round(tool.x, tool.y, TOOL, TOOL, 16.0F, Ease.fade(BUTTON_OVER, tool.glow));
 			}
@@ -691,7 +688,7 @@ public final class EditorView extends View {
 			canvas.push();
 			// round at the top only
 			canvas.clip(tile.x, tile.y, TILE, LOOK);
-			canvas.round(tile.x, tile.y, TILE, LOOK + TILE_ROUND + 2.0F, TILE_ROUND, Ease.blend(Panel.GREY_TOP, ON_TOP, piece.lit), Ease.blend(Panel.GREY_BOTTOM, ON_BOTTOM, piece.lit));
+			canvas.round(tile.x, tile.y, TILE, LOOK + TILE_ROUND + 2.0F, TILE_ROUND, Ease.blend(Panel.GREY_TOP, Look.top(), piece.lit), Ease.blend(Panel.GREY_BOTTOM, Look.bottom(), piece.lit));
 			canvas.pop();
 			if (tile.glow > 0.01F) {
 				canvas.round(tile.x, tile.y, TILE, TILE_HIGH, TILE_ROUND, Ease.fade(0x1FFFFFFF, tile.glow));
@@ -777,7 +774,7 @@ public final class EditorView extends View {
 			this.lineIn = 0.0F;
 		}
 		this.line = text;
-		this.lineIn = Math.min(1.0F, this.lineIn + this.passed / 0.18F);
+		this.lineIn = Math.min(1.0F, this.lineIn + Ease.step(this.passed, 0.18F));
 		this.lineW = Ease.mix(this.lineW, wide, Ease.follow(this.passed, 26.0F));
 		if (!busy) {
 			this.said(canvas, text, Math.min(this.dockY, Ease.mix(this.dockY, this.trayY, this.trayIn)), Ease.smooth(this.lineIn));
