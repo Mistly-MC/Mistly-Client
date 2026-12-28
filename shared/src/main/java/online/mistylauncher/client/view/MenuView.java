@@ -197,7 +197,7 @@ public final class MenuView extends View {
 		return time - this.opened > 4.0F;
 	}
 
-	/** Where the small buttons of the top right corner start, 60 high around {@link #TOOLS_MIDDLE}. */
+	/** Where the small buttons of the top right corner start, 54 high around {@link #TOOLS_MIDDLE}. */
 	public float toolsLeft() {
 		return this.toolsLeft;
 	}
@@ -331,10 +331,10 @@ public final class MenuView extends View {
 		}
 		this.player.at(chipsX, chipsY, playerW, 64.0F);
 		this.wardrobe.at(chipsX + playerW + 10.0F, chipsY, wardrobeW, 64.0F);
-		this.toolsLeft = width - 40.0F - this.tools * 70.0F + 10.0F;
+		this.toolsLeft = width - 40.0F - this.tools * 62.0F + 8.0F;
 		for (int i = 0, tool = 0; i < this.spots.size(); i++) {
 			if (this.spots.get(i) instanceof Tool) {
-				this.spots.get(i).at(this.toolsLeft + tool++ * 70.0F, TOOLS_MIDDLE - 30.0F, 60.0F, 60.0F);
+				this.spots.get(i).at(this.toolsLeft + tool++ * 62.0F, TOOLS_MIDDLE - 27.0F, 54.0F, 54.0F);
 			}
 		}
 		float after = 68.0F + canvas.width(FOOT, this.versions) + 34.0F;
@@ -387,7 +387,7 @@ public final class MenuView extends View {
 			if (this.spots.get(i) instanceof Tool) {
 				Tool tool = (Tool)this.spots.get(i);
 				canvas.round(tool.x, tool.y, tool.w, tool.h, 16.0F, Ease.blend(BUTTON, BUTTON_OVER, tool.glow));
-				canvas.icon(tool.icon, tool.x + 30.0F, tool.y + 30.0F, 27.0F, 2.0F, TEXT);
+				canvas.icon(tool.icon, tool.x + 27.0F, tool.y + 27.0F, 25.0F, 2.0F, TEXT);
 			}
 		}
 	}

@@ -79,10 +79,9 @@ final class Tiles {
 		view.slots(view.tab(text("misty.settings.presets")), Presets.COUNT, new Shelf());
 		view.feats(view.tab(text("misty.settings.achievements")), AchievementsTab::make);
 		view.actions(() -> {
-			MistyClient.config().save();
-			// back from the editor goes to where the grid was opened from, not into a loop
+			// opened from the editor: back to it, as it was left
 			Screen parent = screen.parent();
-			Versions.setScreen(new HudEditorScreen(parent instanceof HudEditorScreen editor ? editor.parent() : parent));
+			Versions.setScreen(parent instanceof HudEditorScreen ? parent : new HudEditorScreen(parent));
 		}, Minecraft.getInstance().getUser().getName(), "Mist ID", MistyTitle::account,
 			MistyTitle::friends, MistyNetwork::signedIn, () -> Versions.setScreen(new ConversationsScreen(null, screen)));
 	}
@@ -168,6 +167,7 @@ final class Tiles {
 		this.option(this.visual, "networkBars", Preview.bars(), () -> config().networkBars, on -> config().networkBars = on, null);
 		this.option(this.visual, "ownNametag", Preview.icon("user"), () -> config().ownNametag, on -> config().ownNametag = on, null);
 		this.option(this.visual, "customMenu", Preview.icon("home"), () -> config().customMenu, on -> config().customMenu = on, null);
+		this.option(this.visual, "classicMenu", Preview.icon("classic"), () -> config().classicMenu, MistyTitle::choose, null);
 		this.option(this.visual, "serverColumns", Preview.icon("columns"), () -> config().serverColumns, on -> config().serverColumns = on, null);
 
 		this.option(this.network, "network", Preview.icon("signal"), () -> config().network, on -> config().network = on, Pages::network);

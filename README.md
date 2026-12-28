@@ -29,9 +29,9 @@ A mod for **Minecraft 1.7.10 to 26.4.1** (Fabric, and Forge for 1.7.10, 1.8.9, 1
 
 </div>
 
-- **Loading screen and main menu**: the Mistly cloud lights up brick by brick while the game loads, then its bricks dive into a sea of clouds, where your character stands waist-deep and looks at the mouse. Your friends, Mistly Network and Mist ID are one click away. The game's own menus take the same look (all of it can be turned off)
-- **Everything on a grid**: Right Shift in game, the gear in the main menu. Each module has a tile that shows what it does: a click turns it on or off, its gear opens its settings. There is a search, five presets and the achievements
-- **HUD**: FPS, ping (coloured by latency), CPS, reach (coloured by distance), combo, coordinates, keystrokes, armor, clock and more. "Place the HUD", on the grid, opens the editor: drag to move, click to turn on or off, scroll to resize, right-click to reset
+- **Loading screen and main menu**: the Mistly cloud lights up brick by brick while the game loads, then its bricks dive into a sea of clouds, where your character stands waist-deep and looks at the mouse. Your friends, Mistly Network and Mist ID are one click away. A button in the corner switches to a classic menu: the logo and two buttons in the middle, over the game's panorama. The game's own menus take the same look (all of it can be turned off)
+- **HUD**: FPS, ping (coloured by latency), CPS, reach (coloured by distance), combo, coordinates, keystrokes, armor, clock and more. Right Shift in game opens the editor: drag a module and it lines up with the others and with the edges (hold Alt to put it anywhere), drag a corner or scroll to resize it, right-click for its settings. Several can be moved together, and everything can be undone
+- **Everything on a grid**: "Modules" in the editor, the gear in the main menu. Each module has a tile that shows what it does: a click turns it on or off, its gear opens its settings. There is a search, five presets and the achievements
 - **Misty badge**: the Misty cloud in front of the Misty players, in the player list and in the chat
 - **Misty cosmetics**: the Misty cape and elytra equipped in the launcher, on you and on the other Misty players
 

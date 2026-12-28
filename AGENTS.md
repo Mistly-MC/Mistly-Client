@@ -4,7 +4,7 @@ What you would get wrong by reading the code alone. Read it before a change, and
 
 ## What it is
 
-The in-game side of [Mistly Launcher](https://github.com/Mistly-MC/Mistly-Launcher): loading screen, main menu, grid of modules (Right Shift), HUD, wardrobe, friends, clips. A client-only mod in Java, for Minecraft 1.7.10 to 26.4.1, on Fabric, and on Forge for 1.7.10, 1.8.9, 1.12.2 and 1.20.1.
+The in-game side of [Mistly Launcher](https://github.com/Mistly-MC/Mistly-Launcher): loading screen, main menu, HUD and its editor (Right Shift), grid of modules, wardrobe, friends, clips. A client-only mod in Java, for Minecraft 1.7.10 to 26.4.1, on Fabric, and on Forge for 1.7.10, 1.8.9, 1.12.2 and 1.20.1.
 
 Players do not install it: the launcher downloads the jars of this repository's latest release, and `misty-client.json` tells it which jar runs on which Minecraft. So:
 
@@ -104,7 +104,7 @@ Players install a client for its frame rate. A feature that costs frames is a bu
 - **Once a frame, not once a call.** A HUD module is asked for its place, its size and its drawing in the same frame: keep the result for `HudManager.frame()`, as `TextModule` does. What moves slowly is read less often (the scoreboard, 20 times a second at most).
 - **A frame creates as little as it can.** `Type`s are constants, a text is built again only when its value changes (`Preview.said`), an identifier is made once and never while drawing.
 - **Few draw calls.** `Canvas` sends together what follows in the same texture. Draw all the backgrounds, then the pictures, then the texts; alternating them costs a call each time.
-- **Opening a screen again is instant.** Its view is static and keeps its pictures, made on another thread at their exact size. The grid opens in the middle of a game: it is drawn once under the loading screen (`GridScreen.warm`), so that its first opening is instant too.
+- **Opening a screen again is instant.** Its view is static and keeps its pictures, made on another thread at their exact size. The editor and the grid open in the middle of a game: they are drawn once under the loading screen (`HudEditorScreen.warm`, `GridScreen.warm`), so that their first opening is instant too.
 - **Movement follows time**, never frames: `Ease`, with the seconds since the last frame.
 - **Measure, don't guess.** Same world, same place, nothing else running, before and after: the median, the slowest 5 % and the longest frame. Give the numbers in the pull request. In a world, a frame over 200 ms is written in the log with where the game was stuck (`Stutters`): look for it after a test.
 
@@ -113,8 +113,10 @@ Players install a client for its frame rate. A feature that costs frames is a bu
 - **Style:** black, white and greys, as on Mist ID; the only colour is the night blue behind what is on. Geist, sentence case, no all-caps labels, no pixel font. The colours are the constants of `View`: use them, don't add greys.
 - `shared/` is compiled for Java 8, also by the legacy versions: no `var`, no records, no `List.of`, nothing of Minecraft. What a view needs from the game goes through a small interface that the screen fills.
 - Lengths are the pixels of a 1920 × 1080 window. `place` puts something on whole pixels; `move`, `zoom` and `fade` are for animations and end at rest, or the text stays blurred.
-- What answers the mouse is a `Spot`. The screen lays an invisible widget of the game on it (`Spots`), and that is what gives Tab, the narrator and the click sound (up to 1.12.2, `Spots` handles the keys and the sound itself). What is scrolled out of sight has `shown = false`.
+- What answers the mouse is a `Spot`. The screen lays an invisible widget of the game on it (`Spots`), and that is what gives Tab, the narrator and the click sound (up to 1.12.2, `Spots` handles the keys and the sound itself). What is scrolled out of sight has `shown = false`. The second click of a double one is dropped when it falls on something else than the first (`Spot.takes`): the first one opened what is there now.
 - Other mods act on these screens too. RRLS shows the main menu while the game still loads, so what needs the game's models waits for them (`PlayerFigure.ready`), and it hides the later loadings by giving them a surface that draws nothing (`Versions.blank`). Controlify looks for the buttons of the title screen by their name in the game, and crashes without them: `Spot.said` holds that name.
+- There are two main menus, `MenuView` and `ClassicView` (the `classicMenu` setting), and `MistyTitle` fills both: what one adds to the first needs its place in the second, and the button that goes to the other stays at the same place in both: a click too many must not land on "Quit". The classic one, and the game's menus opened from it, are over the game's panorama, which `Panorama` reads and blurs itself, once: the blur of the game is for the panels over it.
+- The editor of the HUD (`EditorView`, what attracts a module in `Magnet`) only knows boxes, in the game's pixels: the screen says where they are (`find`) and puts them elsewhere (`put`, `place`). Whatever changes them goes between `begin` and `end`, or it cannot be undone. What one holds is moved by the frame, before the game draws the modules, not by the mouse events.
 - Two `Picture`s never share a texture number (`Target`).
 - The game blurs once a frame, and since 1.21.6 draws one 3D figure a frame: a second one replaces the first (`ViewScreen.hasYou`).
 - The game's own buttons, sliders and lists get their look from pictures that `art/widgets.mjs` makes, not from code.

@@ -15,291 +15,224 @@ package online.mistylauncher.legacy.hud;
 
 import java.util.ArrayList;
 import java.util.List;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.client.resources.I18n;
 import online.mistylauncher.client.draw.Canvas;
 import online.mistylauncher.client.view.EditorView;
 import online.mistylauncher.client.view.View;
 import online.mistylauncher.legacy.Config;
+import online.mistylauncher.legacy.Keys;
 import online.mistylauncher.legacy.compat.Painter;
 import online.mistylauncher.legacy.ui.GridScreen;
 import online.mistylauncher.legacy.ui.MistyScreen;
 import online.mistylauncher.legacy.ui.Spots;
 import online.mistylauncher.legacy.ui.Ui;
+import org.lwjgl.input.Keyboard;
 import org.lwjgl.input.Mouse;
 
 /**
- * HUD editor (from the grid of the modules): every module is shown where it sits, with the frames and
- * the bar of {@link EditorView} over them. Drag to move, click to turn off (a module turned off is not
- * shown), drag the corner or scroll to resize, right-click to put back.
+ * The editor of the HUD, which Mistly's key (Right Shift) opens over the game: the modules that are on, each
+ * where it sits, and {@link EditorView} over them, which moves and resizes them. Its button goes to the grid
+ * that turns them on and off.
  */
 public final class HudEditor extends MistyScreen {
 	private static final EditorView VIEW = new EditorView();
-	/** A module sticks to the screen edges (with this margin) and to the centre lines. */
-	private static final int MARGIN = 4;
-	private static final int SNAP = 5;
-	/** A press that moved less than this is a click, not a drag. */
-	private static final int CLICK_SLOP = 2;
-	/** The resize handle at the bottom-right corner of a module, and how far around it a press catches it. */
-	private static final int HANDLE = 4;
-	private static final int HANDLE_REACH = 3;
 
 	private final Spots spots = new Spots(VIEW);
-	private HudModule dragged;
-	private int grabX;
-	private int grabY;
-	private int pressX;
-	private int pressY;
-	private boolean moved;
-	private boolean centeredX;
-	private boolean centeredY;
-	/** Resizing by the handle: the module, its top-left corner, and its size at scale 1. */
-	private HudModule resized;
-	private int resizeX;
-	private int resizeY;
-	private float baseW;
-	private float baseH;
+	private final List<Piece> pieces = new ArrayList<Piece>();
+
+	/** A module in the view. Its state is read again each time, never kept: loading a preset replaces it. */
+	private final class Piece extends EditorView.Piece {
+		private final HudModule module;
+		private Hud.Bounds bounds = new Hud.Bounds(0, 0, 0, 0);
+
+		Piece(final HudModule module) {
+			super(module.name(), module.hasGear() ? () -> open(new GridScreen(HudEditor.this, module.id())) : null);
+			this.module = module;
+		}
+
+		@Override
+		protected boolean shown() {
+			return this.module.state().enabled;
+		}
+
+		@Override
+		protected void find() {
+			this.bounds = Hud.bounds(this.module, Minecraft.getMinecraft(), HudEditor.this.width, HudEditor.this.height, true);
+			this.at(this.bounds.x, this.bounds.y, this.bounds.width, this.bounds.height, Ui.clamp(this.module.state().anchor, 0, 8), Hud.scale(this.module));
+		}
+
+		@Override
+		protected void put(final int x, final int y, final int anchor) {
+			Hud.place(this.module, this.bounds, x, y, anchor, HudEditor.this.width, HudEditor.this.height);
+		}
+
+		@Override
+		protected EditorView.Place place() {
+			return where(this.module.state());
+		}
+
+		@Override
+		protected void place(final EditorView.Place place) {
+			Config.Module state = this.module.state();
+			state.enabled = place.shown;
+			state.anchor = place.anchor;
+			state.x = place.x;
+			state.y = place.y;
+			state.scale = place.scale;
+		}
+
+		@Override
+		protected EditorView.Place first() {
+			return where(this.module.defaultState());
+		}
+	}
+
+	private static EditorView.Place where(final Config.Module state) {
+		return new EditorView.Place(state.enabled, state.anchor, state.x, state.y, state.scale);
+	}
 
 	public HudEditor(final GuiScreen parent) {
 		super(parent);
 	}
 
+	private static void open(final GuiScreen screen) {
+		Minecraft.getMinecraft().displayGuiScreen(screen);
+	}
+
 	@Override
 	protected float veil() {
-		return 0.3F;
+		return 0.35F;
 	}
 
 	@Override
 	public void initGui() {
-		VIEW.clear(I18n.format("misty.editor.title"), I18n.format("misty.editor.hint1"), I18n.format("misty.editor.hint2"));
-		VIEW.options.label = I18n.format("misty.editor.settings");
-		VIEW.options.action = () -> {
-			Config.save();
-			this.mc.displayGuiScreen(new GridScreen(this));
-		};
-		VIEW.reset.label = I18n.format("misty.editor.reset");
-		VIEW.reset.action = () -> {
-			Hud.resetAll();
-			Config.save();
-		};
-		VIEW.done.label = I18n.format("gui.done");
-		VIEW.done.action = this::close;
-	}
-
-	private Hud.Bounds bounds(final HudModule module) {
-		return Hud.bounds(module, this.mc, this.width, this.height, true);
-	}
-
-	/** The modules turned on: a module turned off is not on the screen, not even here (turned back on in the settings). */
-	private static List<HudModule> shown() {
-		List<HudModule> shown = new ArrayList<>();
-		for (HudModule module : Hud.modules()) {
-			if (module.state().enabled) {
-				shown.add(module);
+		Keyboard.enableRepeatEvents(true);
+		// not again when one comes back from the grid: what was done can still be undone
+		if (VIEW.owner != this) {
+			VIEW.owner = this;
+			for (HudModule module : Hud.modules()) {
+				this.pieces.add(new Piece(module));
 			}
+			this.fill();
 		}
-		return shown;
 	}
 
-	/** Topmost module under the pointer (the last drawn is on top). */
-	private HudModule moduleAt(final int x, final int y) {
-		List<HudModule> modules = shown();
-		for (int i = modules.size() - 1; i >= 0; i--) {
-			if (this.bounds(modules.get(i)).contains(x, y)) {
-				return modules.get(i);
-			}
-		}
-		return null;
+	private void fill() {
+		EditorView.Words words = new EditorView.Words();
+		words.modules = I18n.format("misty.editor.modules");
+		words.undo = I18n.format("misty.editor.undo");
+		words.redo = I18n.format("misty.editor.redo");
+		words.magnet = I18n.format("misty.editor.magnet");
+		words.reset = I18n.format("misty.editor.reset");
+		words.done = I18n.format("gui.done");
+		words.settings = I18n.format("misty.editor.settings");
+		words.back = I18n.format("misty.editor.back");
+		words.hide = I18n.format("misty.editor.hide");
+		words.hint = I18n.format("misty.editor.hint");
+		words.hidden = I18n.format("misty.editor.hidden", "%s");
+		words.several = I18n.format("misty.editor.several", "%s");
+		VIEW.clear(words, this.pieces, () -> Config.get().hudMagnet, () -> Config.get().hudMagnet = !Config.get().hudMagnet, () -> open(new GridScreen(this)), this::close);
 	}
 
-	/** Whether (x, y) is on the resize handle of {@code bounds} (its bottom-right corner). */
-	private static boolean onHandle(final Hud.Bounds bounds, final int x, final int y) {
-		int cx = bounds.x + bounds.width;
-		int cy = bounds.y + bounds.height;
-		return x >= cx - HANDLE - HANDLE_REACH + 1 && x <= cx + HANDLE_REACH && y >= cy - HANDLE - HANDLE_REACH + 1 && y <= cy + HANDLE_REACH;
-	}
-
-	/** Topmost module whose resize handle is under the pointer. */
-	private HudModule handleAt(final int x, final int y) {
-		List<HudModule> modules = shown();
-		for (int i = modules.size() - 1; i >= 0; i--) {
-			if (onHandle(this.bounds(modules.get(i)), x, y)) {
-				return modules.get(i);
-			}
+	/** Draws it once under the loading screen, as {@link GridScreen#warm}: the first time, its key opens it at once too. */
+	public static void warm(final Canvas canvas) {
+		try {
+			new HudEditor(null).fill();
+			VIEW.start(View.clock(), -1.0F, -1.0F, 1.0F, 1, 1, false);
+			VIEW.draw(canvas);
+		} catch (RuntimeException | LinkageError e) {
+			System.err.println("[Mistly Client] the editor of the HUD was not made ready: " + e);
 		}
-		return null;
 	}
 
 	@Override
 	public void drawScreen(final int mouseX, final int mouseY, final float partial) {
 		this.drawBehind(partial);
-		List<HudModule> modules = shown();
-		for (HudModule module : modules) {
-			Hud.draw(module, this.mc, this.bounds(module), true);
+		if (!Mouse.isButtonDown(0)) {
+			// at once: the game only says it 20 times a second, a module let go would follow the mouse until then
+			VIEW.release(isShiftKeyDown());
 		}
-		float x = Painter.mouseX();
-		float y = Painter.mouseY();
-		boolean bar = VIEW.onBar(x, y);
-		HudModule onHandle = this.resized != null ? this.resized : this.dragged == null && !bar ? this.handleAt(mouseX, mouseY) : null;
-		HudModule hovered = this.resized != null ? this.resized : this.dragged != null ? this.dragged : onHandle != null ? onHandle : bar ? null : this.moduleAt(mouseX, mouseY);
-		boolean moving = this.dragged != null && this.moved;
-		Canvas canvas = Painter.begin();
-		VIEW.start(canvas, View.clock(), x, y, moving || this.resized != null);
-		if (moving) {
-			VIEW.middle(canvas, this.centeredX, this.centeredY);
+		// under the emote wheel, the mouse is not for it
+		boolean mouse = mouseX >= 0;
+		// the magnet lets go while Alt is held
+		boolean alt = Keyboard.isKeyDown(Keyboard.KEY_LMENU) || Keyboard.isKeyDown(Keyboard.KEY_RMENU);
+		VIEW.start(View.clock(), mouse ? Painter.mouseX() : -1.0F, mouse ? Painter.mouseY() : -1.0F, Painter.unit(), this.width, this.height, alt);
+		for (int i = 0; i < this.pieces.size(); i++) {
+			Piece piece = this.pieces.get(i);
+			if (piece.on()) {
+				Hud.draw(piece.module, this.mc, piece.bounds, true);
+			}
 		}
-		float unit = Painter.unit();
-		for (HudModule module : modules) {
-			Hud.Bounds b = this.bounds(module);
-			VIEW.module(canvas, b.x / unit, b.y / unit, b.width / unit, b.height / unit, module == hovered, module == hovered && this.dragged == null, module == onHandle);
-		}
-		if (hovered != null) {
-			Hud.Bounds b = this.bounds(hovered);
-			// while it is resized: its size, in % of its normal size
-			String size = hovered == this.resized ? "  " + Math.round(hovered.state().scale * 100.0F) + " %" : "";
-			VIEW.label(canvas, hovered.name() + size, b.x / unit, b.y / unit, b.width / unit, b.height / unit);
-		}
-		VIEW.bar(canvas);
+		VIEW.draw(Painter.begin());
 		Painter.end();
 		this.spots.follow();
 	}
 
+	/** On a module, takes it, or opens its settings with the right button. */
 	@Override
 	protected void mouseClicked(final int x, final int y, final int button) {
-		if (VIEW.onBar(Painter.mouseX(), Painter.mouseY())) {
-			if (button == 0) {
-				this.spots.click();
-			}
-			return;
-		}
-		// the resize handle first: it sits over the corner, partly outside the module
-		HudModule handled = this.handleAt(x, y);
-		if (handled != null && button == 0) {
-			Hud.Bounds b = this.bounds(handled);
-			float scale = Math.max(Hud.MIN_SCALE, Math.min(Hud.MAX_SCALE, handled.state().scale));
-			this.resized = handled;
-			this.resizeX = b.x;
-			this.resizeY = b.y;
-			this.baseW = Math.max(1.0F, b.width / scale);
-			this.baseH = Math.max(1.0F, b.height / scale);
-			return;
-		}
-		HudModule module = this.moduleAt(x, y);
-		if (module == null) {
-			return;
-		}
-		if (button == 1) {
-			module.reset();
-			return;
-		}
-		if (button == 0) {
-			Hud.Bounds b = this.bounds(module);
-			this.dragged = module;
-			this.grabX = x - b.x;
-			this.grabY = y - b.y;
-			this.pressX = x;
-			this.pressY = y;
-			this.moved = false;
+		if (button < 2 && !VIEW.press(Painter.pressX(), Painter.pressY(), button == 1, isShiftKeyDown()) && button == 0) {
+			this.spots.click();
 		}
 	}
 
-	@Override
-	protected void mouseClickMove(final int x, final int y, final int button, final long held) {
-		if (this.resized != null) {
-			this.resizeTo(x, y);
-		} else if (this.dragged != null) {
-			this.dragTo(x, y);
-		}
-	}
-
-	/** Resizes the grabbed module live, its top-left corner fixed, its bottom-right corner following the pointer. */
-	private void resizeTo(final int pointerX, final int pointerY) {
-		float byWidth = (pointerX - this.resizeX) / this.baseW;
-		float byHeight = (pointerY - this.resizeY) / this.baseH;
-		// by steps of 5 %, 100 % sticks a little
-		float scale = Math.round(Math.max(byWidth, byHeight) * 20.0F) / 20.0F;
-		if (Math.abs(scale - 1.0F) <= 0.05F) {
-			scale = 1.0F;
-		}
-		Config.Module state = this.resized.state();
-		state.scale = Math.max(Hud.MIN_SCALE, Math.min(Hud.MAX_SCALE, scale));
-		Hud.place(this.resized, this.bounds(this.resized), this.resizeX, this.resizeY, this.width, this.height);
-	}
-
-	/** Moves the grabbed module so the point it was grabbed by is under the pointer. */
-	private void dragTo(final int pointerX, final int pointerY) {
-		if (!this.moved && Math.abs(pointerX - this.pressX) < CLICK_SLOP && Math.abs(pointerY - this.pressY) < CLICK_SLOP) {
-			return;
-		}
-		this.moved = true;
-		Hud.Bounds b = this.bounds(this.dragged);
-		int centerX = (this.width - b.width) / 2;
-		int centerY = (this.height - b.height) / 2;
-		int x = snap(pointerX - this.grabX, MARGIN, centerX, this.width - b.width - MARGIN);
-		int y = snap(pointerY - this.grabY, MARGIN, centerY, this.height - b.height - MARGIN);
-		this.centeredX = x == centerX;
-		this.centeredY = y == centerY;
-		x = Ui.clamp(x, 0, Math.max(0, this.width - b.width));
-		y = Ui.clamp(y, 0, Math.max(0, this.height - b.height));
-		Hud.place(this.dragged, b, x, y, this.width, this.height);
-	}
-
-	private static int snap(final int value, final int... targets) {
-		for (int target : targets) {
-			if (Math.abs(value - target) <= SNAP) {
-				return target;
-			}
-		}
-		return value;
-	}
-
-	/** The grabbed module let go: a click without moving turns it off (it goes from the screen). */
-	@Override
-	protected void mouseMovedOrUp(final int x, final int y, final int state) {
-		// it also comes with each move of the mouse, with -1
-		if (state < 0) {
-			return;
-		}
-		if (this.resized != null) {
-			this.resized = null;
-			Config.save();
-			return;
-		}
-		if (this.dragged != null) {
-			if (!this.moved) {
-				this.dragged.state().enabled = !this.dragged.state().enabled;
-			}
-			this.dragged = null;
-			Config.save();
-		}
-	}
-
-	/** The wheel over a module resizes it around its top-left corner, by steps of 10 %. */
 	@Override
 	public void handleMouseInput() {
 		super.handleMouseInput();
 		int wheel = Mouse.getEventDWheel();
-		HudModule module = wheel == 0 || VIEW.onBar(Painter.mouseX(), Painter.mouseY()) ? null
-			: this.moduleAt(Mouse.getEventX() * this.width / this.mc.displayWidth, this.height - Mouse.getEventY() * this.height / this.mc.displayHeight - 1);
-		if (module == null) {
-			return;
+		if (wheel != 0) {
+			VIEW.scroll(wheel / 120.0F);
 		}
-		Hud.Bounds before = this.bounds(module);
-		Config.Module state = module.state();
-		float scale = Math.round((state.scale + (wheel > 0 ? 0.1F : -0.1F)) * 10.0F) / 10.0F;
-		state.scale = Math.max(Hud.MIN_SCALE, Math.min(Hud.MAX_SCALE, scale));
-		Hud.place(module, this.bounds(module), before.x, before.y, this.width, this.height);
 	}
 
 	@Override
 	protected void keyTyped(final char typed, final int key) {
-		if (!this.spots.typed(typed, key)) {
-			super.keyTyped(typed, key);
+		if (key != 0 && key == Keys.EDITOR.getKeyCode()) {
+			// the key that opened it closes it: not while it is still down since then
+			if (!Keyboard.isRepeatEvent()) {
+				this.close();
+			}
+		} else if (key == Keyboard.KEY_ESCAPE) {
+			// lets go of what one holds, then leaves
+			if (!VIEW.back()) {
+				this.close();
+			}
+		} else if (!change(key)) {
+			this.spots.typed(typed, key);
+		}
+	}
+
+	/** The keys that change something: Control and a letter, the arrows, Delete. False: it is another one. */
+	private static boolean change(final int key) {
+		boolean shift = isShiftKeyDown();
+		if (isCtrlKeyDown()) {
+			// named after its Latin letter, whatever the keyboard
+			return VIEW.control(Keyboard.getKeyName(key), -1, shift);
+		}
+		int step = shift ? 10 : 1;
+		switch (key) {
+			case Keyboard.KEY_LEFT:
+				return VIEW.nudge(-step, 0);
+			case Keyboard.KEY_RIGHT:
+				return VIEW.nudge(step, 0);
+			case Keyboard.KEY_UP:
+				return VIEW.nudge(0, -step);
+			case Keyboard.KEY_DOWN:
+				return VIEW.nudge(0, step);
+			case Keyboard.KEY_DELETE:
+			case Keyboard.KEY_BACK:
+				return VIEW.hide();
+			default:
+				return false;
 		}
 	}
 
 	@Override
 	public void onGuiClosed() {
+		VIEW.release(false);
 		Config.save();
+		Keyboard.enableRepeatEvents(false);
 	}
 }

@@ -31,6 +31,8 @@ public final class Picture {
 	private int width;
 	private int height;
 	private boolean coming;
+	/** It was made at least once. */
+	private boolean ready;
 
 	/** {@code texture}: its number, from {@link Target#PICTURES}. */
 	public Picture(final int texture, final Painter painter) {
@@ -62,6 +64,25 @@ public final class Picture {
 		this.make(canvas, wide, high, () -> this.coming = false);
 	}
 
+	/** Has a picture of a fixed size made, when it is not yet. */
+	public void ask(final Canvas canvas) {
+		if (!this.coming) {
+			// for good: it only changes when it is forgotten
+			this.coming = true;
+			this.make(canvas, this.width, this.height, null);
+		}
+	}
+
+	/** One of a fixed size: what it is made from changed. It is made again when it is next asked for, and drawn as it was until then. */
+	public void forget() {
+		this.coming = false;
+	}
+
+	/** There is something to draw. */
+	public boolean ready() {
+		return this.ready;
+	}
+
 	private void make(final Canvas canvas, final int wide, final int high, final Runnable then) {
 		this.width = wide;
 		this.height = high;
@@ -69,17 +90,18 @@ public final class Picture {
 		canvas.later(() -> {
 			int[] argb = new int[wide * high];
 			this.painter.paint(argb, wide, high, scale);
-			canvas.bring(this.texture, argb, wide, high, then);
+			canvas.bring(this.texture, argb, wide, high, () -> {
+				this.ready = true;
+				if (then != null) {
+					then.run();
+				}
+			});
 		});
 	}
 
 	/** This part of a picture of a fixed size, in its pixels, drawn there. It is made at the first call, and shows a little later. */
 	public void part(final Canvas canvas, final float x, final float y, final float w, final float h, final float left, final float top, final float wide, final float high, final int color) {
-		if (!this.coming) {
-			// for good: it never changes
-			this.coming = true;
-			this.make(canvas, this.width, this.height, null);
-		}
+		this.ask(canvas);
 		canvas.picture(this.texture, x, y, w, h, left / this.width, top / this.height, (left + wide) / this.width, (top + high) / this.height, color);
 	}
 

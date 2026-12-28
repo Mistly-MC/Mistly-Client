@@ -147,7 +147,7 @@ stonecutter parameters {
 	remplace("\\bMth\\.DEG_TO_RAD\\b", "((float)(Math.PI / 180.0))", "1.17")
 	remplace("(\\w+)\\.is\\((Items\\.\\w+)\\)", "$1.getItem() == $2", "1.17")
 	remplace("InputConstants\\.KEY_RSHIFT", "org.lwjgl.glfw.GLFW.GLFW_KEY_RIGHT_SHIFT", "1.17")
-	remplace("InputConstants\\.KEY_([A-Z0-9])\\b", "org.lwjgl.glfw.GLFW.GLFW_KEY_$1", "1.17")
+	remplace("InputConstants\\.KEY_([A-Z0-9]|LEFT|RIGHT|UP|DOWN|DELETE|BACKSPACE)\\b", "org.lwjgl.glfw.GLFW.GLFW_KEY_$1", "1.17")
 	remplace("InputConstants\\.MOUSE_BUTTON_(\\w+)", "org.lwjgl.glfw.GLFW.GLFW_MOUSE_BUTTON_$1", "1.17")
 	remplace("(?:net\\.minecraft\\.(?:util|client\\.renderer)\\.)?(?:LightCoordsUtil|LightTexture)\\.FULL_BRIGHT", "0xF000F0", "1.17")
 	remplace("\\.getYRot\\(\\)", ".yRot", "1.17")

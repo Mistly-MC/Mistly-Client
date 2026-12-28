@@ -51,6 +51,11 @@ final class SpotButton extends AbstractButton implements SpotWidget {
 	}
 
 	@Override
+	public boolean mouseClicked(final double mouseX, final double mouseY, final int button) {
+		return this.isMouseOver(mouseX, mouseY) && Spots.takes(this.spot) && super.mouseClicked(mouseX, mouseY, button);
+	}
+
+	@Override
 	public void onPress() {
 		this.spot.action.run();
 	}

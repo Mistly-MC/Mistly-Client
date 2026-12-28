@@ -39,7 +39,6 @@ import online.mistylauncher.legacy.menu.MistyBackground;
 import online.mistylauncher.legacy.net.Badge;
 import online.mistylauncher.legacy.net.MistyNetwork;
 import online.mistylauncher.legacy.ui.ConversationsScreen;
-import online.mistylauncher.legacy.ui.GridScreen;
 import online.mistylauncher.legacy.ui.MistyScreen;
 
 /**
@@ -137,7 +136,7 @@ public final class Events {
 		online.mistylauncher.legacy.achievements.Fair.tick();
 		online.mistylauncher.legacy.features.OfficialCapes.tick();
 		if (minecraft.currentScreen == null && Keys.EDITOR.isPressed()) {
-			minecraft.displayGuiScreen(new GridScreen(null));
+			minecraft.displayGuiScreen(new HudEditor(null));
 		}
 		// the Mistly conversations, on the last friend who wrote
 		if (minecraft.currentScreen == null && Keys.REPLY.isPressed()) {

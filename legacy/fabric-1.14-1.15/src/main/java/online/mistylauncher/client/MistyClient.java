@@ -57,7 +57,7 @@ public final class MistyClient implements ClientModInitializer {
 		loaded.save();
 	}
 
-	/** The key that opens the grid of the modules ({@link online.mistylauncher.client.ui.GridScreen}), and closes it. */
+	/** The key that opens the editor of the HUD ({@link online.mistylauncher.client.hud.HudEditorScreen}), and closes it. */
 	public static KeyMapping editorKey() {
 		return editorKey;
 	}
@@ -144,10 +144,6 @@ public final class MistyClient implements ClientModInitializer {
 			online.mistylauncher.client.net.FriendMessage last = online.mistylauncher.client.net.MistyNetwork.lastFriendMessage();
 			online.mistylauncher.client.ui.ConversationsScreen.open(last == null ? null : last.uuid());
 		}
-		while (editorKey.consumeClick()) {
-			if (Versions.screen() == null) {
-				Versions.setScreen(new online.mistylauncher.client.ui.GridScreen(null));
-			}
-		}
+		online.mistylauncher.client.hud.HudEditorScreen.tick(editorKey);
 	}
 }

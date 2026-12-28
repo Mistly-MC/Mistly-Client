@@ -90,7 +90,7 @@ abstract class TitleScreenMixin extends Screen {
 	//? if >=1.21.9 {
 	@Override
 	public boolean keyPressed(final net.minecraft.client.input.KeyEvent event) {
-		if (this.misty$active && online.mistylauncher.client.features.Emotes.menuKey(this, event)) {
+		if (this.misty$active && MistyTitle.hasYou() && online.mistylauncher.client.features.Emotes.menuKey(this, event)) {
 			return true;
 		}
 		return super.keyPressed(event);
@@ -98,7 +98,7 @@ abstract class TitleScreenMixin extends Screen {
 	//?} else {
 	/*@Override
 	public boolean keyPressed(final int keyCode, final int scanCode, final int modifiers) {
-		if (this.misty$active && online.mistylauncher.client.features.Emotes.menuKey(this, keyCode, scanCode)) {
+		if (this.misty$active && MistyTitle.hasYou() && online.mistylauncher.client.features.Emotes.menuKey(this, keyCode, scanCode)) {
 			return true;
 		}
 		return super.keyPressed(keyCode, scanCode, modifiers);
@@ -113,7 +113,7 @@ abstract class TitleScreenMixin extends Screen {
 
 	@Inject(method = "extractRenderState", at = @At("HEAD"), cancellable = true)
 	private void misty$extract(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final float a, final CallbackInfo ci) {
-		if (this.misty$active != MistyClient.config().customMenu) {
+		if (this.misty$active != MistyClient.config().customMenu || this.misty$active && MistyTitle.stale()) {
 			this.rebuildWidgets();
 		}
 		if (this.misty$active) {

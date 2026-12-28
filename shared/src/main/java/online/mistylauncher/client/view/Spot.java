@@ -13,6 +13,7 @@
 
 package online.mistylauncher.client.view;
 
+import java.util.Objects;
 import java.util.function.BooleanSupplier;
 
 /**
@@ -21,6 +22,14 @@ import java.util.function.BooleanSupplier;
  * narrator and the click sound work as anywhere else in the game.
  */
 public class Spot {
+	/** The second click of a double one comes this soon after the first, in seconds. */
+	private static final float TWICE = 0.4F;
+	/** The last click: when, where, and on what. */
+	private static float clickedAt = -100.0F;
+	private static float clickedX;
+	private static float clickedY;
+	private static String clicked;
+
 	/** What it is, for the narrator. */
 	public String label;
 	/** Its name in the game, when the label is another: the narrator says it, and other mods find it by it; null: the label. */
@@ -60,5 +69,22 @@ public class Spot {
 
 	public boolean holds(final float px, final float py) {
 		return this.shown && px >= this.x && px < this.x + this.w && py >= this.y && py < this.y + this.h;
+	}
+
+	/**
+	 * The mouse clicks there, on it: whether it is for it. The second click of a double one is not when
+	 * the first was on something else, which opened what is there now: "Modules" in the editor, then
+	 * the module that comes under the mouse.
+	 */
+	public final boolean takes(final float px, final float py, final float time) {
+		boolean again = time - clickedAt < TWICE && Math.abs(px - clickedX) + Math.abs(py - clickedY) < 8.0F;
+		clickedAt = time;
+		clickedX = px;
+		clickedY = py;
+		if (again && !Objects.equals(clicked, this.label)) {
+			return false;
+		}
+		clicked = this.label;
+		return true;
 	}
 }

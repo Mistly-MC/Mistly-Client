@@ -61,6 +61,11 @@ final class SpotSlider extends AbstractSliderButton implements SpotWidget {
 	}
 
 	@Override
+	public boolean mouseClicked(final double mouseX, final double mouseY, final int button) {
+		return this.isMouseOver(mouseX, mouseY) && Spots.takes(this.slide) && super.mouseClicked(mouseX, mouseY, button);
+	}
+
+	@Override
 	public boolean keyPressed(final int keyCode, final int scanCode, final int modifiers) {
 		if (keyCode == org.lwjgl.glfw.GLFW.GLFW_KEY_LEFT || keyCode == org.lwjgl.glfw.GLFW.GLFW_KEY_RIGHT) {
 			this.slide.step(keyCode == org.lwjgl.glfw.GLFW.GLFW_KEY_LEFT ? -1 : 1);

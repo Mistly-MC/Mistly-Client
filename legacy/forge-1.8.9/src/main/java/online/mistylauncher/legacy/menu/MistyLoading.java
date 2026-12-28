@@ -20,6 +20,7 @@ import online.mistylauncher.client.view.LoadingView;
 import online.mistylauncher.client.view.View;
 import online.mistylauncher.legacy.Config;
 import online.mistylauncher.legacy.compat.Painter;
+import online.mistylauncher.legacy.hud.HudEditor;
 import online.mistylauncher.legacy.ui.GridScreen;
 
 /**
@@ -36,7 +37,7 @@ public final class MistyLoading {
 	private static boolean started;
 	/** It was shown, and the menu has not taken over yet. */
 	private static volatile boolean shown;
-	/** The grid was made ready ({@link GridScreen#warm}). */
+	/** The grid and the editor were made ready ({@link GridScreen#warm}). */
 	private static boolean warm;
 
 	private MistyLoading() {
@@ -85,10 +86,12 @@ public final class MistyLoading {
 			return false;
 		}
 		Canvas canvas = Painter.begin();
+		MistyTitle.prepare(canvas);
 		// the last brick has landed, nothing moves: a longer frame is not seen
 		if (!warm && VIEW.open(View.clock()) > -0.2F) {
 			warm = true;
 			GridScreen.warm(canvas);
+			HudEditor.warm(canvas);
 		}
 		VIEW.draw(canvas, View.clock(), 1.0F, true, 1.0F);
 		Painter.end();

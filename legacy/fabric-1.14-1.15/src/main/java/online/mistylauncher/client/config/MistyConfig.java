@@ -31,6 +31,8 @@ public final class MistyConfig {
 
 	/** Misty main menu instead of the Minecraft one. */
 	public boolean customMenu = true;
+	/** The Mistly menu in its plain form: the logo and two buttons on the game's panorama. */
+	public boolean classicMenu = false;
 	/** The multiplayer screen's servers in up to three columns (see ServerGrid). */
 	public boolean serverColumns = false;
 	/** The server you play on is shown to your Mistly friends (with a join button) and to the Mistly players of the same server. */
@@ -41,6 +43,8 @@ public final class MistyConfig {
 	public boolean appearNearby = true;
 	/** HUD modules shown in game. */
 	public boolean hud = true;
+	/** In the editor of the HUD, a module one moves is pulled in line with the others and the edges. */
+	public boolean hudMagnet = true;
 	/**
 	 * Misty network: other Misty players see your badge and cosmetics, and you see theirs.
 	 * Off: nothing is sent and nothing is fetched.
