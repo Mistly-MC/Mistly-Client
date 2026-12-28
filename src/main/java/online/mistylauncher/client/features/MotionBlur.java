@@ -49,6 +49,8 @@ public final class MotionBlur {
 	}
 
 	//? if >=1.21.2 {
+	private static boolean applying;
+
 	/** Called by the game renderer once the world of this frame is drawn, before the HUD. */
 	public static void apply(final GraphicsResourceAllocator resources) {
 		Minecraft minecraft = Minecraft.getInstance();
@@ -56,6 +58,7 @@ public final class MotionBlur {
 		if (!config.motionBlur || failed || minecraft.level == null) {
 			return;
 		}
+		applying = true;
 		try {
 			PostChain chain = minecraft.getShaderManager().getPostChain(MistyClient.id("motion_blur_" + strength(config)), LevelTargetBundle.MAIN_TARGETS);
 			if (chain != null) {
@@ -64,7 +67,14 @@ public final class MotionBlur {
 		} catch (RuntimeException e) {
 			failed = true;
 			LOG.warn("Misty Client: motion blur turned off, the effect does not work here", e);
+		} finally {
+			applying = false;
 		}
+	}
+
+	/** The effect is being loaded or drawn: if that fails, only the blur is lost (ShaderManagerMixin). */
+	public static boolean applying() {
+		return applying;
 	}
 	//?} else {
 	/*private static PostChain chain;

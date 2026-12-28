@@ -11,6 +11,8 @@
 //  Contact : hi@mistly.cc
 //  Misty License 1.0 : free to use, modify and share, not to sell (LICENSE.txt)
 
+import java.util.zip.ZipFile
+
 plugins {
 	// The right Loom for this Minecraft version (obfuscated or not)
 	id("dev.kikugie.loom-back-compat")
@@ -93,9 +95,15 @@ tasks {
 			"glsl_extension" to if (located) "#extension GL_ARB_separate_shader_objects : require" else "",
 			"glsl_in" to if (located) "layout(location = 0) in" else "in",
 			"glsl_out" to if (located) "layout(location = 0) out" else "out",
+			// the game's shader that covers the whole screen, renamed twice
+			"fullscreen" to when {
+				sc.current.parsed >= "26.4" -> "minecraft:core/screentriangle"
+				sc.current.parsed >= "1.21.11" -> "minecraft:core/screenquad"
+				else -> "minecraft:post/screenquad"
+			},
 		)
 		inputs.properties(shaderProps)
-		filesMatching("assets/*/shaders/**/*.fsh") { expand(shaderProps) }
+		filesMatching(listOf("assets/*/shaders/**/*.fsh", "assets/*/post_effect/*.json")) { expand(shaderProps) }
 		// the clips' sound on Windows (rust/audio/, built by cargo before Gradle): in the jar when built.
 		// Without it the clips are recorded without sound
 		val audioHelper = listOf(
@@ -108,6 +116,29 @@ tasks {
 			logger.warn("mistly-audio.exe not built (cargo build --release in rust/audio/): the clips will have no sound")
 		}
 	}
+
+	// A shader that a post effect names but that this Minecraft does not have only shows in a world
+	// (26.4 renamed one): it is looked for here, in the mod and in the game
+	val checkPostEffects by registering {
+		val mod = processResources.map { it.destinationDir }
+		val game = loom.namedMinecraftJars
+		val used = sc.current.parsed >= "1.21.2"
+		inputs.files(mod, game)
+		doLast {
+			val jars = game.files.map { ZipFile(it) }
+			val missing = mod.get().resolve("assets/misty/post_effect").walk().filter { used && it.isFile }.flatMap { effect ->
+				Regex("\"(vertex|fragment)_shader\": \"(.+?):(.+?)\"").findAll(effect.readText()).map { found ->
+					val (kind, namespace, path) = found.destructured
+					"assets/$namespace/shaders/$path." + if (kind == "vertex") "vsh" else "fsh"
+				}
+			}.toSet().filter { path -> !mod.get().resolve(path).isFile && jars.none { it.getEntry(path) != null } }
+			jars.forEach { it.close() }
+			if (missing.isNotEmpty()) {
+				throw GradleException("Post effects name shaders that this Minecraft does not have: $missing")
+			}
+		}
+	}
+	check { dependsOn(checkPostEffects) }
 
 	val release = requiredJava.majorVersion.toInt()
 	withType<JavaCompile>().configureEach {

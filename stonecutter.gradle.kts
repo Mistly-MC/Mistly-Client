@@ -275,3 +275,23 @@ stonecutter parameters {
 	renomme("onPress\\(final InputWithModifiers input", "onPress(", "1.21.9")
 	renomme("net\\.minecraft\\.client\\.input\\.InputWithModifiers", "java.lang.Object", "1.21.9")
 }
+
+// A mixin of the list without its class keeps the game from starting, and the compiler does not see
+// it: a class that is wholly inside a `//? if` needs an empty one in its `else`
+subprojects {
+	plugins.withType<JavaPlugin> {
+		val output = files(the<SourceSetContainer>()["main"].output)
+		val checkMixins = tasks.register("checkMixins") {
+			inputs.files(output)
+			doLast {
+				val list = groovy.json.JsonSlurper().parse(output.files.map { it.resolve("misty-client.mixins.json") }.first { it.isFile }) as Map<*, *>
+				val folder = list["package"].toString().replace('.', '/')
+				val missing = (list["client"] as List<*>).filter { name -> output.files.none { it.resolve("$folder/$name.class").isFile } }
+				if (missing.isNotEmpty()) {
+					throw GradleException("Mixins of the list that have no class in this version: $missing")
+				}
+			}
+		}
+		tasks.named("check") { dependsOn(checkMixins) }
+	}
+}

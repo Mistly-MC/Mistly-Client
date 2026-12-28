@@ -101,9 +101,9 @@ tasks {
 			expand(mapOf("java" to "JAVA_17"))
 			filter { line -> line.replace("\"required\": true,", "\"required\": true,\n\t\"minVersion\": \"0.8\",\n\t\"refmap\": \"misty-client.refmap.json\",") }
 		}
-		val shaderProps = mapOf("glsl_extension" to "", "glsl_in" to "in", "glsl_out" to "out")
+		val shaderProps = mapOf("glsl_extension" to "", "glsl_in" to "in", "glsl_out" to "out", "fullscreen" to "minecraft:post/screenquad")
 		inputs.properties(shaderProps)
-		filesMatching("assets/*/shaders/**/*.fsh") { expand(shaderProps) }
+		filesMatching(listOf("assets/*/shaders/**/*.fsh", "assets/*/post_effect/*.json")) { expand(shaderProps) }
 		// the clips' sound on Windows, as in the Fabric jars
 		val audioHelper = listOf(
 			"rust/audio/target/x86_64-pc-windows-gnu/release/mistly-audio.exe",
