@@ -12,7 +12,7 @@ Nothing here goes in the jars: these are the originals, and the scripts that tur
 
 Open `clouds.bbmodel` in [Blockbench](https://www.blockbench.net) (free) to change them. Every brick has its group, the front faces north, and 2 units make a pixel of the logo.
 
-- `logo` and `bars`: the Mistly logo, on the loading screen
+- `logo` and `bars`: the Mistly logo in bricks. The interface no longer draws it: its logo is flat, `Canvas.mark`
 - `front`, `left` and `right`: the clouds of the menu, where the character stands
 - The animations `loading`, `idle` and `dive` show in Blockbench what the interface does. The game only takes from them the side each brick comes from, in `loading`: the movements themselves are code (`shared/…/draw/Clouds.java`)
 

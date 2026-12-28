@@ -37,6 +37,8 @@ final class Sheet {
 	}
 
 	private static final Cell NONE = new Cell();
+	/** How thick the strokes of the mark are, on its grid of 24. */
+	private static final float MARK_STROKE = 1.9F;
 
 	private byte[] alpha = new byte[WIDTH * 512];
 	private int height = 512;
@@ -126,6 +128,66 @@ final class Sheet {
 			for (int p = 0; p < Math.max(1, line.length / 2 - 1); p++) {
 				int next = Math.min(p + 1, line.length / 2 - 1);
 				this.stroke(cell, line[p * 2] * size + room, line[p * 2 + 1] * size + room, line[next * 2] * size + room, line[next * 2 + 1] * size + room, half);
+			}
+		}
+		return this.keep(key, cell);
+	}
+
+	/**
+	 * Mistly's mark, flat: the "mistly" icon with its cloud filled, on a grid this wide. What it covers is
+	 * around the point it is drawn at.
+	 */
+	Cell mark(final Outlines font, final int size) {
+		long key = 4L << 60 | size;
+		Cell known = this.find(key);
+		if (known != null) {
+			return known;
+		}
+		float[][] lines = font.icon("mistly").points;
+		float minX = 1.0F;
+		float maxX = 0.0F;
+		float minY = 1.0F;
+		float maxY = 0.0F;
+		for (float[] line : lines) {
+			for (int p = 0; p < line.length; p += 2) {
+				minX = Math.min(minX, line[p]);
+				maxX = Math.max(maxX, line[p]);
+				minY = Math.min(minY, line[p + 1]);
+				maxY = Math.max(maxY, line[p + 1]);
+			}
+		}
+		float half = size * MARK_STROKE / 48.0F;
+		int room = 2 + (int)Math.ceil(half);
+		int w = (int)Math.ceil((maxX - minX) * size) + 2 * room;
+		int h = (int)Math.ceil((maxY - minY) * size) + 2 * room;
+		Cell cell = this.place(w, h, -w / 2, -h / 2);
+		if (cell == NONE) {
+			return cell;
+		}
+		float dx = room - minX * size;
+		float dy = room - minY * size;
+		for (float[] line : lines) {
+			for (int p = 0; p + 3 < line.length; p += 2) {
+				this.stroke(cell, line[p] * size + dx, line[p + 1] * size + dy, line[p + 2] * size + dx, line[p + 3] * size + dy, half);
+			}
+		}
+		// the inside of the cloud, its first line; its edge is already there, smooth
+		float[] cloud = lines[0];
+		for (int y = 0; y < h; y++) {
+			float middle = y + 0.5F - dy;
+			for (int x = 0; x < w; x++) {
+				float at = x + 0.5F - dx;
+				boolean in = false;
+				for (int p = 0, last = cloud.length - 2; p < cloud.length; last = p, p += 2) {
+					float y0 = cloud[p + 1] * size;
+					float y1 = cloud[last + 1] * size;
+					if (y0 > middle != y1 > middle && at < cloud[p] * size + (middle - y0) / (y1 - y0) * (cloud[last] - cloud[p]) * size) {
+						in = !in;
+					}
+				}
+				if (in) {
+					this.alpha[(cell.y + y) * WIDTH + cell.x + x] = (byte)255;
+				}
 			}
 		}
 		return this.keep(key, cell);

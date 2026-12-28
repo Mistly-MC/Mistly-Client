@@ -210,7 +210,7 @@ public final class MistyTitle {
 		return friends;
 	}
 
-	/** The loading is over: its logo dives into the menu's clouds, or goes to its place in the classic one. */
+	/** The loading is over: its logo goes to its place in the classic menu, or leaves for the other one. */
 	public static void dive() {
 		if (MistyClient.config().classicMenu) {
 			CLASSIC.land(View.clock());

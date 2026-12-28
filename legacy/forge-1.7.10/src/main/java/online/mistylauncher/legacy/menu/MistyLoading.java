@@ -31,7 +31,7 @@ import online.mistylauncher.legacy.ui.GridScreen;
 public final class MistyLoading {
 	/** The main menu takes its logo from here, when it opens. */
 	static final LoadingView VIEW = new LoadingView();
-	/** The whole logo stays this long. */
+	/** The full bar stays this long. */
 	private static final float HOLD = 0.8F;
 
 	private static boolean started;
@@ -86,7 +86,7 @@ public final class MistyLoading {
 			return false;
 		}
 		Canvas canvas = Painter.begin();
-		// the last brick has landed, nothing moves: a longer frame is not seen
+		// the bar is full: a longer frame is hardly seen
 		if (!warm && VIEW.open(View.clock()) > -0.2F) {
 			warm = true;
 			GridScreen.warm(canvas);

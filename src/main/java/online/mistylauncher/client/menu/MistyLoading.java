@@ -29,7 +29,7 @@ import online.mistylauncher.client.view.View;
 public final class MistyLoading {
 	/** The main menu takes its logo from here, when it opens. */
 	static final LoadingView VIEW = new LoadingView();
-	/** The whole logo stays this long when the game starts, and for the later loadings (a resource pack, a language…). */
+	/** The full bar stays this long when the game starts, and for the later loadings (a resource pack, a language…). */
 	private static final float HOLD = 0.8F;
 	private static final float HOLD_LATER = 0.15F;
 	/** How long it takes to leave, when the menu does not take over. */
@@ -58,7 +58,7 @@ public final class MistyLoading {
 	 */
 	public static void draw(final GuiGraphicsExtractor graphics, final float progress, final boolean done, final float alpha) {
 		Canvas canvas = Painter.begin(graphics);
-		// the last brick has landed, nothing moves: a longer frame is not seen
+		// the bar is full: a longer frame is hardly seen
 		if (!warm && VIEW.open(View.clock()) > -0.2F) {
 			warm = true;
 			GridScreen.warm(canvas);
@@ -68,7 +68,7 @@ public final class MistyLoading {
 		Painter.end();
 	}
 
-	/** Everything is loaded and the whole logo was seen: the menu may take over. */
+	/** Everything is loaded and the full bar was seen: the menu may take over. */
 	public static boolean ready() {
 		return VIEW.open(View.clock()) >= 0.0F;
 	}

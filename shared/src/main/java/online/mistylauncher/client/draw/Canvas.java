@@ -460,6 +460,13 @@ public final class Canvas {
 		this.cell(cell, Math.round(centerX * this.scale - pixels / 2.0F), Math.round(centerY * this.scale - pixels / 2.0F), color);
 	}
 
+	/** Mistly's mark in one colour, centred here, on a grid {@code size} wide (it takes about 0.7 of it each way). */
+	public void mark(final float centerX, final float centerY, final float size, final int color) {
+		if ((color & 0xFF000000) != 0) {
+			this.cell(this.sheet.mark(this.font, Math.max(1, Math.round(size * this.scale))), Math.round(centerX * this.scale), Math.round(centerY * this.scale), color);
+		}
+	}
+
 	private void cell(final Sheet.Cell cell, final int x, final int y, final int color) {
 		if (cell.width == 0) {
 			return;
