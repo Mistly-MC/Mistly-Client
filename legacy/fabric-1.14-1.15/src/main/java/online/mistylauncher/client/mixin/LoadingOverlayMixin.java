@@ -67,13 +67,17 @@ abstract class LoadingOverlayMixin {
 
 	@Inject(method = "render", at = @At("HEAD"), cancellable = true)
 	private void misty$extract(final int mouseX, final int mouseY, final float a, final CallbackInfo ci) { GuiGraphics graphics = new GuiGraphics();
+		boolean starts = !this.misty$started;
+		this.misty$started = true;
+		if (starts && this.fadeIn) {
+			MistyLoading.reloaded();
+		}
 		if (!MistyClient.config().customMenu) {
 			return;
 		}
 		ci.cancel();
 		long now = Util.getMillis();
-		if (!this.misty$started) {
-			this.misty$started = true;
+		if (starts) {
 			this.fadeInStart = this.fadeIn ? now : -1L;
 			MistyLoading.start(!this.fadeIn);
 		}

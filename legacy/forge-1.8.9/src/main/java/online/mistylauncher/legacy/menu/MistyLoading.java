@@ -86,6 +86,7 @@ public final class MistyLoading {
 		}
 		Canvas canvas = Painter.begin();
 		// the last brick has landed, nothing moves: a longer frame is not seen
+		MistyTitle.prepare(canvas);
 		if (!warm && VIEW.open(View.clock()) > -0.2F) {
 			warm = true;
 			GridScreen.warm(canvas);

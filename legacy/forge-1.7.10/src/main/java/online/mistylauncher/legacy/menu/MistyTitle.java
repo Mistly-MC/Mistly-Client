@@ -22,11 +22,16 @@ import net.minecraft.client.gui.GuiOptions;
 import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.client.gui.GuiSelectWorld;
 import net.minecraft.client.resources.I18n;
+import online.mistylauncher.client.draw.Canvas;
+import online.mistylauncher.client.view.ClassicView;
 import online.mistylauncher.client.view.MenuView;
+import online.mistylauncher.client.view.Panorama;
 import online.mistylauncher.client.view.View;
+import online.mistylauncher.legacy.Config;
 import online.mistylauncher.legacy.MistlyClient;
 import online.mistylauncher.legacy.achievements.Game;
 import online.mistylauncher.legacy.compat.Painter;
+import online.mistylauncher.legacy.compat.Pictures;
 import online.mistylauncher.legacy.features.Emotes;
 import online.mistylauncher.legacy.hud.HudEditor;
 import online.mistylauncher.legacy.net.Chat;
@@ -41,14 +46,18 @@ import online.mistylauncher.legacy.ui.WardrobeScreen;
 import org.lwjgl.input.Keyboard;
 
 /**
- * The Mistly main menu ({@link MenuView}), in place of the game's (see {@code MinecraftMixin}): what
- * its entries open, its texts, and you in 3D.
+ * The Mistly main menu in place of the game's (see {@code MinecraftMixin}), the modern one
+ * ({@link MenuView}) or the classic one ({@link ClassicView}): what its entries open, its texts, and you
+ * in 3D.
  */
 public final class MistyTitle extends GuiScreen {
 	private static final String COPYRIGHT = "Copyright Mojang AB. Do not distribute!";
 	private static final String ACCOUNT = "https://id.mistly.cc";
 
 	private static final MenuView VIEW = new MenuView(MistyLoading.VIEW);
+	private static final ClassicView CLASSIC = new ClassicView(MistyLoading.VIEW);
+	/** Behind the classic menu, and behind the game's own menus with it. */
+	private static final Panorama PANORAMA = new Panorama(Pictures::open);
 	private static final Stage STAGE = new Stage();
 	/** A screen opened once at start, to look at it (development: -Dmisty.debug.open=wardrobe, grid, grid:&lt;module>, editor…). */
 	private static String debug = System.getProperty("misty.debug.open", "");
@@ -63,7 +72,9 @@ public final class MistyTitle extends GuiScreen {
 	private static final int CONNECTING = -2;
 	private static final int UNSAID = -3;
 
-	private final Spots spots = new Spots(VIEW);
+	/** Which of the two menus has its buttons on the screen. */
+	private boolean classic;
+	private Spots spots = new Spots(VIEW);
 	private boolean opened;
 
 	@Override
@@ -71,8 +82,28 @@ public final class MistyTitle extends GuiScreen {
 		Keyboard.enableRepeatEvents(true);
 		if (!this.opened) {
 			this.opened = true;
-			VIEW.enter(View.clock());
+			enter();
 		}
+		friendsSaid = UNSAID;
+		this.classic = Config.get().classicMenu;
+		this.spots = new Spots(this.classic ? CLASSIC : VIEW);
+		if (this.classic) {
+			this.classic();
+		} else {
+			this.modern();
+		}
+		if (!debug.isEmpty() && !MistyLoading.shown()) {
+			GuiScreen next = debug.equals("wardrobe") ? new WardrobeScreen(this) : debug.equals("editor") ? new HudEditor(this)
+				: debug.equals("grid") ? new GridScreen(this) : debug.startsWith("grid:") ? new GridScreen(this, debug.substring(5)) : null;
+			debug = "";
+			if (next != null) {
+				// not in the middle of the opening of this one
+				this.mc.func_152344_a(() -> this.mc.displayGuiScreen(next));
+			}
+		}
+	}
+
+	private void modern() {
 		Minecraft minecraft = this.mc;
 		VIEW.clear();
 		VIEW.entry("user", text("menu.singleplayer"), text("misty.title.singleplayer"), null, () -> minecraft.displayGuiScreen(new GuiSelectWorld(this)));
@@ -81,25 +112,90 @@ public final class MistyTitle extends GuiScreen {
 		VIEW.entry("options", text("menu.options"), text("misty.title.options"), null, () -> minecraft.displayGuiScreen(new GuiOptions(this, minecraft.gameSettings)));
 		VIEW.entry("power", text("misty.menu.quit"), text("misty.title.quit"), null, minecraft::shutdown);
 
-		friendsSaid = UNSAID;
 		VIEW.cards(MistyTitle::friends, MistyNetwork::signedIn, MistyNetwork::hasUnread, () -> minecraft.displayGuiScreen(new ConversationsScreen(null, this)),
 			text("misty.menu.account"), MistyTitle::account);
 		Runnable wardrobe = () -> minecraft.displayGuiScreen(new WardrobeScreen(this));
 		VIEW.you(SelfSkin.name(), false, wardrobe, text("misty.wardrobe.open"), wardrobe);
 		VIEW.tool("news", text("misty.patchNotes.title"), () -> minecraft.displayGuiScreen(new PatchNotesScreen(this)));
 		VIEW.tool("language", text("options.language"), () -> minecraft.displayGuiScreen(new GuiLanguage(this, minecraft.gameSettings, minecraft.getLanguageManager())));
+		// where the classic menu has the one that leads back: never over its "Quit"
+		VIEW.tool("classic", text("misty.menu.classic"), chosen(true));
 		VIEW.tool("gear", text("misty.settings.title"), () -> minecraft.displayGuiScreen(new GridScreen(this)));
 		// the copyright line: Mojang asks for it on every title screen
-		VIEW.foot("Mistly Client " + MistlyClient.version() + " · Minecraft " + Game.VERSION, COPYRIGHT, null, null);
-		if (!debug.isEmpty() && !MistyLoading.shown()) {
-			GuiScreen next = debug.equals("wardrobe") ? new WardrobeScreen(this) : debug.equals("editor") ? new HudEditor(this)
-				: debug.equals("grid") ? new GridScreen(this) : debug.startsWith("grid:") ? new GridScreen(this, debug.substring(5)) : null;
-			debug = "";
-			if (next != null) {
-				// not in the middle of the opening of this one
-				minecraft.func_152344_a(() -> minecraft.displayGuiScreen(next));
-			}
+		VIEW.foot(versions(), COPYRIGHT, null, null);
+	}
+
+	private void classic() {
+		Minecraft minecraft = this.mc;
+		CLASSIC.clear();
+		CLASSIC.button(text("menu.singleplayer"), null, () -> minecraft.displayGuiScreen(new GuiSelectWorld(this)));
+		CLASSIC.button(text("menu.multiplayer"), null, () -> minecraft.displayGuiScreen(new GuiMultiplayer(this)));
+		CLASSIC.small("gear", text("misty.settings.title"), () -> minecraft.displayGuiScreen(new GridScreen(this)));
+		Runnable wardrobe = () -> minecraft.displayGuiScreen(new WardrobeScreen(this));
+		CLASSIC.small("wardrobe", text("misty.wardrobe.title"), wardrobe);
+		CLASSIC.small("mods", text("misty.title.mods"), () -> minecraft.displayGuiScreen(new GuiModList(this)));
+		CLASSIC.small("news", text("misty.patchNotes.title"), () -> minecraft.displayGuiScreen(new PatchNotesScreen(this)));
+		CLASSIC.small("options", text("menu.options"), () -> minecraft.displayGuiScreen(new GuiOptions(this, minecraft.gameSettings)));
+		CLASSIC.small("language", text("options.language"), () -> minecraft.displayGuiScreen(new GuiLanguage(this, minecraft.gameSettings, minecraft.getLanguageManager())));
+		CLASSIC.corner("modern", text("misty.menu.modern"), chosen(false));
+		CLASSIC.corner("close", text("misty.menu.quit"), minecraft::shutdown);
+		CLASSIC.you(SelfSkin.name(), false, wardrobe, MistyTitle::account);
+		CLASSIC.network(MistyTitle::friends, MistyNetwork::signedIn, MistyNetwork::hasUnread, () -> minecraft.displayGuiScreen(new ConversationsScreen(null, this)));
+		CLASSIC.foot(versions(), COPYRIGHT, null, null);
+	}
+
+	private static String versions() {
+		return "Mistly Client " + MistlyClient.version() + " · Minecraft " + Game.VERSION;
+	}
+
+	/** Chooses one of the two menus. */
+	public static void choose(final boolean classic) {
+		Config.get().classicMenu = classic;
+		enter();
+	}
+
+	private static Runnable chosen(final boolean classic) {
+		return () -> {
+			choose(classic);
+			Config.save();
+		};
+	}
+
+	/** The menu opens on its own, back from a world. */
+	private static void enter() {
+		if (Config.get().classicMenu) {
+			CLASSIC.enter(View.clock());
+		} else {
+			VIEW.enter(View.clock());
 		}
+	}
+
+	/** The loading is over: its logo dives into the menu's clouds, or goes to its place in the classic one. */
+	private static void dive() {
+		if (Config.get().classicMenu) {
+			CLASSIC.land(View.clock());
+		} else {
+			VIEW.dive(View.clock());
+		}
+	}
+
+	// ── the panorama of the classic menu ──
+
+	/** The game has loaded: the panorama is made while its logo still shows. */
+	static void prepare(final Canvas canvas) {
+		if (Config.get().classicMenu) {
+			PANORAMA.prepare(canvas);
+		}
+	}
+
+	/** The game's pictures were loaded again. */
+	public static void reloaded() {
+		PANORAMA.forget();
+	}
+
+	/** Behind the game's own menus. */
+	static void panorama(final Canvas canvas) {
+		PANORAMA.draw(canvas, View.clock(), true);
 	}
 
 	@Override
@@ -146,14 +242,24 @@ public final class MistyTitle extends GuiScreen {
 	public void drawScreen(final int mouseX, final int mouseY, final float partial) {
 		if (MistyLoading.shown()) {
 			if (MistyLoading.end() && !MistyLoading.shown()) {
-				// the loading is over: its logo dives into the menu's clouds
-				VIEW.dive(View.clock());
+				dive();
 				this.initGui();
 			}
 			return;
 		}
+		if (this.classic != Config.get().classicMenu) {
+			// the other one was chosen since
+			this.initGui();
+		}
 		boolean mouse = mouseX >= 0;
-		VIEW.draw(Painter.begin(), STAGE, View.clock(), mouse ? Painter.mouseX() : -1.0F, mouse ? Painter.mouseY() : -1.0F);
+		float x = mouse ? Painter.mouseX() : -1.0F;
+		float y = mouse ? Painter.mouseY() : -1.0F;
+		Canvas canvas = Painter.begin();
+		if (this.classic) {
+			CLASSIC.draw(canvas, PANORAMA, STAGE, View.clock(), x, y);
+		} else {
+			VIEW.draw(canvas, STAGE, View.clock(), x, y);
+		}
 		Painter.end();
 		if (mouse) {
 			this.spots.follow();
@@ -167,10 +273,10 @@ public final class MistyTitle extends GuiScreen {
 		}
 	}
 
-	/** Escape stays on the menu, as on the game's; the emote key opens the emote wheel over it. */
+	/** Escape stays on the menu, as on the game's; the emote key opens the emote wheel over the modern one, which has you. */
 	@Override
 	protected void keyTyped(final char typed, final int key) {
-		if (!MistyLoading.shown() && !Emotes.menuKey(this, key)) {
+		if (!MistyLoading.shown() && (this.classic || !Emotes.menuKey(this, key))) {
 			this.spots.typed(typed, key);
 		}
 	}

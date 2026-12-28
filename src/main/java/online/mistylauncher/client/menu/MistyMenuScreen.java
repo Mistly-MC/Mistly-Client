@@ -59,6 +59,9 @@ public final class MistyMenuScreen extends Screen {
 
 	@Override
 	public void extractRenderState(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final float a) {
+		if (MistyTitle.stale()) {
+			this.rebuildWidgets();
+		}
 		MistyTitle.draw(this, graphics, mouseX);
 		super.extractRenderState(graphics, mouseX, mouseY, a);
 	}
@@ -67,7 +70,7 @@ public final class MistyMenuScreen extends Screen {
 	//? if >=1.21.9 {
 	@Override
 	public boolean keyPressed(final net.minecraft.client.input.KeyEvent event) {
-		if (online.mistylauncher.client.features.Emotes.menuKey(this, event)) {
+		if (MistyTitle.hasYou() && online.mistylauncher.client.features.Emotes.menuKey(this, event)) {
 			return true;
 		}
 		return super.keyPressed(event);
@@ -75,7 +78,7 @@ public final class MistyMenuScreen extends Screen {
 	//?} else {
 	/*@Override
 	public boolean keyPressed(final int keyCode, final int scanCode, final int modifiers) {
-		if (online.mistylauncher.client.features.Emotes.menuKey(this, keyCode, scanCode)) {
+		if (MistyTitle.hasYou() && online.mistylauncher.client.features.Emotes.menuKey(this, keyCode, scanCode)) {
 			return true;
 		}
 		return super.keyPressed(keyCode, scanCode, modifiers);

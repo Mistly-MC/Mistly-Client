@@ -121,6 +121,11 @@ public final class Spots {
 		}
 	}
 
+	/** The mouse clicked on this place: whether it is for it. */
+	static boolean takes(final Spot spot) {
+		return spot.takes(Painter.mouseX(), Painter.mouseY(), View.clock());
+	}
+
 	/** The place the keyboard is on; null: none. */
 	public @Nullable Spot focused() {
 		for (Seat seat : this.seats) {

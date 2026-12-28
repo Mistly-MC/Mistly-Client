@@ -54,6 +54,18 @@ final class SpotButton extends AbstractButton implements SpotWidget {
 		}
 	}
 
+	//? if >=1.21.9 {
+	@Override
+	public boolean mouseClicked(final net.minecraft.client.input.MouseButtonEvent event, final boolean doubleClick) {
+		return this.isMouseOver(event.x(), event.y()) && Spots.takes(this.spot) && super.mouseClicked(event, doubleClick);
+	}
+	//?} else {
+	/*@Override
+	public boolean mouseClicked(final double mouseX, final double mouseY, final int button) {
+		return this.isMouseOver(mouseX, mouseY) && Spots.takes(this.spot) && super.mouseClicked(mouseX, mouseY, button);
+	}
+	*///?}
+
 	@Override
 	public void onPress(final InputWithModifiers input) {
 		this.spot.action.run();

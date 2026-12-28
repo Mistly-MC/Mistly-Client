@@ -63,6 +63,18 @@ final class SpotSlider extends AbstractSliderButton implements SpotWidget {
 
 	//? if >=1.21.9 {
 	@Override
+	public boolean mouseClicked(final net.minecraft.client.input.MouseButtonEvent event, final boolean doubleClick) {
+		return this.isMouseOver(event.x(), event.y()) && Spots.takes(this.slide) && super.mouseClicked(event, doubleClick);
+	}
+	//?} else {
+	/*@Override
+	public boolean mouseClicked(final double mouseX, final double mouseY, final int button) {
+		return this.isMouseOver(mouseX, mouseY) && Spots.takes(this.slide) && super.mouseClicked(mouseX, mouseY, button);
+	}
+	*///?}
+
+	//? if >=1.21.9 {
+	@Override
 	public boolean keyPressed(final net.minecraft.client.input.KeyEvent event) {
 		if (event.isLeft() || event.isRight()) {
 			this.slide.step(event.isLeft() ? -1 : 1);

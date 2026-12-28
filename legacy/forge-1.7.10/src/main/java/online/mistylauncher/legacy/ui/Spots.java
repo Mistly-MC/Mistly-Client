@@ -101,9 +101,10 @@ public final class Spots {
 	/** The left button went down. False: not on one of the places. */
 	public boolean click() {
 		float x = Painter.mouseX();
-		Spot spot = this.under(x, Painter.mouseY());
+		float y = Painter.mouseY();
+		Spot spot = this.under(x, y);
 		this.keyboard = false;
-		if (spot == null || !spot.enabled) {
+		if (spot == null || !spot.enabled || !spot.takes(x, y, View.clock())) {
 			this.focus(null);
 			return spot != null;
 		}

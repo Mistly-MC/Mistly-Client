@@ -31,6 +31,8 @@ public final class MistyConfig {
 
 	/** Misty main menu instead of the Minecraft one. */
 	public boolean customMenu = true;
+	/** The Mistly menu in its plain form: the logo and two buttons on the game's panorama. */
+	public boolean classicMenu = false;
 	/** The multiplayer screen's servers in up to three columns (see ServerGrid). */
 	public boolean serverColumns = false;
 	/** The server you play on is shown to your Mistly friends (with a join button) and to the Mistly players of the same server. */

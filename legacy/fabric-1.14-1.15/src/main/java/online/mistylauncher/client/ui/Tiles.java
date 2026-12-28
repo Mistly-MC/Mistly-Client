@@ -157,6 +157,7 @@ final class Tiles {
 		this.option(this.visual, "hideScoreboard", Preview.icon("hidden"), () -> config().hideScoreboard, on -> config().hideScoreboard = on, null);
 		this.option(this.visual, "networkBars", Preview.bars(), () -> config().networkBars, on -> config().networkBars = on, null);
 		this.option(this.visual, "ownNametag", Preview.icon("user"), () -> config().ownNametag, on -> config().ownNametag = on, null);
+		this.option(this.visual, "classicMenu", Preview.icon("classic"), () -> config().classicMenu, MistyTitle::choose, null);
 		this.option(this.visual, "customMenu", Preview.icon("home"), () -> config().customMenu, on -> config().customMenu = on, null);
 		this.option(this.visual, "serverColumns", Preview.icon("columns"), () -> config().serverColumns, on -> config().serverColumns = on, null);
 
