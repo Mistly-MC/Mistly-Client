@@ -23,6 +23,7 @@ misty.settings.nothing=Aucun module ne porte ce nom.
 misty.settings.enabled=Activé
 misty.settings.shown=Afficher en jeu
 misty.settings.close=pour fermer
+misty.settings.shut=Fermer
 misty.tile.customMenu=Menu Mistly
 misty.tile.classicMenu=Menu classique
 misty.tile.serverColumns=Colonnes serveurs

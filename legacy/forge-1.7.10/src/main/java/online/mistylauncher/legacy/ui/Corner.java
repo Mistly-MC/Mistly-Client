@@ -57,6 +57,7 @@ public final class Corner extends GuiButton {
 		boolean nearby = !Minecraft.getMinecraft().isIntegratedServerRunning() && Config.get().nearbyList;
 		VIEW.clear("Mistly", false);
 		VIEW.button("message", I18n.format("misty.chats.title"), MistyNetwork::hasUnread, () -> open(new ConversationsScreen(null, menu)));
+		VIEW.button("wardrobe", I18n.format("misty.wardrobe.title"), null, () -> open(new WardrobeScreen(menu)));
 		settings(menu);
 		if (nearby) {
 			VIEW.players(I18n.format("misty.nearby.add"), I18n.format("misty.nearby.friend"), I18n.format("misty.nearby.sent"), player -> profile(menu, player), Corner::ask);

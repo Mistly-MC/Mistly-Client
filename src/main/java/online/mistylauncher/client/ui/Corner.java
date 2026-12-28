@@ -56,6 +56,7 @@ public final class Corner extends AbstractWidget {
 	public static void pause(final Screen screen, final Consumer<AbstractWidget> add, final boolean nearby) {
 		VIEW.clear("Mistly", false);
 		conversations(screen);
+		wardrobe(screen);
 		settings(screen);
 		if (nearby) {
 			VIEW.players(text("misty.nearby.add"), text("misty.nearby.friend"), text("misty.nearby.sent"),
@@ -80,7 +81,7 @@ public final class Corner extends AbstractWidget {
 		VIEW.clear(null, true);
 		settings(screen);
 		conversations(screen);
-		VIEW.button("wardrobe", text("misty.wardrobe.title"), null, () -> Versions.setScreen(new WardrobeScreen(screen)));
+		wardrobe(screen);
 		VIEW.button("news", text("misty.patchNotes.title"), null, () -> Versions.setScreen(new PatchNotesScreen(screen)));
 		put(new Corner(false), add);
 	}
@@ -91,6 +92,10 @@ public final class Corner extends AbstractWidget {
 
 	private static void conversations(final Screen screen) {
 		VIEW.button("message", text("misty.chats.title"), MistyNetwork::hasUnread, () -> Versions.setScreen(new ConversationsScreen(null, screen)));
+	}
+
+	private static void wardrobe(final Screen screen) {
+		VIEW.button("wardrobe", text("misty.wardrobe.title"), null, () -> Versions.setScreen(new WardrobeScreen(screen)));
 	}
 
 	private static void put(final Corner corner, final Consumer<AbstractWidget> add) {

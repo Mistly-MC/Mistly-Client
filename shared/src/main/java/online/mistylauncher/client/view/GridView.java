@@ -61,6 +61,8 @@ public final class GridView extends Panel {
 		/** The key that closes the grid, and what it says after it. */
 		public String key;
 		public String close;
+		/** The button that closes it. */
+		public String shut;
 	}
 
 	/** Where the presets are kept, by number from 1. Read when their tab is shown and when one was just saved. */
@@ -190,6 +192,7 @@ public final class GridView extends Panel {
 	private final Field search = new Field("", "", 40, text -> this.searched());
 	private Spot place = new Spot("", null);
 	private Spot look = new Spot("", null);
+	private Spot shut = new Spot("", null);
 	private Spot account = new Spot("", null);
 	private Spot network = new Spot("", null);
 	private final Spot backSpot = new Spot("", this::leavePage);
@@ -334,7 +337,13 @@ public final class GridView extends Panel {
 		this.words.key = name;
 	}
 
-	/** The round button at the end of the header opens the settings of this tile. */
+	/** The cross at the end of the header closes the grid. */
+	public void shut(final Runnable close) {
+		this.shut = new Spot(this.words.shut, close);
+		this.shut.tip = this.words.shut;
+	}
+
+	/** The round button before the cross opens the settings of this tile. */
 	public void look(final String id) {
 		this.look = new Spot(this.words.look, () -> {
 			if (!this.paged || !this.tile.id.equals(id)) {
@@ -497,6 +506,7 @@ public final class GridView extends Panel {
 		this.spots.add(this.search);
 		this.spots.add(this.place);
 		this.spots.add(this.look);
+		this.spots.add(this.shut);
 		if (this.paged) {
 			this.spots.add(this.backSpot);
 			this.spots.add(this.flipSpot);
@@ -621,7 +631,7 @@ public final class GridView extends Panel {
 			names += canvas.width(TAB_ON, this.tabs.get(i).label);
 		}
 		float pad = 22.0F;
-		float room = this.innerW - 74.0F - names - (this.tabs.size() - 1) * 4.0F - 22.0F - 56.0F - 10.0F;
+		float room = this.innerW - 74.0F - names - (this.tabs.size() - 1) * 4.0F - 22.0F - (56.0F + 10.0F) * 2.0F;
 		// long names or a narrow window: the button keeps its icon, the search gets smaller, then the tabs get closer
 		float tabsPad = this.tabs.size() * pad * 2.0F;
 		this.smallPlace = room - tabsPad < searchW + 22.0F + placeW;
@@ -637,7 +647,8 @@ public final class GridView extends Panel {
 			one.at(x, y, wide, 56.0F);
 			x += wide + 4.0F;
 		}
-		this.look.at(this.innerX + this.innerW - 56.0F, y, 56.0F, 56.0F);
+		this.shut.at(this.innerX + this.innerW - 56.0F, y, 56.0F, 56.0F);
+		this.look.at(this.shut.x - 66.0F, y, 56.0F, 56.0F);
 		this.place.at(this.look.x - 10.0F - placeW, y, placeW, 56.0F);
 		this.place.tip = this.smallPlace ? this.place.label : null;
 		this.search.at(this.place.x - 22.0F - searchW, y, searchW, 56.0F);
@@ -665,6 +676,7 @@ public final class GridView extends Panel {
 			canvas.text(BUTTON_TEXT, this.place.label, this.place.x + 61.0F, this.place.y + 28.0F, TEXT);
 		}
 		iconButton(canvas, this.look, "gear");
+		iconButton(canvas, this.shut, "close");
 		this.keyboard(canvas);
 	}
 

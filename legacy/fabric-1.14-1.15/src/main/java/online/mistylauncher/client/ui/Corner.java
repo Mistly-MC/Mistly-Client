@@ -54,6 +54,7 @@ public final class Corner extends AbstractWidget {
 	public static void pause(final Screen screen, final Consumer<AbstractWidget> add, final boolean nearby) {
 		VIEW.clear("Mistly", false);
 		conversations(screen);
+		VIEW.button("wardrobe", text("misty.wardrobe.title"), null, () -> Versions.setScreen(new WardrobeScreen(screen)));
 		settings(screen);
 		if (nearby) {
 			VIEW.players(text("misty.nearby.add"), text("misty.nearby.friend"), text("misty.nearby.sent"),

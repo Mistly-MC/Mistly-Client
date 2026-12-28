@@ -27,6 +27,7 @@
 	"misty.settings.enabled": "Activado",
 	"misty.settings.shown": "Mostrar en el juego",
 	"misty.settings.close": "para cerrar",
+	"misty.settings.shut": "Cerrar",
 	"misty.tile.customMenu": "Menú Mistly",
 	"misty.tile.classicMenu": "Menú clásico",
 	"misty.tile.serverColumns": "Columnas",
