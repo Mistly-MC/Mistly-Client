@@ -100,7 +100,7 @@ The sources are written for 26.3 (`vcsVersion`). [Stonecutter](https://stonecutt
 Players install a client for its frame rate. A feature that costs frames is a bug, even when it works.
 
 - **Off means free.** A hook looks at its setting first, and does nothing more when it is off, hidden or out of a world. No thread, no timer and no texture before the first use.
-- **Nothing slow on the render thread.** Network, files, archives, picture making: on a worker, then back with `Minecraft.getInstance().execute(…)`. The state of the game is read and changed on the render thread only.
+- **Nothing slow on the render thread.** Network, files, archives, picture making: on a worker, then back with `Minecraft.getInstance().execute(…)`. The state of the game is read and changed on the render thread only. While the game starts, use `Canvas.ahead`, never a thread of your own: before Minecraft 26, a thread that ends while the game loads LWJGL stops the game at once, without a crash report.
 - **Once a frame, not once a call.** A HUD module is asked for its place, its size and its drawing in the same frame: keep the result for `HudManager.frame()`, as `TextModule` does. What moves slowly is read less often (the scoreboard, 20 times a second at most).
 - **A frame creates as little as it can.** `Type`s are constants, a text is built again only when its value changes (`Preview.said`), an identifier is made once and never while drawing.
 - **Few draw calls.** `Canvas` sends together what follows in the same texture. Draw all the backgrounds, then the pictures, then the texts; alternating them costs a call each time.
