@@ -20,7 +20,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.IReloadableResourceManager;
 import online.mistylauncher.legacy.compat.Painter;
 import online.mistylauncher.legacy.features.Splash;
-import online.mistylauncher.legacy.menu.MistyTitle;
 import online.mistylauncher.legacy.net.Badge;
 import online.mistylauncher.legacy.net.MistyNetwork;
 import online.mistylauncher.legacy.ui.GridScreen;
@@ -62,7 +61,6 @@ public final class MistlyClient {
 		((IReloadableResourceManager)minecraft.getResourceManager()).registerReloadListener(manager -> {
 			GridScreen.reloaded();
 			WardrobeScreen.reloaded();
-			MistyTitle.reloaded();
 		});
 		Presets.starter();
 	}

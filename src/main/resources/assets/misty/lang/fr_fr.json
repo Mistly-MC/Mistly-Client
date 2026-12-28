@@ -47,7 +47,7 @@
 	"misty.option.customMenu": "Menu principal Mistly",
 	"misty.option.customMenu.tip": "Remplace le menu principal de Minecraft par celui de Mistly.",
 	"misty.option.classicMenu": "Menu principal classique",
-	"misty.option.classicMenu.tip": "Le menu Mistly en simple : le logo et deux boutons au milieu, sur le panorama du jeu. Un bouton dans un coin de chaque menu passe à l'autre.",
+	"misty.option.classicMenu.tip": "Le menu Mistly disposé comme celui de Minecraft, sur un paysage de nuit. Un bouton dans un coin de chaque menu passe à l'autre.",
 	"misty.option.clips": "Clips",
 	"misty.option.clips.tip": "Enregistre le jeu en continu, comme Medal : la touche de clip (F8) garde les dernières secondes en vidéo dans Vidéos/Mistly. La première fois, l'encodeur vidéo (FFmpeg, environ 120 Mo) est téléchargé.",
 	"misty.option.serverColumns": "Serveurs en colonnes",

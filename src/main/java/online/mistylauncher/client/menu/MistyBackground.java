@@ -23,14 +23,14 @@ import online.mistylauncher.client.view.View;
 /**
  * What is behind the game's own menus out of a world (worlds, servers, options, loading a world…):
  * the clouds of the Mistly menu in the dark ({@link BackdropView}) instead of the panorama, or the
- * panorama of the classic one. Their buttons, sliders and lists take the same look from the mod's
+ * landscape of the classic one. Their buttons, sliders and lists take the same look from the mod's
  * textures (assets/minecraft/…, made by art/widgets.mjs).
  */
 public final class MistyBackground {
 	/** Over the clouds, under the rows of a list; then the line at its top and bottom (as art/widgets.mjs makes them). */
 	public static final int LIST = 0x73000000;
 	public static final int LINE = 0xFF1C1C20;
-	/** Over the panorama: one reads on it. */
+	/** Over the landscape: one reads on it. */
 	private static final int VEIL = 0x73000000;
 
 	private MistyBackground() {
@@ -43,7 +43,7 @@ public final class MistyBackground {
 
 	private static void behind(final Canvas canvas) {
 		if (MistyClient.config().classicMenu) {
-			MistyTitle.panorama(canvas);
+			MistyTitle.landscape(canvas);
 			canvas.rect(0.0F, 0.0F, canvas.width(), canvas.height(), VEIL);
 		} else {
 			BackdropView.draw(canvas, View.clock());

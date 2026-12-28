@@ -31,7 +31,7 @@ public final class MistyConfig {
 
 	/** Misty main menu instead of the Minecraft one. */
 	public boolean customMenu = true;
-	/** The Mistly menu in its plain form: the logo and two buttons on the game's panorama. */
+	/** The Mistly menu laid out as the game's own, over the night landscape. */
 	public boolean classicMenu = false;
 	/** The multiplayer screen's servers in up to three columns (see ServerGrid). */
 	public boolean serverColumns = false;

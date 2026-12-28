@@ -30,7 +30,6 @@ import net.minecraft.network.chat.Component;
 import online.mistylauncher.client.MistyClient;
 import online.mistylauncher.client.compat.AccountSwitcher;
 import online.mistylauncher.client.compat.Painter;
-import online.mistylauncher.client.compat.Pictures;
 import online.mistylauncher.client.compat.Versions;
 import online.mistylauncher.client.cosmetics.Extras;
 import online.mistylauncher.client.draw.Canvas;
@@ -50,7 +49,6 @@ import online.mistylauncher.client.ui.Spots;
 import online.mistylauncher.client.ui.WardrobeScreen;
 import online.mistylauncher.client.view.ClassicView;
 import online.mistylauncher.client.view.MenuView;
-import online.mistylauncher.client.view.Panorama;
 import online.mistylauncher.client.view.Spot;
 import online.mistylauncher.client.view.View;
 import org.jspecify.annotations.Nullable;
@@ -75,8 +73,6 @@ public final class MistyTitle {
 
 	private static final MenuView VIEW = new MenuView(MistyLoading.VIEW);
 	private static final ClassicView CLASSIC = new ClassicView(MistyLoading.VIEW);
-	/** Behind the classic menu, and behind the game's own menus with it. */
-	private static final Panorama PANORAMA = new Panorama(Pictures::open);
 	/** Which of the two menus has its buttons on the screen. */
 	private static boolean classic;
 	private static final Spots SPOTS = new Spots();
@@ -147,7 +143,7 @@ public final class MistyTitle {
 		VIEW.tool("news", text("misty.patchNotes.title"), () -> Versions.setScreen(new PatchNotesScreen(screen)));
 		named("options.language", VIEW.tool("language", text("options.language"), () -> Versions.setScreen(new LanguageSelectScreen(screen, minecraft.options, minecraft.getLanguageManager()))));
 		named("options.accessibility", VIEW.tool("accessibility", text("options.accessibility"), () -> Versions.setScreen(new AccessibilityOptionsScreen(screen, minecraft.options))));
-		// where the classic menu has the one that leads back: never over its "Quit"
+		// where the classic menu has the one that leads back
 		VIEW.tool("classic", text("misty.menu.classic"), chosen(true));
 		VIEW.tool("gear", text("misty.settings.title"), () -> Versions.setScreen(new GridScreen(screen)));
 		// the copyright line, which opens the credits: Mojang asks for it on every title screen
@@ -162,18 +158,18 @@ public final class MistyTitle {
 		if (REALMS.contains(Versions.minecraftVersion())) {
 			CLASSIC.button(text("menu.online"), off, () -> Versions.setScreen(new com.mojang.realmsclient.RealmsMainScreen(screen)));
 		}
-		CLASSIC.small("gear", text("misty.settings.title"), () -> Versions.setScreen(new GridScreen(screen)));
-		Runnable wardrobe = () -> Versions.setScreen(new WardrobeScreen(screen));
-		CLASSIC.small("wardrobe", text("misty.wardrobe.title"), wardrobe);
-		CLASSIC.small("mods", text("misty.title.mods"), () -> Versions.setScreen(ModsScreen.open(screen)));
-		CLASSIC.small("news", text("misty.patchNotes.title"), () -> Versions.setScreen(new PatchNotesScreen(screen)));
-		named("menu.options", CLASSIC.small("options", text("menu.options"), () -> Versions.setScreen(Versions.options(screen))));
-		named("options.language", CLASSIC.small("language", text("options.language"), () -> Versions.setScreen(new LanguageSelectScreen(screen, minecraft.options, minecraft.getLanguageManager()))));
-		named("options.accessibility", CLASSIC.small("accessibility", text("options.accessibility"), () -> Versions.setScreen(new AccessibilityOptionsScreen(screen, minecraft.options))));
+		CLASSIC.half(text("misty.title.mods"), () -> Versions.setScreen(ModsScreen.open(screen)));
+		CLASSIC.half(text("misty.editor.modules"), () -> Versions.setScreen(new GridScreen(screen)));
+		named("options.language", CLASSIC.end("language", text("options.language"), () -> Versions.setScreen(new LanguageSelectScreen(screen, minecraft.options, minecraft.getLanguageManager()))));
+		named("menu.options", CLASSIC.half(text("menu.options"), () -> Versions.setScreen(Versions.options(screen))));
+		named("menu.quit", CLASSIC.half(text("misty.menu.quit"), minecraft::stop));
+		named("options.accessibility", CLASSIC.end("accessibility", text("options.accessibility"), () -> Versions.setScreen(new AccessibilityOptionsScreen(screen, minecraft.options))));
+		// where the modern menu has the one that leads here
 		CLASSIC.corner("modern", text("misty.menu.modern"), chosen(false));
-		named("menu.quit", CLASSIC.corner("close", text("misty.menu.quit"), minecraft::stop));
+		CLASSIC.corner("news", text("misty.patchNotes.title"), () -> Versions.setScreen(new PatchNotesScreen(screen)));
 		boolean accounts = LauncherAccounts.available();
-		CLASSIC.you(minecraft.getUser().getName(), accounts, accounts ? () -> AccountsScreen.open(screen) : wardrobe, MistyTitle::account);
+		Runnable wardrobe = () -> Versions.setScreen(new WardrobeScreen(screen));
+		CLASSIC.you(minecraft.getUser().getName(), accounts, accounts ? () -> AccountsScreen.open(screen) : wardrobe, text("misty.wardrobe.title"), wardrobe, MistyTitle::account);
 		CLASSIC.network(MistyTitle::friends, MistyNetwork::signedIn, MistyNetwork::hasUnread, () -> Versions.setScreen(new ConversationsScreen(null, screen)));
 		CLASSIC.foot(versions(), COPYRIGHT.getString(), () -> Versions.setScreen(new CreditsAndAttributionScreen(screen)), warning());
 	}
@@ -260,30 +256,16 @@ public final class MistyTitle {
 		return !classic;
 	}
 
-	// ── the panorama of the classic menu ──
-
-	/** The game has loaded: the panorama is made while its logo still shows. */
-	static void prepare(final Canvas canvas) {
-		if (MistyClient.config().classicMenu) {
-			PANORAMA.prepare(canvas);
-		}
+	/** Behind the game's own menus: the landscape of the classic one. */
+	static void landscape(final Canvas canvas) {
+		pace();
+		CLASSIC.behind(canvas, View.clock());
 	}
 
-	/** The game's pictures were loaded again. */
-	static void reloaded() {
-		PANORAMA.forget();
-	}
-
-	/** Behind the game's own menus. */
-	static void panorama(final Canvas canvas) {
-		turn();
-		PANORAMA.draw(canvas, View.clock(), true);
-	}
-
-	/** It turns as fast as the game's (an accessibility option, since 1.19.4). */
-	private static void turn() {
+	/** The landscape goes by as fast as the game's panorama would (an accessibility option, since 1.19.4). */
+	private static void pace() {
 		//? if >=1.19.4
-		PANORAMA.speed = Minecraft.getInstance().options.panoramaSpeed().get().floatValue();
+		CLASSIC.speed = Minecraft.getInstance().options.panoramaSpeed().get().floatValue();
 	}
 
 	/** You are not drawn in the menu: the panel over it shows you already. */
@@ -297,8 +279,8 @@ public final class MistyTitle {
 		float y = mouse ? Painter.mouseY() : -1.0F;
 		Canvas canvas = Painter.begin(graphics);
 		if (classic) {
-			turn();
-			CLASSIC.draw(canvas, PANORAMA, STAGE, View.clock(), x, y);
+			pace();
+			CLASSIC.draw(canvas, STAGE, View.clock(), x, y);
 		} else {
 			VIEW.draw(canvas, STAGE, View.clock(), x, y);
 		}

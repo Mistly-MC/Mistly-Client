@@ -46,7 +46,7 @@
 	"misty.option.customMenu": "Menú principal de Mistly",
 	"misty.option.customMenu.tip": "Sustituye el menú principal de Minecraft por el de Mistly.",
 	"misty.option.classicMenu": "Menú principal clásico",
-	"misty.option.classicMenu.tip": "El menú de Mistly en sencillo: el logotipo y dos botones en el centro, sobre el panorama del juego. Un botón en una esquina de cada menú pasa al otro.",
+	"misty.option.classicMenu.tip": "El menú de Mistly dispuesto como el de Minecraft, sobre un paisaje nocturno. Un botón en una esquina de cada menú pasa al otro.",
 	"misty.option.serverColumns": "Servidores en columnas",
 	"misty.option.serverColumns.tip": "Muestra los servidores de la pantalla multijugador en hasta tres columnas, para ver más a la vez.",
 	"misty.option.shareServer": "Mostrar mi servidor",
