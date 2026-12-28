@@ -27,7 +27,7 @@ final class SpotButton extends AbstractButton implements SpotWidget {
 	private boolean on;
 
 	SpotButton(final Spot spot) {
-		super(0, 0, 0, 0, Component.literal(spot.label));
+		super(0, 0, 0, 0, Component.literal(spot.said == null ? spot.label : spot.said));
 		this.spot = spot;
 		if (spot.on != null) {
 			this.on = spot.on.getAsBoolean();

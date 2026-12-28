@@ -23,6 +23,8 @@ import java.util.function.BooleanSupplier;
 public class Spot {
 	/** What it is, for the narrator. */
 	public String label;
+	/** Its name in the game, when the label is another: the narrator says it, and other mods find it by it; null: the label. */
+	public String said;
 	/** A longer explanation, shown when the mouse stays on it this long, in seconds; null: none. */
 	public String tip;
 	public float tipAfter = 0.35F;

@@ -14,6 +14,7 @@ What changes in game with each release of Mistly Client.
 - Fixed: on Minecraft 1.15.2, 1.16.5 and 1.20.5 to 1.21.1, your character was too dark in the Mistly menus
 - Fixed: emotes that raise both arms, like Cheer, had stripes on the shoulders
 - Fixed: on Fabric, from Minecraft 1.16.5 to 1.21.11, the custom crosshair did not show (it only worked on 1.20 and 1.20.1)
+- Fixed: before Minecraft 26.1, the game could crash as it started with a mod that shows the main menu while it still loads, like Remove Reloading Screen
 
 ## 1.0.50
 - New animated cape for our partner Shattered SMP: its purple S stands in front of a shattered amethyst: light runs along the cracks, the crystals sparkle and shards break off toward the bottom, on the cape and its elytra. It unlocks for good once you join shatteredsmp.net with Mistly Client: the game tells you, and the cape waits in the wardrobe (on every version). If you hide your server in the General options, show it while you join: the site has to know you are there
