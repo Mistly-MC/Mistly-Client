@@ -7,7 +7,9 @@ What changes in game with each release of Mistly Client.
 - New loading screen: the Mistly cloud lights up brick by brick while the game loads, then its bricks jump into the main menu
 - New main menu: your character, as tall as the window and waist-deep in a sea of clouds, waves at you, then follows your mouse. Mistly Network, with your friends online, and Mist ID have their place on it
 - A classic main menu, for those who like it plain: the logo and two buttons in the middle, over the game's own panorama. A button in the corner of each menu switches to the other at once
-- Right Shift now opens a grid of all the modules, each with a live preview. Click one to turn it on or off, its gear has the rest of its settings. There is a search, and your presets and achievements are there too; "Place the HUD" opens the editor. The gear of the main menu opens the same grid
+- Right Shift now opens the HUD editor, your modules right where they are on your screen. Its "Modules" button opens the grid that turns them on and off, and Right Shift again brings you back to the game
+- Placing the HUD is much easier: the module you drag lines up with the others, with the edges and with the middle of the screen, and keeps the same gap as its neighbours (hold Alt to put it anywhere). Drag any corner, or scroll, to resize it; right-click it for its settings. Draw a box around several to move them together, push them pixel by pixel with the arrow keys, and undo anything with Ctrl + Z
+- All the modules are on a grid, each with a live preview. Click one to turn it on or off, its gear has the rest of its settings. There is a search, and your presets and achievements are there too. The gear of the main menu opens the same grid
 - Wardrobe: hats and wings are shown in 3D, and your character plays the emotes
 - Pause menu: conversations, settings and the Mistly players around are together in one corner
 - All these screens can be used with the keyboard alone (Tab, then Enter)

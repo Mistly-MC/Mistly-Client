@@ -20,13 +20,14 @@ import online.mistylauncher.client.view.View;
 import online.mistylauncher.legacy.Keys;
 import online.mistylauncher.legacy.achievements.Achievements;
 import online.mistylauncher.legacy.compat.Pictures;
+import online.mistylauncher.legacy.hud.HudEditor;
 import online.mistylauncher.legacy.net.MistyNetwork;
 import org.lwjgl.input.Keyboard;
 
 /**
- * Everything Mistly adds to the game, on a grid ({@link GridView}): Right Shift opens it over the
- * game, the gear over the main menu. What is on it is in {@link Tiles}, the settings behind the gears
- * in {@link Pages}.
+ * Everything Mistly adds to the game, on a grid ({@link GridView}): the editor of the HUD
+ * ({@link HudEditor}) opens it over the game, the gear over the main menu. What is on it is in
+ * {@link Tiles}, the settings behind the gears in {@link Pages}.
  */
 public final class GridScreen extends ViewScreen {
 	private static final GridView VIEW = new GridView(Pictures::open);
@@ -70,7 +71,8 @@ public final class GridScreen extends ViewScreen {
 		Tiles.fill(VIEW, this);
 		VIEW.enter();
 		if (this.module != null) {
-			VIEW.open(this.module);
+			// opened for them by the editor: back to it, not to the grid
+			VIEW.open(this.module, this.parent instanceof HudEditor ? this::close : null);
 		}
 	}
 
@@ -98,10 +100,10 @@ public final class GridScreen extends ViewScreen {
 
 	@Override
 	protected void keyTyped(final char typed, final int key) {
-		// the key that opens it closes it: not while one writes (Shift makes the capitals), nor while it is still down since then
+		// Mistly's key closes it, and the editor it was opened from: not while one writes (Shift makes the capitals), nor while it is still down
 		if (key != 0 && key == Keys.EDITOR.getKeyCode() && !this.spots.writing()) {
 			if (!Keyboard.isRepeatEvent()) {
-				this.close();
+				this.mc.displayGuiScreen(this.parent instanceof HudEditor ? ((HudEditor)this.parent).parent : this.parent);
 			}
 			return;
 		}

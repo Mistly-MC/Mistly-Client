@@ -50,7 +50,7 @@ public abstract class HudModule {
 		return this.state;
 	}
 
-	/** A copy of the module's first state (where it sits, on or off), for a ready-made preset. */
+	/** A copy of the module's first state (where it sits, on or off): the editor puts it back there, a ready-made preset starts from it. */
 	public final MistyConfig.Module defaultState() {
 		return this.defaults.copy();
 	}
@@ -58,11 +58,6 @@ public abstract class HudModule {
 	/** Uses the saved state of the settings, or puts the default one there. */
 	final void bind(final MistyConfig config) {
 		this.state = config.modules.computeIfAbsent(this.id, id -> this.defaults.copy());
-	}
-
-	final void reset(final MistyConfig config) {
-		this.state = this.defaults.copy();
-		config.modules.put(this.id, this.state);
 	}
 
 	/** What it looks like on its tile of the grid (GridScreen): with what is known now, or a sample. */

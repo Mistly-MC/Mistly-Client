@@ -66,7 +66,7 @@ public final class MistyClient {
 		loaded.save();
 	}
 
-	/** The key that opens the grid of the modules ({@link online.mistylauncher.client.ui.GridScreen}), and closes it. */
+	/** The key that opens the editor of the HUD ({@link online.mistylauncher.client.hud.HudEditorScreen}), and closes it. */
 	public static KeyMapping editorKey() {
 		return editorKey;
 	}
@@ -184,10 +184,6 @@ public final class MistyClient {
 				Versions.overlayMessage(Component.translatable(config.fullbright ? "misty.fullbright.on" : "misty.fullbright.off"));
 			}
 		}
-		while (editorKey.consumeClick()) {
-			if (Versions.screen() == null) {
-				Versions.setScreen(new online.mistylauncher.client.ui.GridScreen(null));
-			}
-		}
+		online.mistylauncher.client.hud.HudEditorScreen.tick(editorKey);
 	}
 }

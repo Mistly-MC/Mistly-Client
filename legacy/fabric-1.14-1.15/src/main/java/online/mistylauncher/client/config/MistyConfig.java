@@ -43,6 +43,8 @@ public final class MistyConfig {
 	public boolean appearNearby = true;
 	/** HUD modules shown in game. */
 	public boolean hud = true;
+	/** In the editor of the HUD, a module one moves is pulled in line with the others and the edges. */
+	public boolean hudMagnet = true;
 	/**
 	 * Misty network: other Misty players see your badge and cosmetics, and you see theirs.
 	 * Off: nothing is sent and nothing is fetched.

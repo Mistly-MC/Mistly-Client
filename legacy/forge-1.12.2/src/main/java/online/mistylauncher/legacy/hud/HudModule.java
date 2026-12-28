@@ -58,10 +58,6 @@ public abstract class HudModule {
 		return this.defaults.copy();
 	}
 
-	public final void reset() {
-		Config.get().modules.put(this.id, this.defaults.copy());
-	}
-
 	/** One setting of the module, shown behind its gear in the settings. */
 	public static final class Setting {
 		public final String key;

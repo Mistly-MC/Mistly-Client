@@ -17,6 +17,8 @@ import online.mistylauncher.client.compat.Versions;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
+import online.mistylauncher.client.MistyClient;
+import online.mistylauncher.client.hud.HudEditorScreen;
 import online.mistylauncher.client.view.View;
 import org.jspecify.annotations.Nullable;
 
@@ -70,6 +72,24 @@ public abstract class MistyScreen extends Screen {
 		graphics.fill(0, 0, this.width, this.height, Ui.alpha(View.BLACK, this.veil()));
 		Versions.extractDeferredSubtitles();
 	}
+
+	//? if >=1.21.9 {
+	@Override
+	public boolean keyReleased(final net.minecraft.client.input.KeyEvent event) {
+		if (MistyClient.editorKey().matches(event)) {
+			HudEditorScreen.released();
+		}
+		return super.keyReleased(event);
+	}
+	//?} else {
+	/*@Override
+	public boolean keyReleased(final int keyCode, final int scanCode, final int modifiers) {
+		if (MistyClient.editorKey().matches(keyCode, scanCode)) {
+			HudEditorScreen.released();
+		}
+		return super.keyReleased(keyCode, scanCode, modifiers);
+	}
+	*///?}
 
 	@Override
 	public void onClose() {

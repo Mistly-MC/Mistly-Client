@@ -39,12 +39,10 @@ import online.mistylauncher.client.hud.modules.RamModule;
 import online.mistylauncher.client.hud.modules.TotemModule;
 import online.mistylauncher.client.hud.modules.PotionModule;
 import online.mistylauncher.client.hud.modules.MinimapModule;
+import online.mistylauncher.client.view.EditorView;
 
 /** The HUD modules: where each one sits on the screen, and their drawing in game. */
 public final class HudManager {
-	public static final float MIN_SCALE = 0.5F;
-	public static final float MAX_SCALE = 2.0F;
-
 	private static final List<HudModule> MODULES = List.of(
 		new FpsModule(), new PingModule(), new CpsModule(), new ReachModule(), new ComboModule(), new KillsModule(), new LeaderboardModule(), new CoordinatesModule(), new KeystrokesModule(), new ArmorModule(), new EffectsModule(), new ClockModule(), new ServerModule(), new MusicModule(),
 		new SaturationModule(), new RamModule(), new TotemModule(), new PotionModule(), new MinimapModule()
@@ -52,9 +50,6 @@ public final class HudManager {
 
 	/** Rectangle a module covers on the screen, in GUI pixels. */
 	public record Bounds(int x, int y, int width, int height) {
-		public boolean contains(final double pointX, final double pointY) {
-			return pointX >= this.x && pointX < this.x + this.width && pointY >= this.y && pointY < this.y + this.height;
-		}
 	}
 
 	/** Frames drawn in game: the modules keep what they worked out for one frame (see {@link #frame()}). */
@@ -79,18 +74,19 @@ public final class HudManager {
 		return MODULES;
 	}
 
-	public static void resetAll(final MistyConfig config) {
-		MODULES.forEach(module -> module.reset(config));
-	}
-
 	/** Start of a module of {@code size} along an axis of {@code screen} pixels: 0 start, 1 centre, 2 end. */
 	private static int base(final int side, final int screen, final int size) {
 		return side == 0 ? 0 : side == 1 ? (screen - size) / 2 : screen - size;
 	}
 
+	/** How big a module is drawn. */
+	static float scale(final HudModule module) {
+		return Math.clamp(module.state().scale, EditorView.SMALLEST, EditorView.BIGGEST);
+	}
+
 	public static Bounds bounds(final HudModule module, final Minecraft minecraft, final int screenWidth, final int screenHeight, final boolean preview) {
 		MistyConfig.Module state = module.state();
-		float scale = Math.clamp(state.scale, MIN_SCALE, MAX_SCALE);
+		float scale = scale(module);
 		int width = Math.round(module.width(minecraft, preview) * scale);
 		int height = Math.round(module.height(minecraft, preview) * scale);
 		int anchor = Math.clamp(state.anchor, 0, 8);
@@ -104,20 +100,17 @@ public final class HudManager {
 	}
 
 	/**
-	 * Moves a module so its top-left corner is at (x, y). It is tied to the nearest third of the
-	 * screen: a module dropped in a corner stays in that corner when the window is resized.
+	 * Moves a module so its top-left corner is at (x, y). It is tied to this part of the screen (0 to 8, the
+	 * editor chooses it): a module dropped in a corner stays in that corner when the window is resized.
 	 */
-	public static void place(final HudModule module, final Bounds bounds, final int x, final int y, final int screenWidth, final int screenHeight) {
+	public static void place(final HudModule module, final Bounds bounds, final int x, final int y, final int anchor, final int screenWidth, final int screenHeight) {
 		MistyConfig.Module state = module.state();
 		// placed by its first item for a module that widens (see bounds)
-		float scale = Math.clamp(state.scale, MIN_SCALE, MAX_SCALE);
-		int fixed = fixedWidth(module, Minecraft.getInstance(), true, scale, bounds.width());
+		int fixed = fixedWidth(module, Minecraft.getInstance(), true, scale(module), bounds.width());
 		int first = module.growsRight() ? x : x + bounds.width() - fixed;
-		int column = third(first + fixed / 2, screenWidth);
-		int row = third(y + bounds.height() / 2, screenHeight);
-		state.anchor = column + 3 * row;
-		state.x = first - base(column, screenWidth, fixed);
-		state.y = y - base(row, screenHeight, bounds.height());
+		state.anchor = anchor;
+		state.x = first - base(anchor % 3, screenWidth, fixed);
+		state.y = y - base(anchor / 3, screenHeight, bounds.height());
 	}
 
 	/** The width a module is placed by: its first item's for one that widens, else all of it. */
@@ -126,12 +119,8 @@ public final class HudManager {
 		return fixed > 0 && fixed < width ? fixed : width;
 	}
 
-	private static int third(final int position, final int screen) {
-		return position < screen / 3 ? 0 : position > screen * 2 / 3 ? 2 : 1;
-	}
-
 	public static void draw(final GuiGraphicsExtractor graphics, final Minecraft minecraft, final HudModule module, final Bounds bounds, final boolean preview) {
-		float scale = Math.clamp(module.state().scale, MIN_SCALE, MAX_SCALE);
+		float scale = scale(module);
 		Gui2D.push(graphics);
 		Gui2D.translate(graphics, bounds.x(), bounds.y());
 		Gui2D.scale(graphics, scale, scale);

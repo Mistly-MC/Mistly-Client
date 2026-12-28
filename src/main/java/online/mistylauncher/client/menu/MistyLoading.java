@@ -16,6 +16,7 @@ package online.mistylauncher.client.menu;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import online.mistylauncher.client.compat.Painter;
 import online.mistylauncher.client.draw.Canvas;
+import online.mistylauncher.client.hud.HudEditorScreen;
 import online.mistylauncher.client.ui.GridScreen;
 import online.mistylauncher.client.ui.WardrobeScreen;
 import online.mistylauncher.client.view.LoadingView;
@@ -39,7 +40,6 @@ public final class MistyLoading {
 	private MistyLoading() {
 	}
 
-	/** A loading starts; {@code first}: the game's own, before anything else is shown. */
 	/** The game loads its pictures again (a resource pack, a language…), even when a mod hides it: so do the screens that show some. */
 	public static void reloaded() {
 		GridScreen.reloaded();
@@ -47,6 +47,7 @@ public final class MistyLoading {
 		MistyTitle.reloaded();
 	}
 
+	/** A loading starts; {@code first}: the game's own, before anything else is shown. */
 	public static void start(final boolean first) {
 		VIEW.start(View.clock(), first ? HOLD : HOLD_LATER);
 	}
@@ -57,13 +58,14 @@ public final class MistyLoading {
 	 */
 	public static void draw(final GuiGraphicsExtractor graphics, final float progress, final boolean done, final float alpha) {
 		Canvas canvas = Painter.begin(graphics);
-		// the last brick has landed, nothing moves: a longer frame is not seen
 		if (done) {
 			MistyTitle.prepare(canvas);
 		}
+		// the last brick has landed, nothing moves: a longer frame is not seen
 		if (!warm && VIEW.open(View.clock()) > -0.2F) {
 			warm = true;
 			GridScreen.warm(canvas);
+			HudEditorScreen.warm(canvas);
 		}
 		VIEW.draw(canvas, View.clock(), progress, done, alpha);
 		Painter.end();

@@ -189,7 +189,7 @@ public final class GridView extends Panel {
 	private Spot place = new Spot("", null);
 	private Spot account = new Spot("", null);
 	private Spot network = new Spot("", null);
-	private final Spot backSpot = new Spot("", this::back);
+	private final Spot backSpot = new Spot("", this::leavePage);
 	private final Spot flipSpot = new Spot("", null);
 	private String id = "";
 	private Supplier<String> friends = () -> "";
@@ -205,6 +205,8 @@ public final class GridView extends Panel {
 	private Tile tile;
 	private Page page;
 	private boolean paged;
+	/** The page was opened from another screen, not from the grid: leaves for it. */
+	private Runnable out;
 	/** From the grid (0) to a page (1). */
 	private float turn;
 	private float tabbed = -100.0F;
@@ -342,6 +344,7 @@ public final class GridView extends Panel {
 		this.tab = Math.min(this.tab, this.tabs.size() - 1);
 		this.paged = false;
 		this.page = null;
+		this.out = null;
 		this.turn = 0.0F;
 		this.search.text = "";
 		this.rebuild();
@@ -393,18 +396,23 @@ public final class GridView extends Panel {
 		this.rebuild();
 	}
 
-	/** Opens the settings of this module, if it has some. */
-	public void open(final String id) {
+	/** Opens the settings of this module, if it has some; {@code out}: where one goes back from them, null for the grid. */
+	public void open(final String id, final Runnable out) {
 		for (Tile one : this.tiles) {
 			if (one.id.equals(id) && one.gear != null) {
 				one.gear.action.run();
+				this.out = out;
 			}
 		}
 	}
 
-	/** Leaves the page for the grid; false: there was none. */
+	/** Leaves the page for the grid; false: there was none, or it was not opened from the grid. */
 	@Override
 	public boolean back() {
+		return this.out == null && this.toGrid();
+	}
+
+	private boolean toGrid() {
 		if (!this.paged) {
 			return false;
 		}
@@ -413,9 +421,16 @@ public final class GridView extends Panel {
 		return true;
 	}
 
+	private void leavePage() {
+		if (!this.back() && this.out != null) {
+			this.out.run();
+		}
+	}
+
 	private void close() {
 		this.leave();
 		this.paged = false;
+		this.out = null;
 	}
 
 	/** The screen of the game goes, for good or for another one: what was changed on the page is done. */
@@ -435,7 +450,7 @@ public final class GridView extends Panel {
 		this.roll.aim = 0.0F;
 		if (this.onSlots() && !this.search.text.isEmpty()) {
 			this.go(0);
-		} else if (!this.back()) {
+		} else if (!this.toGrid()) {
 			this.filter();
 		}
 	}

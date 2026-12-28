@@ -19,16 +19,18 @@ import online.mistylauncher.client.MistyClient;
 import online.mistylauncher.client.achievements.Achievements;
 import online.mistylauncher.client.compat.Painter;
 import online.mistylauncher.client.compat.Pictures;
+import online.mistylauncher.client.compat.Versions;
 import online.mistylauncher.client.draw.Canvas;
+import online.mistylauncher.client.hud.HudEditorScreen;
 import online.mistylauncher.client.net.MistyNetwork;
 import online.mistylauncher.client.view.GridView;
 import online.mistylauncher.client.view.View;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Everything Mistly adds to the game, on a grid ({@link GridView}): Right Shift opens it over the
- * game, the gear over the main menu. What is on it is in {@link Tiles}, the settings behind the gears
- * in {@link Pages}.
+ * Everything Mistly adds to the game, on a grid ({@link GridView}): the editor of the HUD
+ * ({@link HudEditorScreen}) opens it over the game, the gear over the main menu. What is on it is in
+ * {@link Tiles}, the settings behind the gears in {@link Pages}.
  */
 public final class GridScreen extends ViewScreen {
 	private static final GridView VIEW = new GridView(Pictures::open);
@@ -72,7 +74,8 @@ public final class GridScreen extends ViewScreen {
 		Tiles.fill(VIEW, this);
 		VIEW.enter();
 		if (this.module != null) {
-			VIEW.open(this.module);
+			// opened for them by the editor: back to it, not to the grid
+			VIEW.open(this.module, this.parent instanceof HudEditorScreen ? this::close : null);
 		}
 	}
 
@@ -104,12 +107,12 @@ public final class GridScreen extends ViewScreen {
 		return this.closes(MistyClient.editorKey().matches(keyCode, scanCode)) || super.keyPressed(keyCode, scanCode, modifiers);
 	}
 
-	/** The key that opens it closes it; not while one writes: Shift makes the capitals. */
+	/** Mistly's key closes it, and the editor it was opened from; not while one writes: Shift makes the capitals. */
 	private boolean closes(final boolean key) {
 		if (!key || this.spots.writing()) {
 			return false;
 		}
-		this.close();
+		HudEditorScreen.pressed(() -> Versions.setScreen(this.parent instanceof HudEditorScreen editor ? editor.parent() : this.parent));
 		return true;
 	}
 }

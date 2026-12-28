@@ -131,6 +131,15 @@ public final class Painter implements Target {
 		return (Minecraft.getMinecraft().displayHeight - Mouse.getY() - 1) / scale();
 	}
 
+	/** Where it was when its button went down: the game only says it 20 times a second, the mouse has moved since. */
+	public static float pressX() {
+		return Mouse.getEventX() / scale();
+	}
+
+	public static float pressY() {
+		return (Minecraft.getMinecraft().displayHeight - Mouse.getEventY() - 1) / scale();
+	}
+
 	// ── textures ──
 
 	/** Pixels on their way to the graphics card. */
