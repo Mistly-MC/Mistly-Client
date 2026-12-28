@@ -192,7 +192,7 @@ final class Tiles {
 	}
 
 	/** A tile has room for about 17 letters: misty.tile.<key> is a shorter name, for those that have one. */
-	private static String name(final String key, final String title) {
+	static String name(final String key, final String title) {
 		String shorter = "misty.tile." + key;
 		return Language.getInstance().has(shorter) ? text(shorter) : title;
 	}

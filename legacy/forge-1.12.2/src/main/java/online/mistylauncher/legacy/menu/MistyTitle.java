@@ -26,13 +26,11 @@ import net.minecraftforge.fml.client.GuiModList;
 import online.mistylauncher.client.draw.Canvas;
 import online.mistylauncher.client.view.ClassicView;
 import online.mistylauncher.client.view.MenuView;
-import online.mistylauncher.client.view.Panorama;
 import online.mistylauncher.client.view.View;
 import online.mistylauncher.legacy.Config;
 import online.mistylauncher.legacy.MistlyClient;
 import online.mistylauncher.legacy.achievements.Game;
 import online.mistylauncher.legacy.compat.Painter;
-import online.mistylauncher.legacy.compat.Pictures;
 import online.mistylauncher.legacy.features.Emotes;
 import online.mistylauncher.legacy.hud.HudEditor;
 import online.mistylauncher.legacy.net.Chat;
@@ -57,8 +55,6 @@ public final class MistyTitle extends GuiScreen {
 
 	private static final MenuView VIEW = new MenuView(MistyLoading.VIEW);
 	private static final ClassicView CLASSIC = new ClassicView(MistyLoading.VIEW);
-	/** Behind the classic menu, and behind the game's own menus with it. */
-	private static final Panorama PANORAMA = new Panorama(Pictures::open);
 	private static final Stage STAGE = new Stage();
 	/** A screen opened once at start, to look at it (development: -Dmisty.debug.open=wardrobe, grid, grid:&lt;module>, editor…). */
 	private static String debug = System.getProperty("misty.debug.open", "");
@@ -119,7 +115,7 @@ public final class MistyTitle extends GuiScreen {
 		VIEW.you(SelfSkin.name(), false, wardrobe, text("misty.wardrobe.open"), wardrobe);
 		VIEW.tool("news", text("misty.patchNotes.title"), () -> minecraft.displayGuiScreen(new PatchNotesScreen(this)));
 		VIEW.tool("language", text("options.language"), () -> minecraft.displayGuiScreen(new GuiLanguage(this, minecraft.gameSettings, minecraft.getLanguageManager())));
-		// where the classic menu has the one that leads back: never over its "Quit"
+		// where the classic menu has the one that leads back
 		VIEW.tool("classic", text("misty.menu.classic"), chosen(true));
 		VIEW.tool("gear", text("misty.settings.title"), () -> minecraft.displayGuiScreen(new GridScreen(this)));
 		// the copyright line, which opens the credits: Mojang asks for it on every title screen
@@ -131,16 +127,16 @@ public final class MistyTitle extends GuiScreen {
 		CLASSIC.clear();
 		CLASSIC.button(text("menu.singleplayer"), null, () -> minecraft.displayGuiScreen(new GuiWorldSelection(this)));
 		CLASSIC.button(text("menu.multiplayer"), null, () -> minecraft.displayGuiScreen(new GuiMultiplayer(this)));
-		CLASSIC.small("gear", text("misty.settings.title"), () -> minecraft.displayGuiScreen(new GridScreen(this)));
-		Runnable wardrobe = () -> minecraft.displayGuiScreen(new WardrobeScreen(this));
-		CLASSIC.small("wardrobe", text("misty.wardrobe.title"), wardrobe);
-		CLASSIC.small("mods", text("misty.title.mods"), () -> minecraft.displayGuiScreen(new GuiModList(this)));
-		CLASSIC.small("news", text("misty.patchNotes.title"), () -> minecraft.displayGuiScreen(new PatchNotesScreen(this)));
-		CLASSIC.small("options", text("menu.options"), () -> minecraft.displayGuiScreen(new GuiOptions(this, minecraft.gameSettings)));
-		CLASSIC.small("language", text("options.language"), () -> minecraft.displayGuiScreen(new GuiLanguage(this, minecraft.gameSettings, minecraft.getLanguageManager())));
+		CLASSIC.half(text("misty.title.mods"), () -> minecraft.displayGuiScreen(new GuiModList(this)));
+		CLASSIC.half(text("misty.editor.modules"), () -> minecraft.displayGuiScreen(new GridScreen(this)));
+		CLASSIC.end("language", text("options.language"), () -> minecraft.displayGuiScreen(new GuiLanguage(this, minecraft.gameSettings, minecraft.getLanguageManager())));
+		CLASSIC.half(text("menu.options"), () -> minecraft.displayGuiScreen(new GuiOptions(this, minecraft.gameSettings)));
+		CLASSIC.half(text("misty.menu.quit"), minecraft::shutdown);
+		// where the modern menu has the one that leads here
 		CLASSIC.corner("modern", text("misty.menu.modern"), chosen(false));
-		CLASSIC.corner("close", text("misty.menu.quit"), minecraft::shutdown);
-		CLASSIC.you(SelfSkin.name(), false, wardrobe, MistyTitle::account);
+		CLASSIC.corner("news", text("misty.patchNotes.title"), () -> minecraft.displayGuiScreen(new PatchNotesScreen(this)));
+		Runnable wardrobe = () -> minecraft.displayGuiScreen(new WardrobeScreen(this));
+		CLASSIC.you(SelfSkin.name(), false, wardrobe, text("misty.wardrobe.title"), wardrobe, MistyTitle::account);
 		CLASSIC.network(MistyTitle::friends, MistyNetwork::signedIn, MistyNetwork::hasUnread, () -> minecraft.displayGuiScreen(new ConversationsScreen(null, this)));
 		CLASSIC.foot(versions(), COPYRIGHT, () -> minecraft.displayGuiScreen(new GuiWinGame(false, () -> minecraft.displayGuiScreen(this))), null);
 	}
@@ -180,23 +176,9 @@ public final class MistyTitle extends GuiScreen {
 		}
 	}
 
-	// ── the panorama of the classic menu ──
-
-	/** The game has loaded: the panorama is made while its logo still shows. */
-	static void prepare(final Canvas canvas) {
-		if (Config.get().classicMenu) {
-			PANORAMA.prepare(canvas);
-		}
-	}
-
-	/** The game's pictures were loaded again. */
-	public static void reloaded() {
-		PANORAMA.forget();
-	}
-
-	/** Behind the game's own menus. */
-	static void panorama(final Canvas canvas) {
-		PANORAMA.draw(canvas, View.clock(), true);
+	/** Behind the game's own menus: the landscape of the classic one. */
+	static void landscape(final Canvas canvas) {
+		CLASSIC.behind(canvas, View.clock());
 	}
 
 	@Override
@@ -257,7 +239,7 @@ public final class MistyTitle extends GuiScreen {
 		float y = mouse ? Painter.mouseY() : -1.0F;
 		Canvas canvas = Painter.begin();
 		if (this.classic) {
-			CLASSIC.draw(canvas, PANORAMA, STAGE, View.clock(), x, y);
+			CLASSIC.draw(canvas, STAGE, View.clock(), x, y);
 		} else {
 			VIEW.draw(canvas, STAGE, View.clock(), x, y);
 		}

@@ -44,7 +44,7 @@ public final class MistyLoading {
 	public static void reloaded() {
 		GridScreen.reloaded();
 		WardrobeScreen.reloaded();
-		MistyTitle.reloaded();
+		HudEditorScreen.reloaded();
 	}
 
 	/** A loading starts; {@code first}: the game's own, before anything else is shown. */
@@ -58,9 +58,6 @@ public final class MistyLoading {
 	 */
 	public static void draw(final GuiGraphicsExtractor graphics, final float progress, final boolean done, final float alpha) {
 		Canvas canvas = Painter.begin(graphics);
-		if (done) {
-			MistyTitle.prepare(canvas);
-		}
 		// the last brick has landed, nothing moves: a longer frame is not seen
 		if (!warm && VIEW.open(View.clock()) > -0.2F) {
 			warm = true;

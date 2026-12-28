@@ -21,6 +21,7 @@ import online.mistylauncher.legacy.Keys;
 import online.mistylauncher.legacy.achievements.Achievements;
 import online.mistylauncher.legacy.compat.Pictures;
 import online.mistylauncher.legacy.hud.HudEditor;
+import online.mistylauncher.legacy.hud.HudModule;
 import online.mistylauncher.legacy.net.MistyNetwork;
 import org.lwjgl.input.Keyboard;
 
@@ -45,6 +46,11 @@ public final class GridScreen extends ViewScreen {
 	public GridScreen(final GuiScreen parent, final String module) {
 		super(parent, VIEW);
 		this.module = module;
+	}
+
+	/** The name of a module on its tile, here as in the tray of the editor. */
+	public static String brief(final HudModule module) {
+		return Tiles.name(module.id(), module.name());
 	}
 
 	/** The game's textures were loaded again: so are the pictures of the tiles. */

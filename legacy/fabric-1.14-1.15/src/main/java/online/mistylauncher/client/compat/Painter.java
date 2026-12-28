@@ -50,12 +50,10 @@ public final class Painter implements Target {
 
 	/** Makes the canvas ahead and on another thread: the loading screen is the first thing the game shows. */
 	public static void prepare() {
-		Thread thread = new Thread(() -> {
+		Canvas.ahead(() -> {
 			canvas();
 			Clouds.get();
-		}, "Mistly interface");
-		thread.setDaemon(true);
-		thread.start();
+		});
 	}
 
 	private static synchronized Canvas canvas() {

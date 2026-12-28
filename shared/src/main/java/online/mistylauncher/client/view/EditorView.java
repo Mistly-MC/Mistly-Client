@@ -14,17 +14,22 @@
 package online.mistylauncher.client.view;
 
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.function.BooleanSupplier;
 import online.mistylauncher.client.draw.Canvas;
 import online.mistylauncher.client.draw.Ease;
+import online.mistylauncher.client.draw.Sprites;
+import online.mistylauncher.client.draw.Target;
 import online.mistylauncher.client.draw.Type;
 
 /**
- * The editor of the HUD, which Mistly's key opens over the game: every module is where it is in the game,
- * to move, resize or hide, and the button in the middle goes to the grid that turns them on and off. What
- * pulls a module while one moves it is in {@link Magnet}; what a module is and where it is saved, only the
- * game knows ({@link Piece}).
+ * The editor of the HUD, which Mistly's key opens over the game: every module is where it is in the game, to
+ * move, resize or hide, on a grid ({@link Lattice}). Its tools are in a dock over the hotbar, with a tray of
+ * all the modules, from which one drags them to the screen. What pulls a module while one moves it is in
+ * {@link Magnet}; what a module is and where it is saved, only the game knows ({@link Piece}).
  */
 public final class EditorView extends View {
 	/** How small and how big a module can be made. */
@@ -34,16 +39,22 @@ public final class EditorView extends View {
 	/** What it says. */
 	public static final class Words {
 		public String modules;
+		/** Opens the tray of the HUD's modules. */
+		public String tray;
 		public String undo;
 		public String redo;
-		public String magnet;
+		/** The squares, and all that pulls a module. */
+		public String grid;
 		public String reset;
 		public String done;
 		public String settings;
 		public String back;
 		public String hide;
-		/** How one uses it. */
+		/** How one uses it, and the tray. */
 		public String hint;
+		public String trayHint;
+		/** While one moves a module: where to let it go to hide it. */
+		public String away;
 		/** What was just hidden, with its name in place of %s. */
 		public String hidden;
 		/** Several modules, with how many in place of %s. */
@@ -78,10 +89,20 @@ public final class EditorView extends View {
 	/** A module of the HUD: the screen of the game says where it is, and puts it elsewhere. Lengths are the pixels of the game's interface. */
 	public abstract static class Piece extends Magnet.Box {
 		private final String name;
+		/** Its name on its tile. */
+		private final String brief;
+		private final String id;
 		/** Opens its settings; null: it has none. */
 		private final Runnable settings;
 		/** For Tab and the narrator: it has no size, the mouse is not its business. */
 		private final Spot spot;
+		/** Its tile in the tray, what is on it, as much of its name as there is room for, and how lit it is. */
+		private final Spot tile;
+		private Sprites.Sprite item;
+		private String cut;
+		private float lit;
+		/** It was just turned on: its frame shows where it is. */
+		private float flash;
 		private float scale = 1.0F;
 		/** It is on the HUD now. */
 		private boolean on;
@@ -94,9 +115,14 @@ public final class EditorView extends View {
 		private int fromY;
 		private int group;
 
-		protected Piece(final String name, final Runnable settings) {
+		/** {@code brief}: its name where there is little room; {@code id}: the one it has among the settings. */
+		protected Piece(final String name, final String brief, final String id, final Runnable settings) {
 			this.name = name;
+			this.brief = brief;
+			this.id = id;
 			this.settings = settings;
+			this.tile = new Spot(name, null);
+			this.tile.on = this::shown;
 			this.spot = new Spot(name, () -> {
 				if (settings != null) {
 					settings.run();
@@ -191,19 +217,28 @@ public final class EditorView extends View {
 	/** Around a corner, where one takes it. */
 	private static final float CORNER = 12.0F;
 
-	/** What is in the middle: the logo, the way to the modules, the tools and a line of text. */
-	private static final float WIDE = 300.0F;
-	private static final float LOGO = 104.0F;
-	private static final float MODULES = 64.0F;
-	private static final float TOOL = 54.0F;
-	private static final float HINT = 34.0F;
-	private static final float HIGH = LOGO + 10.0F + MODULES + 8.0F + TOOL + 14.0F + HINT;
-	/**
-	 * Its middle goes to the first of these places, from the top (0) to the bottom (1) of the window, where no
-	 * module is. At the first one, the way to the modules is over the crosshair and under the mouse, which the
-	 * game puts there.
-	 */
-	private static final float[] PLACES = {0.5F, 0.33F, 0.67F, 0.2F, 0.8F};
+	/** The dock: a tool, the way to the modules, what is between them and around them, and how high it is. */
+	private static final float TOOL = 56.0F;
+	private static final float WIDE = 212.0F;
+	private static final float APART = 6.0F;
+	private static final float INSET = 10.0F;
+	private static final float DOCK = TOOL + INSET * 2.0F;
+	private static final float ROUND = 26.0F;
+	/** It is over what the game has at the bottom of its window, in its pixels: the hotbar, the hearts, the armour. */
+	private static final int GAME = 52;
+	/** It goes up by this much until it hides no module. */
+	private static final float RISE = 20.0F;
+	/** The tray takes this much of the window's width at most, for the modules on the sides to stay in sight: a tile, and its upper part, with the picture. */
+	private static final float TRAY = 0.62F;
+	private static final float TILE = 108.0F;
+	private static final float TILE_HIGH = 94.0F;
+	private static final float LOOK = 62.0F;
+	private static final float TILE_ROUND = 16.0F;
+	private static final float BETWEEN = 8.0F;
+	private static final float AROUND = 14.0F;
+	/** The line of text over them. */
+	private static final float LINE = 36.0F;
+	/** Over what is chosen. */
 	private static final float BAR = 48.0F;
 	private static final float BAR_BUTTON = 36.0F;
 	private static final float NOTE = 5.0F;
@@ -211,28 +246,40 @@ public final class EditorView extends View {
 	private static final int FRAME = 0x66FFFFFF;
 	private static final int CHOSEN = 0x26FFFFFF;
 	private static final int BEHIND = 0xF2000000;
-	private static final int SHADOW = 0x73000000;
-	/** The blue behind what is on, as on the tiles. */
+	private static final int UNDONE = 0xFF45454C;
+	/** Behind what is on, as in the grid of the modules. */
 	private static final int ON_TOP = 0xFF1B3064;
 	private static final int ON_BOTTOM = 0xFF3B5AA3;
 
 	private static final Type NAME = bold(18.0F, -0.01F);
 	private static final Type SAID = medium(17.0F, -0.005F);
+	private static final Type TILE_NAME = medium(15.5F, -0.005F);
 
 	private final Spot modules = new Spot("", null);
 	private final Spot undo = new Spot("", this::undo);
 	private final Spot redo = new Spot("", this::redo);
-	private final Spot magnet = new Spot("", null);
 	private final Spot reset = new Spot("", this::reset);
+	private final Spot tray = new Spot("", this::tray);
+	private final Spot grid = new Spot("", null);
 	private final Spot done = new Spot("", null);
-	private final Spot[] tools = {this.undo, this.redo, this.magnet, this.reset, this.done};
-	private static final String[] ICONS = {"undo", "redo", "magnet", "reset", "check"};
+	/** On both sides of the way to the modules. */
+	private final Spot[] tools = {this.undo, this.redo, this.reset, this.tray, this.grid, this.done};
+	private static final String[] ICONS = {"undo", "redo", "reset", "plus", "chunks", "check"};
 	/** Over what is chosen. */
 	private final Spot settings = new Spot("", this::settings);
 	private final Spot back = new Spot("", this::toFirst);
 	private final Spot hide = new Spot("", this::hide);
 	private final Spot[] bar = {this.settings, this.back, this.hide};
 	private static final String[] BAR_ICONS = {"gear", "reset", "hidden"};
+	/** What a module has on its tile: an item of the game's, that the player's resource pack may have changed. */
+	private static final String[][] ITEMS = {
+		{"fps", "item/painting"}, {"ping", "item/ender_pearl"}, {"cps", "item/iron_sword"}, {"reach", "item/fishing_rod"}, {"combo", "item/blaze_powder"},
+		{"kills", "item/bone"}, {"leaderboard", "item/golden_helmet"}, {"coords", "item/compass_00"}, {"keystrokes", "item/chainmail_boots"},
+		{"armor", "item/diamond_chestplate"}, {"effects", "mob_effect/speed"}, {"clock", "item/clock_00"}, {"server", "item/name_tag"},
+		{"music", "item/music_disc_cat"}, {"saturation", "item/cooked_chicken"}, {"ram", "item/comparator"}, {"totems", "item/totem_of_undying"},
+		{"minimap", "item/filled_map"}, {"", "item/paper"}
+	};
+	private static final float ITEM = 48.0F;
 
 	/** The screen of the game it was filled for: back from another one, it is as it was left. */
 	public Object owner;
@@ -247,6 +294,28 @@ public final class EditorView extends View {
 	private boolean free;
 
 	private Doing doing = Doing.NOTHING;
+	private final Lattice lattice = new Lattice();
+	private boolean opened;
+	/** The dock, and how far it went up to leave the modules it would hide in sight; under 0: it is not there yet. */
+	private float dockX;
+	private float dockY;
+	private float dockW;
+	private float lift;
+	/** The tray is open, how much of it one sees, and where it is. */
+	private boolean trayOpen;
+	private float trayIn;
+	private float trayX;
+	private float trayY;
+	private float trayW;
+	private float trayH;
+	/** The items on its tiles, by the module; the one of those that have none is under "". */
+	private final Sprites sprites;
+	private final Map<String, Sprites.Sprite> items = new HashMap<>();
+	/** The mouse went down on the tile of this one, which turned it on or off: it takes it out when it moves. */
+	private Piece taken;
+	/** How much one sees of the grid, and of the place where a module is let go to be hidden. */
+	private float gridIn;
+	private float awayIn;
 	private final Magnet pull = new Magnet();
 	private final Magnet.Box box = new Magnet.Box();
 	private int groups;
@@ -270,12 +339,13 @@ public final class EditorView extends View {
 	/** How many of them are done: the last one of these can be undone, the next one done again. */
 	private int stepped;
 	private Step step;
+	/** The last one, when it is a click on a tile of the tray. */
+	private Step flipped;
 	private float wheel;
 
-	/** How much of everything is there, and of what is in the middle: it leaves while a module moves. */
+	/** How much of everything is there, and of the dock: it leaves while a module moves. */
 	private float in;
 	private float shown;
-	private float top = -1.0F;
 	private float barX;
 	private float barY;
 	private float barW;
@@ -288,24 +358,35 @@ public final class EditorView extends View {
 	private int saidScale;
 	private String note;
 	private float noted;
-	/** The line under the tools: what it says, how much of it is there, and how wide it is. */
+	/** The line over the dock: what it says, how much of it is there, and how wide it is. */
 	private String line;
 	private float lineIn;
 	private float lineW;
 
+	/** {@code source}: where the game's pictures come from. */
+	public EditorView(final Sprites.Source source) {
+		this.sprites = new Sprites(source, Target.PICTURES + 15);
+		for (String[] item : ITEMS) {
+			this.items.put(item[0], this.sprites.item(ITEM, item[1]));
+		}
+		this.items.put("potions", this.sprites.item(ITEM, "item/potion_overlay", 0xF82423, "item/potion"));
+	}
+
 	// ── what is on it ──
 
-	/** Fills it. {@code pulls}: the magnet is on, {@code magnet} turns it on and off; {@code modules} opens the grid. */
-	public void clear(final Words words, final List<? extends Piece> pieces, final BooleanSupplier pulls, final Runnable magnet, final Runnable modules, final Runnable done) {
+	/** Fills it. {@code pulls}: the grid is there, {@code grid} shows and hides it; {@code modules} opens the page of all the modules. */
+	public void clear(final Words words, final List<? extends Piece> pieces, final BooleanSupplier pulls, final Runnable grid, final Runnable modules, final Runnable done) {
 		this.words = words;
 		this.pieces.clear();
 		this.pieces.addAll(pieces);
+		// no tip: the line over them says it
 		name(this.modules, words.modules, null, modules);
-		// no tip: the line under them says it
+		name(this.tray, words.tray, null, this.tray.action);
+		this.tray.on = () -> this.trayOpen;
 		name(this.undo, words.undo, null, this.undo.action);
 		name(this.redo, words.redo, null, this.redo.action);
-		name(this.magnet, words.magnet, null, magnet);
-		this.magnet.on = pulls;
+		name(this.grid, words.grid, null, grid);
+		this.grid.on = pulls;
 		name(this.reset, words.reset, null, this.reset.action);
 		name(this.done, words.done, null, done);
 		name(this.settings, words.settings, words.settings, this.settings.action);
@@ -315,9 +396,18 @@ public final class EditorView extends View {
 		for (Spot spot : this.bar) {
 			this.spots.add(spot);
 		}
-		this.spots.add(this.modules);
-		for (Spot spot : this.tools) {
-			this.spots.add(spot);
+		for (int i = 0; i < this.tools.length; i++) {
+			if (i == this.tools.length / 2) {
+				this.spots.add(this.modules);
+			}
+			this.spots.add(this.tools[i]);
+		}
+		for (Piece piece : pieces) {
+			piece.tile.action = () -> this.flip(piece);
+			piece.item = this.items.getOrDefault(piece.id, this.items.get(""));
+			piece.lit = piece.shown() ? 1.0F : 0.0F;
+			piece.cut = null;
+			this.spots.add(piece.tile);
 		}
 		for (Piece piece : pieces) {
 			this.spots.add(piece.spot);
@@ -331,8 +421,15 @@ public final class EditorView extends View {
 		this.note = null;
 		this.line = null;
 		this.in = 0.0F;
-		this.shown = 0.0F;
-		this.top = -1.0F;
+		this.shown = 1.0F;
+		this.lift = -1.0F;
+		this.taken = null;
+		this.trayOpen = false;
+		this.trayIn = 0.0F;
+		this.gridIn = pulls.getAsBoolean() ? 1.0F : 0.0F;
+		this.awayIn = 0.0F;
+		this.lattice.close();
+		this.opened = false;
 	}
 
 	private static void name(final Spot spot, final String label, final String tip, final Runnable action) {
@@ -346,14 +443,16 @@ public final class EditorView extends View {
 	/**
 	 * Where everything is in this frame, before the game draws the modules: what one holds is under the
 	 * mouse. {@code unit}: the game's pixels in one of ours; the window is {@code width} × {@code height}
-	 * of them. {@code free}: the magnet lets go.
+	 * of them. {@code free}: nothing pulls what one moves.
 	 */
 	public void start(final float time, final float mouseX, final float mouseY, final float unit, final int width, final int height, final boolean free) {
 		this.frame(time, mouseX, mouseY);
 		this.unit = unit;
 		this.width = width;
 		this.height = height;
-		this.free = free || !this.magnet.on.getAsBoolean();
+		this.free = free || !this.grid.on.getAsBoolean();
+		// the same on both sides of the middle
+		this.lattice.cover(width, height, Lattice.cell(unit), width / 2, height / 2);
 		for (int i = 0; i < this.pieces.size(); i++) {
 			Piece piece = this.pieces.get(i);
 			find(piece);
@@ -363,6 +462,9 @@ public final class EditorView extends View {
 				this.choose(piece);
 			}
 			piece.focused = piece.spot.focused;
+		}
+		if (this.taken != null && Math.max(Math.abs(this.mouseX - this.pressX), Math.abs(this.mouseY - this.pressY)) >= SLOP) {
+			this.takeOut();
 		}
 		if (this.doing == Doing.MOVING) {
 			this.move();
@@ -383,12 +485,47 @@ public final class EditorView extends View {
 		}
 	}
 
+	/** Draws what is under the modules: the grid. */
+	public void under(final Canvas canvas) {
+		boolean busy = this.busy();
+		this.sprites.ready(canvas);
+		this.dock(canvas, busy);
+		if (!this.opened) {
+			this.opened = true;
+			this.lattice.open((this.dockX + this.dockW / 2.0F) * this.unit, (this.dockY + DOCK / 2.0F) * this.unit);
+		}
+		boolean pulled = busy && this.doing != Doing.CHOOSING;
+		this.gridIn = Ease.mix(this.gridIn, !this.grid.on.getAsBoolean() ? 0.0F : pulled && this.free ? 0.35F : 1.0F, Ease.follow(this.passed, 14.0F));
+		this.lattice.pass(this.passed);
+		float x = this.mouseX * this.unit;
+		float y = this.mouseY * this.unit;
+		if (pulled) {
+			Magnet.Box box = this.around(0, false);
+			this.lattice.light(box, 1.0F);
+			x = box.x + box.w / 2.0F;
+			y = box.y + box.h / 2.0F;
+		} else if (this.doing == Doing.NOTHING && this.mouseX >= 0.0F && this.over == null && !this.onButton()) {
+			this.lattice.light(this.box.set((int)x, (int)y, 1, 1, 0), 0.5F);
+		}
+		if (this.gridIn > 0.01F) {
+			canvas.push();
+			canvas.fade(this.gridIn);
+			this.lattice.draw(canvas, this.unit, pulled ? 0.17F : 0.1F, x, y, this.mouseX < 0.0F ? 0.0F : pulled ? 0.45F : 0.35F);
+			canvas.pop();
+		}
+	}
+
+	private boolean busy() {
+		return this.doing == Doing.SIZING || this.doing != Doing.NOTHING && this.moved;
+	}
+
 	/** Draws what is over the modules. */
 	public void draw(final Canvas canvas) {
-		boolean busy = this.doing == Doing.SIZING || this.doing != Doing.NOTHING && this.moved;
-		this.in = Ease.mix(this.in, 1.0F, Ease.follow(this.passed, 16.0F));
+		boolean busy = this.busy();
+		this.in = Ease.mix(this.in, 1.0F, Ease.follow(this.passed, 13.0F));
 		this.shown = Ease.mix(this.shown, busy ? 0.0F : 1.0F, Ease.follow(this.passed, 18.0F));
-		this.middle(canvas, busy);
+		this.trayIn = Ease.mix(this.trayIn, this.trayOpen ? 1.0F : 0.0F, Ease.follow(this.passed, 18.0F));
+		this.awayIn = Ease.mix(this.awayIn, this.doing == Doing.MOVING && busy ? 1.0F : 0.0F, Ease.follow(this.passed, 18.0F));
 		this.over(canvas, busy);
 		this.hover();
 		if (this.doing == Doing.NOTHING) {
@@ -398,14 +535,22 @@ public final class EditorView extends View {
 		canvas.fade(this.in);
 		this.frames(canvas);
 		this.guides(canvas);
+		canvas.pop();
+		if (this.awayIn > 0.01F) {
+			canvas.push();
+			canvas.fade(this.awayIn);
+			this.drawAway(canvas);
+			canvas.pop();
+		}
 		if (this.shown > 0.01F) {
 			canvas.push();
 			canvas.fade(this.shown);
-			this.drawMiddle(canvas);
+			canvas.move(0.0F, (1.0F - this.in * this.shown) * 24.0F);
+			this.drawDock(canvas);
+			this.line(canvas, busy);
 			canvas.pop();
 		}
 		this.names(canvas, busy);
-		canvas.pop();
 		if (!busy) {
 			this.tip(canvas);
 		}
@@ -416,6 +561,7 @@ public final class EditorView extends View {
 		int chosen = this.chosen();
 		for (int i = 0; i < this.pieces.size(); i++) {
 			Piece piece = this.pieces.get(i);
+			piece.flash = Math.max(0.0F, piece.flash - this.passed / 0.9F);
 			if (!piece.on) {
 				continue;
 			}
@@ -423,10 +569,10 @@ public final class EditorView extends View {
 			float y = piece.y / this.unit - 3.0F;
 			float w = piece.w / this.unit + 6.0F;
 			float h = piece.h / this.unit + 6.0F;
-			if (piece.chosen) {
-				canvas.round(x, y, w, h, 9.0F, CHOSEN);
+			if (piece.chosen || piece.flash > 0.0F) {
+				canvas.round(x, y, w, h, 9.0F, Ease.fade(CHOSEN, piece.chosen ? 1.0F : piece.flash));
 			}
-			canvas.ring(x, y, w, h, 9.0F, 2.0F, piece.chosen || piece == this.over ? WHITE : FRAME);
+			canvas.ring(x, y, w, h, 9.0F, 2.0F, piece.chosen || piece == this.over || onTile(piece) ? WHITE : Ease.blend(FRAME, WHITE, piece.flash));
 			if (piece.chosen ? chosen == 1 : piece == this.over && chosen < 2) {
 				for (int j = 0; j < 4; j++) {
 					boolean held = piece == this.over && this.corner && this.right == (j % 2 == 1) && this.bottom == (j > 1);
@@ -458,72 +604,170 @@ public final class EditorView extends View {
 		}
 	}
 
-	// ── the middle ──
+	// ── the dock, and the tray over it ──
 
-	/** Finds where it goes, out of the way of the modules. */
-	private void middle(final Canvas canvas, final boolean busy) {
+	/** Finds where they are, out of the way of the modules. */
+	private void dock(final Canvas canvas, final boolean busy) {
+		this.dockW = INSET * 2.0F + this.tools.length * (TOOL + APART) + WIDE;
+		this.dockX = Math.round((canvas.width() - this.dockW) / 2.0F);
+		float low = Math.round(canvas.height() - Math.max(14.0F, GAME / this.unit) - DOCK);
 		if (!busy) {
 			// not while one moves a module: it would run away from it
-			int free = 0;
-			while (free < PLACES.length && !this.free(canvas, this.place(canvas, free))) {
-				free++;
+			float up = 0.0F;
+			while (low - up >= 8.0F && this.covered(this.dockX - 6.0F, low - up - 6.0F, this.dockW + 12.0F, DOCK + 12.0F) > 0.0F) {
+				up += RISE;
 			}
-			float aim = this.place(canvas, free == PLACES.length ? 0 : free);
-			this.top = this.top < 0.0F || this.shown < 0.05F ? aim : Ease.mix(this.top, aim, Ease.follow(this.passed, 14.0F));
+			float aim = low - up < 8.0F ? 0.0F : up;
+			this.lift = this.lift < 0.0F || this.shown < 0.05F ? aim : Ease.mix(this.lift, aim, Ease.follow(this.passed, 14.0F));
 		}
-		float x = Math.round((canvas.width() - WIDE) / 2.0F);
-		float y = Math.round(this.top) + LOGO + 10.0F;
-		this.modules.at(x, y, WIDE, MODULES);
-		y += MODULES + 8.0F;
+		this.dockY = Math.round(low - Math.max(0.0F, this.lift));
+		float x = this.dockX + INSET;
+		float y = this.dockY + INSET;
 		for (int i = 0; i < this.tools.length; i++) {
-			this.tools[i].at(x + i * (WIDE - TOOL) / (this.tools.length - 1), y, TOOL, TOOL);
+			if (i == this.tools.length / 2) {
+				this.modules.at(x, y, WIDE, TOOL);
+				x += WIDE + APART;
+			}
+			this.tools[i].at(x, y, TOOL, TOOL);
 			this.tools[i].enabled = !busy;
+			x += TOOL + APART;
 		}
 		this.modules.enabled = !busy;
 		this.undo.enabled = !busy && this.stepped > 0;
 		this.redo.enabled = !busy && this.stepped < this.steps.size();
+
+		int count = this.pieces.size();
+		int columns = Math.max(1, (int)((canvas.width() * TRAY - AROUND * 2.0F + BETWEEN) / (TILE + BETWEEN)));
+		// two lines at least
+		columns = Math.min(columns, Math.max(1, (count + 1) / 2));
+		this.trayW = columns * (TILE + BETWEEN) - BETWEEN + AROUND * 2.0F;
+		this.trayH = (count + columns - 1) / columns * (TILE_HIGH + BETWEEN) - BETWEEN + AROUND * 2.0F;
+		this.trayX = Math.round((canvas.width() - this.trayW) / 2.0F);
+		// over the dock, or under it when there is no room
+		float over = this.dockY - BETWEEN - this.trayH;
+		this.trayY = over > LINE + 20.0F ? over : this.dockY + DOCK + BETWEEN;
+		for (int i = 0; i < count; i++) {
+			Piece piece = this.pieces.get(i);
+			piece.tile.at(this.trayX + AROUND + i % columns * (TILE + BETWEEN), this.trayY + AROUND + i / columns * (TILE_HIGH + BETWEEN), TILE, TILE_HIGH);
+			piece.tile.shown = this.trayOpen && !busy;
+			piece.lit = Ease.mix(piece.lit, piece.on ? 1.0F : 0.0F, Ease.follow(this.passed, 20.0F));
+		}
 	}
 
-	private float place(final Canvas canvas, final int i) {
-		return Math.round(Ease.clamp(PLACES[i] * canvas.height() - HIGH / 2.0F, 8.0F, Math.max(8.0F, canvas.height() - HIGH - 8.0F)));
-	}
-
-	/** No module is there. */
-	private boolean free(final Canvas canvas, final float y) {
-		float wide = Math.max(WIDE, canvas.width(SAID, this.words.hint) + 32.0F) + 24.0F;
-		return this.covered((canvas.width() - wide) / 2.0F, y - 12.0F, wide, HIGH + 24.0F) == 0.0F;
-	}
-
-	private void drawMiddle(final Canvas canvas) {
-		float middle = canvas.width() / 2.0F;
-		float logo = Math.round(this.top) + LOGO / 2.0F;
-		// dark around it, for a bright sky
-		canvas.icon("mistly", middle, logo, LOGO, 3.4F, SHADOW);
-		canvas.icon("mistly", middle, logo, LOGO, 1.6F, WHITE);
-		Panel.button(canvas, this.modules, "mods", this.modules.label, true);
-		ring(canvas, this.modules, 19.0F);
+	private void drawDock(final Canvas canvas) {
+		if (this.trayIn > 0.01F) {
+			this.drawTray(canvas);
+		}
+		canvas.round(this.dockX, this.dockY, this.dockW, DOCK, ROUND, BEHIND);
 		for (int i = 0; i < this.tools.length; i++) {
 			Spot tool = this.tools[i];
-			canvas.push();
-			canvas.fade(tool == this.undo && this.stepped == 0 || tool == this.redo && this.stepped == this.steps.size() ? 0.45F : 1.0F);
-			Panel.iconButton(canvas, tool, ICONS[i]);
-			if (tool.on != null && tool.on.getAsBoolean()) {
-				canvas.round(tool.x, tool.y, tool.w, tool.h, 16.0F, Ease.blend(ON_TOP, ON_BOTTOM, tool.glow * 0.5F), ON_BOTTOM);
-				canvas.icon(ICONS[i], tool.x + tool.w / 2.0F, tool.y + tool.h / 2.0F, 25.0F, 2.0F, WHITE);
+			boolean on = tool.on != null && tool.on.getAsBoolean();
+			boolean none = tool == this.undo && this.stepped == 0 || tool == this.redo && this.stepped == this.steps.size();
+			if (on) {
+				canvas.round(tool.x, tool.y, TOOL, TOOL, 16.0F, Ease.blend(ON_TOP, ON_BOTTOM, tool.glow * 0.5F), ON_BOTTOM);
+			} else if (tool.glow > 0.01F) {
+				canvas.round(tool.x, tool.y, TOOL, TOOL, 16.0F, Ease.fade(BUTTON_OVER, tool.glow));
 			}
-			canvas.pop();
+			canvas.icon(ICONS[i], tool.x + TOOL / 2.0F, tool.y + TOOL / 2.0F, 25.0F, 2.0F, none ? UNDONE : on ? WHITE : Ease.blend(MUTED, WHITE, tool.glow));
 			ring(canvas, tool, 19.0F);
 		}
-		this.line(canvas, middle, this.done.y + TOOL + 14.0F);
+		Panel.button(canvas, this.modules, "mods", this.modules.label, true);
+		ring(canvas, this.modules, 19.0F);
 	}
 
-	/** Under the tools: what the one the mouse is on does; else what was just hidden, or how one uses all this. */
-	private void line(final Canvas canvas, final float middle, final float y) {
-		String text = this.note != null && this.time < this.noted + NOTE ? this.note : this.words.hint;
-		for (int i = 0; i < this.tools.length; i++) {
-			if (this.tools[i].focused || this.tools[i].holds(this.mouseX, this.mouseY)) {
-				text = this.tools[i].label;
+	/** The modules, each as on its tile of the grid of all the modules: blue on the screen, grey when it is not there. */
+	private void drawTray(final Canvas canvas) {
+		canvas.push();
+		canvas.fade(this.trayIn);
+		canvas.move(0.0F, (1.0F - this.trayIn) * (this.trayY < this.dockY ? 18.0F : -18.0F));
+		canvas.round(this.trayX, this.trayY, this.trayW, this.trayH, ROUND, BEHIND);
+		for (int i = 0; i < this.pieces.size(); i++) {
+			Piece piece = this.pieces.get(i);
+			Spot tile = piece.tile;
+			if (piece.cut == null) {
+				piece.cut = canvas.cut(TILE_NAME, piece.brief, TILE - 10.0F);
 			}
+			canvas.round(tile.x, tile.y, TILE, TILE_HIGH, TILE_ROUND, Ease.blend(CARD, BUTTON_OVER, piece == this.over ? 1.0F : tile.glow));
+			canvas.push();
+			// round at the top only
+			canvas.clip(tile.x, tile.y, TILE, LOOK);
+			canvas.round(tile.x, tile.y, TILE, LOOK + TILE_ROUND + 2.0F, TILE_ROUND, Ease.blend(Panel.GREY_TOP, ON_TOP, piece.lit), Ease.blend(Panel.GREY_BOTTOM, ON_BOTTOM, piece.lit));
+			canvas.pop();
+			if (tile.glow > 0.01F) {
+				canvas.round(tile.x, tile.y, TILE, TILE_HIGH, TILE_ROUND, Ease.fade(0x1FFFFFFF, tile.glow));
+			}
+			canvas.centered(TILE_NAME, piece.cut, tile.x + TILE / 2.0F, tile.y + (LOOK + TILE_HIGH) / 2.0F, Ease.blend(MUTED, TEXT, piece.lit));
+			ring(canvas, tile, 19.0F);
+		}
+		for (int i = 0; i < this.pieces.size(); i++) {
+			Piece piece = this.pieces.get(i);
+			this.sprites.draw(canvas, piece.item, 1, piece.tile.x + TILE / 2.0F, piece.tile.y + LOOK / 2.0F, piece.lit);
+		}
+		canvas.pop();
+	}
+
+	/** The mouse or the keyboard is on its tile, in the open tray: the keyboard stays there when the tray closes. */
+	private static boolean onTile(final Piece piece) {
+		return piece.tile.shown && piece.tile.over;
+	}
+
+	/** The keyboard is on it. */
+	private static void ring(final Canvas canvas, final Spot spot, final float radius) {
+		if (spot.focused) {
+			canvas.ring(spot.x - 3.0F, spot.y - 3.0F, spot.w + 6.0F, spot.h + 6.0F, radius, 2.0F, WHITE);
+		}
+	}
+
+	/** The game's pictures changed (another resource pack). */
+	public void forget() {
+		this.sprites.forget();
+	}
+
+	/** On the game's hotbar: where a module is let go to be hidden. */
+	private boolean away() {
+		float x = this.mouseX * this.unit;
+		float y = this.mouseY * this.unit;
+		return this.doing == Doing.MOVING && this.moved && x >= this.width / 2 - 91 && x < this.width / 2 + 91 && y >= this.height - 22;
+	}
+
+	private void drawAway(final Canvas canvas) {
+		float x = (this.width / 2 - 91) / this.unit;
+		float y = (this.height - 22) / this.unit;
+		float w = 182 / this.unit;
+		float h = 22 / this.unit;
+		boolean on = this.away();
+		int color = on ? INK : TEXT;
+		float text = canvas.width(SAID, this.words.away);
+		boolean room = text + 64.0F < w;
+		canvas.round(x, y, w, h, 14.0F, on ? WHITE : BEHIND);
+		canvas.ring(x, y, w, h, 14.0F, 2.0F, on ? WHITE : FRAME);
+		canvas.icon("hidden", x + (room ? (w - text - 10.0F) / 2.0F : w / 2.0F), y + h / 2.0F, 22.0F, 2.0F, color);
+		if (room) {
+			canvas.text(SAID, this.words.away, x + (w - text + 32.0F) / 2.0F, y + h / 2.0F, color);
+		} else {
+			this.said(canvas, this.words.away, y, 1.0F);
+		}
+	}
+
+	/** A line of text, over what starts there. */
+	private void said(final Canvas canvas, final String text, final float under, final float in) {
+		float middle = canvas.width() / 2.0F;
+		float y = Math.round(under - LINE - 12.0F);
+		canvas.round(middle - this.lineW / 2.0F, y, this.lineW, LINE, LINE / 2.0F, 0xB3000000);
+		canvas.centered(SAID, text, middle, y + LINE / 2.0F, Ease.fade(TEXT, in));
+	}
+
+	/** Over the dock: what the tool or the module under the mouse is; else what was just hidden, or how one uses all this. */
+	private void line(final Canvas canvas, final boolean busy) {
+		String text = this.note != null && this.time < this.noted + NOTE ? this.note : this.trayOpen ? this.words.trayHint : this.words.hint;
+		for (int i = 0; i < this.tools.length; i++) {
+			text = this.tools[i].focused || this.tools[i].holds(this.mouseX, this.mouseY) ? this.tools[i].label : text;
+		}
+		for (int i = 0; i < this.pieces.size(); i++) {
+			text = onTile(this.pieces.get(i)) ? this.pieces.get(i).name : text;
+		}
+		if (busy) {
+			text = this.words.away;
 		}
 		float wide = canvas.width(SAID, text) + 32.0F;
 		if (this.line == null) {
@@ -535,14 +779,8 @@ public final class EditorView extends View {
 		this.line = text;
 		this.lineIn = Math.min(1.0F, this.lineIn + this.passed / 0.18F);
 		this.lineW = Ease.mix(this.lineW, wide, Ease.follow(this.passed, 26.0F));
-		canvas.round(middle - this.lineW / 2.0F, y, this.lineW, HINT, HINT / 2.0F, 0xB3000000);
-		canvas.centered(SAID, text, middle, y + HINT / 2.0F, Ease.fade(TEXT, Ease.smooth(this.lineIn)));
-	}
-
-	/** The keyboard is on it. */
-	private static void ring(final Canvas canvas, final Spot spot, final float radius) {
-		if (spot.focused) {
-			canvas.ring(spot.x - 3.0F, spot.y - 3.0F, spot.w + 6.0F, spot.h + 6.0F, radius, 2.0F, WHITE);
+		if (!busy) {
+			this.said(canvas, text, Math.min(this.dockY, Ease.mix(this.dockY, this.trayY, this.trayIn)), Ease.smooth(this.lineIn));
 		}
 	}
 
@@ -599,7 +837,8 @@ public final class EditorView extends View {
 			if (placeX < 6.0F || placeY < 6.0F || placeX + wide > canvas.width() - 6.0F || placeY + high > canvas.height() - 6.0F) {
 				continue;
 			}
-			float hidden = this.covered(placeX, placeY, wide, high);
+			// the dock is not to be hidden either
+			float hidden = this.covered(placeX, placeY, wide, high) + (this.onDock(placeX, placeY, wide, high) ? 1.0E6F : 0.0F);
 			if (hidden < least) {
 				least = hidden;
 				this.besideX = placeX;
@@ -611,6 +850,12 @@ public final class EditorView extends View {
 			this.besideX = Math.round(across);
 			this.besideY = Math.round(down);
 		}
+	}
+
+	/** Something there would be on the dock, or on the tray. */
+	private boolean onDock(final float x, final float y, final float w, final float h) {
+		return this.shown > 0.5F && (x < this.dockX + this.dockW && x + w > this.dockX && y < this.dockY + DOCK && y + h > this.dockY
+			|| this.trayOpen && x < this.trayX + this.trayW && x + w > this.trayX && y < this.trayY + this.trayH && y + h > this.trayY);
 	}
 
 	/** How much of the modules something there would hide. */
@@ -630,9 +875,9 @@ public final class EditorView extends View {
 	private void names(final Canvas canvas, final boolean busy) {
 		if (!busy && this.over != null && !this.over.chosen) {
 			float wide = canvas.width(NAME, this.over.name) + 28.0F;
-			this.beside(canvas, this.over, wide, 36.0F);
-			canvas.round(this.besideX, this.besideY, wide, 36.0F, 12.0F, BEHIND);
-			canvas.text(NAME, this.over.name, this.besideX + 14.0F, this.besideY + 18.0F, TEXT);
+			this.beside(canvas, this.over, wide, LINE);
+			canvas.round(this.besideX, this.besideY, wide, LINE, 12.0F, BEHIND);
+			canvas.text(NAME, this.over.name, this.besideX + 14.0F, this.besideY + LINE / 2.0F, TEXT);
 		}
 		if (this.saidCount == 0 || this.chosen() == 0 || busy && this.doing != Doing.SIZING) {
 			return;
@@ -693,12 +938,14 @@ public final class EditorView extends View {
 				return true;
 			}
 		}
-		return this.chosen() > 0 && this.mouseX >= this.barX && this.mouseX < this.barX + this.barW && this.mouseY >= this.barY && this.mouseY < this.barY + BAR;
+		return this.onDock(this.mouseX, this.mouseY, 0.0F, 0.0F)
+			|| this.chosen() > 0 && this.mouseX >= this.barX && this.mouseX < this.barX + this.barW && this.mouseY >= this.barY && this.mouseY < this.barY + BAR;
 	}
 
 	/**
-	 * A button of the mouse is pressed: on a module it takes it, or opens its settings ({@code settings}),
-	 * beside them it starts an area; {@code more}: what was chosen stays so. False: it is on a button.
+	 * A button of the mouse is pressed: on a module, or on its tile in the tray, it takes it, or opens its
+	 * settings ({@code settings}); beside them it starts an area; {@code more}: what was chosen stays so.
+	 * False: it is on a button, which the game clicks on, a tile too.
 	 */
 	public boolean press(final float x, final float y, final boolean settings, final boolean more) {
 		if (this.doing != Doing.NOTHING) {
@@ -706,7 +953,21 @@ public final class EditorView extends View {
 		}
 		this.mouseX = x;
 		this.mouseY = y;
+		this.taken = null;
 		if (this.onButton()) {
+			for (Piece piece : this.pieces) {
+				if (piece.tile.holds(x, y)) {
+					if (settings) {
+						if (piece.settings != null) {
+							piece.settings.run();
+						}
+						return true;
+					}
+					this.taken = piece;
+					this.pressX = x;
+					this.pressY = y;
+				}
+			}
 			return false;
 		}
 		this.look();
@@ -756,10 +1017,71 @@ public final class EditorView extends View {
 		return true;
 	}
 
+	/** The mouse moves with a module of the tray: it takes it out, and moves it from now on. */
+	private void takeOut() {
+		Piece piece = this.taken;
+		this.taken = null;
+		// the press turned it on or off: that and what follows are one change
+		Step pressed = this.stepped > 0 && this.steps.get(this.stepped - 1) == this.flipped ? this.steps.remove(--this.stepped) : null;
+		this.flipped = null;
+		this.choose(piece);
+		this.begin(How.MOUSE, false);
+		if (pressed != null) {
+			this.step.before.clear();
+			this.step.before.addAll(pressed.before);
+		}
+		piece.place(piece.place().with(true, piece.place().scale));
+		find(piece);
+		piece.chosen = true;
+		piece.flash = 0.0F;
+		piece.put(Math.round(this.mouseX * this.unit - piece.w / 2.0F), Math.round(this.mouseY * this.unit - piece.h / 2.0F), piece.anchor);
+		find(piece);
+		this.pressX = this.mouseX;
+		this.pressY = this.mouseY;
+		this.moved = true;
+		this.over = piece;
+		this.corner = false;
+		this.doing = Doing.MOVING;
+		this.take();
+	}
+
+	/** A click on its tile in the tray: on the HUD, or off it. */
+	private void flip(final Piece piece) {
+		boolean on = !piece.shown();
+		this.choose(piece);
+		this.step = new Step(How.MOUSE, Collections.singletonList(piece));
+		piece.place(piece.place().with(on, piece.place().scale));
+		this.end();
+		this.flipped = this.stepped == 0 ? null : this.steps.get(this.stepped - 1);
+		this.choose(null);
+		if (on) {
+			// it says where it is
+			piece.flash = 1.0F;
+			this.lattice.wave(piece.x + piece.w / 2.0F, piece.y + piece.h / 2.0F, 6.0F, 0.6F, 0.8F);
+		}
+	}
+
+	/** Opens the tray of the modules, or closes it. */
+	public void tray() {
+		if (this.doing == Doing.NOTHING) {
+			this.trayOpen = !this.trayOpen;
+		}
+	}
+
 	/** The button of the mouse is let go; false: it held nothing. */
 	public boolean release(final boolean more) {
+		this.taken = null;
 		if (this.doing == Doing.NOTHING) {
 			return false;
+		}
+		if (this.away()) {
+			// back to where it was, and off
+			this.putAway();
+			return true;
+		}
+		if (this.doing == Doing.MOVING && this.moved && !this.free) {
+			Magnet.Box box = this.around(0, false);
+			this.lattice.wave(box.x + box.w / 2.0F, box.y + box.h / 2.0F, 4.0F + Math.max(box.w, box.h) / 2.0F / this.lattice.cell, 0.5F, 0.6F);
 		}
 		if (this.doing == Doing.MOVING && !this.moved && !more && this.over != null) {
 			// a click on one of those chosen: it alone
@@ -772,10 +1094,24 @@ public final class EditorView extends View {
 		return true;
 	}
 
-	/** Escape: what one holds goes back to where it was; false: one holds nothing. */
+	private void putAway() {
+		int chosen = this.step.pieces.size();
+		this.note = String.format(this.words.hidden, chosen > 1 ? String.format(this.words.several, chosen) : this.step.pieces.get(0).name);
+		this.noted = this.time;
+		this.step.put(this.step.before);
+		for (Piece piece : this.step.pieces) {
+			piece.place(piece.place().with(false, piece.place().scale));
+		}
+		this.end();
+		this.doing = Doing.NOTHING;
+	}
+
+	/** Escape: what one holds goes back to where it was, or the tray closes; false: there is neither. */
 	public boolean back() {
 		if (this.doing == Doing.NOTHING) {
-			return false;
+			boolean open = this.trayOpen;
+			this.trayOpen = false;
+			return open;
 		}
 		if (this.step != null) {
 			this.step.put(this.step.before);
@@ -896,7 +1232,7 @@ public final class EditorView extends View {
 
 	/** They are about to move: from where, which ones go together, and what will pull them. */
 	private void take() {
-		this.pull.clear(this.width, this.height);
+		this.pull.clear(this.width, this.height, this.lattice.cell, this.width / 2, this.height / 2);
 		this.groups = 0;
 		for (Piece piece : this.pieces) {
 			piece.group = 0;

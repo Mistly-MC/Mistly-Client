@@ -59,7 +59,7 @@ public final class Config {
 	public String minimeSkin = "";
 	/** The Mistly main menu in place of the game's. */
 	public boolean customMenu = true;
-	/** The Mistly menu in its plain form: the logo and two buttons on the game's panorama. */
+	/** The Mistly menu laid out as the game's own, over the night landscape. */
 	public boolean classicMenu = false;
 	/** The multiplayer screen's servers in up to three columns (see ServerGrid). */
 	public boolean serverColumns = false;
@@ -71,7 +71,7 @@ public final class Config {
 	public boolean appearNearby = true;
 	/** The HUD modules in game. */
 	public boolean hud = true;
-	/** In the editor of the HUD, a module one moves is pulled in line with the others and the edges. */
+	/** The grid of the editor of the HUD: it pulls the modules one moves, and so do the others and the edges. */
 	public boolean hudMagnet = true;
 	/** The launcher equipped the early player cape once: it can be worn from the wardrobe. */
 	public boolean earlyCape;

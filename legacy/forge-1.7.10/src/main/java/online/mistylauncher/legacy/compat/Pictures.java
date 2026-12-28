@@ -35,7 +35,13 @@ public final class Pictures {
 
 	static {
 		OLD.put("block/tnt_side", "blocks/tnt_side");
+		OLD.put("item/clock_00", "items/clock");
+		OLD.put("item/compass_00", "items/compass");
 		OLD.put("item/cooked_chicken", "items/chicken_cooked");
+		OLD.put("item/filled_map", "items/map_filled");
+		OLD.put("item/fishing_rod", "items/fishing_rod_uncast");
+		OLD.put("item/golden_helmet", "items/gold_helmet");
+		OLD.put("item/music_disc_cat", "items/record_cat");
 		OLD.put("item/potion", "items/potion_bottle_drinkable");
 		OLD.put("item/totem_of_undying", "items/totem");
 	}

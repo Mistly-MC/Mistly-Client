@@ -110,6 +110,18 @@ public final class Canvas {
 		THREAD.execute(work);
 	}
 
+	/**
+	 * Work for when the game starts, on that same thread because it never ends: before LWJGL 3.4 (Minecraft
+	 * 26), a thread that ends while the game loads LWJGL stops the game at once, without a crash report.
+	 */
+	public static void ahead(final Runnable work) {
+		THREAD.execute(() -> {
+			Thread.currentThread().setPriority(Thread.NORM_PRIORITY);
+			work.run();
+			Thread.currentThread().setPriority(Thread.NORM_PRIORITY - 1);
+		});
+	}
+
 	/** From that thread: this picture is ready. It is drawn from the next frame on, after {@code then}. */
 	void bring(final int texture, final int[] argb, final int width, final int height, final Runnable then) {
 		Object prepared = this.target.prepare(argb, width, height);

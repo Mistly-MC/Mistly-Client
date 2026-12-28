@@ -21,6 +21,7 @@ import net.minecraft.client.gui.screens.Screen;
 import online.mistylauncher.client.MistyClient;
 import online.mistylauncher.client.compat.GuiGraphics;
 import online.mistylauncher.client.compat.Painter;
+import online.mistylauncher.client.compat.Pictures;
 import online.mistylauncher.client.compat.Versions;
 import online.mistylauncher.client.config.MistyConfig;
 import online.mistylauncher.client.draw.Canvas;
@@ -38,10 +39,12 @@ import org.lwjgl.glfw.GLFW;
  * that turns them on and off.
  */
 public final class HudEditorScreen extends MistyScreen {
-	private static final EditorView VIEW = new EditorView();
+	private static final EditorView VIEW = new EditorView(Pictures::open);
 
 	/** Its key is still down since it opened or closed the editor: held, it repeats itself, and would do the opposite at once. */
 	private static boolean held;
+	/** So is the inventory's, since it opened or closed the tray. */
+	private boolean trayHeld;
 
 	private final Spots spots = new Spots();
 	private final List<Piece> pieces = new ArrayList<>();
@@ -52,7 +55,7 @@ public final class HudEditorScreen extends MistyScreen {
 		private HudManager.Bounds bounds = new HudManager.Bounds(0, 0, 0, 0);
 
 		Piece(final HudModule module) {
-			super(module.name().getString(), module.hasGear() ? () -> Versions.setScreen(new GridScreen(HudEditorScreen.this, module.id())) : null);
+			super(module.name().getString(), GridScreen.brief(module), module.id(), module.hasGear() ? () -> Versions.setScreen(new GridScreen(HudEditorScreen.this, module.id())) : null);
 			this.module = module;
 		}
 
@@ -126,21 +129,29 @@ public final class HudEditorScreen extends MistyScreen {
 			}
 			this.fill();
 		}
+		// it may have been let go in another screen
+		this.trayHeld = false;
 		this.spots.put(VIEW, this::addButton);
 	}
 
 	private void fill() {
+		KeyMapping inventory = Minecraft.getInstance().options.keyInventory;
+		// a button of the mouse is for what is under it
+		boolean opens = !inventory.isUnbound() && !inventory.saveString().startsWith("key.mouse");
 		EditorView.Words words = new EditorView.Words();
 		words.modules = text("misty.editor.modules");
+		words.tray = text("misty.editor.tray") + (opens ? " (" + Versions.keyName(inventory) + ")" : "");
 		words.undo = text("misty.editor.undo");
 		words.redo = text("misty.editor.redo");
-		words.magnet = text("misty.editor.magnet");
+		words.grid = text("misty.editor.grid");
 		words.reset = text("misty.editor.reset");
 		words.done = text("gui.done");
 		words.settings = text("misty.editor.settings");
 		words.back = text("misty.editor.back");
 		words.hide = text("misty.editor.hide");
 		words.hint = text("misty.editor.hint");
+		words.trayHint = text("misty.editor.tray.hint");
+		words.away = text("misty.editor.away");
 		words.hidden = text("misty.editor.hidden", "%s");
 		words.several = text("misty.editor.several", "%s");
 		VIEW.clear(words, this.pieces, () -> MistyClient.config().hudMagnet, () -> MistyClient.config().hudMagnet = !MistyClient.config().hudMagnet,
@@ -170,6 +181,11 @@ public final class HudEditorScreen extends MistyScreen {
 		}
 	}
 
+	/** The game's textures were loaded again: so are the pictures of the tray. */
+	public static void reloaded() {
+		VIEW.forget();
+	}
+
 	/** Its key was let go in a screen: the game does not say so to {@link #tick}. */
 	public static void released() {
 		held = false;
@@ -180,6 +196,7 @@ public final class HudEditorScreen extends MistyScreen {
 		try {
 			new HudEditorScreen(null).fill();
 			VIEW.start(View.clock(), -1.0F, -1.0F, 1.0F, 1, 1, false);
+			VIEW.under(canvas);
 			VIEW.draw(canvas);
 		} catch (RuntimeException | LinkageError e) {
 			MistyClient.LOG.warn("Misty: the editor of the HUD was not made ready", e);
@@ -192,6 +209,8 @@ public final class HudEditorScreen extends MistyScreen {
 		// under the emote wheel, the mouse is not for it
 		boolean mouse = mouseX >= 0;
 		VIEW.start(View.clock(), mouse ? Painter.mouseX() : -1.0F, mouse ? Painter.mouseY() : -1.0F, Painter.unit(), this.width, this.height, hasAltDown());
+		VIEW.under(Painter.begin(graphics));
+		Painter.end();
 		for (int i = 0; i < this.pieces.size(); i++) {
 			Piece piece = this.pieces.get(i);
 			if (piece.on()) {
@@ -232,18 +251,31 @@ public final class HudEditorScreen extends MistyScreen {
 
 	@Override
 	public boolean keyPressed(final int keyCode, final int scanCode, final int modifiers) {
-		return this.key(MistyClient.editorKey().matches(keyCode, scanCode), keyCode, scanCode, hasShiftDown(), hasControlDown())
+		return this.key(MistyClient.editorKey().matches(keyCode, scanCode), this.minecraft.options.keyInventory.matches(keyCode, scanCode), keyCode, scanCode, hasShiftDown(), hasControlDown())
 			|| super.keyPressed(keyCode, scanCode, modifiers);
 	}
 
-	/** {@code closes}: it is Mistly's key, the one that opened it. False: the key is not for the editor. */
-	private boolean key(final boolean closes, final int key, final int scanCode, final boolean shift, final boolean control) {
+	@Override
+	public boolean keyReleased(final int keyCode, final int scanCode, final int modifiers) {
+		this.trayHeld &= !this.minecraft.options.keyInventory.matches(keyCode, scanCode);
+		return super.keyReleased(keyCode, scanCode, modifiers);
+	}
+
+	/** {@code closes}: it is Mistly's key, the one that opened it; {@code tray}: the inventory's. False: the key is not for the editor. */
+	private boolean key(final boolean closes, final boolean tray, final int key, final int scanCode, final boolean shift, final boolean control) {
 		if (closes) {
 			pressed(this::close);
 			return true;
 		}
 		if (control) {
 			return VIEW.control(GLFW.glfwGetKeyName(key, scanCode), key - GLFW.GLFW_KEY_A, shift);
+		}
+		if (tray) {
+			if (!this.trayHeld) {
+				this.trayHeld = true;
+				VIEW.tray();
+			}
+			return true;
 		}
 		int step = shift ? 10 : 1;
 		return switch (key) {
@@ -256,7 +288,7 @@ public final class HudEditorScreen extends MistyScreen {
 		};
 	}
 
-	/** Escape: lets go of what one holds, then leaves. */
+	/** Escape: lets go of what one holds, or closes the tray, then leaves. */
 	@Override
 	public void onClose() {
 		if (!VIEW.back()) {
