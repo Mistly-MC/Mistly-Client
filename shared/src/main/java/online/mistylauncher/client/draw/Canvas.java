@@ -69,6 +69,7 @@ public final class Canvas {
 	private float gone;
 	private final float[] saved = new float[STATE * 16];
 	private int depth;
+	private final float[] cut = new float[4];
 
 	private int texture;
 	private float[] quads = new float[8 * 512];
@@ -512,14 +513,35 @@ public final class Canvas {
 		}
 		float pixels = type.size * this.scale;
 		if (line.foreign) {
-			this.flush();
-			this.target.text(text, this.moveX + this.zoom * x, this.moveY + this.zoom * centerY * this.scale, pixels * this.zoom, Ease.fade(color, this.alpha));
+			this.foreign(text, this.moveX + this.zoom * x, this.moveY + this.zoom * centerY * this.scale, this.zoom * line.width, pixels * this.zoom, color);
 			return;
 		}
 		int baseline = Math.round(centerY * this.scale + this.font.middle * pixels);
 		for (int i = 0; i < line.cells.length; i++) {
 			this.cell(line.cells[i], x + line.x[i], baseline, color);
 		}
+	}
+
+	/** A text the game's font draws: not one of our quads, so the area is cut and the edges fade here. */
+	private void foreign(final String text, final float x, final float middle, final float wide, final float pixels, final int color) {
+		// its letters are up to twice as high as its capitals
+		float half = pixels * 0.75F;
+		if (x >= this.clipRight || x + wide <= this.clipLeft || middle - half >= this.clipBottom || middle + half <= this.clipTop) {
+			return;
+		}
+		int seen = Ease.fade(color, this.alpha * Ease.clamp(this.seen(middle)));
+		if (seen >>> 24 == 0) {
+			return;
+		}
+		this.flush();
+		boolean inside = x >= this.clipLeft && x + wide <= this.clipRight && middle - half >= this.clipTop && middle + half <= this.clipBottom;
+		if (!inside) {
+			this.cut[0] = this.clipLeft;
+			this.cut[1] = this.clipTop;
+			this.cut[2] = this.clipRight;
+			this.cut[3] = this.clipBottom;
+		}
+		this.target.text(text, x, middle, pixels, seen, inside ? null : this.cut);
 	}
 
 	/** The width of a text, in units. */

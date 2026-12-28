@@ -45,8 +45,12 @@ public interface Target {
 	 */
 	void draw(int texture, float[] quads, int[] colors, int count);
 
-	/** Text in the game's own font, for the writings Geist does not have; {@code size} is its height in pixels. */
-	void text(String text, float x, float centerY, float size, int color);
+	/**
+	 * Text in the game's own font, for the writings Geist does not have; {@code size} is its height in pixels.
+	 * {@code cut}: nothing of it is drawn out of this area, left, top, right and bottom in pixels of the
+	 * window; null when all of it is inside. It is read before this returns.
+	 */
+	void text(String text, float x, float centerY, float size, int color, float[] cut);
 
 	float textWidth(String text, float size);
 }
