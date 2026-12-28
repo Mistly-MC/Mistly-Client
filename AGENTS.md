@@ -93,6 +93,8 @@ The sources are written for 26.3 (`vcsVersion`). [Stonecutter](https://stonecutt
 
 **Hooks.** A mixin whose target is missing is skipped, never fatal (`defaultRequire: 0`), so a wrong one says nothing: `runClient` applies them all at start and writes in the log those that found nothing. Read it. Give the target of an `@At` its whole signature (`…;blitSprite(Lnet/minecraft/resources/Identifier;IIII)V`): up to 1.21.11 the build translates the names for the players' jar and leaves a short one alone, which then works with `runClient` but finds nothing in their game (the build says `is not fully qualified`). What a mixin adds to a class of the game starts with `misty$`.
 
+**What the game does with our failures.** A `try` is not always enough: when a post effect does not load, the game catches it itself, takes all the player's resource packs off, or leaves the world for the title screen. Ask for one the way `MotionBlur` does (`ShaderManagerMixin`).
+
 **Forge 1.20.1** is built from the same sources by `build.forge.gradle.kts`, with `//? if forge`. It draws the HUD itself, so what a mixin does there on Fabric goes through its events (`Platform.forge`). Its Mixin is older (0.8.5): it cannot target an interface, and refuses at compile time a target that does not exist.
 
 ## Fluidity
@@ -134,7 +136,7 @@ Players install a client for its frame rate. A feature that costs frames is a bu
 
 **An icon.** Its Lucide path in `art/icons.json`, then `node interface.mjs`.
 
-**A new Minecraft version.** `settings.gradle.kts`, `stonecutter.properties.toml`, then `compat/` until it compiles, then a full look in game.
+**A new Minecraft version.** `settings.gradle.kts`, `stonecutter.properties.toml`, then `compat/` until it compiles, then a full look in game. The game's shaders change names too (26.4 renamed the one of the motion blur): `./gradlew build` looks for those that `post_effect/` uses, and their names are in `build.gradle.kts` (`fullscreen`).
 
 Every code file starts with the Mistly header: copy it from another one.
 

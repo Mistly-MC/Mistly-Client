@@ -53,6 +53,7 @@
 		"PlayerTabOverlayMixin",
 		"ScreenEffectRendererMixin",
 		"ServerJoinRetryMixin",
+		"ShaderManagerMixin",
 		"TntRendererMixin",
 		"ScreenMixin",
 		"TitleScreenAccessor",

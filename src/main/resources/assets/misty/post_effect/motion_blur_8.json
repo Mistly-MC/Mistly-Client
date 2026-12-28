@@ -5,7 +5,7 @@
     },
     "passes": [
         {
-            "vertex_shader": "minecraft:core/screenquad",
+            "vertex_shader": "${fullscreen}",
             "fragment_shader": "misty:post/motion_blur",
             "inputs": [
                 { "sampler_name": "In", "target": "minecraft:main" },
@@ -19,7 +19,7 @@
             }
         },
         {
-            "vertex_shader": "minecraft:core/screenquad",
+            "vertex_shader": "${fullscreen}",
             "fragment_shader": "minecraft:post/blit",
             "inputs": [
                 { "sampler_name": "In", "target": "swap" }
@@ -32,7 +32,7 @@
             }
         },
         {
-            "vertex_shader": "minecraft:core/screenquad",
+            "vertex_shader": "${fullscreen}",
             "fragment_shader": "minecraft:post/blit",
             "inputs": [
                 { "sampler_name": "In", "target": "swap" }
