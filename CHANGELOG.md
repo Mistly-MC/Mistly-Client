@@ -18,6 +18,7 @@ What changes in game with each release of Mistly Client.
 - Fixed: on Minecraft 1.15.2, 1.16.5 and 1.20.5 to 1.21.1, your character was too dark in the Mistly menus
 - Fixed: emotes that raise both arms, like Cheer, had stripes on the shoulders
 - Fixed: on Fabric, from Minecraft 1.16.5 to 1.21.11, the custom crosshair did not show (it only worked on 1.20 and 1.20.1)
+- Fixed: on Minecraft 1.14.4, the mini-map did not show
 - Fixed: before Minecraft 26.1, the game could crash as it started with a mod that shows the main menu while it still loads, like Remove Reloading Screen
 
 ## 1.0.50

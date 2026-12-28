@@ -11,7 +11,7 @@ Mistly Client for **Minecraft 1.14.4 and 1.15.2 with Fabric** (the official Fabr
 What differs from the other versions:
 
 - The Mistly cloud in the player list and the chat is the font's ☁ (no fonts of its own in a style before 1.16), and RGB colours of texts become the nearest chat colour
-- 1.14.4: no Misty hat, item physics, TNT countdown, low fire, short swords, hitbox colour, cloud above the heads nor mini-map (its entities and textures are drawn differently)
+- 1.14.4: no Misty hat, item physics, TNT countdown, low fire, short swords, hitbox colour nor cloud above the heads (its entities are drawn differently)
 
 ## Build
 

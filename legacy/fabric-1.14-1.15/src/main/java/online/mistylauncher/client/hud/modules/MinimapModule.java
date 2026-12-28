@@ -108,12 +108,6 @@ public final class MinimapModule extends HudModule {
 
 	@Override
 	public void draw(final GuiGraphics graphics, final Minecraft minecraft, final boolean preview) {
-		//? if <1.15 {
-		/*// 1.14: its texture is not drawn (the picture stays grey): not shown
-		if (true) {
-			return;
-		}
-		*///?}
 		int size = SIZE + 2 * BORDER;
 		Ui.panel(graphics, 0, 0, size, size, BACKGROUND);
 		if (minecraft.level == null || minecraft.player == null) {
