@@ -117,6 +117,14 @@ public final class Sprites {
 		}
 	}
 
+	/** Makes them all now, at their normal size, for them to be there when the first one is drawn. */
+	public void ready(final Canvas canvas) {
+		Sheet sheet = this.sheets[0];
+		if (sheet.scale != canvas.scale() && !sheet.coming) {
+			this.make(canvas, sheet);
+		}
+	}
+
 	/** How wide it is on screen, in units, {@code times} its normal size. */
 	public float width(final Canvas canvas, final Sprite sprite, final int times) {
 		Sheet sheet = this.sheets[times - 1];

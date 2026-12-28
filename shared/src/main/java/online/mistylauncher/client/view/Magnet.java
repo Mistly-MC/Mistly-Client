@@ -19,8 +19,8 @@ import java.util.List;
 
 /**
  * Where a module of the HUD goes when one moves it: the edges and the middle of the window, the other
- * modules, the hotbar and the gaps between them all pull it. Lengths are the pixels of the game's
- * interface, as in what is saved.
+ * modules, the hotbar and the gaps between them all pull it, and where there is nothing, the squares of
+ * {@link Lattice} do. Lengths are the pixels of the game's interface, as in what is saved.
  */
 final class Magnet {
 	/** A rectangle of the window, and the part of the window it follows when that one changes size: column + 3 × row, from 0 to 8. */
@@ -87,6 +87,10 @@ final class Magnet {
 
 	private int width;
 	private int height;
+	/** How wide the squares are, and a corner of one. */
+	private int cell;
+	private int cellX;
+	private int cellY;
 	/** What does not move, and pulls. */
 	private final List<Box> others = new ArrayList<>();
 	/** Those of them that are in the way of what moves, in order. */
@@ -106,10 +110,13 @@ final class Magnet {
 		}
 	}
 
-	/** In a window of this size, without any module yet: {@link #add} those that do not move. */
-	void clear(final int width, final int height) {
+	/** In a window of this size, over squares as wide as this with a corner there, without any module yet: {@link #add} those that do not move. */
+	void clear(final int width, final int height, final int cell, final int cellX, final int cellY) {
 		this.width = width;
 		this.height = height;
+		this.cell = cell;
+		this.cellX = cellX;
+		this.cellY = cellY;
 		this.others.subList(HEARTS + 1, this.others.size()).clear();
 		this.others.get(WINDOW).set(MARGIN, MARGIN, width - 2 * MARGIN, height - 2 * MARGIN, 4);
 		this.others.get(HOTBAR).set(width / 2 - 91, height - 22, 182, 22, 7);
@@ -164,7 +171,19 @@ final class Magnet {
 				this.near(at, one.from(down) - (gap - size) / 2 - size);
 			}
 		}
+		if (this.away == reach) {
+			// nothing around: from square to square, by its start or by its end
+			this.away = Math.min(reach, this.cell * 0.4F);
+			this.near(at, this.square(at, down));
+			this.near(at, this.square(at + size, down) - size);
+		}
 		return Math.round(this.best);
+	}
+
+	/** The nearest line of the squares. */
+	private int square(final float at, final boolean down) {
+		int from = down ? this.cellY : this.cellX;
+		return from + Math.round((at - from) / this.cell) * this.cell;
 	}
 
 	private void near(final float at, final int place) {

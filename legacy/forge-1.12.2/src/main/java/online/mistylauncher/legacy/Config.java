@@ -73,7 +73,7 @@ public final class Config {
 	public boolean shulkerPreview = true;
 	/** The HUD modules in game. */
 	public boolean hud = true;
-	/** In the editor of the HUD, a module one moves is pulled in line with the others and the edges. */
+	/** The grid of the editor of the HUD: it pulls the modules one moves, and so do the others and the edges. */
 	public boolean hudMagnet = true;
 	/** The launcher equipped the early player cape once: it can be worn from the wardrobe. */
 	public boolean earlyCape;

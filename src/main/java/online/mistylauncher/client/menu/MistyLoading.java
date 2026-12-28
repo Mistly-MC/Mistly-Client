@@ -44,6 +44,7 @@ public final class MistyLoading {
 	public static void reloaded() {
 		GridScreen.reloaded();
 		WardrobeScreen.reloaded();
+		HudEditorScreen.reloaded();
 	}
 
 	/** A loading starts; {@code first}: the game's own, before anything else is shown. */

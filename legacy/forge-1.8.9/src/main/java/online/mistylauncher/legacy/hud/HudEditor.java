@@ -19,12 +19,15 @@ import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.client.resources.I18n;
+import net.minecraft.client.settings.GameSettings;
 import online.mistylauncher.client.draw.Canvas;
 import online.mistylauncher.client.view.EditorView;
 import online.mistylauncher.client.view.View;
 import online.mistylauncher.legacy.Config;
 import online.mistylauncher.legacy.Keys;
 import online.mistylauncher.legacy.compat.Painter;
+import online.mistylauncher.legacy.compat.Pictures;
+import online.mistylauncher.legacy.menu.MistyBackground;
 import online.mistylauncher.legacy.ui.GridScreen;
 import online.mistylauncher.legacy.ui.MistyScreen;
 import online.mistylauncher.legacy.ui.Spots;
@@ -38,7 +41,7 @@ import org.lwjgl.input.Mouse;
  * that turns them on and off.
  */
 public final class HudEditor extends MistyScreen {
-	private static final EditorView VIEW = new EditorView();
+	private static final EditorView VIEW = new EditorView(Pictures::open);
 
 	private final Spots spots = new Spots(VIEW);
 	private final List<Piece> pieces = new ArrayList<Piece>();
@@ -49,7 +52,7 @@ public final class HudEditor extends MistyScreen {
 		private Hud.Bounds bounds = new Hud.Bounds(0, 0, 0, 0);
 
 		Piece(final HudModule module) {
-			super(module.name(), module.hasGear() ? () -> open(new GridScreen(HudEditor.this, module.id())) : null);
+			super(module.name(), GridScreen.brief(module), module.id(), module.hasGear() ? () -> open(new GridScreen(HudEditor.this, module.id())) : null);
 			this.module = module;
 		}
 
@@ -121,20 +124,30 @@ public final class HudEditor extends MistyScreen {
 	}
 
 	private void fill() {
+		// none, or a button of the mouse: not above 0
+		int inventory = Minecraft.getMinecraft().gameSettings.keyBindInventory.getKeyCode();
 		EditorView.Words words = new EditorView.Words();
 		words.modules = I18n.format("misty.editor.modules");
+		words.tray = I18n.format("misty.editor.tray") + (inventory > 0 ? " (" + GameSettings.getKeyDisplayString(inventory) + ")" : "");
 		words.undo = I18n.format("misty.editor.undo");
 		words.redo = I18n.format("misty.editor.redo");
-		words.magnet = I18n.format("misty.editor.magnet");
+		words.grid = I18n.format("misty.editor.grid");
 		words.reset = I18n.format("misty.editor.reset");
 		words.done = I18n.format("gui.done");
 		words.settings = I18n.format("misty.editor.settings");
 		words.back = I18n.format("misty.editor.back");
 		words.hide = I18n.format("misty.editor.hide");
 		words.hint = I18n.format("misty.editor.hint");
+		words.trayHint = I18n.format("misty.editor.tray.hint");
+		words.away = I18n.format("misty.editor.away");
 		words.hidden = I18n.format("misty.editor.hidden", "%s");
 		words.several = I18n.format("misty.editor.several", "%s");
 		VIEW.clear(words, this.pieces, () -> Config.get().hudMagnet, () -> Config.get().hudMagnet = !Config.get().hudMagnet, () -> open(new GridScreen(this)), this::close);
+	}
+
+	/** The game's textures were loaded again: so are the pictures of the tray. */
+	public static void reloaded() {
+		VIEW.forget();
 	}
 
 	/** Draws it once under the loading screen, as {@link GridScreen#warm}: the first time, its key opens it at once too. */
@@ -142,6 +155,7 @@ public final class HudEditor extends MistyScreen {
 		try {
 			new HudEditor(null).fill();
 			VIEW.start(View.clock(), -1.0F, -1.0F, 1.0F, 1, 1, false);
+			VIEW.under(canvas);
 			VIEW.draw(canvas);
 		} catch (RuntimeException | LinkageError e) {
 			System.err.println("[Mistly Client] the editor of the HUD was not made ready: " + e);
@@ -150,7 +164,12 @@ public final class HudEditor extends MistyScreen {
 
 	@Override
 	public void drawScreen(final int mouseX, final int mouseY, final float partial) {
-		this.drawBehind(partial);
+		if (this.mc.theWorld == null) {
+			// no menu under it: its buttons would show through the grid and the dock
+			MistyBackground.draw();
+		} else {
+			this.drawBehind(partial);
+		}
 		if (!Mouse.isButtonDown(0)) {
 			// at once: the game only says it 20 times a second, a module let go would follow the mouse until then
 			VIEW.release(isShiftKeyDown());
@@ -160,6 +179,8 @@ public final class HudEditor extends MistyScreen {
 		// the magnet lets go while Alt is held
 		boolean alt = Keyboard.isKeyDown(Keyboard.KEY_LMENU) || Keyboard.isKeyDown(Keyboard.KEY_RMENU);
 		VIEW.start(View.clock(), mouse ? Painter.mouseX() : -1.0F, mouse ? Painter.mouseY() : -1.0F, Painter.unit(), this.width, this.height, alt);
+		VIEW.under(Painter.begin());
+		Painter.end();
 		for (int i = 0; i < this.pieces.size(); i++) {
 			Piece piece = this.pieces.get(i);
 			if (piece.on()) {
@@ -196,9 +217,13 @@ public final class HudEditor extends MistyScreen {
 				this.close();
 			}
 		} else if (key == Keyboard.KEY_ESCAPE) {
-			// lets go of what one holds, then leaves
+			// lets go of what one holds, or closes the tray, then leaves
 			if (!VIEW.back()) {
 				this.close();
+			}
+		} else if (key != 0 && key == this.mc.gameSettings.keyBindInventory.getKeyCode() && !isCtrlKeyDown()) {
+			if (!Keyboard.isRepeatEvent()) {
+				VIEW.tray();
 			}
 		} else if (!change(key)) {
 			this.spots.typed(typed, key);

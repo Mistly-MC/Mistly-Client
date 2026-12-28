@@ -1,13 +1,16 @@
 misty.editor.title=Éditeur du HUD
 misty.editor.modules=Modules
+misty.editor.tray=Ajouter ou retirer un module
 misty.editor.undo=Annuler (Ctrl + Z)
 misty.editor.redo=Rétablir (Ctrl + Y)
-misty.editor.magnet=Aimant : aligne les modules entre eux et sur les bords. Maintiens Alt pour t'en passer.
+misty.editor.grid=Grille : les modules se calent sur les cases, entre eux et sur les bords (Alt pour s'en passer)
 misty.editor.reset=Tout remettre en place
 misty.editor.settings=Réglages
 misty.editor.back=Remettre à sa place
 misty.editor.hide=Masquer
 misty.editor.hint=Glisse un module pour le déplacer, un coin pour changer sa taille
+misty.editor.tray.hint=Glisse un module à l'écran, ou clique dessus pour l'afficher ou le masquer
+misty.editor.away=Lâche ici pour le masquer
 misty.editor.hidden=Masqué : %s. Ctrl + Z pour annuler
 misty.editor.several=%s modules
 misty.settings.title=Options Mistly

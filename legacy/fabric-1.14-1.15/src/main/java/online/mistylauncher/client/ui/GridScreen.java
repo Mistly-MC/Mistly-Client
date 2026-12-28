@@ -22,6 +22,7 @@ import online.mistylauncher.client.compat.Pictures;
 import online.mistylauncher.client.compat.Versions;
 import online.mistylauncher.client.draw.Canvas;
 import online.mistylauncher.client.hud.HudEditorScreen;
+import online.mistylauncher.client.hud.HudModule;
 import online.mistylauncher.client.net.MistyNetwork;
 import online.mistylauncher.client.view.GridView;
 import online.mistylauncher.client.view.View;
@@ -48,6 +49,11 @@ public final class GridScreen extends ViewScreen {
 	public GridScreen(final @Nullable Screen parent, final @Nullable String module) {
 		super(new net.minecraft.network.chat.TranslatableComponent("misty.settings.title"), parent, VIEW);
 		this.module = module;
+	}
+
+	/** The name of a module on its tile, here as in the tray of the editor. */
+	public static String brief(final HudModule module) {
+		return Tiles.name(module.id(), module.name().getString());
 	}
 
 	/** The game's textures were loaded again: so are the pictures of the tiles. */
