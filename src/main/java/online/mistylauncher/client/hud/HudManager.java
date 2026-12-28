@@ -21,6 +21,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import online.mistylauncher.client.MistyClient;
 import online.mistylauncher.client.config.MistyConfig;
 import online.mistylauncher.client.hud.modules.ArmorModule;
+import online.mistylauncher.client.hud.modules.ChatModule;
 import online.mistylauncher.client.hud.modules.ClockModule;
 import online.mistylauncher.client.hud.modules.ComboModule;
 import online.mistylauncher.client.hud.modules.CoordinatesModule;
@@ -45,7 +46,7 @@ import online.mistylauncher.client.view.EditorView;
 public final class HudManager {
 	private static final List<HudModule> MODULES = List.of(
 		new FpsModule(), new PingModule(), new CpsModule(), new ReachModule(), new ComboModule(), new KillsModule(), new LeaderboardModule(), new CoordinatesModule(), new KeystrokesModule(), new ArmorModule(), new EffectsModule(), new ClockModule(), new ServerModule(), new MusicModule(),
-		new SaturationModule(), new RamModule(), new TotemModule(), new PotionModule(), new MinimapModule()
+		new SaturationModule(), new RamModule(), new TotemModule(), new PotionModule(), new MinimapModule(), new ChatModule()
 	);
 
 	/** Rectangle a module covers on the screen, in GUI pixels. */

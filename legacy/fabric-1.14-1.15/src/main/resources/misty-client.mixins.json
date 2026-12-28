@@ -15,6 +15,7 @@
 		"AutoGGTitleMixin",
 		"CameraMixin",
 		"ChatComponentMixin",
+		"ChatScreenMixin",
 		"ChatListenerMixin",
 		"ChunkBorderMixin",
 		"ClientPacketListenerMixin",
