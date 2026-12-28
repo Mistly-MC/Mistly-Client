@@ -29,8 +29,9 @@ A mod for **Minecraft 1.7.10 to 26.4.1** (Fabric, and Forge for 1.7.10, 1.8.9, 1
 
 </div>
 
-- **Loading screen and main menu**: the Mistly cloud lights up brick by brick while the game loads, then its bricks dive into a sea of clouds, where your character stands waist-deep and looks at the mouse. Your friends, Mistly Network and Mist ID are one click away. A button in the corner switches to a classic menu: laid out like Minecraft's own, over the night landscape of the launcher. The game's own menus take the same look (all of it can be turned off)
+- **Loading screen and main menu**: the night landscape of the launcher goes by while the game loads, with the memory and the processor it takes, then the menu opens over it, laid out like Minecraft's own. A button in the corner switches to another menu, where your character stands waist-deep in a sea of clouds and looks at the mouse. Your friends, Mistly Network and Mist ID are one click away in both. The game's own menus take the same look (all of it can be turned off)
 - **HUD**: FPS, ping (coloured by latency), CPS, reach (coloured by distance), combo, coordinates, keystrokes, armor, clock and more. Right Shift in game opens the editor: drag a module and it lines up with a grid, with the others and with the edges (hold Alt to put it anywhere), drag a corner or scroll to resize it, right-click for its settings. The inventory key opens a tray with all of them, to add one or to put it away. Several can be moved together, and everything can be undone
+- **Chat**: move and resize the game's chat like any module, select its messages with the mouse and copy them
 - **Everything on a grid**: "Modules" in the editor, the gear in the main menu. Each module has a tile that shows what it does: a click turns it on or off, its gear opens its settings. There is a search, five presets and the achievements
 - **Misty badge**: the Misty cloud in front of the Misty players, in the player list and in the chat
 - **Misty cosmetics**: the Misty cape and elytra equipped in the launcher, on you and on the other Misty players
