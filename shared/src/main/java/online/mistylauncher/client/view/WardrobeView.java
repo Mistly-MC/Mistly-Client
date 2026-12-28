@@ -320,8 +320,8 @@ public final class WardrobeView extends Panel {
 		canvas.push();
 		canvas.clip(x, y, w, h);
 		this.night.draw(canvas, x, y, w, h, WHITE);
-		clouds.bank(canvas, Clouds.LEFT, x + 10.0F * size, end + 34.0F * size, 0.52F * size, this.time + 1.0F, 0.0F, 0.0F, Clouds.NIGHT, -1.0F);
-		clouds.bank(canvas, Clouds.RIGHT, x + w - 20.0F * size, end + 8.0F * size, 0.56F * size, this.time + 2.4F, 0.0F, 0.0F, Clouds.NIGHT, -1.0F);
+		clouds.bank(canvas, Clouds.LEFT, x + 10.0F * size, end + 34.0F * size, 0.52F * size, this.time + 1.0F, 0.0F, 0.0F, Clouds.NIGHT);
+		clouds.bank(canvas, Clouds.RIGHT, x + w - 20.0F * size, end + 8.0F * size, 0.56F * size, this.time + 2.4F, 0.0F, 0.0F, Clouds.NIGHT);
 		canvas.pop();
 		if (canvas.alpha() > 0.9F) {
 			if (this.out < 0.0F) {
@@ -334,7 +334,7 @@ public final class WardrobeView extends Panel {
 		}
 		canvas.push();
 		canvas.clip(x, y, w, h);
-		clouds.bank(canvas, Clouds.FRONT, x + w * 0.5F, end + 96.0F * size, 0.56F * size, this.time, 0.0F, 0.0F, Clouds.DAY, -1.0F);
+		clouds.bank(canvas, Clouds.FRONT, x + w * 0.5F, end + 96.0F * size, 0.56F * size, this.time, 0.0F, 0.0F, Clouds.DAY);
 		canvas.pop();
 		canvas.around(x, y, w, h, 28.0F, BLACK);
 

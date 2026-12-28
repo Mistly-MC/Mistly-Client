@@ -139,9 +139,9 @@ public final class ProfileView extends Panel {
 		canvas.push();
 		canvas.clip(x, y, w, BANNER);
 		this.night.draw(canvas, x, y, w, BANNER, WHITE);
-		clouds.bank(canvas, Clouds.LEFT, x + 40.0F, under + 30.0F, 0.42F, this.time + 1.0F, 0.0F, 0.0F, Clouds.NIGHT, -1.0F);
-		clouds.bank(canvas, Clouds.RIGHT, x + w - 40.0F, under + 10.0F, 0.46F, this.time + 2.4F, 0.0F, 0.0F, Clouds.NIGHT, -1.0F);
-		clouds.bank(canvas, Clouds.FRONT, x + w * 0.6F, under + 92.0F, 0.5F, this.time, 0.0F, 0.0F, Clouds.DAY, -1.0F);
+		clouds.bank(canvas, Clouds.LEFT, x + 40.0F, under + 30.0F, 0.42F, this.time + 1.0F, 0.0F, 0.0F, Clouds.NIGHT);
+		clouds.bank(canvas, Clouds.RIGHT, x + w - 40.0F, under + 10.0F, 0.46F, this.time + 2.4F, 0.0F, 0.0F, Clouds.NIGHT);
+		clouds.bank(canvas, Clouds.FRONT, x + w * 0.6F, under + 92.0F, 0.5F, this.time, 0.0F, 0.0F, Clouds.DAY);
 		canvas.pop();
 		canvas.around(x, y, w, BANNER, 28.0F, BLACK);
 		canvas.round(this.backSpot.x, this.backSpot.y, 52.0F, 52.0F, 16.0F, Ease.blend(0x73000000, 0xB3000000, this.backSpot.glow));

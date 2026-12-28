@@ -15,6 +15,7 @@
     "GuiAchievementMixin",
     "GuiButtonExtMixin",
     "GuiButtonMixin",
+    "GuiChatMixin",
     "GuiIngameForgeMixin",
     "GuiIngameMenuMixin",
     "GuiMainMenuMixin",

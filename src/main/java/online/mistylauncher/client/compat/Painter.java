@@ -260,9 +260,12 @@ public final class Painter implements Target {
 	}
 
 	@Override
-	public void text(final String text, final float x, final float centerY, final float size, final int color) {
+	public void text(final String text, final float x, final float centerY, final float size, final int color, final float @Nullable [] cut) {
 		if (this.graphics == null) {
 			return;
+		}
+		if (cut != null) {
+			this.graphics.enableScissor(Math.round(cut[0] * this.unit), Math.round(cut[1] * this.unit), Math.round(cut[2] * this.unit), Math.round(cut[3] * this.unit));
 		}
 		Gui2D.push(this.graphics);
 		Gui2D.scale(this.graphics, this.unit, this.unit);
@@ -270,6 +273,9 @@ public final class Painter implements Target {
 		Gui2D.scale(this.graphics, pixel(size), pixel(size));
 		this.graphics.text(Minecraft.getInstance().font, Component.literal(text), 0, 0, color, false);
 		Gui2D.pop(this.graphics);
+		if (cut != null) {
+			this.graphics.disableScissor();
+		}
 	}
 
 	@Override

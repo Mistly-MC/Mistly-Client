@@ -38,13 +38,13 @@ public final class BackdropView {
 		float night = 430.0F * size;
 		canvas.gradient(0.0F, height - night, width, night, NIGHT, 0xFF000000 | NIGHT);
 		Clouds clouds = Clouds.get();
-		clouds.bank(canvas, Clouds.LEFT, width * 0.14F, height - 26.0F * size, 0.8F * size, time + 1.0F, 0.0F, 0.0F, FAR, -1.0F);
-		clouds.bank(canvas, Clouds.RIGHT, width * 0.86F, height - 40.0F * size, 0.88F * size, time + 2.4F, 0.0F, 0.0F, FAR, -1.0F);
+		clouds.bank(canvas, Clouds.LEFT, width * 0.14F, height - 26.0F * size, 0.8F * size, time + 1.0F, 0.0F, 0.0F, FAR);
+		clouds.bank(canvas, Clouds.RIGHT, width * 0.86F, height - 40.0F * size, 0.88F * size, time + 2.4F, 0.0F, 0.0F, FAR);
 		// as many as the window is wide
 		int banks = (int)Math.ceil(width / (APART * size));
 		for (int i = 0; i < banks; i++) {
 			float x = width / 2.0F + (i - (banks - 1) / 2.0F) * APART * size;
-			clouds.bank(canvas, Clouds.FRONT, x, height + 96.0F * size, 0.9F * size, time + i * 1.7F, 0.0F, 0.0F, NEAR, -1.0F);
+			clouds.bank(canvas, Clouds.FRONT, x, height + 96.0F * size, 0.9F * size, time + i * 1.7F, 0.0F, 0.0F, NEAR);
 		}
 	}
 }

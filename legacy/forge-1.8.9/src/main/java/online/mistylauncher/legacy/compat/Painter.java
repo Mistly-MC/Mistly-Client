@@ -271,10 +271,16 @@ public final class Painter implements Target {
 	}
 
 	@Override
-	public void text(final String text, final float x, final float centerY, final float size, final int color) {
+	public void text(final String text, final float x, final float centerY, final float size, final int color, final float[] cut) {
 		// under that, the game's font takes the colour for one without its opacity
 		if (!this.drawing || alone || color >>> 24 < 4) {
 			return;
+		}
+		if (cut != null) {
+			int left = Math.round(cut[0]);
+			int bottom = Math.round(cut[3]);
+			GL11.glEnable(GL11.GL_SCISSOR_TEST);
+			GL11.glScissor(left, Minecraft.getMinecraft().displayHeight - bottom, Math.max(0, Math.round(cut[2]) - left), Math.max(0, bottom - Math.round(cut[1])));
 		}
 		GlStateManager.pushMatrix();
 		GlStateManager.scale(this.unit, this.unit, 1.0F);
@@ -284,6 +290,9 @@ public final class Painter implements Target {
 		GlStateManager.tryBlendFuncSeparate(770, 771, 1, 771);
 		Minecraft.getMinecraft().fontRendererObj.drawString(text, 0.0F, 0.0F, color, false);
 		GlStateManager.popMatrix();
+		if (cut != null) {
+			GL11.glDisable(GL11.GL_SCISSOR_TEST);
+		}
 	}
 
 	@Override

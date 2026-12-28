@@ -167,7 +167,7 @@ public final class MistyTitle extends GuiScreen {
 		}
 	}
 
-	/** The loading is over: its logo dives into the menu's clouds, or goes to its place in the classic one. */
+	/** The loading is over: its logo goes to its place in the classic menu, or leaves for the other one. */
 	private static void dive() {
 		if (Config.get().classicMenu) {
 			CLASSIC.land(View.clock());

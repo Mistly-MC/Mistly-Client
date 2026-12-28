@@ -1,0 +1,279 @@
+//  ███╗   ███╗██╗███████╗████████╗██╗     ██╗   ██╗
+//  ████╗ ████║██║██╔════╝╚══██╔══╝██║     ╚██╗ ██╔╝
+//  ██╔████╔██║██║███████╗   ██║   ██║      ╚████╔╝
+//  ██║╚██╔╝██║██║╚════██║   ██║   ██║       ╚██╔╝
+//  ██║ ╚═╝ ██║██║███████║   ██║   ███████╗   ██║
+//  ╚═╝     ╚═╝╚═╝╚══════╝   ╚═╝   ╚══════╝   ╚═╝
+//
+//  Mistly Client · https://mistly.cc
+//  Code : https://github.com/Mistly-MC/Mistly-Client
+//  Discord : https://discord.mistly.cc
+//  Contact : hi@mistly.cc
+//  Misty License 1.0 : free to use, modify and share, not to sell (LICENSE.txt)
+
+package online.mistylauncher.client.hud.modules;
+
+import java.util.List;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.components.ChatComponent;
+import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.screens.ChatScreen;
+import net.minecraft.client.GuiMessage;
+import net.minecraft.network.chat.TextComponent;
+import net.minecraft.network.chat.TranslatableComponent;
+import online.mistylauncher.client.MistyClient;
+import online.mistylauncher.client.compat.GuiGraphics;
+import online.mistylauncher.client.compat.Painter;
+import online.mistylauncher.client.compat.Versions;
+import online.mistylauncher.client.config.MistyConfig;
+import online.mistylauncher.client.draw.Sprites;
+import online.mistylauncher.client.hud.ChatLog;
+import online.mistylauncher.client.hud.HudManager;
+import online.mistylauncher.client.hud.HudModule;
+import online.mistylauncher.client.view.ChatSelection;
+import online.mistylauncher.client.view.Preview;
+import online.mistylauncher.client.view.View;
+
+/**
+ * The game's chat, placed as the other modules are, and whose messages can be selected and copied. It
+ * draws nothing in game: the game's own chat is moved (ChatComponentMixin), and left alone as long as
+ * it is at its first place, the game's.
+ */
+public final class ChatModule extends HudModule {
+	private static final String SELECT = "select";
+	/** The game leaves this much under it, for the hearts. */
+	private static final int UNDER = 40;
+	/** The game's margins around the texts, at the chat's own size. */
+	private static final int START = 2;
+	private static final int MARGINS = 6;
+	private static final ChatSelection VIEW = new ChatSelection();
+	private static ChatModule module;
+
+	public ChatModule() {
+		super("chat", new MistyConfig.Module(true, 6, 0, -UNDER));
+		module = this;
+	}
+
+	// ── the game's options ──
+
+	private static double scale() {
+		return Minecraft.getInstance().options.chatScale;
+	}
+
+	private static int wide() {
+		return ChatComponent.getWidth(Minecraft.getInstance().options.chatWidth);
+	}
+
+	/** Its height, while one writes or not. */
+	private static double high(final boolean open) {
+		net.minecraft.client.Options options = Minecraft.getInstance().options;
+		return ChatComponent.getHeight(open ? options.chatHeightFocused : options.chatHeightUnfocused) * scale();
+	}
+
+	/** The height the messages take while one writes: a few of them need no more room than they fill. */
+	private static float open() {
+		return Math.min((float)high(true), ((ChatLog)chat()).misty$lines().size() * (float)line() * (float)scale());
+	}
+
+	/** A line's height, at the chat's own size. */
+	private static double line() {
+		return 9.0;
+	}
+
+	// ── in game ──
+
+	private static boolean on() {
+		return module != null && module.state().enabled && MistyClient.config().hud;
+	}
+
+	/** Once a frame, before the game draws its chat: finds where it goes. False: at the game's place. */
+	public static boolean place() {
+		MistyConfig.Module state = module == null ? null : module.state();
+		if (state == null || !on() || state.anchor == 6 && state.x == 0 && state.y == -UNDER && state.scale == 1.0F) {
+			VIEW.home();
+			return false;
+		}
+		Minecraft minecraft = Minecraft.getInstance();
+		int height = minecraft.getWindow().getGuiScaledHeight();
+		HudManager.Bounds bounds = HudManager.bounds(module, minecraft, minecraft.getWindow().getGuiScaledWidth(), height, false);
+		boolean open = Versions.screen() instanceof ChatScreen;
+		VIEW.move(bounds.x(), bounds.y(), (float)bounds.height() / module.height(minecraft, false), module.height(minecraft, false), open ? open() : 0.0F, height - UNDER, height);
+		return true;
+	}
+
+	public static float size() {
+		return VIEW.size;
+	}
+
+	public static float x() {
+		return VIEW.x;
+	}
+
+	/** {@code from}: the game has already gone down this much when it draws its chat. */
+	public static float y(final float from) {
+		return VIEW.y + (VIEW.size - 1.0F) * from;
+	}
+
+	/** Where the mouse would be with the chat at the game's place: what one clicks in it. */
+	public static double gameX(final double x) {
+		return VIEW.gameX(x);
+	}
+
+	public static double gameY(final double y) {
+		return VIEW.gameY(y);
+	}
+
+	/** Over the chat while one writes: what is selected in it. */
+	public static void draw(final GuiGraphics graphics, final ChatScreen screen, final EditBox input) {
+		if (!on() || !module.setting(SELECT)) {
+			return;
+		}
+		Minecraft minecraft = Minecraft.getInstance();
+		double scale = scale();
+		int foot = minecraft.getWindow().getGuiScaledHeight() - UNDER;
+		VIEW.lines(START, foot, (float)scale, (float)line(), wide());
+		VIEW.draw(Painter.begin(graphics), new Messages(chat(), input), screen, input.getValue(), Painter.unit(), Painter.mouseX() * Painter.unit(), Painter.mouseY() * Painter.unit(),
+			minecraft.mouseHandler.isLeftPressed(), minecraft.mouseHandler.isRightPressed(), View.clock(),
+			new TranslatableComponent("misty.chat.hint").getString(), new TranslatableComponent("misty.chat.copied").getString());
+		Painter.end();
+	}
+
+	/** Copies what is selected; false: nothing is, the key is for the line one writes. */
+	public static boolean copy() {
+		if (!on() || !module.setting(SELECT) || !VIEW.copy(new Messages(chat(), null))) {
+			return false;
+		}
+		VIEW.copied(View.clock());
+		return true;
+	}
+
+	/** One selects the line one writes. */
+	public static void clear() {
+		VIEW.clear();
+	}
+
+	private static ChatComponent chat() {
+		return Minecraft.getInstance().gui.getChat();
+	}
+
+	private static final class Messages implements ChatSelection.Log {
+		private final ChatComponent chat;
+		private final List<?> lines;
+		private final EditBox input;
+
+		Messages(final ChatComponent chat, final EditBox input) {
+			this.chat = chat;
+			this.input = input;
+			this.lines = ((ChatLog)chat).misty$lines();
+		}
+
+		@Override
+		public int size() {
+			return this.lines.size();
+		}
+
+		@Override
+		public int scroll() {
+			return ((ChatLog)this.chat).misty$scroll();
+		}
+
+		@Override
+		public int page() {
+			return this.chat.getLinesPerPage();
+		}
+
+		@Override
+		public Object line(final int index) {
+			return this.lines.get(index);
+		}
+
+		@Override
+		public boolean goesOn(final int index) {
+			if (index + 1 >= this.lines.size()) {
+				return false;
+			}
+			// the game does not say it: it came with the one above, whose line had no room for its first word
+			GuiMessage line = (GuiMessage)this.lines.get(index);
+			GuiMessage above = (GuiMessage)this.lines.get(index + 1);
+			if (line.getAddedTime() != above.getAddedTime() || line.getId() != above.getId()) {
+				return false;
+			}
+			String text = this.text(line).trim();
+			int word = text.indexOf(' ');
+			Font font = Minecraft.getInstance().font;
+			return font.width(this.text(above)) + font.width(" " + (word < 0 ? text : text.substring(0, word))) > Math.floor(wide() / scale());
+		}
+
+		private static String written(final Object line) {
+			return ((GuiMessage)line).getMessage().getColoredString();
+		}
+
+		@Override
+		public String text(final Object line) {
+			return written(line).replaceAll("\u00a7.", "");
+		}
+
+		@Override
+		public float[] edges(final Object line) {
+			Font font = Minecraft.getInstance().font;
+			String written = written(line);
+			float[] edges = new float[this.text(line).length() + 1];
+			int at = 0;
+			for (int i = 0; i < written.length() && at < edges.length - 1; i++) {
+				if (written.charAt(i) == '\u00a7') {
+					i++;
+				} else {
+					edges[++at] = font.width(written.substring(0, i + 1));
+				}
+			}
+			return edges;
+		}
+
+		@Override
+		public void copy(final String text) {
+			Minecraft.getInstance().keyboardHandler.setClipboard(text);
+		}
+
+		@Override
+		public void write(final String text) {
+			this.input.setValue(text);
+		}
+	}
+
+	// ── in the editor ──
+
+	@Override
+	public List<Setting> settings() {
+		return List.of(new Setting(SELECT, true));
+	}
+
+	/** Never: the game draws it. */
+	@Override
+	public boolean available(final Minecraft minecraft) {
+		return false;
+	}
+
+	@Override
+	public int width(final Minecraft minecraft, final boolean preview) {
+		return (int)Math.round(wide() + MARGINS * scale());
+	}
+
+	@Override
+	public int height(final Minecraft minecraft, final boolean preview) {
+		return (int)Math.round(high(false));
+	}
+
+	@Override
+	public void draw(final GuiGraphics graphics, final Minecraft minecraft, final boolean preview) {
+		int height = this.height(minecraft, preview);
+		graphics.fill(0, 0, this.width(minecraft, preview), height, 0x80000000);
+		graphics.drawString(minecraft.font, new TranslatableComponent("misty.module.chat.sample"), START, height - 18, 0xFFFFFFFF, true);
+		graphics.drawString(minecraft.font, new TextComponent("<" + minecraft.getUser().getName() + "> gg"), START, height - 9, 0xFFFFFFFF, true);
+	}
+
+	@Override
+	public Preview preview(final Sprites sprites) {
+		return Preview.icon("message");
+	}
+}

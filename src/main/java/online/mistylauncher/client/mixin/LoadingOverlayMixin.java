@@ -37,7 +37,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 /**
  * Mistly's loading screen, instead of Mojang's red one. The game's own logic is kept as it is (what
  * ends the loading, the screen underneath during the fades). When the game starts, the main menu
- * takes over from it at once: the logo dives into its clouds. The later loadings (a resource pack, a
+ * takes over from it at once: the logo moves to its place in the menu. The later loadings (a resource pack, a
  * language…) come and leave over the screen. With the Mistly main menu turned off, the game's screen
  * stays; and when a mod hides the loading (RRLS), the game's code goes on with it, unseen.
  */

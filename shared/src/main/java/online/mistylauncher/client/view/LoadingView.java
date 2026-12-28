@@ -14,45 +14,63 @@
 package online.mistylauncher.client.view;
 
 import online.mistylauncher.client.draw.Canvas;
-import online.mistylauncher.client.draw.Clouds;
 import online.mistylauncher.client.draw.Ease;
-import online.mistylauncher.client.draw.Picture;
-import online.mistylauncher.client.draw.Target;
 import online.mistylauncher.client.draw.Type;
 
 /**
- * While the game loads: Mistly's cloud lights up brick by brick, the two strokes of the logo are the
- * bar. Once loaded, {@link MenuView} takes the bricks from the same place and drops them in its clouds.
+ * While the game loads: Mistly's mark over the night {@link Landscape}, a bar, and what the game takes of
+ * the computer. Once loaded, {@link ClassicView} goes on with the same landscape and the same mark, which
+ * goes to its place; {@link MenuView} opens over them.
  */
 public final class LoadingView extends View {
-	static final float LOGO_SCALE = 0.92F;
-	private static final float GLOW_WIDE = 750.0F;
-	private static final float GLOW_HIGH = 550.0F;
-	private static final Type SIGNATURE = medium(24.0F, -0.01F);
+	/** The grid of the mark ({@link Canvas#mark}). */
+	static final float LOGO = 300.0F;
+	/** How long it takes to leave under the menu. */
+	static final float LEAVES = 0.45F;
+	private static final float BAR = 420.0F;
+	private static final float BAR_HIGH = 8.0F;
+	private static final int GROOVE = 0x40FFFFFF;
+	/** What is written on the landscape. */
+	private static final int PALE = 0xFFA9B8DC;
+	private static final Type VITAL = medium(19.0F, 0.0F);
+	private static final Type SIGNATURE = medium(22.0F, -0.01F);
 
-	private final Picture glow = new Picture(Target.PICTURES, LoadingView::glow);
+	private final Landscape landscape = new Landscape();
+	private final Vitals vitals = new Vitals();
+	/** How fast the landscape goes by, how long it has at full speed, and when it was last drawn. */
+	float speed = 1.0F;
+	private float gone;
+	private float seen;
 	private float since;
 	private float progress;
 	private float full = Float.NaN;
 	private float hold;
 
-	/** The middle of the logo. */
-	static float logoX(final Canvas canvas) {
-		return canvas.width() / 2.0F;
-	}
-
+	/** The middle of the mark. */
 	static float logoY(final Canvas canvas) {
-		return canvas.height() / 2.0F - 40.0F;
+		return canvas.height() / 2.0F - 84.0F;
 	}
 
-	/** A new loading; the whole logo stays {@code hold} seconds once everything is there. */
+	/** A new loading; the full bar stays {@code hold} seconds once everything is there. */
 	public void start(final float time, final float hold) {
 		this.hold = hold;
 		this.since = time;
 		this.time = time;
 		this.progress = 0.0F;
 		this.full = Float.NaN;
-		Clouds.get().unlight();
+	}
+
+	/** The landscape, behind the loading as behind the menus: the same one, which goes on from where it was. */
+	void behind(final Canvas canvas, final float time) {
+		// after a hitch of the game, or a while in a world: it starts again, it does not jump
+		this.gone += Ease.still ? 0.0F : Ease.clamp(time - this.seen, 0.0F, 0.1F) * this.speed;
+		this.seen = time;
+		this.landscape.draw(canvas, this.gone);
+	}
+
+	/** No star shines there: something is written over them. */
+	void calm(final float left, final float top, final float right, final float bottom) {
+		this.landscape.calm(left, top, right, bottom);
 	}
 
 	/**
@@ -72,51 +90,61 @@ public final class LoadingView extends View {
 		float shown = time - this.since;
 		canvas.push();
 		canvas.fade(alpha);
-		canvas.rect(0.0F, 0.0F, canvas.width(), canvas.height(), BLACK);
-		this.surroundings(canvas, (0.25F + 0.75F * this.progress) * Ease.clamp(shown / 0.8F), Ease.clamp((shown - 0.2F) / 0.6F));
-		canvas.fade(Ease.clamp(shown / 0.5F));
-		Clouds.get().logo(canvas, logoX(canvas), logoY(canvas), LOGO_SCALE, this.progress, time);
+		float middle = canvas.width() / 2.0F;
+		float y = logoY(canvas);
+		this.calm(middle - BAR / 2.0F - 20.0F, y - LOGO / 2.0F, middle + BAR / 2.0F + 20.0F, y + LOGO);
+		this.behind(canvas, time);
+		float night = 1.0F - Ease.clamp(shown / 0.5F);
+		if (night > 0.0F) {
+			canvas.rect(0.0F, 0.0F, canvas.width(), canvas.height(), Ease.fade(BLACK, night));
+		}
+		canvas.mark(middle, y, LOGO, Ease.fade(WHITE, Ease.clamp(shown / 0.35F)));
+		this.vitals.follow(time);
+		this.surroundings(canvas, Ease.clamp((shown - 0.15F) / 0.5F));
 		canvas.pop();
 	}
 
-	/** The seconds since the logo was whole for long enough (under 0: not yet). */
+	/** The seconds since the bar was full for long enough (under 0: not yet). */
 	public float open(final float time) {
 		return this.full != this.full ? -1.0F : time - this.full - this.hold;
 	}
 
-	/** The glow behind the logo, and the names at the bottom: the menu makes them leave. */
-	void surroundings(final Canvas canvas, final float glow, final float signature) {
-		if (glow > 0.0F) {
-			this.glow.mirrored(canvas, logoX(canvas), logoY(canvas) - 10.0F, GLOW_WIDE, GLOW_HIGH, Ease.fade(WHITE, glow));
-		}
-		if (signature <= 0.0F) {
+	/** The menu opens over it, {@code since} seconds ago: it goes dark. */
+	void leave(final Canvas canvas, final float time, final float since) {
+		float left = 1.0F - Ease.smooth(since / LEAVES);
+		this.behind(canvas, time);
+		canvas.rect(0.0F, 0.0F, canvas.width(), canvas.height(), Ease.fade(BLACK, 1.0F - left));
+		canvas.push();
+		canvas.move(0.0F, (left - 1.0F) * 40.0F);
+		canvas.mark(canvas.width() / 2.0F, logoY(canvas), LOGO, Ease.fade(WHITE, left));
+		canvas.pop();
+		this.surroundings(canvas, 1.0F - since / 0.25F);
+	}
+
+	/** Everything around the mark: the bar, what the game takes, and the names at the bottom. The menu makes them leave. */
+	void surroundings(final Canvas canvas, final float alpha) {
+		if (alpha <= 0.0F) {
 			return;
 		}
+		canvas.push();
+		canvas.fade(alpha);
+		float x = Math.round((canvas.width() - BAR) / 2.0F);
+		float y = logoY(canvas) + 178.0F;
+		canvas.round(x, y, BAR, BAR_HIGH, BAR_HIGH / 2.0F, GROOVE);
+		canvas.round(x, y, Math.max(BAR_HIGH, BAR * this.progress), BAR_HIGH, BAR_HIGH / 2.0F, WHITE);
+		canvas.text(VITAL, this.vitals.memory, x, y + 38.0F, PALE);
+		canvas.ending(VITAL, this.vitals.processor, x + BAR, y + 38.0F, PALE);
+
 		String network = "Mistly Network";
 		String id = "Mist ID";
 		float first = canvas.width(SIGNATURE, network);
-		float second = canvas.width(SIGNATURE, id);
-		float x = (canvas.width() - (25.0F + 13.0F + first + 52.0F + 28.0F + 13.0F + second)) / 2.0F;
-		float y = canvas.height() - 79.5F;
-		int color = Ease.fade(DIM, signature);
-		canvas.icon("signal", x + 12.5F, y, 25.0F, 2.0F, color);
-		canvas.text(SIGNATURE, network, x + 38.0F, y, color);
+		x = (canvas.width() - (38.0F + first + 52.0F + 41.0F + canvas.width(SIGNATURE, id))) / 2.0F;
+		y = canvas.height() - 60.0F;
+		canvas.icon("signal", x + 12.5F, y, 25.0F, 2.0F, PALE);
+		canvas.text(SIGNATURE, network, x + 38.0F, y, PALE);
 		x += 38.0F + first + 52.0F;
-		canvas.text(SIGNATURE, id, x + 41.0F, y, color);
-		canvas.brand(x, y - 14.0F, 28, 0.75F * signature);
-	}
-
-	/** A quarter of a soft blue light. */
-	private static void glow(final int[] argb, final int width, final int height, final float scale) {
-		for (int y = 0; y < height; y++) {
-			float dy = 1.0F - (y + 0.5F) / height;
-			for (int x = 0; x < width; x++) {
-				float dx = 1.0F - (x + 0.5F) / width;
-				float away = (float)Math.sqrt(dx * dx + dy * dy);
-				if (away < 1.0F) {
-					argb[y * width + x] = Picture.grain((float)Math.pow(1.0F - away, 1.7) * 92.0F, y * width + x) << 24 | 0x5C82E2;
-				}
-			}
-		}
+		canvas.text(SIGNATURE, id, x + 41.0F, y, PALE);
+		canvas.brand(x, y - 14.0F, 28, 1.0F);
+		canvas.pop();
 	}
 }

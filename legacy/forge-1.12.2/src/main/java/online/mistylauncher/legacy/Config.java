@@ -61,7 +61,8 @@ public final class Config {
 	/** The Mistly main menu in place of the game's. */
 	public boolean customMenu = true;
 	/** The Mistly menu laid out as the game's own, over the night landscape. */
-	public boolean classicMenu = false;
+	@com.google.gson.annotations.SerializedName("classicMainMenu")
+	public boolean classicMenu = true;
 	/** The screens of Mistly move; off: everything is at once where it goes. */
 	public boolean animations = true;
 	/** Their size: 0 small, 1 the usual, 2 large. */

@@ -24,7 +24,7 @@ import online.mistylauncher.client.draw.Type;
 
 /**
  * The main menu: the entries on the left on black, and you on the right, huge, waist-deep in
- * Mistly's clouds. After the loading, the bricks of the logo dive into those clouds and you come out.
+ * Mistly's clouds. After the loading, the landscape goes dark and you come out of them.
  */
 public final class MenuView extends View {
 	/** What only the game can draw, or knows. */
@@ -108,7 +108,7 @@ public final class MenuView extends View {
 	private float opened = -100.0F;
 	/** When you could not be drawn yet, for the last time. */
 	private float absent = -100.0F;
-	/** The logo of the loading dives into it. */
+	/** The loading leaves under it. */
 	private boolean diving;
 	private float lookX;
 	private float lookY;
@@ -178,13 +178,13 @@ public final class MenuView extends View {
 
 	// ── its arrival ──
 
-	/** Opens it with the logo of the loading diving in its clouds. */
+	/** Opens it over the loading, which leaves. */
 	public void dive(final float time) {
 		this.opened = Ease.still ? time - 10.0F : time;
 		this.diving = !Ease.still;
 	}
 
-	/** Opens it on its own (back from a world); while the logo dives, nothing changes. */
+	/** Opens it on its own (back from a world); while the loading leaves, nothing changes. */
 	public void enter(final float time) {
 		if (time - this.opened > 4.0F) {
 			this.opened = Ease.still ? time - 10.0F : time;
@@ -233,8 +233,8 @@ public final class MenuView extends View {
 		float rise = 1.0F - Ease.out((since - 0.08F) / 0.8F);
 
 		canvas.rect(0.0F, 0.0F, width, height, BLACK);
-		if (this.diving && since < 0.5F) {
-			this.loading.surroundings(canvas, 1.0F - since / 0.5F, 1.0F - since / 0.25F);
+		if (this.diving && since < LoadingView.LEAVES) {
+			this.loading.leave(canvas, time, since);
 		}
 		float in = Ease.out(since / 0.7F);
 		canvas.push();
@@ -244,8 +244,8 @@ public final class MenuView extends View {
 		canvas.clip(panelX, panelY, panelW, panelH);
 		this.night.draw(canvas, panelX, panelY, panelW, panelH, WHITE);
 		float bottom = panelY + panelH;
-		clouds.bank(canvas, Clouds.LEFT, panelX + (40.0F - rise * 80.0F) * size, bottom + (rise * 120.0F - 112.0F) * size, 0.78F * size, time + 1.0F, slideX * 0.35F, slideY * 0.35F, Clouds.NIGHT, -1.0F);
-		clouds.bank(canvas, Clouds.RIGHT, panelX + panelW + (rise * 90.0F - 64.0F) * size, bottom + (rise * 120.0F - 182.0F) * size, 0.86F * size, time + 2.4F, slideX * 0.35F, slideY * 0.35F, Clouds.NIGHT, -1.0F);
+		clouds.bank(canvas, Clouds.LEFT, panelX + (40.0F - rise * 80.0F) * size, bottom + (rise * 120.0F - 112.0F) * size, 0.78F * size, time + 1.0F, slideX * 0.35F, slideY * 0.35F, Clouds.NIGHT);
+		clouds.bank(canvas, Clouds.RIGHT, panelX + panelW + (rise * 90.0F - 64.0F) * size, bottom + (rise * 120.0F - 182.0F) * size, 0.86F * size, time + 2.4F, slideX * 0.35F, slideY * 0.35F, Clouds.NIGHT);
 		canvas.gradient(panelX, bottom - 420.0F * size, panelW, 420.0F * size, 0x0096B2F5, 0x8C96B2F5);
 		canvas.around(panelX, panelY, panelW, panelH, 44.0F, BLACK);
 		canvas.pop();
@@ -266,17 +266,13 @@ public final class MenuView extends View {
 				body, headYaw, headPitch, wave < WAVE ? wave : -1.0F);
 		}
 
-		if (this.diving && since < 1.3F) {
-			clouds.dive(canvas, LoadingView.logoX(canvas), LoadingView.logoY(canvas), LoadingView.LOGO_SCALE, panelX + 74.0F * size, panelX + 894.0F * size, height - 10.0F, since);
-		}
 		// one bank of clouds, and others behind it as far as a wide window goes
 		float seaX = panelX + 504.0F * size;
 		float seaY = height + 26.0F * size + rise * 260.0F;
-		float fallen = this.diving ? since : -1.0F;
 		for (int more = (int)Math.ceil((width - seaX - 600.0F * size) / (1060.0F * size)); more > 0; more--) {
-			clouds.bank(canvas, Clouds.FRONT, seaX + more * 1060.0F * size, seaY + 14.0F * size, 0.88F * size, time + more * 1.7F, slideX, slideY, Clouds.DAY, fallen);
+			clouds.bank(canvas, Clouds.FRONT, seaX + more * 1060.0F * size, seaY + 14.0F * size, 0.88F * size, time + more * 1.7F, slideX, slideY, Clouds.DAY);
 		}
-		clouds.bank(canvas, Clouds.FRONT, seaX, seaY, 0.88F * size, time, slideX, slideY, Clouds.DAY, fallen);
+		clouds.bank(canvas, Clouds.FRONT, seaX, seaY, 0.88F * size, time, slideX, slideY, Clouds.DAY);
 
 		float nav = since - (this.diving ? 0.4F : 0.05F);
 		float rest = Ease.out((since - (this.diving ? 0.7F : 0.15F)) / 0.7F);

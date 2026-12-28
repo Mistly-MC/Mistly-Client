@@ -79,6 +79,7 @@ final class Tiles {
 		view.slots(view.tab(text("misty.settings.presets")), Presets.COUNT, new Shelf());
 		view.feats(view.tab(text("misty.settings.achievements")), AchievementsTab::make);
 		view.look("look");
+		view.shut(screen::close);
 		view.actions(() -> {
 			// opened from the editor: back to it, as it was left
 			Screen parent = screen.parent();
@@ -113,6 +114,7 @@ final class Tiles {
 		words.sure = text("misty.preset.sure");
 		words.key = closeKey();
 		words.close = text("misty.settings.close");
+		words.shut = text("misty.settings.shut");
 		return words;
 	}
 

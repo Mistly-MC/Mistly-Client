@@ -78,6 +78,14 @@ public final class RenderSystem {
 		GlStateManager.popMatrix();
 	}
 
+	public static void translatef(final float x, final float y, final float z) {
+		GlStateManager.translatef(x, y, z);
+	}
+
+	public static void scalef(final float x, final float y, final float z) {
+		GlStateManager.scalef(x, y, z);
+	}
+
 	public static void matrixMode(final int mode) {
 		GlStateManager.matrixMode(mode);
 	}

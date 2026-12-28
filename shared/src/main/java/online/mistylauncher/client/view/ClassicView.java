@@ -18,7 +18,6 @@ import java.util.List;
 import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
 import online.mistylauncher.client.draw.Canvas;
-import online.mistylauncher.client.draw.Clouds;
 import online.mistylauncher.client.draw.Ease;
 import online.mistylauncher.client.draw.Type;
 
@@ -70,11 +69,10 @@ public final class ClassicView extends View {
 	private static final float BREAK = 18.0F;
 	/** The middle of the small buttons at the top. */
 	public static final float TOP_MIDDLE = SIDE + SMALL / 2.0F;
-	/** The logo, next to the one of the loading. */
-	private static final float LOGO = 0.36F;
+	/** The logo, less big than the one of the loading. */
+	private static final float LOGO = 190.0F;
 
 	private final LoadingView loading;
-	private final Landscape landscape = new Landscape();
 	private final List<Button> buttons = new ArrayList<>();
 	private final List<Button> corner = new ArrayList<>();
 
@@ -92,9 +90,6 @@ public final class ClassicView extends View {
 
 	/** How fast the landscape goes by, 0 to 1: the game has an option for its own panorama. */
 	public float speed = 1.0F;
-	/** How long it has gone by at full speed, and when it was last drawn. */
-	private float gone;
-	private float seen;
 	/** When it opened. */
 	private float opened = -100.0F;
 	/** The logo of the loading goes to its place. */
@@ -199,11 +194,10 @@ public final class ClassicView extends View {
 
 	// ── a frame ──
 
-	/** The landscape alone, for what the game shows over it; the same one goes on in the menu. */
+	/** The landscape alone, for what the game shows over it; the same one goes on in the menu, from the loading. */
 	public void behind(final Canvas canvas, final float time) {
-		this.gone += Ease.still ? 0.0F : (time - this.seen) * this.speed;
-		this.seen = time;
-		this.landscape.draw(canvas, this.gone);
+		this.loading.speed = this.speed;
+		this.loading.behind(canvas, time);
 	}
 
 	/** Draws it. The mouse is in units; under 0, it is not for the menu (something is open over it). */
@@ -214,20 +208,27 @@ public final class ClassicView extends View {
 		float height = canvas.height();
 		this.place(canvas);
 		this.behind(canvas, time);
-		float night = 1.0F - Ease.smooth((since - (this.landing ? 0.1F : 0.0F)) / (this.landing ? 0.9F : 0.45F));
+		float night = this.landing ? 0.0F : 1.0F - Ease.smooth(since / 0.45F);
 		if (night > 0.0F) {
 			canvas.rect(0.0F, 0.0F, width, height, Ease.fade(BLACK, night));
 		}
 		this.hover();
 		float middle = width / 2.0F;
 		if (this.landing && since < 0.5F) {
-			this.loading.surroundings(canvas, 1.0F - since / 0.5F, 1.0F - since / 0.25F);
+			this.loading.surroundings(canvas, 1.0F - since / 0.3F);
 		}
 		// the same logo all along: the loading leaves it in the middle of the window
 		float way = this.landing ? Ease.smooth(since / 0.62F) : 1.0F;
 		canvas.push();
 		canvas.fade(this.landing ? 1.0F : since / 0.35F);
-		Clouds.get().logo(canvas, middle, Ease.mix(LoadingView.logoY(canvas), this.logoY, way), Ease.mix(LoadingView.LOGO_SCALE, this.logo, way), 1.0F, time);
+		if (way < 1.0F) {
+			float left = LoadingView.logoY(canvas);
+			canvas.move(0.0F, (this.logoY - left) * way);
+			canvas.zoom(middle, left, Ease.mix(1.0F, this.logo / LoadingView.LOGO, way));
+			canvas.mark(middle, left, LoadingView.LOGO, WHITE);
+		} else {
+			canvas.mark(middle, this.logoY, this.logo, WHITE);
+		}
 		canvas.pop();
 		float from = since - (this.landing ? 0.45F : 0.05F);
 		float in = Ease.out(from / 0.6F);
@@ -337,7 +338,7 @@ public final class ClassicView extends View {
 			float w = button.kind == WHOLE ? WIDE : (WIDE - APART) / 2.0F;
 			button.at(second ? x + WIDE - w : x, y, w, HIGH);
 		}
-		this.landscape.calm(x, this.nameY - 30.0F, x + WIDE, top + stack);
+		this.loading.calm(x, this.nameY - 30.0F, x + WIDE, top + stack);
 		for (int i = 0; i < this.corner.size(); i++) {
 			this.corner.get(i).at(width - SIDE - (this.corner.size() - i) * (SMALL + APART) + APART, SIDE, SMALL, SMALL);
 		}

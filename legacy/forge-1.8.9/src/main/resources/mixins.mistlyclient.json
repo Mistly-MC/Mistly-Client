@@ -16,6 +16,7 @@
     "GuiButtonExtMixin",
     "GuiButtonMixin",
     "GuiIngameAccessor",
+    "GuiChatMixin",
     "GuiIngameForgeMixin",
     "GuiIngameMenuMixin",
     "GuiMainMenuMixin",
