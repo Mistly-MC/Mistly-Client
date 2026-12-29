@@ -274,7 +274,8 @@ public final class EditorView extends View {
 		{"kills", "item/bone"}, {"leaderboard", "item/golden_helmet"}, {"coords", "item/compass_00"}, {"keystrokes", "item/chainmail_boots"},
 		{"armor", "item/diamond_chestplate"}, {"effects", "mob_effect/speed"}, {"clock", "item/clock_00"}, {"server", "item/name_tag"},
 		{"music", "item/music_disc_cat"}, {"saturation", "item/cooked_chicken"}, {"ram", "item/comparator"}, {"totems", "item/totem_of_undying"},
-		{"minimap", "item/filled_map"}, {"", "item/paper"}
+		{"minimap", "item/filled_map"}, {"sprint", "item/leather_boots"}, {"armorAlert", "item/iron_chestplate"}, {"cooldowns", "item/ender_eye"},
+		{"session", "item/writable_book"}, {"", "item/paper"}
 	};
 	private static final float ITEM = 48.0F;
 

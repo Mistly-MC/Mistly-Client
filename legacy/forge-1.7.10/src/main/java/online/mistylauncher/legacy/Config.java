@@ -113,6 +113,14 @@ public final class Config {
 	public boolean lowFire = false;
 	/** Short swords: swords drawn smaller in hand. */
 	public boolean shortSword = false;
+	/** The players and mobs that are hit shine in another colour than red: a palette colour or the custom one after it, and how strong (0 to 100 %, the game's red is at 30). */
+	public boolean hitColor = false;
+	public int hitColorPick = 1;
+	public int hitColorCustom = 0xFF3355;
+	public int hitColorStrength = 50;
+	/** The shake of the view when you are hit, less strong: what is left of it (0 to 100 %). */
+	public boolean damageShake = false;
+	public int damageShakeStrength = 0;
 	/** Entity hitboxes always shown, and their colour (index of the palette). */
 	public boolean hitboxes = false;
 	public int hitboxColor = 0;

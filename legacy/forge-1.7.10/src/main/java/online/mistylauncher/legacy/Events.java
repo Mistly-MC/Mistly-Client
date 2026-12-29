@@ -131,6 +131,8 @@ public final class Events {
 		Fullbright.tick(minecraft);
 		online.mistylauncher.legacy.features.Emotes.tick(minecraft);
 		Combat.tick(minecraft);
+		online.mistylauncher.legacy.hud.modules.SprintModule.tick(minecraft);
+		online.mistylauncher.legacy.hud.modules.ArmorAlertModule.tick(minecraft);
 		CubeCraft.tick(minecraft);
 		online.mistylauncher.legacy.features.AutoGGServers.tick(minecraft);
 		Media.tick(minecraft);

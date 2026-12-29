@@ -31,4 +31,13 @@ abstract class KeyBindingMixin {
 			cir.setReturnValue(here);
 		}
 	}
+
+	/** Sprint and sneak held by a press (see SprintModule). */
+	@Inject(method = "isKeyDown", at = @At("RETURN"), cancellable = true)
+	private void misty$held(final CallbackInfoReturnable<Boolean> cir) {
+		online.mistylauncher.client.keys.Held held = online.mistylauncher.legacy.hud.modules.SprintModule.held((KeyBinding)(Object)this);
+		if (held != null) {
+			cir.setReturnValue(held.on());
+		}
+	}
 }

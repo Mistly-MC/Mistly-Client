@@ -23,13 +23,17 @@ import online.mistylauncher.legacy.compat.Painter;
 import online.mistylauncher.client.view.EditorView;
 import online.mistylauncher.legacy.Config;
 import online.mistylauncher.legacy.hud.modules.*;
+import online.mistylauncher.legacy.hud.modules.ArmorAlertModule;
+import online.mistylauncher.legacy.hud.modules.CooldownsModule;
+import online.mistylauncher.legacy.hud.modules.SessionModule;
+import online.mistylauncher.legacy.hud.modules.SprintModule;
 
 /** The HUD modules, where they go on the screen, and drawing them. */
 public final class Hud {
 	private static final List<HudModule> MODULES = Collections.unmodifiableList(Arrays.asList(
 		new FpsModule(), new PingModule(), new CpsModule(), new ReachModule(), new ComboModule(), new KillsModule(), new LeaderboardModule(),
 		new CoordsModule(), new KeystrokesModule(), new ArmorModule(), new EffectsModule(), new ClockModule(), new ServerModule(), new MusicModule(),
-		new SaturationModule(), new RamModule(), new PotionsModule(), new TotemModule(), new MinimapModule(), new ChatModule()));
+		new SaturationModule(), new RamModule(), new PotionsModule(), new TotemModule(), new MinimapModule(), new SessionModule(), new SprintModule(), new ArmorAlertModule(), new CooldownsModule(), new ChatModule()));
 
 	private Hud() {
 	}

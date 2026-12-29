@@ -21,6 +21,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import online.mistylauncher.client.MistyClient;
 import online.mistylauncher.client.config.MistyConfig;
+import online.mistylauncher.client.pvp.Session;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -95,6 +96,9 @@ public final class KillSound {
 	private static void kill() {
 		LivingEntity dead = target;
 		target = null;
+		if (dead instanceof Player) {
+			Session.kill();
+		}
 		MistyConfig config = MistyClient.config();
 		if (config.killSound && (dead instanceof Player ? config.killSoundPlayers : config.killSoundMobs)) {
 			ting();

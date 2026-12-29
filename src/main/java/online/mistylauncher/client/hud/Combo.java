@@ -19,6 +19,7 @@ import net.minecraft.util.Util;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import online.mistylauncher.client.pvp.Session;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -73,6 +74,7 @@ public final class Combo {
 		LivingEntity target = pending;
 		if (target != null && target.hurtTime > pendingHurt) {
 			combo++;
+			Session.combo(combo);
 			lastLanded = now;
 			pending = null;
 		}
@@ -88,6 +90,7 @@ public final class Combo {
 			return;
 		}
 		long now = Util.getMillis();
+		Session.alive(player.isAlive());
 		// hurt yourself (the hurt time starts again): the combo is over
 		if (player.hurtTime > ownHurt) {
 			end();

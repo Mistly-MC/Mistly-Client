@@ -51,7 +51,7 @@ flowchart LR
 | `cosmetics/`, `social/`, `achievements/` | Capes, wings, hats, Minime; the badge in the player list and the chat; the achievements |
 | `menu/`, `ui/` | Loading, main menu, background; the grid and every other screen |
 | `mixin/` | Hooks into the game, listed in `misty-client.mixins.json` |
-| `shared/` | The interface: `draw/` (engine), `view/` (screens), its font and pictures. Plain Java 8, no Minecraft |
+| `shared/` | The interface: `draw/` (engine), `view/` (screens), its font and pictures, and the logic every version shares (`keys/`, `pvp/`). Plain Java 8, no Minecraft |
 | `art/` | What the pictures are made from, and the scripts that make them |
 | `legacy/` | 1.14.4 and 1.15.2 (Fabric), 1.12.2, 1.8.9 and 1.7.10 (Forge): own sources (the screens come from `shared/`), own Gradle, root version and licence |
 | `rust/audio/` | `mistly-audio.exe`, the sound of the clips on Windows, put in the Fabric jars |

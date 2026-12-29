@@ -17,10 +17,13 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.ModelBiped;
 import net.minecraft.entity.Entity;
 import online.mistylauncher.legacy.features.Emotes;
+import online.mistylauncher.legacy.features.OldAnimations;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Constant;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.ModifyConstant;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
@@ -32,6 +35,12 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 abstract class ModelBipedMixin {
 	@Unique
 	private Emotes.Rest misty$rest;
+
+	/** 1.8 turns the arm of who blocks inwards, 1.7 did not (see OldAnimations). */
+	@ModifyConstant(method = "setRotationAngles(FFFFFFLnet/minecraft/entity/Entity;)V", constant = @Constant(floatValue = -0.5235988F))
+	private float misty$block(final float turned) {
+		return OldAnimations.blockhit() ? 0.0F : turned;
+	}
 
 	@Inject(method = "setRotationAngles(FFFFFFLnet/minecraft/entity/Entity;)V", at = @At("HEAD"))
 	private void misty$putBack(final float limbSwing, final float limbSwingAmount, final float ageInTicks, final float headYaw, final float headPitch,

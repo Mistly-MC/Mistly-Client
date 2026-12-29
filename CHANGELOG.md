@@ -14,6 +14,14 @@ What changes in game with each release of Mistly Client.
 - Two menus for the modules, and you choose: the grid, or a panel on one side of the screen that leaves your game in view. In the panel, the module you pick is framed right where it is on your screen, with its settings beside the list, and Right Shift opens it directly. Pick yours with the gear, under "Module menu"
 - Wardrobe: hats and wings are shown in 3D, and your character plays the emotes
 - New Chat module: put the game's chat where you want on your screen, at the size you want, like any other module. While you write, drag over the messages to select them and press Ctrl + C, or right-click a message to copy it whole
+- Seven new PvP modules, on every version unless said otherwise, all off until you turn them on:
+  - Toggle sprint / sneak: one press to keep sprinting, or sneaking, one more to stop, and your HUD says which is on
+  - 1.7 animations: on 1.8.9, the blockhit, the sword, the bow and the fishing rod look and move as in 1.7, each with its own switch. From 1.12.2 to 1.21.8, your weapon stays up after a hit. Only what you see changes, nothing is sent to the server
+  - Hit color: the color and the strength of the flash on a player or mob that is hit
+  - Damage shake: your view shakes less when you are hit, or not at all
+  - Armor alert: a warning, with a note if you like, when a piece of armor or the item in your hand is about to break
+  - Cooldowns: the time before your next pearl or shield, and before your weapon hits at full strength again (1.12.2 and later)
+  - Session stats: your kills, deaths, ratio, current streak and best combo since you started the game
 - The notifications of Mistly (friends, messages, achievements, clips) now drop from the top centre of the screen with the look of the menus, instead of the game's own box in the corner
 - Pause menu: conversations, wardrobe, settings and the Mistly players around are together in one corner
 - The look of the Mistly screens is yours to choose, with the gear at the top of the modules: their size, their colour, how much of the game shows through, and a switch that turns off all their animations

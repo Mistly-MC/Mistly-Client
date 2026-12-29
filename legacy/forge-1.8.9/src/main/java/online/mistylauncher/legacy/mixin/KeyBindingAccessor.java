@@ -22,4 +22,8 @@ import org.spongepowered.asm.mixin.gen.Accessor;
 public interface KeyBindingAccessor {
 	@Accessor("keyCodeDefault")
 	int misty$first();
+
+	/** As the keyboard has it, whatever is made of it (see SprintModule). */
+	@Accessor("pressed")
+	boolean misty$down();
 }

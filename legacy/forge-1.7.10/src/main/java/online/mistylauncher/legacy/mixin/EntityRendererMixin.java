@@ -14,17 +14,26 @@
 package online.mistylauncher.legacy.mixin;
 
 import net.minecraft.client.renderer.EntityRenderer;
+import online.mistylauncher.legacy.features.HitColor;
 import online.mistylauncher.legacy.features.WorldLines;
 import online.mistylauncher.legacy.features.Zoom;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Constant;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.ModifyConstant;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /** The view: the zoom's field of view, and hitboxes and chunk borders once the world is drawn. */
 @Mixin(EntityRenderer.class)
 abstract class EntityRendererMixin {
+	/** The shake of the view when you are hit: 14 degrees at most in the game, what is left of them here. */
+	@ModifyConstant(method = "hurtCameraEffect", constant = @Constant(floatValue = 14.0F))
+	private float misty$shake(final float degrees) {
+		return HitColor.shake(degrees);
+	}
+
 	@Inject(method = "getFOVModifier", at = @At("RETURN"), cancellable = true)
 	private void misty$zoom(final float partialTicks, final boolean useFovSetting, final CallbackInfoReturnable<Float> cir) {
 		cir.setReturnValue(Zoom.fov(cir.getReturnValueF()));

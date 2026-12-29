@@ -51,7 +51,7 @@ final class SideView {
 			"fps", "gauge", "keystrokes", "keyboard", "cps", "mouse", "coords", "pin", "ping", "signal", "armor", "shield", "effects", "particles", "minimap", "map",
 			"totems", "heart", "music", "music", "combo", "swords", "reach", "reach", "potions", "flask", "saturation", "food", "ram", "memory", "clock", "clock",
 			"server", "server", "kills", "sword", "chat", "message", "leaderboard", "list", "autoGG", "message", "crystalOptimizer", "glint", "tntCountdown", "tnt",
-			"pillarsTimer", "clock", "networkBars", "signal",
+			"pillarsTimer", "clock", "networkBars", "signal", "sprint", "sprint", "armorAlert", "shield", "cooldowns", "clock", "session", "trophy",
 		};
 		for (int i = 0; i < icons.length; i += 2) {
 			ICONS.put(icons[i], icons[i + 1]);

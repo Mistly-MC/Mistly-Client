@@ -143,6 +143,7 @@ final class Tiles {
 			Clips.changed();
 		}, Pages::clips);
 		this.modules("combo", "reach", "potions", "saturation", "ram", "clock", "server", "kills");
+		this.modules(this.pvp, "sprint", "armorAlert", "cooldowns", "session");
 		// the modules added since
 		this.modules(new ArrayList<>(this.modules.keySet()).toArray(new String[0]));
 		this.option(this.hud, "hud", Preview.icon("hud"), () -> config().hud, on -> config().hud = on, null);
@@ -151,6 +152,12 @@ final class Tiles {
 		this.option(this.pvp, "lowShield", Preview.icon("shield"), () -> config().lowShield, on -> config().lowShield = on, () -> Pages.held("lowShield"));
 		this.option(this.pvp, "shortSword", Preview.icon("sword"), () -> config().shortSword, on -> config().shortSword = on, () -> Pages.held("shortSword"));
 		this.option(this.pvp, "killSound", Preview.icon("bell"), () -> config().killSound, on -> config().killSound = on, Pages::killSound);
+		this.option(this.pvp, "hitColor", Preview.icon("hitcolor"), () -> config().hitColor, on -> config().hitColor = on, Pages::hitColor);
+		this.option(this.pvp, "damageShake", Preview.icon("shake"), () -> config().damageShake, on -> config().damageShake = on, Pages::damageShake);
+		// since 1.21.11 the game itself leaves the item up
+		//? if <1.21.11 {
+		/*this.option(this.pvp, "oldAnimations", Preview.icon("swords"), () -> config().oldAnimations, on -> config().oldAnimations = on, null);
+		*///?}
 		this.option(this.pvp, "autoGG", Preview.value(() -> "GG", null), () -> config().autoGG, on -> config().autoGG = on, Pages::autoGG);
 		this.option(this.pvp, "crystalOptimizer", Preview.pictures(sprites.item(64.0F, "item/end_crystal")), () -> config().crystalOptimizer,
 			on -> config().crystalOptimizer = on, null);
@@ -217,6 +224,10 @@ final class Tiles {
 	}
 
 	private void modules(final String... ids) {
+		this.modules(this.hud, ids);
+	}
+
+	private void modules(final int tab, final String... ids) {
 		for (String id : ids) {
 			HudModule module = this.modules.remove(id);
 			if (module == null) {
@@ -228,7 +239,7 @@ final class Tiles {
 			Tile tile = new Tile(id, name(id, title), tip, module.preview(this.view.sprites), () -> module.state().enabled, () -> module.state().enabled = !module.state().enabled)
 				.title(title).shown(text("misty.settings.shown"));
 			tile.placed(() -> Versions.setScreen(new HudEditorScreen(this.screen, id)), () -> module.state().reset(module.defaultState()));
-			this.view.tile(this.hud, module.hasGear() || this.view.side ? tile.page(() -> Pages.module(module, this.view.side)) : tile);
+			this.view.tile(tab, module.hasGear() || this.view.side ? tile.page(() -> Pages.module(module, this.view.side)) : tile);
 		}
 	}
 
