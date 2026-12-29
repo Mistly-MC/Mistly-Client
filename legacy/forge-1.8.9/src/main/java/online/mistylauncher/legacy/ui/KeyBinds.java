@@ -24,6 +24,7 @@ import online.mistylauncher.client.view.Option;
 import online.mistylauncher.client.view.Page;
 import online.mistylauncher.legacy.Config;
 import online.mistylauncher.legacy.Keys;
+import online.mistylauncher.legacy.features.KeyFile;
 import online.mistylauncher.legacy.mixin.KeyBindingAccessor;
 import org.lwjgl.input.Keyboard;
 
@@ -122,11 +123,20 @@ public final class KeyBinds {
 		}
 		Config config = Config.get();
 		int[] places = KeyPlaces.read();
+		GameSettings settings = Minecraft.getMinecraft().gameSettings;
+		if (KeyFile.settle(settings.keyBindings)) {
+			// just read from the file: they are laid out for this keyboard now
+			if (!Arrays.equals(places, config.keyPlaces)) {
+				config.keyPlaces = places;
+				Config.save();
+			}
+			settled();
+			return;
+		}
 		int[] last = config.keyPlaces == null ? KeyPlaces.letters() : config.keyPlaces;
 		if (Arrays.equals(places, last)) {
 			return;
 		}
-		GameSettings settings = Minecraft.getMinecraft().gameSettings;
 		boolean moved = false;
 		for (KeyBinding key : settings.keyBindings) {
 			int first = ((KeyBindingAccessor)key).misty$first();
@@ -139,15 +149,19 @@ public final class KeyBinds {
 		config.keyPlaces = places;
 		Config.save();
 		if (moved) {
-			// one held now would never be let go
-			KeyBinding.unPressAllKeys();
-			KeyBinding.resetKeyBindingArrayAndHash();
+			settled();
 			settings.saveOptions();
-			for (Row row : ROWS) {
-				row.read();
-			}
-			GridScreen.keyChanged();
 		}
+	}
+
+	private static void settled() {
+		// one held now would never be let go
+		KeyBinding.unPressAllKeys();
+		KeyBinding.resetKeyBindingArrayAndHash();
+		for (Row row : ROWS) {
+			row.read();
+		}
+		GridScreen.keyChanged();
 	}
 
 	/** A line for each of them. */
