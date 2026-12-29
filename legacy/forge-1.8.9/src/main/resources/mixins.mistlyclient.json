@@ -9,6 +9,8 @@
   },
   "client": [
     "AbstractClientPlayerMixin",
+    "ChunkMixin",
+    "ChunkProviderClientMixin",
     "EntityPlayerSPMixin",
     "EntityRendererMixin",
     "FontRendererAccessor",
@@ -38,6 +40,7 @@
     "PlayerPingBarsMixin",
     "RenderEntityItemMixin",
     "RenderFishMixin",
+    "RenderGlobalMixin",
     "RenderPlayerMixin",
     "RenderTNTPrimedMixin",
     "RendererLivingEntityMixin",
