@@ -73,6 +73,8 @@ public final class Config {
 	public int interfaceColor = 0;
 	/** The keys that were on R and B by default went to ones that no other mod uses (see KeyBinds): once only. */
 	public boolean keysMoved = false;
+	/** The keyboard the game's keys were last laid out for (see KeyPlaces); null: a QWERTY one, the game's own. */
+	public int[] keyPlaces;
 	/** The multiplayer screen's servers in up to three columns (see ServerGrid). */
 	public boolean serverColumns = false;
 	/** The server you play on is shown to your Mistly friends (with a join button) and to the Mistly players of the same server. */
@@ -246,6 +248,7 @@ public final class Config {
 		this.sideMenu = now.sideMenu;
 		this.interfaceColor = now.interfaceColor;
 		this.keysMoved = now.keysMoved;
+		this.keyPlaces = now.keyPlaces;
 	}
 
 	public static Config get() {

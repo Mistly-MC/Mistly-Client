@@ -126,6 +126,7 @@ public final class Events {
 	public static void tick() {
 		Minecraft minecraft = Minecraft.getMinecraft();
 		online.mistylauncher.legacy.ui.KeyBinds.moveOld();
+		online.mistylauncher.legacy.ui.KeyBinds.follow();
 		Zoom.tick(minecraft);
 		Fullbright.tick(minecraft);
 		online.mistylauncher.legacy.features.Emotes.tick(minecraft);

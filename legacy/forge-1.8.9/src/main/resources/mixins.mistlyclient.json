@@ -26,6 +26,8 @@
     "GuiSlotMixin",
     "GuiTextFieldMixin",
     "ItemRendererMixin",
+    "KeyBindingAccessor",
+    "KeyBindingMixin",
     "LayerCapeMixin",
     "MinecraftMixin",
     "ModelBipedMixin",

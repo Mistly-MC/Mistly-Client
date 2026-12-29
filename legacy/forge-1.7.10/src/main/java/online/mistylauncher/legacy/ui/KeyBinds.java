@@ -14,14 +14,17 @@
 package online.mistylauncher.legacy.ui;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.settings.GameSettings;
 import net.minecraft.client.settings.KeyBinding;
+import online.mistylauncher.client.keys.KeyPlaces;
 import online.mistylauncher.client.view.Option;
 import online.mistylauncher.client.view.Page;
 import online.mistylauncher.legacy.Config;
 import online.mistylauncher.legacy.Keys;
+import online.mistylauncher.legacy.mixin.KeyBindingAccessor;
 import org.lwjgl.input.Keyboard;
 
 /**
@@ -83,6 +86,9 @@ public final class KeyBinds {
 
 	private static final List<Row> ROWS = new ArrayList<>();
 	private static Row waiting;
+	/** The keyboard in use is looked at once in this many ticks. */
+	private static final int LOOK = 20;
+	private static int ticks;
 
 	private KeyBinds() {
 	}
@@ -102,6 +108,45 @@ public final class KeyBinds {
 	private static void moveOld(final KeyBinding key, final int old) {
 		if (key.getKeyCode() == old) {
 			put(key, key.getKeyCodeDefault());
+		}
+	}
+
+	/**
+	 * Each second: on another keyboard than the last time (AZERTY after QWERTY…), the keys that are where
+	 * the game or a mod put them go to the letters that are at their places there. Those the player chose
+	 * stay on their letter.
+	 */
+	public static void follow() {
+		if (ticks++ % LOOK != 0) {
+			return;
+		}
+		Config config = Config.get();
+		int[] places = KeyPlaces.read();
+		int[] last = config.keyPlaces == null ? KeyPlaces.letters() : config.keyPlaces;
+		if (Arrays.equals(places, last)) {
+			return;
+		}
+		GameSettings settings = Minecraft.getMinecraft().gameSettings;
+		boolean moved = false;
+		for (KeyBinding key : settings.keyBindings) {
+			int first = ((KeyBindingAccessor)key).misty$first();
+			int to = KeyPlaces.at(places, first);
+			if (key.getKeyCode() == KeyPlaces.at(last, first) && key.getKeyCode() != to) {
+				key.setKeyCode(to);
+				moved = true;
+			}
+		}
+		config.keyPlaces = places;
+		Config.save();
+		if (moved) {
+			// one held now would never be let go
+			KeyBinding.unPressAllKeys();
+			KeyBinding.resetKeyBindingArrayAndHash();
+			settings.saveOptions();
+			for (Row row : ROWS) {
+				row.read();
+			}
+			GridScreen.keyChanged();
 		}
 	}
 
