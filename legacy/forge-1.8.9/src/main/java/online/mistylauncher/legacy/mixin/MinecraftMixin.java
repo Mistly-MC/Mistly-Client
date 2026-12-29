@@ -25,12 +25,14 @@ import online.mistylauncher.legacy.Events;
 import online.mistylauncher.legacy.features.SideButtons;
 import online.mistylauncher.legacy.menu.MistyLoading;
 import online.mistylauncher.legacy.menu.MistyTitle;
+import org.lwjgl.opengl.Display;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /** The game's tick, its screens and the mouse in game. */
 @Mixin(Minecraft.class)
@@ -39,12 +41,30 @@ abstract class MinecraftMixin {
 	public WorldClient theWorld;
 
 	@Shadow
+	public GuiScreen currentScreen;
+
+	@Shadow
+	public GameSettings gameSettings;
+
+	@Shadow
 	public abstract void displayGuiScreen(GuiScreen screen);
 
 	@Inject(method = "runTick", at = @At("TAIL"))
 	private void misty$tick(final CallbackInfo ci) {
 		Events.tick();
 		SideButtons.tick();
+	}
+
+	/**
+	 * Out of a world, the game draws its menus 30 times a second at most (60 since 1.13): what moves in
+	 * them jerked. As often as the monitor shows them, within what the player allows; behind another
+	 * window, the game's own limit.
+	 */
+	@Inject(method = "getLimitFramerate", at = @At("HEAD"), cancellable = true)
+	private void misty$smoothMenus(final CallbackInfoReturnable<Integer> cir) {
+		if (this.theWorld == null && this.currentScreen != null && Display.isActive()) {
+			cir.setReturnValue(Math.min(this.gameSettings.limitFramerate, Math.max(60, Display.getDesktopDisplayMode().getFrequency())));
+		}
 	}
 
 	/** The Mistly main menu in place of the game's (unless turned off in the settings). */

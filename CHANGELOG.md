@@ -21,6 +21,7 @@ What changes in game with each release of Mistly Client.
 - The conversations are now on Insert instead of R, the emote wheel on Home instead of B, and the answers to a piggyback on End and Delete instead of Y and N: other mods hardly ever use those keys. A key you had changed yourself stays where it is
 - All these screens can be used with the keyboard alone (Tab, then Enter), and the modules have a cross to close them, besides Escape
 - Smoother: drawing the main menu takes about a third of the time it took, and the settings are a little lighter too
+- Smoother: on Minecraft 1.7.10, 1.8.9 and 1.12.2, the menus outside a world were held at 30 images a second by the game. They now follow your monitor, within the limit of your video settings
 - Fixed: on Minecraft 1.15.2, 1.16.5 and 1.20.5 to 1.21.1, your character was too dark in the Mistly menus
 - Fixed: names and messages written in some other alphabets could stick out of their place in the Mistly screens
 - Fixed: the colour of the Saturation module did nothing when you changed it
