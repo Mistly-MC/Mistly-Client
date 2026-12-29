@@ -157,9 +157,7 @@ final class Friends {
 	}
 
 	private static void show(final Component title, final Component message) {
-		Minecraft minecraft = Minecraft.getInstance();
-		minecraft.execute(() -> minecraft.getToasts().addToast(new net.minecraft.client.gui.components.toasts.SystemToast(
-			net.minecraft.client.gui.components.toasts.SystemToast.SystemToastIds.TUTORIAL_HINT, title, message)));
+		Minecraft.getInstance().execute(() -> online.mistylauncher.client.ui.Toasts.show(title, message));
 	}
 
 	/** A text written by a player: no colour codes, no line breaks, and not too long. */

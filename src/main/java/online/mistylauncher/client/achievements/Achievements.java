@@ -74,7 +74,7 @@ public final class Achievements {
 		Fair.Reason reason = Fair.why(entry);
 		if (reason != null) {
 			MistyClient.LOG.info("Misty: advancement {} not counted ({})", entry.id(), reason);
-			Versions.toast(Component.translatable("misty.achievements.notCounted"), Component.translatable(reason.key()));
+			online.mistylauncher.client.ui.Toasts.show(Component.translatable("misty.achievements.notCounted"), Component.translatable(reason.key()));
 			return;
 		}
 		String version = Versions.minecraftVersion();

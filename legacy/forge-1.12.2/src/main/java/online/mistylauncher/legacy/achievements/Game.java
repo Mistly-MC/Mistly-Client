@@ -19,11 +19,9 @@ import java.util.Locale;
 import java.util.UUID;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.EntityPlayerSP;
-import net.minecraft.client.gui.toasts.SystemToast;
 import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.client.resources.I18n;
 import net.minecraft.client.settings.GameSettings;
-import net.minecraft.util.text.TextComponentTranslation;
 import net.minecraft.world.EnumDifficulty;
 import net.minecraft.world.WorldType;
 import net.minecraftforge.fml.common.Loader;
@@ -140,8 +138,8 @@ public final class Game {
 		LOG.info("Mistly: " + message);
 	}
 
-	/** A short notice: a toast. */
+	/** A short notice, as Mistly's others. */
 	public static void notice(final String titleKey, final String textKey) {
-		SystemToast.addOrUpdate(mc().getToastGui(), SystemToast.Type.NARRATOR_TOGGLE, new TextComponentTranslation(titleKey), new TextComponentTranslation(textKey));
+		online.mistylauncher.legacy.ui.Toasts.show(I18n.format(titleKey), I18n.format(textKey));
 	}
 }

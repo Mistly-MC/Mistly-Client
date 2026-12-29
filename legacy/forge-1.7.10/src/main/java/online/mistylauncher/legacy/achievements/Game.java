@@ -23,8 +23,6 @@ import net.minecraft.client.entity.EntityClientPlayerMP;
 import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.client.resources.I18n;
 import net.minecraft.client.settings.GameSettings;
-import net.minecraft.util.ChatComponentText;
-import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.world.EnumDifficulty;
 import net.minecraft.world.WorldType;
 import org.apache.logging.log4j.LogManager;
@@ -146,10 +144,8 @@ public final class Game {
 		LOG.info("Mistly: " + message);
 	}
 
-	/** A short notice: in the chat (no toasts before 1.12). */
+	/** A short notice, as Mistly's others. */
 	public static void notice(final String titleKey, final String textKey) {
-		if (mc().ingameGUI != null) {
-			mc().ingameGUI.getChatGUI().printChatMessage(new ChatComponentText(EnumChatFormatting.GOLD + I18n.format(titleKey) + EnumChatFormatting.GRAY + " · " + I18n.format(textKey)));
-		}
+		online.mistylauncher.legacy.ui.Toasts.show(I18n.format(titleKey), I18n.format(textKey));
 	}
 }

@@ -303,7 +303,7 @@ public final class MistyNetwork {
 				boolean unlocked = online.mistylauncher.client.cosmetics.Allowed.refused(Cosmetic.SHATTERED_CAPE) && ids.contains(Cosmetic.SHATTERED_CAPE.id());
 				online.mistylauncher.client.cosmetics.Allowed.set(ids, off);
 				if (unlocked) {
-					minecraft.execute(() -> online.mistylauncher.client.compat.Versions.toast(
+					minecraft.execute(() -> online.mistylauncher.client.ui.Toasts.show(
 						net.minecraft.network.chat.Component.translatable("misty.cosmetic.unlocked"),
 						net.minecraft.network.chat.Component.translatable("misty.cosmetic.unlocked.shattered")));
 				}
