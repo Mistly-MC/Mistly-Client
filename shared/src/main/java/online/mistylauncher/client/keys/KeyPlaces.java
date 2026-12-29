@@ -33,7 +33,13 @@ public final class KeyPlaces {
 	/** X11 counts the places 8 further. */
 	private static final int X11_PLACES = 8;
 
+	/** Past the last place of a sign (the slash, 53). */
+	private static final int END = 54;
+
 	private static int[] now = LETTERS;
+	/** The key at each place, letters and signs: every key has one place, so one leads back to the other. */
+	private static int[] keys = everyKey(null);
+	private static boolean known;
 	private static boolean unknown;
 	private static Method key;
 	private static Method code;
@@ -70,13 +76,74 @@ public final class KeyPlaces {
 					int found = found(LETTERS[i]);
 					read[i] = found == 0 ? LETTERS[i] : found;
 				}
+				int[] all = new int[END];
+				for (int place = 0; place < END; place++) {
+					all[place] = sign(place) ? found(place) : 0;
+				}
 				now = read;
+				keys = everyKey(all);
 			} catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
 				unknown = true;
 				System.err.println("[Mistly Client] the keyboard's layout cannot be read, the keys stay on their letters: " + e);
 			}
 		}
+		known = true;
 		return now.clone();
+	}
+
+	/** Whether the keyboard was read, or cannot be: before that, a letter has no place yet. */
+	public static boolean known() {
+		return known;
+	}
+
+	/** The key an action has, as the place that the versions since 1.13 read in the options. {@code first}: its first key. */
+	public static int place(final int first, final int key) {
+		if (key == at(first)) {
+			return first;
+		}
+		for (int place = 0; place < END; place++) {
+			if (keys[place] == key) {
+				return place;
+			}
+		}
+		return key;
+	}
+
+	/** The way back: the key that is at this place. */
+	public static int key(final int first, final int place) {
+		return place == first ? at(first) : place >= 0 && place < END ? keys[place] : place;
+	}
+
+	/** Digits, letters and signs: not Escape, Backspace, Tab, Enter, Control nor Shift. */
+	private static boolean sign(final int place) {
+		return place > 1 && place < END && place != 14 && place != 15 && place != 28 && place != 29 && place != 42;
+	}
+
+	private static int[] everyKey(final int[] found) {
+		int[] all = new int[END];
+		boolean[] taken = new boolean[END];
+		boolean[] done = new boolean[END];
+		for (int place = 0; place < END; place++) {
+			int key = found == null || !sign(place) ? place : found[place];
+			if (key > 0 && key < END && !taken[key] && (key == place || sign(key))) {
+				all[place] = key;
+				taken[key] = true;
+				done[place] = true;
+			}
+		}
+		// a place whose key has no name here: its own if nothing took it, or one that is left
+		for (int turn = 0; turn < 2; turn++) {
+			for (int place = 0; place < END; place++) {
+				for (int key = turn == 0 ? place : 0; !done[place] && key < (turn == 0 ? place + 1 : END); key++) {
+					if (!taken[key]) {
+						all[place] = key;
+						taken[key] = true;
+						done[place] = true;
+					}
+				}
+			}
+		}
+		return all;
 	}
 
 	/** LWJGL's code of what is at this place, 0: it has none. */

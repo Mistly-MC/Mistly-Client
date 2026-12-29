@@ -13,6 +13,7 @@
     "EntityPlayerSPMixin",
     "EntityRendererMixin",
     "FontRendererAccessor",
+    "GameSettingsMixin",
     "GuiButtonExtMixin",
     "GuiButtonMixin",
     "GuiIngameAccessor",

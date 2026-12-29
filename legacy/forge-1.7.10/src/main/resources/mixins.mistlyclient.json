@@ -12,6 +12,7 @@
     "EntityClientPlayerMPMixin",
     "EntityRendererMixin",
     "FontRendererAccessor",
+    "GameSettingsMixin",
     "GuiAchievementMixin",
     "GuiButtonExtMixin",
     "GuiButtonMixin",
