@@ -37,6 +37,11 @@ public final class Tile {
 	/** The tab it is under. */
 	int tab;
 	final Spot spot;
+	/** Its line in the panel on the side: chooses it. */
+	final Spot row;
+	/** A module of the HUD: goes where it is moved, and puts it back as it was at first; null for the others. */
+	Runnable move;
+	Runnable reset;
 	Spot gear;
 	/** 0 to 1, follows its switch. */
 	float lit;
@@ -57,6 +62,7 @@ public final class Tile {
 		this.lit = on.getAsBoolean() ? 1.0F : 0.0F;
 		this.words = GridView.plain(name + ' ' + id);
 		this.spot = new Spot(name, flip);
+		this.row = new Spot(name, null);
 		this.spot.on = on;
 		this.spot.tip = tip;
 		// long enough to go over the grid without one popping up on each tile
@@ -67,6 +73,7 @@ public final class Tile {
 	public Tile title(final String title) {
 		this.title = title;
 		this.spot.label = title;
+		this.row.label = title;
 		this.words = GridView.plain(title + ' ' + this.name + ' ' + this.id);
 		return this;
 	}
@@ -85,6 +92,23 @@ public final class Tile {
 	public Tile screen(final Runnable screen) {
 		this.screen = screen;
 		return this;
+	}
+
+	/** It is somewhere on the screen of the game. */
+	public Tile placed(final Runnable move, final Runnable reset) {
+		this.move = move;
+		this.reset = reset;
+		return this;
+	}
+
+	/** Its settings; an empty page when it has none. */
+	Page make() {
+		return this.page == null ? new Page() : this.page.get();
+	}
+
+	/** It opens a screen of its own. */
+	boolean opens() {
+		return this.screen != null;
 	}
 
 	/** Its button for the settings, on a tile that has some. */

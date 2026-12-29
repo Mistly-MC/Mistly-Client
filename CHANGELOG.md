@@ -11,6 +11,7 @@ What changes in game with each release of Mistly Client.
 - The + of that bar, or your inventory key, opens a tray with every HUD module: drag one onto the screen to add it, or click it to show or hide it. Drop a module on your hotbar to put it away
 - Placing the HUD is much easier: the module you drag lines up with the grid, with the others, with the edges and with the middle of the screen, and keeps the same gap as its neighbours (hold Alt to put it anywhere). Drag any corner, or scroll, to resize it; right-click it for its settings. Draw a box around several to move them together, push them pixel by pixel with the arrow keys, and undo anything with Ctrl + Z
 - All the modules are on a grid, each with a live preview. Click one to turn it on or off, its gear has the rest of its settings. There is a search, and your presets and achievements are there too. The gear of the main menu opens the same grid
+- Two menus for the modules, and you choose: the grid, or a panel on one side of the screen that leaves your game in view. In the panel, the module you pick is framed right where it is on your screen, with its settings beside the list, and Right Shift opens it directly. Pick yours with the gear, under "Module menu"
 - Wardrobe: hats and wings are shown in 3D, and your character plays the emotes
 - New Chat module: put the game's chat where you want on your screen, at the size you want, like any other module. While you write, drag over the messages to select them and press Ctrl + C, or right-click a message to copy it whole
 - The notifications of Mistly (friends, messages, achievements, clips) now drop from the top centre of the screen with the look of the menus, instead of the game's own box in the corner
@@ -29,6 +30,7 @@ What changes in game with each release of Mistly Client.
 - Fixed: before Minecraft 26.1, the game could crash as it started with a mod that shows the main menu while it still loads, like Remove Reloading Screen
 - Fixed: on Minecraft 26.4 and 26.4.1 with motion blur on, the first world you joined closed with "Resource reload failed", and could take all your resource packs off. Motion blur now works there
 - Fixed: on Minecraft 1.21.8, motion blur did nothing
+- Fixed: from Minecraft 26.1, opening the HUD editor from the main menu, before joining any world, crashed the game when the Totems or Potions module was on
 
 ## 1.0.50
 - New animated cape for our partner Shattered SMP: its purple S stands in front of a shattered amethyst: light runs along the cracks, the crystals sparkle and shards break off toward the bottom, on the cape and its elytra. It unlocks for good once you join shatteredsmp.net with Mistly Client: the game tells you, and the cape waits in the wardrobe (on every version). If you hide your server in the General options, show it while you join: the site has to know you are there

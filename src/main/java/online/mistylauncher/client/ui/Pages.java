@@ -39,6 +39,7 @@ import online.mistylauncher.client.features.KillSounds;
 import online.mistylauncher.client.features.MotionBlur;
 import online.mistylauncher.client.features.Zoom;
 import online.mistylauncher.client.hud.HudModule;
+import online.mistylauncher.client.view.EditorView;
 import online.mistylauncher.client.view.Look;
 import online.mistylauncher.client.view.Option;
 import online.mistylauncher.client.view.Page;
@@ -71,7 +72,7 @@ final class Pages {
 	// ── the interface ──
 
 	/** The size and the colour of the screens, and Mistly's keys; the switch of the page is the one of the animations. */
-	static Page look() {
+	static Page look(final GridScreen screen) {
 		IntSupplier[] colors = new IntSupplier[Look.NAMES.length];
 		String[] names = new String[colors.length];
 		for (int i = 0; i < colors.length; i++) {
@@ -80,6 +81,12 @@ final class Pages {
 			names[i] = text("misty.color." + Look.NAMES[i]);
 		}
 		Page page = new Page().tab(text("misty.look.interface"))
+			.add(Option.choice(text("misty.look.menu"), new String[] { text("misty.look.menu.grid"), text("misty.look.menu.side") }, () -> config().sideMenu ? 1 : 0, to -> {
+				if (config().sideMenu != (to == 1)) {
+					config().sideMenu = to == 1;
+					screen.turn();
+				}
+			}).tip(text("misty.look.menu.tip", Tiles.closeKey())))
 			.add(Option.choice(text("misty.look.size"), new String[] { text("misty.look.size.small"), text("misty.look.size.normal"), text("misty.look.size.large") },
 				() -> config().interfaceSize, to -> {
 					config().interfaceSize = to;
@@ -190,7 +197,8 @@ final class Pages {
 
 	// ── the HUD ──
 
-	static Page module(final HudModule module) {
+	/** {@code size}: with how big it is, which the editor also changes. */
+	static Page module(final HudModule module, final boolean size) {
 		Page page = new Page();
 		for (HudModule.Setting setting : module.settings()) {
 			String tip = setting.tip(module).getString();
@@ -199,6 +207,10 @@ final class Pages {
 		HudModule.Tint tint = module.tint();
 		if (tint != null) {
 			page.add(palette("misty.option.color", () -> module.state().value(tint.key(), tint.byDefault()), color -> module.state().setValue(tint.key(), color)));
+		}
+		if (size) {
+			page.add(Option.slider(text("misty.look.size"), EditorView.SMALLEST * 100.0, EditorView.BIGGEST * 100.0, 5.0, () -> module.state().scale * 100.0,
+				to -> module.state().scale = (float)(to / 100.0), to -> Math.round(to) + " %"));
 		}
 		return page;
 	}

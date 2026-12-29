@@ -48,6 +48,7 @@ public final class HudEditorScreen extends MistyScreen {
 
 	private final Spots spots = new Spots();
 	private final List<Piece> pieces = new ArrayList<>();
+	private final @Nullable String picked;
 
 	/** A module in the view. Its state is read again each time, never kept: loading a preset replaces it. */
 	private final class Piece extends EditorView.Piece {
@@ -101,7 +102,13 @@ public final class HudEditorScreen extends MistyScreen {
 	}
 
 	public HudEditorScreen(final @Nullable Screen parent) {
+		this(parent, null);
+	}
+
+	/** {@code picked}: the module it opens on; null: none is chosen. */
+	public HudEditorScreen(final @Nullable Screen parent, final @Nullable String picked) {
 		super(new net.minecraft.network.chat.TranslatableComponent("misty.editor.title"), parent);
+		this.picked = picked;
 	}
 
 	private static String text(final String key, final Object... with) {
@@ -128,6 +135,9 @@ public final class HudEditorScreen extends MistyScreen {
 				this.pieces.add(new Piece(module));
 			}
 			this.fill();
+			if (this.picked != null) {
+				VIEW.pick(this.picked);
+			}
 		}
 		// it may have been let go in another screen
 		this.trayHeld = false;
@@ -155,10 +165,10 @@ public final class HudEditorScreen extends MistyScreen {
 		words.hidden = text("misty.editor.hidden", "%s");
 		words.several = text("misty.editor.several", "%s");
 		VIEW.clear(words, this.pieces, () -> MistyClient.config().hudMagnet, () -> MistyClient.config().hudMagnet = !MistyClient.config().hudMagnet,
-			() -> Versions.setScreen(new GridScreen(this)), this::close);
+			this::modules, this::close);
 	}
 
-	/** In the game, its key opens it. */
+	/** In the game, its key opens it, or the panel of the modules when the player prefers it. */
 	public static void tick(final KeyMapping key) {
 		boolean game = Versions.screen() == null;
 		if (game) {
@@ -168,7 +178,7 @@ public final class HudEditorScreen extends MistyScreen {
 			if (game && !held) {
 				game = false;
 				held = key.isDown();
-				Versions.setScreen(new HudEditorScreen(null));
+				Versions.setScreen(MistyClient.config().sideMenu ? new GridScreen(null) : new HudEditorScreen(null));
 			}
 		}
 	}
@@ -178,6 +188,20 @@ public final class HudEditorScreen extends MistyScreen {
 		if (!held) {
 			close.run();
 			held = Versions.screen() == null;
+		}
+	}
+
+	/** The menu of the modules; the one it was opened from, if so. */
+	private void modules() {
+		Versions.setScreen(this.parent instanceof GridScreen ? this.parent : new GridScreen(this));
+	}
+
+	/** Mistly's key: out, and out of the menu of the modules it was opened from. */
+	private void leave() {
+		if (this.parent instanceof GridScreen grid) {
+			Versions.setScreen(grid.parent());
+		} else {
+			this.close();
 		}
 	}
 
@@ -264,7 +288,7 @@ public final class HudEditorScreen extends MistyScreen {
 	/** {@code closes}: it is Mistly's key, the one that opened it; {@code tray}: the inventory's. False: the key is not for the editor. */
 	private boolean key(final boolean closes, final boolean tray, final int key, final int scanCode, final boolean shift, final boolean control) {
 		if (closes) {
-			pressed(this::close);
+			pressed(this::leave);
 			return true;
 		}
 		if (control) {

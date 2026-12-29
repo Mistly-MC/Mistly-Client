@@ -27,6 +27,8 @@ import online.mistylauncher.client.draw.Type;
  * the tiles are drawn first, then all their pictures: each time in one go.
  */
 public abstract class Preview {
+	/** The icon it is made of; null: it is something else. */
+	String icon;
 	private static final Type[] VALUE = { View.bold(32.0F, -0.03F), View.bold(64.0F, -0.03F) };
 	private static final Type[] UNIT = { View.medium(21.0F, 0.0F), View.medium(42.0F, 0.0F) };
 	private static final Type[] NAME = { View.bold(21.0F, -0.01F), View.bold(42.0F, -0.01F) };
@@ -72,12 +74,14 @@ public abstract class Preview {
 	}
 
 	public static Preview icon(final String name) {
-		return new Preview() {
+		Preview preview = new Preview() {
 			@Override
 			protected void write(final Canvas canvas, final Sprites sprites, final float x, final float y, final int times, final int color, final float lit) {
 				canvas.icon(name, x, y, 58.0F * times, 1.6F, color);
 			}
 		};
+		preview.icon = name;
+		return preview;
 	}
 
 	/** A number and what it counts, like the modules of the HUD: "144 FPS". */

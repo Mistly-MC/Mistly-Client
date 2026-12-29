@@ -40,6 +40,8 @@ public final class GridScreen extends ViewScreen {
 
 	/** The module whose settings it opens on; null: the tab it was left on. */
 	private final @Nullable String module;
+	/** The other menu was just chosen on its page: the same page, not the one of a module the editor asked for. */
+	private boolean turned;
 	/** The changes of the achievements shown ({@link Achievements#changes}); -1: they were not looked at yet. */
 	private int achievements = -1;
 
@@ -69,6 +71,7 @@ public final class GridScreen extends ViewScreen {
 	public static void warm(final Canvas canvas) {
 		try {
 			Tiles.fill(VIEW, new GridScreen(null));
+			VIEW.hud = null;
 			VIEW.enter();
 			VIEW.draw(canvas, HOST, View.clock(), -1.0F, -1.0F);
 		} catch (RuntimeException | LinkageError e) {
@@ -80,12 +83,34 @@ public final class GridScreen extends ViewScreen {
 	protected void fill() {
 		Tiles.fill(VIEW, this);
 		//? if >=1.20.5
-		VIEW.blurred = this.minecraft.options.menuBackgroundBlurriness().get() > 0;
+		VIEW.blurred = this.minecraft.options.menuBackgroundBlurriness().get() > 0 && !this.clear();
 		VIEW.enter();
 		if (this.module != null) {
 			// opened for them by the editor: back to it, not to the grid
-			VIEW.open(this.module, this.parent instanceof HudEditorScreen ? this::close : null);
+			VIEW.open(this.module, !this.turned && this.parent instanceof HudEditorScreen ? this::close : null);
 		}
+	}
+
+	/** The menu of the modules is the other one now: opened again, on the same page. */
+	void turn() {
+		GridScreen other = new GridScreen(this.parent, "look");
+		other.turned = true;
+		Versions.setScreen(other);
+	}
+
+	/** The panel on the side leaves the game as it is. */
+	private boolean clear() {
+		return VIEW.side && this.minecraft.level != null;
+	}
+
+	@Override
+	protected float veil() {
+		return this.clear() ? 0.0F : super.veil();
+	}
+
+	@Override
+	protected boolean blur() {
+		return !this.clear();
 	}
 
 	@Override

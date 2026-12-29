@@ -50,6 +50,11 @@ public abstract class Option {
 	float x;
 	float y;
 	float w;
+	/** On the panel on the side: a thin line under it instead of a card around it, and closer to the others. */
+	boolean flat;
+	/** Its name on the lines it needs, on that panel. */
+	private List<String> lines;
+	private float room;
 	/** 1, or less while it does nothing. */
 	private float strength = 1.0F;
 
@@ -70,6 +75,48 @@ public abstract class Option {
 			}
 		}
 		return this;
+	}
+
+	/** From its sides to what is on it. */
+	final float side() {
+		return this.flat ? 0.0F : SIDE;
+	}
+
+	final float row() {
+		return this.flat ? 68.0F : ROW;
+	}
+
+	/** What is behind it, this high. */
+	final void back(final Canvas canvas, final float high, final int color) {
+		if (this.flat) {
+			canvas.rect(this.x, this.y + high - 1.0F, this.w, 1.0F, Panel.LINE);
+		} else {
+			canvas.round(this.x, this.y, this.w, high, ROUND, color);
+		}
+	}
+
+	/** How high it is with this name on the lines it needs, {@code room} wide. */
+	final float high(final Canvas canvas, final String name, final float room) {
+		if (!this.flat) {
+			return ROW;
+		}
+		if (this.lines == null || this.room != room) {
+			this.room = room;
+			this.lines = canvas.wrap(NAME, name, room);
+		}
+		return Math.max(68.0F, this.lines.size() * 28.0F + 24.0F);
+	}
+
+	/** The name {@link #high} was asked for, around this height. */
+	final void name(final Canvas canvas, final String name, final float middle) {
+		if (!this.flat) {
+			canvas.text(NAME, name, this.x + SIDE, middle, View.TEXT);
+			return;
+		}
+		float at = middle - (this.lines.size() - 1) * 14.0F;
+		for (int i = 0; i < this.lines.size(); i++) {
+			canvas.text(NAME, this.lines.get(i), this.x, at + i * 28.0F, View.TEXT);
+		}
 	}
 
 	/** Puts it there; {@code names} is the room the names take on the lines of the page that slide. Returns its height. */
@@ -119,16 +166,17 @@ public abstract class Option {
 
 			@Override
 			float lay(final Canvas canvas, final float names) {
-				row.at(this.x, this.y, this.w, ROW);
-				return ROW;
+				row.at(this.x, this.y, this.w, this.high(canvas, name, this.w - 72.0F));
+				return row.h;
 			}
 
 			@Override
 			void paint(final Canvas canvas, final float time, final float passed) {
 				this.lit = Ease.mix(this.lit, on.getAsBoolean() ? 1.0F : 0.0F, Ease.follow(passed, 22.0F));
-				canvas.round(this.x, this.y, this.w, ROW, ROUND, Ease.blend(View.CARD, GridView.OVER, row.glow));
-				canvas.text(NAME, name, this.x + SIDE, this.y + ROW / 2.0F, View.TEXT);
-				toggle(canvas, this.x + this.w - SIDE - 48.0F, this.y + ROW / 2.0F, this.lit);
+				float middle = this.y + row.h / 2.0F;
+				this.back(canvas, row.h, Ease.blend(View.CARD, GridView.OVER, row.glow));
+				this.name(canvas, name, middle);
+				toggle(canvas, this.x + this.w - this.side() - 48.0F, middle, this.lit);
 			}
 		};
 		option.spots.add(row);
@@ -176,6 +224,8 @@ public abstract class Option {
 			private float room;
 			private float trackX;
 			private float trackW;
+			/** Its track is under its name: both don't fit on a line. */
+			private boolean low;
 
 			@Override
 			float name(final Canvas canvas) {
@@ -187,21 +237,25 @@ public abstract class Option {
 				if (this.room == 0.0F) {
 					this.room = Math.max(64.0F, Math.max(canvas.width(VALUE, say.apply(min)), canvas.width(VALUE, say.apply(max))));
 				}
-				this.trackX = this.x + SIDE + names + 30.0F;
-				this.trackW = this.x + this.w - SIDE - this.room - 30.0F - this.trackX;
+				this.low = this.flat && canvas.width(NAME, name) > names + 1.0F;
+				this.trackX = this.low ? this.x + 13.0F : this.x + this.side() + names + 30.0F;
+				this.trackW = this.low ? this.w - 26.0F : this.x + this.w - this.side() - this.room - 30.0F - this.trackX;
+				float high = this.low ? 108.0F : this.row();
 				// the knob goes from one end to the other: the mouse has it by its middle
-				slide.at(this.trackX, this.y + 12.0F, this.trackW, ROW - 24.0F);
-				row.at(this.x, this.y, this.w, ROW);
-				return ROW;
+				slide.at(this.trackX, this.y + (this.low ? 50.0F : 12.0F), this.trackW, high - (this.low ? 56.0F : 24.0F));
+				row.at(this.x, this.y, this.w, high);
+				return high;
 			}
 
 			@Override
 			void paint(final Canvas canvas, final float time, final float passed) {
 				this.knob = Ease.mix(this.knob, slide.part(), Ease.follow(passed, 30.0F));
-				float middle = this.y + ROW / 2.0F;
+				float middle = this.y + (this.low ? 34.0F : row.h / 2.0F);
 				float at = this.trackW * this.knob;
-				canvas.round(this.x, this.y, this.w, ROW, ROUND, View.CARD);
-				canvas.text(NAME, name, this.x + SIDE, middle, View.TEXT);
+				this.back(canvas, row.h, View.CARD);
+				canvas.text(NAME, name, this.x + this.side(), middle, View.TEXT);
+				canvas.ending(VALUE, slide.said(), this.x + this.w - this.side(), middle, View.TEXT);
+				middle = slide.y + slide.h / 2.0F;
 				canvas.round(this.trackX, middle - 5.0F, this.trackW, 10.0F, 5.0F, TRACK);
 				canvas.round(this.trackX, middle - 5.0F, Math.max(10.0F, at), 10.0F, 5.0F, View.WHITE);
 				canvas.push();
@@ -209,7 +263,6 @@ public abstract class Option {
 				canvas.disc(this.trackX, middle, 19.0F, View.CARD);
 				canvas.disc(this.trackX, middle, 13.0F + slide.glow * 1.5F, View.WHITE);
 				canvas.pop();
-				canvas.ending(VALUE, slide.said(), this.x + this.w - SIDE, middle, View.TEXT);
 			}
 		};
 		option.spots.add(slide);
@@ -231,16 +284,16 @@ public abstract class Option {
 					all += canvas.width(SMALL_ON, one) + 36.0F;
 				}
 				// under its name when both don't fit on a line
-				boolean low = all + canvas.width(NAME, name) + SIDE * 2.0F + 20.0F > this.w;
-				float left = low ? this.x + SIDE - 4.0F : this.x + this.w - 10.0F - all;
-				float top = this.y + (low ? 66.0F : 10.0F);
+				boolean low = all + canvas.width(NAME, name) + this.side() * 2.0F + 20.0F > this.w;
+				float left = low ? this.x + Math.max(0.0F, this.side() - 4.0F) : this.x + this.w - (this.flat ? 0.0F : 10.0F) - all;
+				float top = this.y + (low ? 66.0F : (this.row() - 56.0F) / 2.0F);
 				float at = left + 4.0F;
 				for (int i = 0; i < names.length; i++) {
 					float wide = canvas.width(SMALL_ON, names[i]) + 36.0F;
 					places[i].at(at, top + 4.0F, wide, 48.0F);
 					at += wide;
 				}
-				float high = low ? 132.0F : ROW;
+				float high = low ? 132.0F : this.row();
 				row.at(this.x, this.y, this.w, high);
 				return high;
 			}
@@ -250,8 +303,8 @@ public abstract class Option {
 				Spot on = places[Math.max(0, Math.min(names.length - 1, chosen.getAsInt()))];
 				Spot first = places[0];
 				Spot last = places[names.length - 1];
-				canvas.round(this.x, this.y, this.w, row.h, ROUND, View.CARD);
-				canvas.text(NAME, name, this.x + SIDE, this.y + ROW / 2.0F, View.TEXT);
+				this.back(canvas, row.h, View.CARD);
+				canvas.text(NAME, name, this.x + this.side(), this.y + this.row() / 2.0F, View.TEXT);
 				canvas.round(first.x - 4.0F, first.y - 4.0F, last.x + last.w - first.x + 8.0F, 56.0F, 16.0F, View.BUTTON);
 				this.pill.draw(canvas, this.x, on, 13.0F, passed);
 				for (int i = 0; i < names.length; i++) {
@@ -278,20 +331,22 @@ public abstract class Option {
 			@Override
 			float lay(final Canvas canvas, final float labels) {
 				float all = colors.length * 42.0F - 12.0F;
-				boolean low = all + canvas.width(NAME, name) + SIDE * 2.0F + 24.0F > this.w;
-				float left = low ? this.x + SIDE : this.x + this.w - SIDE - all;
-				float middle = this.y + (low ? 94.0F : ROW / 2.0F);
+				boolean low = all + canvas.width(NAME, name) + this.side() * 2.0F + 24.0F > this.w;
+				// from the ring around the chosen one
+				float edge = Math.max(5.0F, this.side());
+				float left = low ? this.x + edge : this.x + this.w - edge - all;
+				float middle = this.y + (low ? 94.0F : this.row() / 2.0F);
 				for (int i = 0; i < places.length; i++) {
 					places[i].at(left + i * 42.0F - 6.0F, middle - 21.0F, 42.0F, 42.0F);
 				}
-				this.high = low ? 128.0F : ROW;
+				this.high = low ? 128.0F : this.row();
 				return this.high;
 			}
 
 			@Override
 			void paint(final Canvas canvas, final float time, final float passed) {
-				canvas.round(this.x, this.y, this.w, this.high, ROUND, View.CARD);
-				canvas.text(NAME, name, this.x + SIDE, this.y + ROW / 2.0F, View.TEXT);
+				this.back(canvas, this.high, View.CARD);
+				canvas.text(NAME, name, this.x + this.side(), this.y + this.row() / 2.0F, View.TEXT);
 				int on = chosen.getAsInt();
 				for (int i = 0; i < places.length; i++) {
 					Spot place = places[i];
@@ -321,16 +376,17 @@ public abstract class Option {
 		Option option = new Option() {
 			@Override
 			float lay(final Canvas canvas, final float labels) {
-				field.at(this.x + 14.0F, this.y + 62.0F, this.w - 28.0F, 56.0F);
+				float edge = this.flat ? 0.0F : 14.0F;
+				field.at(this.x + edge, this.y + 62.0F, this.w - edge * 2.0F, 56.0F);
 				return 132.0F;
 			}
 
 			@Override
 			void paint(final Canvas canvas, final float time, final float passed) {
-				canvas.round(this.x, this.y, this.w, 132.0F, ROUND, View.CARD);
-				canvas.text(NAME, name, this.x + SIDE, this.y + 35.0F, View.TEXT);
+				this.back(canvas, 132.0F, View.CARD);
+				canvas.text(NAME, name, this.x + this.side(), this.y + 35.0F, View.TEXT);
 				if (state != null && canvas.width(NAME, name) + canvas.width(SMALL, state.get()) + SIDE * 3.0F < this.w) {
-					canvas.ending(SMALL, state.get(), this.x + this.w - SIDE, this.y + 35.0F, color.getAsInt());
+					canvas.ending(SMALL, state.get(), this.x + this.w - this.side(), this.y + 35.0F, color.getAsInt());
 				}
 				canvas.round(field.x, field.y, field.w, field.h, 14.0F, Ease.blend(View.BUTTON, View.BUTTON_OVER, field.writing ? 1.0F : field.glow));
 				field.draw(canvas, INPUT, field.x + 18.0F, field.y + field.h / 2.0F, field.w - 36.0F, hint, time);
@@ -368,15 +424,18 @@ public abstract class Option {
 		Spot first = new Spot(name + ", " + reset, key::reset);
 		first.tip = reset;
 		Option option = new Option() {
+			private float high;
+
 			@Override
 			float lay(final Canvas canvas, final float labels) {
-				float wide = Math.max(120.0F, canvas.width(SMALL_ON, this.text()) + 40.0F);
+				float wide = Math.max(this.flat ? 90.0F : 120.0F, canvas.width(SMALL_ON, this.text()) + (this.flat ? 28.0F : 40.0F));
 				place.label = name + ", " + this.text();
-				place.at(this.x + this.w - 12.0F - wide, this.y + 12.0F, wide, ROW - 24.0F);
+				this.high = this.high(canvas, name, this.w - wide - 66.0F) + (this.flat && key.clash() != null ? 22.0F : 0.0F);
+				place.at(this.x + this.w - this.side() / 2.0F - wide, this.y + (this.high - 52.0F) / 2.0F, wide, 52.0F);
 				// off the page when there is nothing to put back: no place for it
 				first.enabled = key.moved();
-				first.at(place.x - 8.0F - 44.0F, this.y + 16.0F, 44.0F, first.enabled ? 44.0F : 0.0F);
-				return ROW;
+				first.at(place.x - 8.0F - 44.0F, place.y + 4.0F, 44.0F, first.enabled ? 44.0F : 0.0F);
+				return this.high;
 			}
 
 			private String text() {
@@ -385,19 +444,19 @@ public abstract class Option {
 
 			@Override
 			void paint(final Canvas canvas, final float time, final float passed) {
-				float middle = this.y + ROW / 2.0F;
-				canvas.round(this.x, this.y, this.w, ROW, ROUND, View.CARD);
+				float middle = this.y + this.high / 2.0F;
+				this.back(canvas, this.high, View.CARD);
 				String clash = key.clash();
-				canvas.text(NAME, name, this.x + SIDE, clash == null ? middle : middle - 13.0F, View.TEXT);
+				this.name(canvas, name, clash == null ? middle : middle - 13.0F);
 				if (clash != null) {
-					canvas.text(CLASH, canvas.cut(CLASH, clash, first.x - this.x - SIDE - 12.0F), this.x + SIDE, middle + 15.0F, View.MUTED);
+					canvas.text(CLASH, canvas.cut(CLASH, clash, first.x - this.x - this.side() - 12.0F), this.x + this.side(), this.flat ? this.y + this.high - 20.0F : middle + 15.0F, View.MUTED);
 				}
 				if (first.enabled) {
-					canvas.round(first.x, this.y + 16.0F, 44.0F, 44.0F, 13.0F, Ease.fade(View.BUTTON_OVER, first.glow));
+					canvas.round(first.x, place.y + 4.0F, 44.0F, 44.0F, 13.0F, Ease.fade(View.BUTTON_OVER, first.glow));
 					canvas.icon("undo", first.x + 22.0F, middle, 21.0F, 2.0F, Ease.blend(View.MUTED, View.TEXT, first.glow));
 				}
 				boolean waits = key.waits();
-				canvas.round(place.x, this.y + 12.0F, place.w, ROW - 24.0F, 14.0F, waits ? View.WHITE : Ease.blend(View.BUTTON, View.BUTTON_OVER, place.glow));
+				canvas.round(place.x, place.y, place.w, place.h, 14.0F, waits ? View.WHITE : Ease.blend(View.BUTTON, View.BUTTON_OVER, place.glow));
 				canvas.centered(SMALL_ON, this.text(), place.x + place.w / 2.0F, middle, waits ? View.INK : View.TEXT);
 			}
 		};

@@ -417,5 +417,13 @@
 	"misty.look.key.press": "Premi un tasto",
 	"misty.look.key.tip": "Clicca, poi premi il nuovo tasto. Esc: nessun tasto.",
 	"misty.look.key.reset": "Rimetti il tasto originale",
-	"misty.look.key.also": "Anche: %s"
+	"misty.look.key.also": "Anche: %s",
+	"misty.look.menu": "Menu dei moduli",
+	"misty.look.menu.grid": "Griglia",
+	"misty.look.menu.side": "Pannello",
+	"misty.look.menu.tip": "Il pannello lascia vedere il gioco accanto. %s lo apre direttamente.",
+	"misty.side.on": "Attivi",
+	"misty.side.off": "Disattivati",
+	"misty.side.move": "Sposta",
+	"misty.side.reset": "Ripristina"
 }

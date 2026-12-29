@@ -70,6 +70,8 @@ final class Tiles {
 	}
 
 	static void fill(final GridView view, final GridScreen screen) {
+		view.side = config().sideMenu;
+		view.hud = Hud::show;
 		new Tiles(view, screen).tiles();
 		view.slots(view.tab(text("misty.settings.presets")), Presets.COUNT, new Shelf());
 		view.feats(view.tab(text("misty.settings.achievements")), AchievementsTab::make);
@@ -110,6 +112,10 @@ final class Tiles {
 		words.key = closeKey();
 		words.close = text("misty.settings.close");
 		words.shut = text("misty.settings.shut");
+		words.lit = text("misty.side.on");
+		words.unlit = text("misty.side.off");
+		words.move = text("misty.side.move");
+		words.reset = text("misty.side.reset");
 		return words;
 	}
 
@@ -166,7 +172,7 @@ final class Tiles {
 		this.option(this.visual, "look", Preview.icon("options"), () -> config().animations, on -> {
 			config().animations = on;
 			config().look();
-		}, Pages::look).shown(text("misty.look.animations"));
+		}, () -> Pages.look(this.screen)).shown(text("misty.look.animations"));
 		this.option(this.visual, "serverColumns", Preview.icon("columns"), () -> config().serverColumns, on -> config().serverColumns = on, null);
 
 		this.option(this.network, "network", Preview.icon("signal"), () -> config().network, on -> config().network = on, Pages::network);
@@ -206,7 +212,8 @@ final class Tiles {
 			String tip = module.inHudCategory() ? null : text("misty.option.luckyKills.tip");
 			Tile tile = new Tile(id, name(id, title), tip, module.preview(this.view.sprites), () -> module.state().enabled, () -> module.state().enabled = !module.state().enabled)
 				.title(title).shown(text("misty.settings.shown"));
-			this.view.tile(this.hud, module.hasGear() ? tile.page(() -> Pages.module(module)) : tile);
+			tile.placed(() -> Minecraft.getMinecraft().displayGuiScreen(new HudEditor(this.screen, id)), () -> module.state().reset(module.defaultState()));
+			this.view.tile(this.hud, module.hasGear() || this.view.side ? tile.page(() -> Pages.module(module, this.view.side)) : tile);
 		}
 	}
 

@@ -44,6 +44,7 @@ public final class HudEditor extends MistyScreen {
 
 	private final Spots spots = new Spots(VIEW);
 	private final List<Piece> pieces = new ArrayList<Piece>();
+	private final String picked;
 
 	/** A module in the view. Its state is read again each time, never kept: loading a preset replaces it. */
 	private final class Piece extends EditorView.Piece {
@@ -97,7 +98,13 @@ public final class HudEditor extends MistyScreen {
 	}
 
 	public HudEditor(final GuiScreen parent) {
+		this(parent, null);
+	}
+
+	/** {@code picked}: the module it opens on; null: none is chosen. */
+	public HudEditor(final GuiScreen parent, final String picked) {
 		super(parent);
+		this.picked = picked;
 	}
 
 	private static void open(final GuiScreen screen) {
@@ -119,6 +126,9 @@ public final class HudEditor extends MistyScreen {
 				this.pieces.add(new Piece(module));
 			}
 			this.fill();
+			if (this.picked != null) {
+				VIEW.pick(this.picked);
+			}
 		}
 	}
 
@@ -141,7 +151,21 @@ public final class HudEditor extends MistyScreen {
 		words.away = I18n.format("misty.editor.away");
 		words.hidden = I18n.format("misty.editor.hidden", "%s");
 		words.several = I18n.format("misty.editor.several", "%s");
-		VIEW.clear(words, this.pieces, () -> Config.get().hudMagnet, () -> Config.get().hudMagnet = !Config.get().hudMagnet, () -> open(new GridScreen(this)), this::close);
+		VIEW.clear(words, this.pieces, () -> Config.get().hudMagnet, () -> Config.get().hudMagnet = !Config.get().hudMagnet, this::modules, this::close);
+	}
+
+	/** The menu of the modules; the one it was opened from, if so. */
+	private void modules() {
+		open(this.parent instanceof GridScreen ? this.parent : new GridScreen(this));
+	}
+
+	/** Mistly's key: out, and out of the menu of the modules it was opened from. */
+	private void leave() {
+		if (this.parent instanceof GridScreen) {
+			open(((GridScreen)this.parent).parent());
+		} else {
+			this.close();
+		}
 	}
 
 	/** The game's textures were loaded again: so are the pictures of the tray. */
@@ -213,7 +237,7 @@ public final class HudEditor extends MistyScreen {
 		if (key != 0 && key == Keys.EDITOR.getKeyCode()) {
 			// the key that opened it closes it: not while it is still down since then
 			if (!Keyboard.isRepeatEvent()) {
-				this.close();
+				this.leave();
 			}
 		} else if (key == Keyboard.KEY_ESCAPE) {
 			// lets go of what one holds, or closes the tray, then leaves
