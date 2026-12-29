@@ -20,14 +20,17 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import online.mistylauncher.client.compat.Gui2D;
 import online.mistylauncher.client.config.MistyConfig;
 import online.mistylauncher.client.draw.Sprites;
 import online.mistylauncher.client.hud.HudModule;
 import online.mistylauncher.client.ui.Ui;
 import online.mistylauncher.client.view.Preview;
+import org.jspecify.annotations.Nullable;
 
 /**
  * How many of an item the player carries (the whole inventory and the off hand), one inventory slot
@@ -42,8 +45,8 @@ abstract class ItemCountModule extends HudModule {
 	private static final int PADDING = 3;
 	private static final int LINE = 10;
 
-	/** One kind carried: a stack of it (its look) and how many in all. */
-	private record Kind(ItemStack icon, int count) {
+	/** One kind carried: a stack of it (its look; null: the sample, out of a world) and how many in all. */
+	private record Kind(@Nullable ItemStack icon, int count) {
 	}
 
 	private final Predicate<ItemStack> counted;
@@ -53,6 +56,17 @@ abstract class ItemCountModule extends HudModule {
 		super(id, defaults);
 		this.counted = counted;
 		this.sample = sample;
+	}
+
+	/** Draws the sample with the textures of its item, 16 × 16 at this place. */
+	protected abstract void sample(GuiGraphicsExtractor graphics, int x, int y);
+
+	protected static Identifier texture(final String item) {
+		return Identifier.withDefaultNamespace("textures/item/" + item + ".png");
+	}
+
+	protected static void texture(final GuiGraphicsExtractor graphics, final Identifier texture, final int x, final int y, final int color) {
+		Gui2D.blit(graphics, texture, x, y, 0.0F, 0.0F, 16, 16, 16, 16, color);
 	}
 
 	/** The picture of the item, and how many a preview says there are. */
@@ -118,14 +132,15 @@ abstract class ItemCountModule extends HudModule {
 	private List<Kind> kinds(final Minecraft minecraft, final boolean preview) {
 		List<Kind> kinds = this.carried(minecraft);
 		if (kinds.isEmpty() && preview) {
-			kinds.add(new Kind(new ItemStack(this.sample), 3));
+			// no stack before the first world: since 26.1 an item has no components until then, and the game stops
+			kinds.add(new Kind(minecraft.level == null ? null : new ItemStack(this.sample), 3));
 		}
 		return kinds;
 	}
 
 	/** "Totems : 3" for a single kind, else the kind's name: "Potion of Strength : 2". */
 	private Component label(final Kind kind, final boolean named) {
-		Component name = named ? kind.icon().getHoverName() : Component.translatable("misty.module." + this.id() + ".label");
+		Component name = named && kind.icon() != null ? kind.icon().getHoverName() : Component.translatable("misty.module." + this.id() + ".label");
 		return name.copy().withColor(Ui.ACCENT & 0xFFFFFF).append(Component.literal(" : " + kind.count()).withColor(Ui.TEXT & 0xFFFFFF));
 	}
 
@@ -179,9 +194,15 @@ abstract class ItemCountModule extends HudModule {
 			graphics.fill(x, y, x + SLOT, y + SLOT, 0xFF373737);
 			graphics.fill(x + 1, y + 1, x + SLOT, y + SLOT, 0xFFFFFFFF);
 			graphics.fill(x + 1, y + 1, x + SLOT - 1, y + SLOT - 1, 0xFF8B8B8B);
+			String count = Integer.toString(kind.count());
+			if (kind.icon() == null) {
+				this.sample(graphics, x + 1, y + 1);
+				graphics.text(font, count, x + 18 - font.width(count), y + 10, 0xFFFFFFFF, true);
+				continue;
+			}
 			graphics.item(kind.icon(), x + 1, y + 1);
 			// the count as the game writes a stack's, even above 64 and for 1
-			graphics.itemDecorations(font, kind.icon(), x + 1, y + 1, Integer.toString(kind.count()));
+			graphics.itemDecorations(font, kind.icon(), x + 1, y + 1, count);
 		}
 	}
 }
