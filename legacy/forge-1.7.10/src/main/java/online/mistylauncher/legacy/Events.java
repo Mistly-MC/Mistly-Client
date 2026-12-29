@@ -126,10 +126,13 @@ public final class Events {
 	public static void tick() {
 		Minecraft minecraft = Minecraft.getMinecraft();
 		online.mistylauncher.legacy.ui.KeyBinds.moveOld();
+		online.mistylauncher.legacy.ui.KeyBinds.follow();
 		Zoom.tick(minecraft);
 		Fullbright.tick(minecraft);
 		online.mistylauncher.legacy.features.Emotes.tick(minecraft);
 		Combat.tick(minecraft);
+		online.mistylauncher.legacy.hud.modules.SprintModule.tick(minecraft);
+		online.mistylauncher.legacy.hud.modules.ArmorAlertModule.tick(minecraft);
 		CubeCraft.tick(minecraft);
 		online.mistylauncher.legacy.features.AutoGGServers.tick(minecraft);
 		Media.tick(minecraft);

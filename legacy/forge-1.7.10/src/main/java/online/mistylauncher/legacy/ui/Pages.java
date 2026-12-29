@@ -251,6 +251,29 @@ final class Pages {
 			to -> config().particleMultiplier = (int)Math.round(to), to -> Math.round(to) + " %"));
 	}
 
+	/** From nothing to all of it, 5 % at a time. */
+	private static Option percent(final String key, final IntSupplier value, final IntConsumer change) {
+		return Option.slider(text(key), 0, 100, 5.0, value::getAsInt, to -> change.accept((int)Math.round(to)), to -> Math.round(to) + " %");
+	}
+
+	static Page hitColor() {
+		int custom = Palette.COLORS.length;
+		Page page = new Page(
+			percent("misty.option.hitColorStrength", () -> config().hitColorStrength, to -> config().hitColorStrength = to),
+			colors("misty.option.color", Palette.COLORS, Palette.NAMES, () -> config().hitColorCustom, () -> config().hitColorPick, color -> config().hitColorPick = color));
+		for (int i = 0; i < CHANNELS.length; i++) {
+			page.add(channel(i, () -> config().hitColorCustom, color -> {
+				config().hitColorCustom = color;
+				config().hitColorPick = custom;
+			}));
+		}
+		return page;
+	}
+
+	static Page damageShake() {
+		return new Page(percent("misty.option.damageShakeStrength", () -> config().damageShakeStrength, to -> config().damageShakeStrength = to));
+	}
+
 	static Page glint() {
 		int custom = Palette.COLORS.length;
 		Page page = new Page(colors("misty.option.color", Palette.COLORS, Palette.NAMES, () -> config().glintCustom, () -> config().glintColor, color -> config().glintColor = color));

@@ -26,6 +26,7 @@ import net.minecraft.util.EnumParticleTypes;
 import net.minecraft.util.math.RayTraceResult;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.math.Vec3d;
+import online.mistylauncher.client.pvp.Session;
 import online.mistylauncher.legacy.Config;
 
 /**
@@ -110,6 +111,7 @@ public final class Combat {
 		EntityLivingBase hit = pending;
 		if (hit != null && hit.hurtTime > pendingHurt) {
 			combo++;
+			Session.combo(combo);
 			lastLanded = now;
 			pending = null;
 		}
@@ -126,6 +128,7 @@ public final class Combat {
 			return;
 		}
 		long now = System.currentTimeMillis();
+		Session.alive(player.getHealth() > 0.0F);
 		// hurt yourself (the hurt time starts again): the combo is over
 		if (player.hurtTime > ownHurt) {
 			end();
@@ -200,6 +203,9 @@ public final class Combat {
 	private static void kill() {
 		EntityLivingBase dead = target;
 		target = null;
+		if (dead instanceof EntityPlayer) {
+			Session.kill();
+		}
 		Config config = Config.get();
 		if (config.killSound && (dead instanceof EntityPlayer ? config.killSoundPlayers : config.killSoundMobs)) {
 			ting();

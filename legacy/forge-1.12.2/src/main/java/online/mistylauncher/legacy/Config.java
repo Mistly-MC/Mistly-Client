@@ -73,6 +73,8 @@ public final class Config {
 	public int interfaceColor = 0;
 	/** The keys that were on R and B by default went to ones that no other mod uses (see KeyBinds): once only. */
 	public boolean keysMoved = false;
+	/** The keyboard the game's keys were last laid out for (see KeyPlaces); null: a QWERTY one, the game's own. */
+	public int[] keyPlaces;
 	/** The multiplayer screen's servers in up to three columns (see ServerGrid). */
 	public boolean serverColumns = false;
 	/** The server you play on is shown to your Mistly friends (with a join button) and to the Mistly players of the same server. */
@@ -113,6 +115,16 @@ public final class Config {
 	public boolean lowFire = false;
 	/** Short swords: swords drawn smaller in hand. */
 	public boolean shortSword = false;
+	/** The players and mobs that are hit shine in another colour than red: a palette colour or the custom one after it, and how strong (0 to 100 %, the game's red is at 30). */
+	public boolean hitColor = false;
+	public int hitColorPick = 1;
+	public int hitColorCustom = 0xFF3355;
+	public int hitColorStrength = 50;
+	/** The shake of the view when you are hit, less strong: what is left of it (0 to 100 %). */
+	public boolean damageShake = false;
+	public int damageShakeStrength = 0;
+	/** The item in your hand does not go down after each hit, as in 1.7. */
+	public boolean oldAnimations = false;
 	/** An end crystal you hit disappears at once on your screen (see CrystalOptimizer). */
 	public boolean crystalOptimizer = false;
 	/** Low shield: the shield held lower in first person, so it hides less. */
@@ -246,6 +258,7 @@ public final class Config {
 		this.sideMenu = now.sideMenu;
 		this.interfaceColor = now.interfaceColor;
 		this.keysMoved = now.keysMoved;
+		this.keyPlaces = now.keyPlaces;
 	}
 
 	public static Config get() {

@@ -4,6 +4,12 @@
 	"plugin": "online.mistylauncher.client.compat.MistyMixinPlugin",
 	"compatibilityLevel": "${java}",
 	"client": [
+		"DamageShakeMixin",
+		"KeyMappingAccessor",
+		"KeyMappingMixin",
+		"OldSwingMixin",
+		"OverlayTextureAccessor",
+		"OverlayTextureMixin",
 		"ClientBrandMixin",
 		"ClientAdvancementsMixin",
 		"ClientLevelDataAccessor",

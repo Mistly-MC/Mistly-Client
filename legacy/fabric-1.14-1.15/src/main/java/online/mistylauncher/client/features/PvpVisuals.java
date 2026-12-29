@@ -52,4 +52,10 @@ public final class PvpVisuals {
 			pose.scale(SWORD_SCALE, SWORD_SCALE, SWORD_SCALE);
 		}
 	}
+
+	/** The degrees of the shake when you are hit. */
+	public static float shake(final float degrees) {
+		MistyConfig config = MistyClient.config();
+		return config.damageShake ? degrees * Math.max(0, Math.min(100, config.damageShakeStrength)) / 100.0F : degrees;
+	}
 }

@@ -41,13 +41,17 @@ import online.mistylauncher.client.hud.modules.RamModule;
 import online.mistylauncher.client.hud.modules.TotemModule;
 import online.mistylauncher.client.hud.modules.PotionModule;
 import online.mistylauncher.client.hud.modules.MinimapModule;
+import online.mistylauncher.client.hud.modules.ArmorAlertModule;
+import online.mistylauncher.client.hud.modules.CooldownsModule;
+import online.mistylauncher.client.hud.modules.SessionModule;
+import online.mistylauncher.client.hud.modules.SprintModule;
 import online.mistylauncher.client.view.EditorView;
 
 /** The HUD modules: where each one sits on the screen, and their drawing in game. */
 public final class HudManager {
 	private static final List<HudModule> MODULES = List.of(
 		new FpsModule(), new PingModule(), new CpsModule(), new ReachModule(), new ComboModule(), new KillsModule(), new LeaderboardModule(), new CoordinatesModule(), new KeystrokesModule(), new ArmorModule(), new EffectsModule(), new ClockModule(), new ServerModule(), new MusicModule(),
-		new SaturationModule(), new RamModule(), new TotemModule(), new PotionModule(), new MinimapModule(), new ChatModule()
+		new SaturationModule(), new RamModule(), new TotemModule(), new PotionModule(), new MinimapModule(), new SessionModule(), new SprintModule(), new ArmorAlertModule(), new CooldownsModule(), new ChatModule()
 	);
 
 	/** Rectangle a module covers on the screen, in GUI pixels. */

@@ -26,6 +26,8 @@
     "GuiTextFieldMixin",
     "ImageBufferDownloadMixin",
     "ItemRendererMixin",
+    "KeyBindingAccessor",
+    "KeyBindingMixin",
     "MinecraftMixin",
     "ModelBipedMixin",
     "NetHandlerLoginClientMixin",

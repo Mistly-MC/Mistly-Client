@@ -163,6 +163,9 @@ public final class MistyClient {
 		online.mistylauncher.client.cosmetics.OfficialCapes.tick(minecraft);
 		online.mistylauncher.client.hud.Ping.tick(minecraft);
 		online.mistylauncher.client.hud.Combo.tick(minecraft);
+		online.mistylauncher.client.hud.modules.SprintModule.tick(minecraft);
+		online.mistylauncher.client.hud.modules.ArmorAlertModule.tick(minecraft);
+		online.mistylauncher.client.features.HitColor.tick(minecraft);
 		online.mistylauncher.client.achievements.Fair.tick(minecraft);
 		online.mistylauncher.client.features.KillSound.tick(minecraft);
 		online.mistylauncher.client.features.AutoGG.tick(minecraft);

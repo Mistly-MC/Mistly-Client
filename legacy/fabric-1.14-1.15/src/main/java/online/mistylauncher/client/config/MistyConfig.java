@@ -118,6 +118,16 @@ public final class MistyConfig {
 	public boolean lowShield = false;
 	/** Short swords: swords in hand are drawn smaller in first person. */
 	public boolean shortSword = false;
+	/** The players and mobs that are hit shine in another colour than red: a palette colour or the custom one after it, and how strong (0 to 100 %, the game's red is at 30). */
+	public boolean hitColor = false;
+	public int hitColorPick = 1;
+	public int hitColorCustom = 0xFF3355;
+	public int hitColorStrength = 50;
+	/** The shake of the view when you are hit, less strong: what is left of it (0 to 100 %). */
+	public boolean damageShake = false;
+	public int damageShakeStrength = 0;
+	/** The item in your hand does not go down after each hit, as in 1.7. */
+	public boolean oldAnimations = false;
 	/** An end crystal you hit disappears at once on your screen (see CrystalOptimizer). */
 	public boolean crystalOptimizer = false;
 	/** Color of the hitboxes: an index in Palette.COLORS (0: white, the game's). */
