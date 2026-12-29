@@ -36,6 +36,8 @@ public final class GridScreen extends ViewScreen {
 
 	/** The module whose settings it opens on; null: the tab it was left on. */
 	private final String module;
+	/** The other menu was just chosen on its page: the same page, not the one of a module the editor asked for. */
+	private boolean turned;
 	/** The changes of the achievements shown ({@link Achievements#changes}); -1: they were not looked at yet. */
 	private int achievements = -1;
 
@@ -65,6 +67,7 @@ public final class GridScreen extends ViewScreen {
 	public static void warm(final Canvas canvas) {
 		try {
 			Tiles.fill(VIEW, new GridScreen(null));
+			VIEW.hud = null;
 			VIEW.enter();
 			VIEW.draw(canvas, HOST, View.clock(), -1.0F, -1.0F);
 		} catch (RuntimeException | LinkageError e) {
@@ -78,8 +81,25 @@ public final class GridScreen extends ViewScreen {
 		VIEW.enter();
 		if (this.module != null) {
 			// opened for them by the editor: back to it, not to the grid
-			VIEW.open(this.module, this.parent instanceof HudEditor ? this::close : null);
+			VIEW.open(this.module, !this.turned && this.parent instanceof HudEditor ? this::close : null);
 		}
+	}
+
+	/** The menu of the modules is the other one now: opened again, on the same page. */
+	void turn() {
+		GridScreen other = new GridScreen(this.parent, "look");
+		other.turned = true;
+		this.mc.displayGuiScreen(other);
+	}
+
+	/** The panel on the side leaves the game as it is. */
+	private boolean clear() {
+		return VIEW.side && this.mc.world != null;
+	}
+
+	@Override
+	protected float veil() {
+		return this.clear() ? 0.0F : super.veil();
 	}
 
 	@Override
@@ -102,6 +122,11 @@ public final class GridScreen extends ViewScreen {
 		}
 		this.achievements = changes;
 		VIEW.kept(AchievementsTab.kept());
+	}
+
+	/** Where it was opened from. */
+	public GuiScreen parent() {
+		return this.parent;
 	}
 
 	/** The keys were changed: the one that closes the grid may be another. */

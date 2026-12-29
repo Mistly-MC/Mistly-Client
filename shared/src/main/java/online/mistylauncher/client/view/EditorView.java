@@ -1205,6 +1205,15 @@ public final class EditorView extends View {
 		}
 	}
 
+	/** Chooses the module that has this name in the settings, if it is on the screen. */
+	public void pick(final String id) {
+		for (Piece piece : this.pieces) {
+			if (piece.id.equals(id) && piece.shown()) {
+				this.choose(piece);
+			}
+		}
+	}
+
 	private int chosen() {
 		int chosen = 0;
 		for (int i = 0; i < this.pieces.size(); i++) {

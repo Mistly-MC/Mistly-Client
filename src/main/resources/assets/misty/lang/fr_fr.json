@@ -537,5 +537,13 @@
 	"misty.look.key.press": "Appuie sur une touche",
 	"misty.look.key.tip": "Clique, puis appuie sur la nouvelle touche. Échap : aucune touche.",
 	"misty.look.key.reset": "Remettre la touche d'origine",
-	"misty.look.key.also": "Aussi : %s"
+	"misty.look.key.also": "Aussi : %s",
+	"misty.look.menu": "Menu des modules",
+	"misty.look.menu.grid": "Grille",
+	"misty.look.menu.side": "Panneau",
+	"misty.look.menu.tip": "Le panneau laisse voir le jeu à côté. %s l'ouvre directement.",
+	"misty.side.on": "Allumés",
+	"misty.side.off": "Éteints",
+	"misty.side.move": "Déplacer",
+	"misty.side.reset": "Remettre"
 }

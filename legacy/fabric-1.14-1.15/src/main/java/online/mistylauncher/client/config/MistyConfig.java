@@ -39,6 +39,8 @@ public final class MistyConfig {
 	public boolean animations = true;
 	/** Their size: 0 small, 1 the usual, 2 large. */
 	public int interfaceSize = 1;
+	/** The modules are in a panel on a side of the screen, next to the game, not on the grid (see SideView). */
+	public boolean sideMenu = false;
 	/** The colour behind what is on (see Look). */
 	public int interfaceColor = 0;
 	/** The keys that were on R, B, Y and N by default went to ones that no other mod uses (see KeyBinds): once only. */
@@ -197,6 +199,17 @@ public final class MistyConfig {
 			this.values.put(key, value);
 		}
 
+		/** As at first, but still on or off. */
+		public void reset(final Module first) {
+			Module copy = first.copy();
+			this.anchor = copy.anchor;
+			this.x = copy.x;
+			this.y = copy.y;
+			this.scale = copy.scale;
+			this.options = copy.options;
+			this.values = copy.values;
+		}
+
 		public Module copy() {
 			Module copy = new Module(this.enabled, this.anchor, this.x, this.y);
 			copy.scale = this.scale;
@@ -215,6 +228,7 @@ public final class MistyConfig {
 	public void keep(final MistyConfig now) {
 		this.animations = now.animations;
 		this.interfaceSize = now.interfaceSize;
+		this.sideMenu = now.sideMenu;
 		this.interfaceColor = now.interfaceColor;
 		this.keysMoved = now.keysMoved;
 	}

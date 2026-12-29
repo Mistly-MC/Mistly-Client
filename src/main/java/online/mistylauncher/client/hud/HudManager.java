@@ -13,6 +13,7 @@
 
 package online.mistylauncher.client.hud;
 
+import online.mistylauncher.client.compat.Painter;
 import online.mistylauncher.client.compat.Gui2D;
 import online.mistylauncher.client.compat.Versions;
 import java.util.List;
@@ -127,6 +128,33 @@ public final class HudManager {
 		Gui2D.scale(graphics, scale, scale);
 		module.draw(graphics, minecraft, preview);
 		Gui2D.pop(graphics);
+	}
+
+	/**
+	 * Where a module is on the screen, in the units of a view: the panel of the modules frames it. It is drawn there with
+	 * samples when the game does not show it now (no world, nothing to say). False: there is no such module.
+	 */
+	public static boolean show(final String id, final float[] box) {
+		Minecraft minecraft = Minecraft.getInstance();
+		GuiGraphicsExtractor graphics = Painter.graphics();
+		for (HudModule module : MODULES) {
+			if (!module.id().equals(id)) {
+				continue;
+			}
+			boolean shown = MistyClient.config().hud && minecraft.level != null && !Versions.debugScreen() && module.available(minecraft);
+			Bounds bounds = bounds(module, minecraft, graphics.guiWidth(), graphics.guiHeight(), !shown);
+			if (!shown) {
+				draw(graphics, minecraft, module, bounds, true);
+			}
+			float unit = Painter.unit();
+			box[0] = bounds.x() / unit;
+			box[1] = bounds.y() / unit;
+			box[2] = bounds.width() / unit;
+			box[3] = bounds.height() / unit;
+			box[4] = scale(module);
+			return true;
+		}
+		return false;
 	}
 
 	/** The Effects module is shown in its place: the game's effect icons at the top right are not drawn. */

@@ -74,6 +74,11 @@ public final class Look {
 		return panel;
 	}
 
+	/** The panel over a game that is not: less of it shows through, or the texts are hard to read. */
+	static int clear() {
+		return 255 - Math.round((255 - (panel >>> 24)) * 0.4F) << 24;
+	}
+
 	/** What to show for this colour among the others. */
 	public static int swatch(final int i) {
 		return COLORS[i][1];

@@ -30,13 +30,19 @@ import online.mistylauncher.client.draw.Type;
 /**
  * Everything Mistly adds to the game, on a grid: a tile for each module, with what it looks like and
  * its switch; the gear of a tile opens its settings in the same panel. The last tabs are the presets
- * and the achievements.
+ * and the achievements. The player may prefer all of it on a side of the screen: {@link SideView}.
  */
 public final class GridView extends Panel {
 	/** What only the game can draw. */
 	public interface Host {
 		/** Your face, at this place in pixels. */
 		void face(float x, float y, float size);
+	}
+
+	/** The module of the HUD whose settings are on the side: the player sees it where it is. */
+	public interface Hud {
+		/** Where it is, in units (x, y, width, height), and its scale; false: it is not a module of the HUD, or it is off. */
+		boolean find(String id, float[] box);
 	}
 
 	/** Its own words, in the player's language. */
@@ -63,6 +69,11 @@ public final class GridView extends Panel {
 		public String close;
 		/** The button that closes it. */
 		public String shut;
+		/** Over those that are on and those that are off, on the side. */
+		public String lit;
+		public String unlit;
+		public String move;
+		public String reset;
 	}
 
 	/** Where the presets are kept, by number from 1. Read when their tab is shown and when one was just saved. */
@@ -80,7 +91,7 @@ public final class GridView extends Panel {
 	}
 
 	/** A place to keep all the settings: a preset. */
-	private static final class Slot {
+	static final class Slot {
 		final String number;
 		String name;
 		String date;
@@ -134,10 +145,11 @@ public final class GridView extends Panel {
 
 	/** A family of achievements, with what is said above them. */
 	public static final class Feats {
-		private final String count;
+		final String count;
 		private final float part;
 		private final List<Feat> all;
 		private final Spot chip;
+		private int line;
 
 		/** {@code part}: how many are got, from 0 to 1, said by {@code count}. */
 		public Feats(final String name, final String count, final float part, final List<Feat> all) {
@@ -158,11 +170,11 @@ public final class GridView extends Panel {
 	private static final float SLOT_ROW = 82.0F;
 	private static final float FEAT = 148.0F;
 
-	private static final Type SEARCH = medium(21.0F, 0.0F);
+	static final Type SEARCH = medium(21.0F, 0.0F);
 	private static final Type NUMBER = bold(52.0F, -0.03F);
 	private static final Type BODY = regular(18.0F, -0.01F);
-	private static final Type FOOT_NAME = bold(20.0F, -0.015F);
-	private static final Type FOOT_TEXT = regular(20.0F, 0.0F);
+	static final Type FOOT_NAME = bold(20.0F, -0.015F);
+	static final Type FOOT_TEXT = regular(20.0F, 0.0F);
 	private static final Type KEY = medium(18.0F, 0.0F);
 
 	private final Picture lit = new Picture(Target.PICTURES + 2, (argb, w, h, scale) -> light(argb, w, h, scale, false));
@@ -174,58 +186,65 @@ public final class GridView extends Panel {
 	public final Sprites sprites;
 	/** What is behind is blurred by the game: a little of it is seen through the panel. Sharp, it would mix with the texts. */
 	public boolean blurred;
+	/** It is on a side of the screen, not in the middle. */
+	public boolean side;
+	/** Null: nothing of the game can be shown yet. */
+	public Hud hud;
+	private final SideView beside = new SideView(this);
 
-	private Words words = new Words();
+	Words words = new Words();
 
 	// ── what is on it ──
 
-	private final List<Spot> tabs = new ArrayList<>();
-	private final List<Tile> tiles = new ArrayList<>();
+	final List<Spot> tabs = new ArrayList<>();
+	final List<Tile> tiles = new ArrayList<>();
 	private final List<Slot> slots = new ArrayList<>();
 	private Shelf shelf;
-	private final List<Feats> feats = new ArrayList<>();
-	private int slotsTab = -1;
-	private int featsTab = -1;
+	final List<Feats> feats = new ArrayList<>();
+	int slotsTab = -1;
+	int featsTab = -1;
 	private Supplier<List<Feats>> makeFeats;
 	/** Where the achievements are kept. */
 	private String kept = "";
-	private final Field search = new Field("", "", 40, text -> this.searched());
+	final Field search = new Field("", "", 40, text -> this.searched());
 	private Spot place = new Spot("", null);
-	private Spot look = new Spot("", null);
-	private Spot shut = new Spot("", null);
-	private Spot account = new Spot("", null);
-	private Spot network = new Spot("", null);
+	Spot look = new Spot("", null);
+	Spot shut = new Spot("", null);
+	Spot account = new Spot("", null);
+	Spot network = new Spot("", null);
 	private final Spot backSpot = new Spot("", this::leavePage);
-	private final Spot flipSpot = new Spot("", null);
-	private String id = "";
-	private Supplier<String> friends = () -> "";
-	private BooleanSupplier online = () -> false;
+	final Spot flipSpot = new Spot("", null);
+	String id = "";
+	Supplier<String> friends = () -> "";
+	BooleanSupplier online = () -> false;
 
 	// ── where one is ──
 
-	private int tab;
-	private int family;
+	int tab;
+	int family;
 	private final Pill pill = new Pill();
 	private final List<Tile> found = new ArrayList<>();
 	private final List<Feat> foundFeats = new ArrayList<>();
-	private Tile tile;
-	private Page page;
-	private boolean paged;
+	Tile tile;
+	Page page;
+	boolean paged;
 	/** The page was opened from another screen, not from the grid: leaves for it. */
 	private Runnable out;
 	/** From the grid (0) to a page (1). */
 	private float turn;
 	private float tabbed = -100.0F;
-	private final Roll roll = new Roll();
-	private final Roll pageRoll = new Roll();
+	final Roll roll = new Roll();
+	final Roll pageRoll = new Roll();
 	private List<String> about;
 	private float aboutRoom;
 
 	// ── where things are, in this window ──
 
-	private int columns;
-	private float tileW;
+	int columns;
+	float tileW;
 	private boolean smallPlace;
+	/** On how many lines the families of the achievements are. */
+	private int chips = 1;
 
 	public GridView(final Sprites.Source source) {
 		this.sprites = new Sprites(source, Target.PICTURES + 6, Target.PICTURES + 7);
@@ -267,6 +286,11 @@ public final class GridView extends Panel {
 
 	public void tile(final int tab, final Tile tile) {
 		tile.tab = tab;
+		tile.row.action = () -> {
+			if (this.tile != tile || !this.paged) {
+				this.open(tile, tile.make());
+			}
+		};
 		tile.gear(this, this.words.settings.replace("%s", tile.title));
 		this.tiles.add(tile);
 	}
@@ -374,10 +398,23 @@ public final class GridView extends Panel {
 		this.out = null;
 		this.turn = 0.0F;
 		this.search.text = "";
+		if (this.side) {
+			this.beside.enter();
+		} else {
+			this.rebuild();
+		}
+	}
+
+	/** Its places are others: they are made again. */
+	void renew() {
 		this.rebuild();
 	}
 
 	private void go(final int tab) {
+		if (this.side) {
+			this.beside.go(tab);
+			return;
+		}
 		this.close();
 		if (tab != this.tab) {
 			this.tab = tab;
@@ -387,7 +424,7 @@ public final class GridView extends Panel {
 		this.rebuild();
 	}
 
-	private boolean onSlots() {
+	boolean onSlots() {
 		return this.tab == this.slotsTab;
 	}
 
@@ -426,8 +463,8 @@ public final class GridView extends Panel {
 	/** Opens the settings of this module, if it has some; {@code out}: where one goes back from them, null for the grid. */
 	public void open(final String id, final Runnable out) {
 		for (Tile one : this.tiles) {
-			if (one.id.equals(id) && one.gear != null) {
-				one.gear.action.run();
+			if (one.id.equals(id) && (this.side || one.gear != null)) {
+				(this.side ? one.row : one.gear).action.run();
 				this.out = out;
 			}
 		}
@@ -436,7 +473,7 @@ public final class GridView extends Panel {
 	/** Leaves the page for the grid; false: there was none, or it was not opened from the grid. */
 	@Override
 	public boolean back() {
-		return this.out == null && this.toGrid();
+		return !this.side && this.out == null && this.toGrid();
 	}
 
 	private boolean toGrid() {
@@ -454,7 +491,7 @@ public final class GridView extends Panel {
 		}
 	}
 
-	private void close() {
+	void close() {
 		this.leave();
 		this.paged = false;
 		this.out = null;
@@ -475,7 +512,10 @@ public final class GridView extends Panel {
 
 	private void searched() {
 		this.roll.aim = 0.0F;
-		if (this.onSlots() && !this.search.text.isEmpty()) {
+		if (this.side) {
+			this.beside.filter();
+			this.renew();
+		} else if (this.onSlots() && !this.search.text.isEmpty()) {
 			this.go(0);
 		} else if (!this.toGrid()) {
 			this.filter();
@@ -484,7 +524,9 @@ public final class GridView extends Panel {
 
 	@Override
 	public void scroll(final float ticks) {
-		if (this.paged) {
+		if (this.side && this.beside.onList()) {
+			this.beside.roll.wheel(ticks * 116.0F, this.time);
+		} else if (this.paged) {
 			this.pageRoll.wheel(ticks * 96.0F, this.time);
 		} else {
 			this.roll.wheel(ticks * 120.0F, this.time);
@@ -502,6 +544,11 @@ public final class GridView extends Panel {
 			}
 		}
 		this.spots.clear();
+		if (this.side) {
+			this.beside.spots(this.spots);
+			this.changed.run();
+			return;
+		}
 		this.spots.addAll(this.tabs);
 		this.spots.add(this.search);
 		this.spots.add(this.place);
@@ -517,18 +564,8 @@ public final class GridView extends Panel {
 			for (Option option : this.page.shown()) {
 				this.spots.addAll(option.spots);
 			}
-		} else if (this.onSlots()) {
-			for (Slot slot : this.slots) {
-				this.spots.add(slot.over);
-				this.spots.add(slot.button);
-			}
-		} else if (this.onFeats()) {
-			for (Feats one : this.feats) {
-				this.spots.add(one.chip);
-			}
-			for (Feat feat : this.feats.get(this.family).all) {
-				this.spots.add(feat.spot);
-			}
+		} else if (this.onSlots() || this.onFeats()) {
+			this.kept(this.spots);
 		} else {
 			for (Tile one : this.tiles) {
 				if (one.gear != null) {
@@ -541,6 +578,28 @@ public final class GridView extends Panel {
 		this.spots.add(this.network);
 		this.filter();
 		this.changed.run();
+	}
+
+	/** Those of the presets, or of the achievements. */
+	void kept(final List<Spot> spots) {
+		if (this.onSlots()) {
+			for (Slot slot : this.slots) {
+				spots.add(slot.over);
+				spots.add(slot.button);
+			}
+			return;
+		}
+		for (Feats one : this.feats) {
+			spots.add(one.chip);
+		}
+		for (Feat feat : this.feats.get(this.family).all) {
+			spots.add(feat.spot);
+		}
+		if (this.side) {
+			// the search is for the modules
+			this.foundFeats.clear();
+			this.foundFeats.addAll(this.feats.get(this.family).all);
+		}
 	}
 
 	private void filter() {
@@ -579,6 +638,10 @@ public final class GridView extends Panel {
 
 	/** Draws it. The mouse is in units. */
 	public void draw(final Canvas canvas, final Host host, final float time, final float mouseX, final float mouseY) {
+		if (this.side) {
+			this.beside.draw(canvas, host, time, mouseX, mouseY);
+			return;
+		}
 		this.start(canvas, 1560.0F, 912.0F, FOOT, time, mouseX, mouseY);
 		this.columns = Math.max(2, (int)((this.innerW + GAP) / (WIDE + GAP) + 0.02F));
 		this.tileW = (this.innerW - GAP * (this.columns - 1)) / this.columns;
@@ -728,7 +791,7 @@ public final class GridView extends Panel {
 
 	/** Under the top of the area: the families of the achievements are above theirs. */
 	private float above() {
-		return this.onFeats() ? 6.0F + 48.0F + GAP : 6.0F;
+		return this.onFeats() ? 6.0F + this.chips * 56.0F - 8.0F + GAP : 6.0F;
 	}
 
 	private float tileX(final int i) {
@@ -748,7 +811,7 @@ public final class GridView extends Panel {
 		return Math.min(this.count(), ((int)((this.roll.at - this.above() + this.bottom - this.top) / (this.rowH() + GAP)) + 1) * this.columns);
 	}
 
-	private void placeGrid(final Canvas canvas) {
+	void placeGrid(final Canvas canvas) {
 		int rows = (this.count() + this.columns - 1) / this.columns;
 		float all = this.above() + rows * (this.rowH() + GAP) - GAP + 24.0F;
 		if (!this.onSlots() && !this.onFeats()) {
@@ -780,12 +843,19 @@ public final class GridView extends Panel {
 		}
 		if (this.onFeats()) {
 			float x = this.innerX;
+			int line = 0;
 			for (int i = 0; i < this.feats.size(); i++) {
-				Spot chip = this.feats.get(i).chip;
-				float wide = canvas.width(CHIP_ON, chip.label) + 36.0F;
-				this.put(chip, x, this.top + 6.0F - this.roll.at, wide, 48.0F, this.top);
+				Feats one = this.feats.get(i);
+				float wide = canvas.width(CHIP_ON, one.chip.label) + 36.0F;
+				if (this.side && x > this.innerX && x + wide > this.innerX + this.innerW) {
+					x = this.innerX;
+					line++;
+				}
+				one.line = line;
+				this.put(one.chip, x, this.top + 6.0F + line * 56.0F - this.roll.at, wide, 48.0F, this.top);
 				x += wide + 8.0F;
 			}
+			this.chips = line + 1;
 			for (int i = 0; i < this.foundFeats.size(); i++) {
 				this.put(this.foundFeats.get(i).spot, this.tileX(i), this.tileY(i), this.tileW, FEAT, this.top);
 			}
@@ -810,7 +880,7 @@ public final class GridView extends Panel {
 		return slot.date == null ? this.words.save : this.asked(slot) ? this.words.sure : this.words.load;
 	}
 
-	private void grid(final Canvas canvas) {
+	void grid(final Canvas canvas) {
 		canvas.push();
 		// what goes on above or below fades out there
 		canvas.window(this.top, this.bottom, Math.min(10.0F, this.roll.at), Ease.clamp(this.roll.most - this.roll.at, 0.0F, 44.0F));
@@ -823,7 +893,7 @@ public final class GridView extends Panel {
 		}
 		canvas.pop();
 		if (this.count() == 0) {
-			canvas.centered(EMPTY, this.words.nothing, this.panelX + this.panelW / 2.0F, this.top + 140.0F, MUTED);
+			canvas.centered(EMPTY, this.words.nothing, this.innerX + this.innerW / 2.0F, this.top + 140.0F, MUTED);
 		}
 		bar(canvas, this.roll, this.panelX + this.panelW - 15.0F, this.top, this.bottom, this.time);
 	}
@@ -877,7 +947,7 @@ public final class GridView extends Panel {
 	private void slots(final Canvas canvas) {
 		this.lit.ask(canvas, this.tileW, LOOK);
 		for (int i = 0; i < this.slots.size(); i++) {
-			canvas.round(this.tileX(i), this.tileY(i), this.tileW, LOOK + SLOT_ROW, ROUND, CARD);
+			canvas.round(this.tileX(i), this.tileY(i), this.tileW, LOOK + SLOT_ROW, ROUND, this.side ? BUTTON : CARD);
 			if (this.slots.get(i).date == null) {
 				grey(canvas, this.tileX(i), this.tileY(i), this.tileW, LOOK);
 			}
@@ -911,18 +981,21 @@ public final class GridView extends Panel {
 
 	private void feats(final Canvas canvas) {
 		float y = this.top + 6.0F - this.roll.at;
+		float high = this.chips * 56.0F - 8.0F;
 		Feats now = this.feats.get(this.family);
-		if (y + 48.0F > this.top) {
+		if (y + high > this.top) {
 			for (int i = 0; i < this.feats.size(); i++) {
 				Spot chip = this.feats.get(i).chip;
 				float wide = canvas.width(CHIP_ON, chip.label) + 36.0F;
 				boolean on = i == this.family;
-				canvas.round(chip.x, y, wide, 48.0F, 14.0F, on ? WHITE : Ease.blend(CARD, OVER, chip.glow));
-				canvas.centered(on ? CHIP_ON : CHIP, chip.label, chip.x + wide / 2.0F, y + 24.0F, on ? INK : Ease.blend(MUTED, TEXT, chip.glow));
+				float at = y + this.feats.get(i).line * 56.0F;
+				canvas.round(chip.x, at, wide, 48.0F, 14.0F, on ? WHITE : Ease.blend(this.side ? BUTTON : CARD, OVER, chip.glow));
+				canvas.centered(on ? CHIP_ON : CHIP, chip.label, chip.x + wide / 2.0F, at + 24.0F, on ? INK : Ease.blend(MUTED, TEXT, chip.glow));
 			}
 			Spot end = this.feats.get(this.feats.size() - 1).chip;
 			float right = this.innerX + this.innerW;
-			float room = right - end.x - end.w - 30.0F;
+			// on the side, it is next to the title
+			float room = this.side ? 0.0F : right - end.x - end.w - 30.0F;
 			float countW = canvas.width(CHIP_ON, now.count);
 			if (countW < room) {
 				canvas.text(CHIP_ON, now.count, right - countW, y + 24.0F, TEXT);
@@ -1060,33 +1133,7 @@ public final class GridView extends Panel {
 
 		float big = this.flipSpot.h - 76.0F;
 		canvas.round(x, y, w, big + 76.0F, ROUND, Ease.blend(CARD, OVER, this.flipSpot.glow));
-		int back = this.page.held != null ? Page.GAME : this.page.scene != null ? this.page.back.getAsInt() : -1;
-		if (back == Page.GAME) {
-			this.game.draw(canvas, x, y, w, big, WHITE);
-		} else if (back >= 0) {
-			canvas.push();
-			canvas.clip(x, y, w, big);
-			int plain = back == Page.DARK ? 0xFF15171C : 0xFFE9EDF2;
-			canvas.round(x, y, w, big + ROUND + 2.0F, ROUND, plain);
-			canvas.pop();
-		} else {
-			if (one.lit < 1.0F) {
-				grey(canvas, x, y, w, big);
-			}
-			this.bigLit.draw(canvas, x, y, w, big, Ease.fade(WHITE, one.lit));
-		}
-		if (this.page.held != null) {
-			this.page.held.draw(canvas, x, y, w, big, this.time, this.passed);
-		} else if (this.page.scene == null) {
-			canvas.push();
-			canvas.clip(x, y, w, big);
-			one.preview.write(canvas, this.sprites, x + w / 2.0F, y + big / 2.0F, 2, Ease.blend(PALE, WHITE, one.lit), one.lit);
-			one.preview.paint(canvas, this.sprites, x + w / 2.0F, y + big / 2.0F, 2, one.lit);
-			canvas.pop();
-		} else if (canvas.alpha() > 0.98F) {
-			canvas.flush();
-			this.page.scene.draw(canvas.pixelX(x), canvas.pixelY(y), canvas.pixelX(x + w), canvas.pixelY(y + big));
-		}
+		this.picture(canvas, x, y, w, big);
 		canvas.text(ROW, one.shown == null ? this.words.on : one.shown, x + 24.0F, y + big + 38.0F, TEXT);
 		Option.toggle(canvas, x + w - 72.0F, y + big + 38.0F, one.lit);
 
@@ -1123,10 +1170,41 @@ public final class GridView extends Panel {
 		bar(canvas, this.pageRoll, this.panelX + this.panelW - 15.0F, from, this.bottom, this.time);
 	}
 
-	private void tabs(final Canvas canvas, final float x, final float y) {
+	/** What the module looks like, or what the game draws of it: round at the top only. */
+	void picture(final Canvas canvas, final float x, final float y, final float w, final float big) {
+		int back = this.page.held != null ? Page.GAME : this.page.scene != null ? this.page.back.getAsInt() : -1;
+		if (back == Page.GAME) {
+			this.game.draw(canvas, x, y, w, big, WHITE);
+		} else if (back >= 0) {
+			canvas.push();
+			canvas.clip(x, y, w, big);
+			int plain = back == Page.DARK ? 0xFF15171C : 0xFFE9EDF2;
+			canvas.round(x, y, w, big + ROUND + 2.0F, ROUND, plain);
+			canvas.pop();
+		} else {
+			if (this.tile.lit < 1.0F) {
+				grey(canvas, x, y, w, big);
+			}
+			this.bigLit.draw(canvas, x, y, w, big, Ease.fade(WHITE, this.tile.lit));
+		}
+		if (this.page.held != null) {
+			this.page.held.draw(canvas, x, y, w, big, this.time, this.passed);
+		} else if (this.page.scene == null) {
+			canvas.push();
+			canvas.clip(x, y, w, big);
+			this.tile.preview.write(canvas, this.sprites, x + w / 2.0F, y + big / 2.0F, 2, Ease.blend(PALE, WHITE, this.tile.lit), this.tile.lit);
+			this.tile.preview.paint(canvas, this.sprites, x + w / 2.0F, y + big / 2.0F, 2, this.tile.lit);
+			canvas.pop();
+		} else if (canvas.alpha() > 0.98F) {
+			canvas.flush();
+			this.page.scene.draw(canvas.pixelX(x), canvas.pixelY(y), canvas.pixelX(x + w), canvas.pixelY(y + big));
+		}
+	}
+
+	void tabs(final Canvas canvas, final float x, final float y) {
 		Page page = this.page;
 		Spot on = page.tabs.get(page.at);
-		canvas.round(x, y, this.innerX + this.innerW - x, 56.0F, 16.0F, CARD);
+		canvas.round(x, y, this.innerX + this.innerW - x, 56.0F, 16.0F, this.side ? BUTTON : CARD);
 		page.pill.draw(canvas, x, on, 13.0F, this.passed);
 		for (int i = 0; i < page.tabs.size(); i++) {
 			Spot one = page.tabs.get(i);

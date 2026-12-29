@@ -537,5 +537,13 @@
 	"misty.look.key.press": "Нажмите клавишу",
 	"misty.look.key.tip": "Щёлкните и нажмите новую клавишу. Escape: без клавиши.",
 	"misty.look.key.reset": "Вернуть исходную клавишу",
-	"misty.look.key.also": "Также: %s"
+	"misty.look.key.also": "Также: %s",
+	"misty.look.menu": "Меню модулей",
+	"misty.look.menu.grid": "Сетка",
+	"misty.look.menu.side": "Панель",
+	"misty.look.menu.tip": "Панель не закрывает игру. %s открывает её сразу.",
+	"misty.side.on": "Включены",
+	"misty.side.off": "Выключены",
+	"misty.side.move": "Переместить",
+	"misty.side.reset": "Сбросить"
 }

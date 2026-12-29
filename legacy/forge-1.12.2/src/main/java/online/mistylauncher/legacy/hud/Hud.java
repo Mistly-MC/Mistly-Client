@@ -17,7 +17,9 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.ScaledResolution;
 import net.minecraft.client.renderer.GlStateManager;
+import online.mistylauncher.legacy.compat.Painter;
 import online.mistylauncher.client.view.EditorView;
 import online.mistylauncher.legacy.Config;
 import online.mistylauncher.legacy.hud.modules.*;
@@ -105,6 +107,33 @@ public final class Hud {
 		GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
 		module.draw(minecraft, preview);
 		GlStateManager.popMatrix();
+	}
+
+	/**
+	 * Where a module is on the screen, in the units of a view: the panel of the modules frames it. It is drawn there with
+	 * samples when the game does not show it now (no world, nothing to say). False: there is no such module.
+	 */
+	public static boolean show(final String id, final float[] box) {
+		Minecraft minecraft = Minecraft.getMinecraft();
+		ScaledResolution window = new ScaledResolution(minecraft);
+		for (HudModule module : MODULES) {
+			if (!module.id().equals(id)) {
+				continue;
+			}
+			boolean shown = Config.get().hud && minecraft.world != null && !minecraft.gameSettings.showDebugInfo && module.available(minecraft);
+			Bounds bounds = bounds(module, minecraft, window.getScaledWidth(), window.getScaledHeight(), !shown);
+			if (!shown) {
+				draw(module, minecraft, bounds, true);
+			}
+			float unit = Painter.unit();
+			box[0] = bounds.x / unit;
+			box[1] = bounds.y / unit;
+			box[2] = bounds.width / unit;
+			box[3] = bounds.height / unit;
+			box[4] = scale(module);
+			return true;
+		}
+		return false;
 	}
 
 	/** Every module switched on that has something to show. */
