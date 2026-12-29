@@ -32,7 +32,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import online.mistylauncher.client.MistyClient;
 import online.mistylauncher.client.compat.Versions;
-import net.minecraft.client.gui.components.toasts.SystemToast;
 import online.mistylauncher.client.net.MistyNetwork;
 import org.jspecify.annotations.Nullable;
 
@@ -76,7 +75,7 @@ public final class Achievements {
 		Fair.Reason reason = Fair.why(entry);
 		if (reason != null) {
 			MistyClient.LOG.info("Misty: advancement {} not counted ({})", entry.id(), reason);
-			toast(new net.minecraft.network.chat.TranslatableComponent("misty.achievements.notCounted"), new net.minecraft.network.chat.TranslatableComponent(reason.key()));
+			online.mistylauncher.client.ui.Toasts.show(new net.minecraft.network.chat.TranslatableComponent("misty.achievements.notCounted"), new net.minecraft.network.chat.TranslatableComponent(reason.key()));
 			return;
 		}
 		String version = Versions.minecraftVersion();
@@ -92,10 +91,6 @@ public final class Achievements {
 			save();
 		}
 		MistyNetwork.refreshAchievements();
-	}
-
-	private static void toast(final Component title, final Component message) {
-		SystemToast.addOrUpdate(Minecraft.getInstance().getToasts(), SystemToast.SystemToastIds.NARRATOR_TOGGLE, title, message);
 	}
 
 	/** Each advancement got by the account playing, with where (what waits for the site included). */

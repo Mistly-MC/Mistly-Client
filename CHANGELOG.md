@@ -13,6 +13,7 @@ What changes in game with each release of Mistly Client.
 - All the modules are on a grid, each with a live preview. Click one to turn it on or off, its gear has the rest of its settings. There is a search, and your presets and achievements are there too. The gear of the main menu opens the same grid
 - Wardrobe: hats and wings are shown in 3D, and your character plays the emotes
 - New Chat module: put the game's chat where you want on your screen, at the size you want, like any other module. While you write, drag over the messages to select them and press Ctrl + C, or right-click a message to copy it whole
+- The notifications of Mistly (friends, messages, achievements, clips) now drop from the top centre of the screen with the look of the menus, instead of the game's own box in the corner
 - Pause menu: conversations, wardrobe, settings and the Mistly players around are together in one corner
 - The look of the Mistly screens is yours to choose, with the gear at the top of the modules: their size, their colour, how much of the game shows through, and a switch that turns off all their animations
 - Every Mistly key can be changed on that page too: click it, then press the new one. It says when another action already has that key

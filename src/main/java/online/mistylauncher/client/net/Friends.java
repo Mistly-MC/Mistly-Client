@@ -157,7 +157,7 @@ final class Friends {
 	}
 
 	private static void show(final Component title, final Component message) {
-		Minecraft.getInstance().execute(() -> Versions.toast(title, message));
+		Minecraft.getInstance().execute(() -> online.mistylauncher.client.ui.Toasts.show(title, message));
 	}
 
 	/** A text written by a player: no colour codes, no line breaks, and not too long. */

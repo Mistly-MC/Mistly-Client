@@ -51,6 +51,7 @@
 		"ScreenEffectRendererMixin",
 		"ServerJoinRetryMixin",
 		"TntRendererMixin",
+		"ToastMixin",
 		"ScreenMixin",
 		"TitleScreenMixin"
 	],

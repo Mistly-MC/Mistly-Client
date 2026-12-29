@@ -297,7 +297,7 @@ public final class Clips {
 			String.format(java.util.Locale.ROOT, "%.1f", msPerFrame));
 		Minecraft.getInstance().execute(() -> {
 			stop();
-			Versions.toast(Component.translatable("misty.clips.slow.title"), Component.translatable("misty.clips.slow.message"));
+			online.mistylauncher.client.ui.Toasts.show(Component.translatable("misty.clips.slow.title"), Component.translatable("misty.clips.slow.message"));
 		});
 	}
 
