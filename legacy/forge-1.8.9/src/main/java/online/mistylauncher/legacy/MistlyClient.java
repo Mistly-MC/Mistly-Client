@@ -19,6 +19,7 @@ import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.event.FMLInitializationEvent;
 import net.minecraftforge.fml.common.event.FMLPreInitializationEvent;
 import online.mistylauncher.legacy.compat.Painter;
+import online.mistylauncher.legacy.features.ChunkEntities;
 import online.mistylauncher.legacy.features.Splash;
 import online.mistylauncher.legacy.hud.HudEditor;
 import online.mistylauncher.legacy.net.Badge;
@@ -52,6 +53,7 @@ public final class MistlyClient {
 	public void init(final FMLInitializationEvent event) {
 		Minecraft minecraft = Minecraft.getMinecraft();
 		Painter.prepare();
+		ChunkEntities.repair();
 		Keys.register();
 		Badge.install(minecraft.fontRendererObj);
 		MistyNetwork.start(minecraft);
