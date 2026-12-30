@@ -14,27 +14,38 @@ package online.mistylauncher.legacy.mixin;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.AbstractClientPlayer;
+import net.minecraft.client.network.NetworkPlayerInfo;
 import net.minecraft.util.ResourceLocation;
 import online.mistylauncher.legacy.features.Cape;
-import online.mistylauncher.legacy.features.OfficialCapes;
+import online.mistylauncher.legacy.features.OptiFineCape;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
  * A player wearing the Mistly cape has no cape of the game's (Mistly draws its own: see Cape). On
- * yourself, else, the official cape chosen in the wardrobe this session (Mojang's copy of your skin
- * is not asked again).
+ * yourself, else, the OptiFine cape unless the wardrobe hides it, then the official cape chosen there
+ * this session (Mojang's copy of your skin is not asked again).
  */
 @Mixin(AbstractClientPlayer.class)
 abstract class AbstractClientPlayerMixin {
+	@Shadow
+	protected abstract NetworkPlayerInfo getPlayerInfo();
+
 	@Inject(method = "getLocationCape", at = @At("HEAD"), cancellable = true)
-	private void misty$officialCape(final CallbackInfoReturnable<ResourceLocation> cir) {
+	private void misty$noCape(final CallbackInfoReturnable<ResourceLocation> cir) {
 		if (Cape.mistlyCape((AbstractClientPlayer)(Object)this)) {
 			cir.setReturnValue(null);
-		} else if ((Object)this == Minecraft.getMinecraft().thePlayer && OfficialCapes.decides()) {
-			cir.setReturnValue(OfficialCapes.onSelf());
+		}
+	}
+
+	@Inject(method = "getLocationCape", at = @At("RETURN"), cancellable = true)
+	private void misty$ownCape(final CallbackInfoReturnable<ResourceLocation> cir) {
+		if ((Object)this == Minecraft.getMinecraft().thePlayer && !Cape.mistlyCape((AbstractClientPlayer)(Object)this)) {
+			NetworkPlayerInfo info = this.getPlayerInfo();
+			cir.setReturnValue(OptiFineCape.onSelf(cir.getReturnValue(), info == null ? null : info.getLocationCape()));
 		}
 	}
 }

@@ -38,6 +38,7 @@ import online.mistylauncher.legacy.features.Emotes;
 import online.mistylauncher.legacy.features.Extras;
 import online.mistylauncher.legacy.features.MinimeSkin;
 import online.mistylauncher.legacy.features.OfficialCapes;
+import online.mistylauncher.legacy.features.OptiFineCape;
 import online.mistylauncher.legacy.features.Outfit;
 import online.mistylauncher.legacy.net.MistyNetwork;
 
@@ -184,6 +185,16 @@ public final class WardrobeScreen extends ViewScreen {
 			capes.small(this.official()).add(Option.note(() -> OfficialCapes.pending() ? restart : ""));
 		}
 
+		if (OptiFineCape.installed()) {
+			String world = text("misty.wardrobe.optifine.world");
+			capes.title(text("misty.wardrobe.optifine"))
+				.add(Option.toggle(text("misty.wardrobe.optifine.show"), () -> Config.get().optifineCape, on -> {
+					Config.get().optifineCape = on;
+					Config.save();
+				}).tip(text("misty.wardrobe.optifine.tip")))
+				.add(Option.note(() -> Config.get().optifineCape && net.minecraft.client.Minecraft.getMinecraft().world == null ? world : ""));
+		}
+
 		this.rack("misty.wardrobe.hats").items(this.items(HEAD));
 
 		IntSupplier[] colors = new IntSupplier[Extras.TINTS.length];
@@ -301,6 +312,11 @@ public final class WardrobeScreen extends ViewScreen {
 	private static WardrobeView.Item official(final String id, final String name, final Supplier<Sprites.Sprite> picture) {
 		return new WardrobeView.Item(name, "none", picture, () -> id.equals(OfficialCapes.worn()), () -> {
 			OfficialCapes.choose(id);
+			// so would the OptiFine cape
+			if (!id.equals(OfficialCapes.NONE) && Config.get().optifineCape && OptiFineCape.installed()) {
+				Config.get().optifineCape = false;
+				Config.save();
+			}
 			// a Mistly cape would hide it
 			if (Outfit.mistlyCape(Outfit.back())) {
 				Extras.equip(Extras.BACK, Outfit.NONE);
