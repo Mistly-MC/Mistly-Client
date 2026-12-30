@@ -55,4 +55,13 @@ abstract class GuiTextFieldMixin {
 	private int misty$inside(final int color) {
 		return 0;
 	}
+
+	/** The field does not get the mouse: where the game's screens have it. */
+	@Inject(method = "drawTextBox", at = @At("RETURN"))
+	private void misty$pointer(final CallbackInfo ci) {
+		GuiTextField field = (GuiTextField)(Object)this;
+		if (field.getVisible() && Ui.mouseIn(field.x, field.y, field.width, field.height)) {
+			online.mistylauncher.legacy.compat.Pointer.ask(online.mistylauncher.legacy.compat.Pointer.TEXT);
+		}
+	}
 }

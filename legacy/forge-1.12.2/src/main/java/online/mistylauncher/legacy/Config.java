@@ -45,6 +45,8 @@ public final class Config {
 	public boolean fullbright = false;
 	/** The Mistly cosmetics shown (yours and the other Mistly players'). */
 	public boolean cape = true;
+	/** Your OptiFine cape, over the one of your Minecraft account. */
+	public boolean optifineCape = true;
 	/**
 	 * The cosmetics only Mistly Client has for now (see features.Extras): the bunny ears, the mist
 	 * wings and their colour, the Minime and the shoulder it sits on.

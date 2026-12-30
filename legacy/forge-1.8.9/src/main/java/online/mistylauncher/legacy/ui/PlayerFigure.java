@@ -27,6 +27,7 @@ import online.mistylauncher.legacy.features.Cape;
 import online.mistylauncher.legacy.features.Emotes;
 import online.mistylauncher.legacy.features.Extras;
 import online.mistylauncher.legacy.features.OfficialCapes;
+import online.mistylauncher.legacy.features.OptiFineCape;
 import online.mistylauncher.legacy.features.Outfit;
 import org.lwjgl.opengl.GL11;
 
@@ -90,6 +91,9 @@ public final class PlayerFigure {
 	public void draw(final float centerX, final float feetY, final float scale, final int left, final int top, final int right, final int bottom) {
 		boolean cosmetics = Config.get().cape;
 		ResourceLocation cape = cosmetics ? Outfit.capeTexture() : null;
+		if (cape == null) {
+			cape = OptiFineCape.preview();
+		}
 		if (cape == null) {
 			// the account's official cape, as the wardrobe chose it
 			cape = OfficialCapes.preview();

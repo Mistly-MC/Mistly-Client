@@ -48,6 +48,8 @@
 		"OwnNameTagMixin",
 		"ParticleEngineMixin",
 		"PauseScreenMixin",
+		"PointerFrameMixin",
+		"PointerMixin",
 		"PlayerInfoMixin",
 		"PlayerTabOverlayMixin",
 		"ServerPingBarsMixin",
