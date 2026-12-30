@@ -13,10 +13,11 @@
 
 package online.mistylauncher.client.view;
 
+import online.mistylauncher.client.draw.Canvas;
 import online.mistylauncher.client.draw.Ease;
 import online.mistylauncher.client.draw.Picture;
 
-/** What the player chose for all the screens of Mistly: their size, their colour, their animations. */
+/** What the player chose for all the screens of Mistly: their size, their colour, their corners, their animations. */
 public final class Look {
 	/** The colours, by the name of their text (misty.color.*); the first one is Mistly's. */
 	public static final String[] NAMES = { "blue", "purple", "pink", "red", "orange", "green" };
@@ -41,14 +42,15 @@ public final class Look {
 	private Look() {
 	}
 
-	/** Puts the player's choices in use. {@code size} and {@code chosen} count from 0; {@code opacity} is the one of the panel, in hundredths. */
-	public static void set(final boolean animations, final int size, final int chosen, final int opacity) {
+	/** Puts the player's choices in use. {@code size} and {@code chosen} count from 0; {@code opacity} is the one of the panel, in hundredths; {@code square}: no round corner. */
+	public static void set(final boolean animations, final int size, final int chosen, final int opacity, final boolean square) {
 		Ease.still = !animations;
 		Look.size = SIZES[Math.max(0, Math.min(SIZES.length - 1, size))];
 		panel = Math.round(255.0F * Ease.clamp(opacity / 100.0F, 0.4F, 1.0F)) << 24;
 		int[] next = COLORS[Math.max(0, Math.min(COLORS.length - 1, chosen))];
-		if (next != color) {
+		if (next != color || square != Canvas.square) {
 			color = next;
+			Canvas.square = square;
 			Picture.changed();
 		}
 	}

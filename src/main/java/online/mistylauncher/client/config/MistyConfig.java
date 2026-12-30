@@ -42,6 +42,8 @@ public final class MistyConfig {
 	public boolean sideMenu = false;
 	/** The colour behind what is on (see Look). */
 	public int interfaceColor = 0;
+	/** Their corners are square, not round. */
+	public boolean squareCorners = false;
 	/** The opacity of the panel of the modules over the game, in hundredths. */
 	public int panelOpacity = 90;
 	/** The keys that were on R, B, Y and N by default went to ones that no other mod uses (see KeyBinds): once only. */
@@ -248,7 +250,7 @@ public final class MistyConfig {
 
 	/** Puts the look of the screens in use. */
 	public void look() {
-		Look.set(this.animations, this.interfaceSize, this.interfaceColor, this.panelOpacity);
+		Look.set(this.animations, this.interfaceSize, this.interfaceColor, this.panelOpacity, this.squareCorners);
 	}
 
 	/** What is not in a preset: the look of the screens stays, and the keys are not moved again. */
@@ -257,6 +259,7 @@ public final class MistyConfig {
 		this.interfaceSize = now.interfaceSize;
 		this.sideMenu = now.sideMenu;
 		this.interfaceColor = now.interfaceColor;
+		this.squareCorners = now.squareCorners;
 		this.panelOpacity = now.panelOpacity;
 		this.keysMoved = now.keysMoved;
 	}

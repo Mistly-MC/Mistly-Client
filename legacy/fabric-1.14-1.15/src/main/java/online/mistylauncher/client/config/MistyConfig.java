@@ -43,6 +43,8 @@ public final class MistyConfig {
 	public boolean sideMenu = false;
 	/** The colour behind what is on (see Look). */
 	public int interfaceColor = 0;
+	/** Their corners are square, not round. */
+	public boolean squareCorners = false;
 	/** The keys that were on R, B, Y and N by default went to ones that no other mod uses (see KeyBinds): once only. */
 	public boolean keysMoved = false;
 	/** The multiplayer screen's servers in up to three columns (see ServerGrid). */
@@ -231,7 +233,7 @@ public final class MistyConfig {
 
 	/** Puts the look of the screens in use. */
 	public void look() {
-		Look.set(this.animations, this.interfaceSize, this.interfaceColor, 100);
+		Look.set(this.animations, this.interfaceSize, this.interfaceColor, 100, this.squareCorners);
 	}
 
 	/** What is not in a preset: the look of the screens stays, and the keys are not moved again. */
@@ -240,6 +242,7 @@ public final class MistyConfig {
 		this.interfaceSize = now.interfaceSize;
 		this.sideMenu = now.sideMenu;
 		this.interfaceColor = now.interfaceColor;
+		this.squareCorners = now.squareCorners;
 		this.keysMoved = now.keysMoved;
 	}
 

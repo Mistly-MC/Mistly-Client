@@ -313,8 +313,11 @@ public abstract class Panel extends View {
 		return Ease.mix(Ease.mix(top >> shift & 0xFF, bottom >> shift & 0xFF, down), glow >> shift & 0xFF, light);
 	}
 
-	/** The alpha of this pixel in a picture with round corners. */
+	/** The alpha of this pixel in a picture with round corners, unless the player wants them square. */
 	static int round(final int x, final int y, final int width, final int height, final float radius, final boolean around) {
+		if (Canvas.square) {
+			return 0xFF000000;
+		}
 		float dx = Math.max(0.0F, radius - Math.min(x + 0.5F, width - x - 0.5F));
 		float dy = Math.max(0.0F, radius - (around ? Math.min(y + 0.5F, height - y - 0.5F) : y + 0.5F));
 		return Math.round(255.0F * Ease.clamp(radius + 0.5F - (float)Math.sqrt(dx * dx + dy * dy))) << 24;

@@ -107,7 +107,7 @@ Players install a client for its frame rate. A feature that costs frames is a bu
 - **A frame creates as little as it can.** `Type`s are constants, a text is built again only when its value changes (`Preview.said`), an identifier is made once and never while drawing.
 - **Few draw calls.** `Canvas` sends together what follows in the same texture. Draw all the backgrounds, then the pictures, then the texts; alternating them costs a call each time.
 - **Opening a screen again is instant.** Its view is static and keeps its pictures, made on another thread at their exact size. The editor and the grid open in the middle of a game: they are drawn once under the loading screen (`HudEditorScreen.warm`, `GridScreen.warm`), so that their first opening is instant too.
-- **Movement follows time**, never frames: `Ease`, with the seconds since the last frame. The player can turn it all off, and choose the size and the colour (`Look`): what moves by itself asks `Ease.still`, and what is on takes `Look.top()` and `Look.bottom()`, never a blue of its own.
+- **Movement follows time**, never frames: `Ease`, with the seconds since the last frame. The player can turn it all off, and choose the size, the corners and the colour (`Look`): what moves by itself asks `Ease.still`, and what is on takes `Look.top()` and `Look.bottom()`, never a blue of its own.
 - **Measure, don't guess.** Same world, same place, nothing else running, before and after: the median, the slowest 5 % and the longest frame. Give the numbers in the pull request. In a world, a frame over 200 ms is written in the log with where the game was stuck (`Stutters`): look for it after a test.
 
 ## The interface
@@ -124,6 +124,7 @@ Players install a client for its frame rate. A feature that costs frames is a bu
 - The editor of the HUD (`EditorView`, its grid in `Lattice`, what attracts a module in `Magnet`) is drawn in two times: `under`, the grid, then the modules by the game, then `draw`, the frames, the dock and the tray. The dock goes up by itself when a module is behind it, and leaves while one moves something. It only knows boxes, in the game's pixels: the screen says where they are (`find`) and puts them elsewhere (`put`, `place`). Whatever changes them goes between `begin` and `end`, or it cannot be undone. What one holds is moved by the frame, before the game draws the modules, not by the mouse events.
 - What Mistly announces goes through `Toasts.show(title, line)`, never the game's `SystemToast`: `ToastView` keeps them in a queue and draws one at a time at the top centre, over every screen (`ToastMixin`).
 - The mouse pointer before 1.21.9: what is drawn under the mouse calls `Pointer.ask` in each frame (`compat/Pointer`); from 1.21.9 the game does it
+- The player can have square corners (`Canvas.square`): `Canvas` draws every shape as a rectangle, a disc too. What rounds a picture by itself asks it first, as `Panel.round` does.
 - Two `Picture`s never share a texture number (`Target`).
 - The game blurs once a frame, and since 1.21.6 draws one 3D figure a frame: a second one replaces the first (`ViewScreen.hasYou`).
 - The game's own buttons, sliders and lists get their look from pictures that `art/widgets.mjs` makes, not from code.
