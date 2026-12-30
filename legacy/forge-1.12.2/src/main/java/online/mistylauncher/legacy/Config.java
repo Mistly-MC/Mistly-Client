@@ -73,6 +73,8 @@ public final class Config {
 	public boolean sideMenu = false;
 	/** The colour behind what is on (see Look). */
 	public int interfaceColor = 0;
+	/** Their corners are square, not round. */
+	public boolean squareCorners = false;
 	/** The keys that were on R and B by default went to ones that no other mod uses (see KeyBinds): once only. */
 	public boolean keysMoved = false;
 	/** The keyboard the game's keys were last laid out for (see KeyPlaces); null: a QWERTY one, the game's own. */
@@ -250,7 +252,7 @@ public final class Config {
 
 	/** Puts the look of the screens in use. */
 	public void look() {
-		Look.set(this.animations, this.interfaceSize, this.interfaceColor, 100);
+		Look.set(this.animations, this.interfaceSize, this.interfaceColor, 100, this.squareCorners);
 	}
 
 	/** What is not in a preset: the look of the screens stays, and the keys are not moved again. */
@@ -259,6 +261,7 @@ public final class Config {
 		this.interfaceSize = now.interfaceSize;
 		this.sideMenu = now.sideMenu;
 		this.interfaceColor = now.interfaceColor;
+		this.squareCorners = now.squareCorners;
 		this.keysMoved = now.keysMoved;
 		this.keyPlaces = now.keyPlaces;
 	}

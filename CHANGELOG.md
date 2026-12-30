@@ -26,7 +26,7 @@ What changes in game with each release of Mistly Client.
 - The mouse becomes a hand over the buttons on every version, as in the latest ones, and a text cursor where you can write
 - Wardrobe, on 1.7.10, 1.8.9 and 1.12.2 with OptiFine: a switch to show or hide your OptiFine cape
 - Pause menu: conversations, wardrobe, settings and the Mistly players around are together in one corner
-- The look of the Mistly screens is yours to choose, with the gear at the top of the modules: their size, their colour, how much of the game shows through, and a switch that turns off all their animations
+- The look of the Mistly screens is yours to choose, with the gear at the top of the modules: their size, their corners (rounded or square), their colour, how much of the game shows through, and a switch that turns off all their animations
 - Every Mistly key can be changed on that page too: click it, then press the new one. It says when another action already has that key
 - The conversations are now on Insert instead of R, the emote wheel on Home instead of B, and the answers to a piggyback on End and Delete instead of Y and N: other mods hardly ever use those keys. A key you had changed yourself stays where it is
 - All these screens can be used with the keyboard alone (Tab, then Enter), and the modules have a cross to close them, besides Escape

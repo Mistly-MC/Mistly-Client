@@ -71,7 +71,7 @@ final class Pages {
 
 	// ── the interface ──
 
-	/** The size and the colour of the screens, and Mistly's keys; the switch of the page is the one of the animations. */
+	/** The size, the corners and the colour of the screens, and Mistly's keys; the switch of the page is the one of the animations. */
 	static Page look(final GridScreen screen) {
 		IntSupplier[] colors = new IntSupplier[Look.NAMES.length];
 		String[] names = new String[colors.length];
@@ -90,6 +90,11 @@ final class Pages {
 			.add(Option.choice(text("misty.look.size"), new String[] { text("misty.look.size.small"), text("misty.look.size.normal"), text("misty.look.size.large") },
 				() -> config().interfaceSize, to -> {
 					config().interfaceSize = to;
+					config().look();
+				}))
+			.add(Option.choice(text("misty.look.corners"), new String[] { text("misty.look.corners.round"), text("misty.look.corners.square") },
+				() -> config().squareCorners ? 1 : 0, to -> {
+					config().squareCorners = to == 1;
 					config().look();
 				}))
 			.add(Option.colors(text("misty.look.color"), colors, names, () -> config().interfaceColor, to -> {

@@ -37,6 +37,8 @@ public final class Canvas {
 	/** The sizes Mistly's icon is shown at, in units. */
 	private static final int[] BRANDS = { 28, 48, 52, 56 };
 	private static final int BRANDS_WIDE = 28 + 48 + 52 + 56;
+	/** The player wants no round corner: every shape is a rectangle, a disc too. The pictures are painted on another thread. */
+	public static volatile boolean square;
 
 	/** Where the pictures are read and made: never while a frame is drawn. */
 	private static final ExecutorService THREAD = Executors.newSingleThreadExecutor(work -> {
@@ -85,6 +87,7 @@ public final class Canvas {
 	private final Queue<Runnable> arrived = new ConcurrentLinkedQueue<>();
 	private final boolean[] there = new boolean[TEXTURES];
 	private float brandScale;
+	private boolean brandSquare;
 
 	public Canvas(final Target target) {
 		this.target = target;
@@ -137,9 +140,11 @@ public final class Canvas {
 
 	/** Mistly's icon: {@code size} is one of 28, 48, 52 and 56, the sizes it is made for. */
 	public void brand(final float x, final float y, final int size, final float alpha) {
-		if (this.brandScale != this.scale) {
+		if (this.brandScale != this.scale || this.brandSquare != square) {
 			this.brandScale = this.scale;
+			this.brandSquare = square;
 			float scale = this.scale;
+			boolean plain = square;
 			this.later(() -> {
 				int w = Math.round(BRANDS_WIDE * scale) + BRANDS.length * 2;
 				int h = Math.round(56 * scale);
@@ -150,7 +155,11 @@ public final class Canvas {
 					for (int brand : BRANDS) {
 						int pixels = Math.round(brand * scale);
 						icon.shrink(all, w, left, 0, pixels, pixels);
-						roundOff(all, w, left, pixels);
+						if (plain) {
+							fillOut(all, w, left, pixels);
+						} else {
+							roundOff(all, w, left, pixels);
+						}
 						left += pixels + 1;
 					}
 				} catch (IOException e) {
@@ -254,6 +263,26 @@ public final class Canvas {
 				float dx = Math.max(0.0F, radius - Math.min(x + 0.5F, size - x - 0.5F));
 				float dy = Math.max(0.0F, radius - Math.min(y + 0.5F, size - y - 0.5F));
 				argb[y * wide + left + x] = Ease.fade(argb[y * wide + left + x], radius + 0.5F - (float)Math.sqrt(dx * dx + dy * dy));
+			}
+		}
+	}
+
+	/** The icon's own picture has small round corners: each line's outer colours go on to its ends. */
+	private static void fillOut(final int[] argb, final int wide, final int left, final int size) {
+		for (int y = 0; y < size; y++) {
+			int first = y * wide + left;
+			int last = first + size - 1;
+			int from = first;
+			int to = last;
+			while (from < to && argb[from] >>> 24 != 0xFF) {
+				from++;
+			}
+			while (to > from && argb[to] >>> 24 != 0xFF) {
+				to--;
+			}
+			if (from < to) {
+				Arrays.fill(argb, first, from, argb[from]);
+				Arrays.fill(argb, to + 1, last + 1, argb[to]);
 			}
 		}
 	}
@@ -394,8 +423,16 @@ public final class Canvas {
 		this.shape(x, y, w, h, radius, -1, color, color);
 	}
 
+	/** The four sides of a ring with square corners, in pixels; each corner is in one side only, or it would show twice when seen through. */
+	private void frame(final float x, final float y, final float w, final float h, final float thick, final int color) {
+		this.plain(x, y, x + w, y + thick, color, color);
+		this.plain(x, y + h - thick, x + w, y + h, color, color);
+		this.plain(x, y + thick, x + thick, y + h - thick, color, color);
+		this.plain(x + w - thick, y + thick, x + w, y + h - thick, color, color);
+	}
+
 	private void shape(final float x, final float y, final float w, final float h, final float radius, final int ring, final int top, final int bottom) {
-		if (((top | bottom) & 0xFF000000) == 0) {
+		if (((top | bottom) & 0xFF000000) == 0 || square && ring < 0) {
 			return;
 		}
 		int left = Math.round(x * this.scale);
@@ -405,7 +442,11 @@ public final class Canvas {
 		if (wide <= 0 || high <= 0) {
 			return;
 		}
-		int quarters = Math.round(Math.min(radius * this.scale, Math.min(wide, high) / 2.0F) * 4.0F);
+		if (square && ring > 0) {
+			this.frame(this.moveX + this.zoom * left, this.moveY + this.zoom * up, this.zoom * wide, this.zoom * high, this.zoom * (ring / 4), top);
+			return;
+		}
+		int quarters = square ? 0 : Math.round(Math.min(radius * this.scale, Math.min(wide, high) / 2.0F) * 4.0F);
 		if (quarters <= 1 && ring == 0) {
 			this.gradient(x, y, w, h, top, bottom);
 			return;
