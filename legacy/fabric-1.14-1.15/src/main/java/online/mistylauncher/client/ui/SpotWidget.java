@@ -14,7 +14,7 @@
 package online.mistylauncher.client.ui;
 
 /** A widget of the game on a place of a view ({@link Spots}). The view draws it: the widget draws nothing. */
-interface SpotWidget {
+public interface SpotWidget {
 	/** Its size, in the game's GUI units. */
 	void size(int width, int height);
 

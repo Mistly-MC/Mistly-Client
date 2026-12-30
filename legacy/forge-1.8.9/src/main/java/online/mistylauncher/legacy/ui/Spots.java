@@ -23,6 +23,7 @@ import online.mistylauncher.client.view.Slide;
 import online.mistylauncher.client.view.Spot;
 import online.mistylauncher.client.view.View;
 import online.mistylauncher.legacy.compat.Painter;
+import online.mistylauncher.legacy.compat.Pointer;
 import org.lwjgl.input.Keyboard;
 import org.lwjgl.input.Mouse;
 
@@ -147,6 +148,10 @@ public final class Spots {
 	public void follow() {
 		float x = Painter.mouseX();
 		float y = Painter.mouseY();
+		Spot under = this.held != null ? this.held : this.under(x, y);
+		if (under != null && under.enabled) {
+			Pointer.ask(under instanceof Field ? Pointer.TEXT : under instanceof Slide ? Pointer.SIDES : Pointer.HAND);
+		}
 		boolean down = Mouse.isButtonDown(0);
 		if (Math.abs(x - this.mouseX) + Math.abs(y - this.mouseY) > 1.0F) {
 			this.mouseX = x;

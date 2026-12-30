@@ -45,6 +45,17 @@ public final class Ui {
 		Minecraft.getMinecraft().getSoundHandler().playSound(PositionedSoundRecord.func_147674_a(new ResourceLocation("gui.button.press"), 1.0F));
 	}
 
+	/** Whether the mouse is there, in the units of the screen that is open. */
+	public static boolean mouseIn(final int x, final int y, final int width, final int height) {
+		Minecraft minecraft = Minecraft.getMinecraft();
+		if (minecraft.currentScreen == null) {
+			return false;
+		}
+		int mouseX = org.lwjgl.input.Mouse.getX() * minecraft.currentScreen.width / minecraft.displayWidth;
+		int mouseY = minecraft.currentScreen.height - 1 - org.lwjgl.input.Mouse.getY() * minecraft.currentScreen.height / minecraft.displayHeight;
+		return mouseX >= x && mouseX < x + width && mouseY >= y && mouseY < y + height;
+	}
+
 	public static FontRenderer font() {
 		return Minecraft.getMinecraft().fontRenderer;
 	}

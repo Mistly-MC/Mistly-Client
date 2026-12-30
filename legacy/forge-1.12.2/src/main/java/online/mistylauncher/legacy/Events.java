@@ -120,6 +120,13 @@ public final class Events {
 		return hovered ? 0xFFFFFF : 0xFAFAFA;
 	}
 
+	/** A button was drawn: the mouse is a hand over it. */
+	public static void pointer(final GuiButton button, final boolean hovered) {
+		if (hovered && button.enabled && button.visible) {
+			online.mistylauncher.legacy.compat.Pointer.ask(online.mistylauncher.legacy.compat.Pointer.HAND);
+		}
+	}
+
 	// ── the game ──
 
 	/** Once the game's tick is done. */

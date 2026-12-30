@@ -50,5 +50,6 @@ abstract class EntityRendererMixin {
 	@Inject(method = "updateCameraAndRender", at = @At("TAIL"))
 	private void misty$toasts(final float partialTicks, final CallbackInfo ci) {
 		online.mistylauncher.legacy.ui.Toasts.draw();
+		online.mistylauncher.legacy.compat.Pointer.frame();
 	}
 }

@@ -18,7 +18,9 @@ import net.minecraftforge.fml.client.config.GuiButtonExt;
 import online.mistylauncher.legacy.Events;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /** Forge's buttons (mod list, config screens): the same text colours as the game's. */
 @Mixin(GuiButtonExt.class)
@@ -28,5 +30,11 @@ abstract class GuiButtonExtMixin {
 	private int misty$text(final int color) {
 		GuiButton button = (GuiButton)(Object)this;
 		return Events.buttonText(button, button.isMouseOver(), color);
+	}
+
+	@Inject(method = "drawButton", at = @At("RETURN"))
+	private void misty$pointer(final CallbackInfo ci) {
+		GuiButton button = (GuiButton)(Object)this;
+		Events.pointer(button, button.isMouseOver());
 	}
 }
