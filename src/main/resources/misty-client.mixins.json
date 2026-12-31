@@ -67,7 +67,12 @@
 		"ToastMixin",
 		"ScreenMixin",
 		"TitleScreenAccessor",
-		"TitleScreenMixin"
+		"TitleScreenMixin",
+		"WorldDoorMixin",
+		"WorldGuestsMixin",
+		"WorldLoginMixin",
+		"WorldPublishMixin",
+		"WorldResolverMixin"
 	],
 	"injectors": {
 		"defaultRequire": 0

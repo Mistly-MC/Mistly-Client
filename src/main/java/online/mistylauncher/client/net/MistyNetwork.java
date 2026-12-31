@@ -54,8 +54,8 @@ import online.mistylauncher.client.cosmetics.Outfit;
  *
  * <p>The account is proven the way a Minecraft server does it: the game "joins" a random server
  * id at Mojang's session service and the Misty site checks it there, so nobody can pose as someone
- * else and the Minecraft token never leaves the game. Offline accounts cannot be proven: they see
- * no badges and are not shown to others.
+ * else and the Minecraft token never leaves the game. Offline accounts cannot be proven this way:
+ * the launcher proves them with their Mist ID and leaves the token for the game ({@link #restore}).
  *
  * <p>Everything runs on one background thread; the game thread only hands over the list of
  * players around ({@link #tick}).
@@ -1080,6 +1080,64 @@ public final class MistyNetwork {
 			Files.deleteIfExists(tokenFile());
 		} catch (IOException e) {
 			MistyClient.LOG.debug("Misty network: token not deleted", e);
+		}
+	}
+
+	// ── the hosted worlds (package world) ──
+
+	/** What the site signs to open one's world, or to join a player's: it is good for a minute, and for one connection. */
+	public record WorldTicket(String ticket, String relay) {
+		public URI socket(final String path) {
+			return URI.create("ws" + this.relay.substring("http".length()) + path);
+		}
+	}
+
+	/** The site said no: 401 not signed in to the network, 404 nobody of that name, 503 no hosted worlds. */
+	public static final class WorldRefused extends Exception {
+		public final int status;
+
+		public WorldRefused(final int status) {
+			super("refused: " + status);
+			this.status = status;
+		}
+	}
+
+	/** The site, without its API. */
+	public static String site() {
+		return API.endsWith("/api/client") ? API.substring(0, API.length() - "/api/client".length()) : API;
+	}
+
+	/** Never on the render thread. {@code host}: the player whose world is asked for; null: one's own. */
+	public static WorldTicket worldTicket(final @org.jspecify.annotations.Nullable String host) throws WorldRefused {
+		if (worker == null || token == null || !MistyClient.config().network) {
+			throw new WorldRefused(401);
+		}
+		JsonObject body = new JsonObject();
+		if (host != null) {
+			body.addProperty("world", host);
+		}
+		try {
+			HttpResponse<String> response = post("/world", body, TIMEOUT);
+			if (response.statusCode() == 401) {
+				// the network thread sees it too, and signs in again at its own pace
+				throw new WorldRefused(401);
+			}
+			if (response.statusCode() != 200) {
+				throw new WorldRefused(response.statusCode());
+			}
+			JsonObject answer = JsonParser.parseString(response.body()).getAsJsonObject();
+			String relay = answer.get("relay").getAsString();
+			// in clear only with a site of one's own (misty.api)
+			if (!relay.startsWith("https://") && (API.startsWith("https://") || !relay.startsWith("http://"))) {
+				throw new WorldRefused(0);
+			}
+			return new WorldTicket(answer.get("ticket").getAsString(), relay);
+		} catch (InterruptedException e) {
+			Thread.currentThread().interrupt();
+			throw new WorldRefused(0);
+		} catch (IOException | RuntimeException e) {
+			MistyClient.LOG.debug("Misty network: no ticket for a world", e);
+			throw new WorldRefused(0);
 		}
 	}
 

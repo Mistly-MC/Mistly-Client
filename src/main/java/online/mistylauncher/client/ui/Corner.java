@@ -58,6 +58,9 @@ public final class Corner extends AbstractWidget {
 		conversations(screen);
 		wardrobe(screen);
 		settings(screen);
+		if (online.mistylauncher.client.world.HostedWorld.available(net.minecraft.client.Minecraft.getInstance())) {
+			VIEW.button("users", text("misty.world.title"), null, () -> Versions.setScreen(new WorldScreen(screen)));
+		}
 		if (nearby) {
 			VIEW.players(text("misty.nearby.add"), text("misty.nearby.friend"), text("misty.nearby.sent"),
 				player -> open(screen, player), Corner::ask);
