@@ -4,6 +4,9 @@
 # GitHub environment "release" before making the release, with the jars, misty-client.json and the
 # changelog section of that version. Players get it as soon as it is approved.
 #
+# A version with a "-" (1.0.51-beta.1) is a pre-release: only the players who picked "Beta"
+# for Mistly Client in the launcher get it, and the others keep the latest release.
+#
 # - The environment "release" must ask for a reviewer (Settings > Environments > release >
 #   Required reviewers): without that, the job refuses to publish rather than going out unapproved.
 # - The release is made by GitHub Actions' token, so it does not start release.yml again: the jars
@@ -14,7 +17,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: "Version to publish (exactly mod.version, e.g. 1.0.45)"
+        description: "Version to publish (exactly mod.version, e.g. 1.0.45 or 1.0.51-beta.1)"
         required: true
         type: string
 
@@ -93,8 +96,12 @@ jobs:
           SHA: ${{ needs.version.outputs.sha }}
         run: |
           awk -v t="## $VERSION" '$0 == t { f = 1; next } /^## / { f = 0 } f' CHANGELOG.md | sed '/^$/d' > notes.md
+          case "$VERSION" in
+            *-*) kind=(--prerelease --latest=false) ;;
+            *) kind=(--latest) ;;
+          esac
           gh release create "$VERSION" build/release/* \
             --target "$SHA" \
             --title "Mistly Client $VERSION" \
             --notes-file notes.md \
-            --latest
+            "${kind[@]}"

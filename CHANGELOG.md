@@ -2,7 +2,7 @@
 
 What changes in game with each release of Mistly Client.
 
-## Unreleased
+## 1.0.51-beta.1
 - A new look for the whole client, black and quiet like Mist ID, on every version from 1.7.10 to 26.4: the loading, the main menu, the settings, the wardrobe, the conversations, the profiles, the emote wheel, the HUD editor, and the game's own menus
 - New loading screen: a plain white Mistly cloud over the night landscape of the launcher, which slowly goes by while the game loads. Under the bar, the memory the game takes and how much it makes your processor work
 - A second main menu: your character, as tall as the window and waist-deep in a sea of clouds, waves at you, then follows your mouse. Mistly Network, with your friends online, and Mist ID have their place on it
