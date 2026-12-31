@@ -146,6 +146,7 @@ public final class Sidebar {
 
 	/** The fonts of the servers' sidebars other than the game's (for their icons), each in a style. */
 	private static final List<net.minecraft.network.chat.Style> FONTS = new ArrayList<>();
+	private static final int MAX_FONTS = 200;
 
 	/** The place of a style's font in FONTS, -1: the game's own font. */
 	private static int font(final net.minecraft.network.chat.Style style) {
@@ -156,6 +157,10 @@ public final class Sidebar {
 			if (FONTS.get(i).getFont().equals(style.getFont())) {
 				return i;
 			}
+		}
+		// a server that sends a new font each time does not fill the memory
+		if (FONTS.size() >= MAX_FONTS) {
+			return -1;
 		}
 		FONTS.add(net.minecraft.network.chat.Style.EMPTY.withFont(style.getFont()));
 		return FONTS.size() - 1;
@@ -321,8 +326,9 @@ public final class Sidebar {
 		return WORDS.matcher(line).find() && !DATE.matcher(line).find() && !ADDRESS.matcher(line).matches();
 	}
 
-	private static final Pattern MINUTES = Pattern.compile("(?iu)(\\d+)\\s*(?:minutes?|minutos?|minuti|minuten|мин\\p{L}*)");
-	private static final Pattern SECONDS = Pattern.compile("(?iu)(\\d+)\\s*(?:secondes?|seconds?|segundos?|secondi|sekunden?|сек\\p{L}*)");
+	/** 9 digits at most: a server can write any number, and a longer one does not fit in an int. */
+	private static final Pattern MINUTES = Pattern.compile("(?iu)(\\d{1,9})\\s*(?:minutes?|minutos?|minuti|minuten|мин\\p{L}*)");
+	private static final Pattern SECONDS = Pattern.compile("(?iu)(\\d{1,9})\\s*(?:secondes?|seconds?|segundos?|secondi|sekunden?|сек\\p{L}*)");
 
 	/** "4 minutes, 59 secondes" → "4:59", "45 seconds" → "0:45"; anything else as it is. */
 	private static String shortTime(final String value) {
@@ -374,8 +380,11 @@ public final class Sidebar {
 					} else if (f == '{' && line.indexOf('}', i) > i) {
 						// a font of the server's: it follows the colour and the styles
 						int close = line.indexOf('}', i);
-						code += line.substring(i - 2, close + 1);
-						i = close + 1;
+						// a server can write "§{" itself: only the places of FONTS are taken
+						if (known(line.substring(i, close))) {
+							code += line.substring(i - 2, close + 1);
+							i = close + 1;
+						}
 					} else if (f == 'x' && hex(line, i)) {
 						code = "§x" + line.substring(i, i + 12).toLowerCase(java.util.Locale.ROOT);
 						i += 12;
@@ -404,6 +413,11 @@ public final class Sidebar {
 				}
 			}
 			return new Colored(text.toString(), codes.toArray(new String[0]));
+		}
+
+		/** Whether this is a place in FONTS. */
+		private static boolean known(final String place) {
+			return place.matches("[0-9]{1,3}") && Integer.parseInt(place) < FONTS.size();
 		}
 
 		/** Whether a colour's 6 digits follow at {@code at}, each after a §. */

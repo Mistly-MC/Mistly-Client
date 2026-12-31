@@ -168,7 +168,9 @@ public final class AutoGG {
 			}
 		}
 		for (String line : SERVERS.get(domain)) {
-			if (text.contains(line)) {
+			int at = text.indexOf(line);
+			// a player who writes these words does not make everybody say gg
+			if (at >= 0 && !SPEAKER.matcher(text.substring(0, at)).find()) {
 				if ("mineplex.com".equals(domain)) {
 					// the same line opens a game and ends it
 					mineplexPlaying = !mineplexPlaying;

@@ -1004,6 +1004,8 @@ public final class MistyNetwork {
 		HttpURLConnection connection = (HttpURLConnection)new URL(API + path).openConnection();
 		try {
 			connection.setConnectTimeout(timeout);
+			// the token goes to the site only, never where an answer would send it
+			connection.setInstanceFollowRedirects(false);
 			connection.setReadTimeout(timeout);
 			connection.setRequestMethod(method);
 			if (body != null) {

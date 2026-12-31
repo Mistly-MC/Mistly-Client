@@ -179,8 +179,9 @@ public final class Sidebar {
 		return WORDS.matcher(line).find() && !DATE.matcher(line).find() && !ADDRESS.matcher(line).matches();
 	}
 
-	private static final Pattern MINUTES = Pattern.compile("(?iu)(\\d+)\\s*(?:minutes?|minutos?|minuti|minuten|мин\\p{L}*)");
-	private static final Pattern SECONDS = Pattern.compile("(?iu)(\\d+)\\s*(?:secondes?|seconds?|segundos?|secondi|sekunden?|сек\\p{L}*)");
+	/** 9 digits at most: a server can write any number, and a longer one does not fit in an int. */
+	private static final Pattern MINUTES = Pattern.compile("(?iu)(\\d{1,9})\\s*(?:minutes?|minutos?|minuti|minuten|мин\\p{L}*)");
+	private static final Pattern SECONDS = Pattern.compile("(?iu)(\\d{1,9})\\s*(?:secondes?|seconds?|segundos?|secondi|sekunden?|сек\\p{L}*)");
 
 	/** "4 minutes, 59 secondes" → "4:59", "45 seconds" → "0:45"; anything else as it is. */
 	private static String shortTime(final String value) {

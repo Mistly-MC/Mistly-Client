@@ -154,6 +154,7 @@ Every code file starts with the Mistly header: copy it from another one.
 
 - The Minecraft token never leaves the game. The mod proves the account as a server does (`joinServer` at Mojang, checked by the site), and only keeps the site's own token.
 - Mojang answers 429 when an account proves itself too often, and the player can then no longer join a server. Keep the delays of `MistyNetwork`: 20 s after the start, 30 s after joining a server, then a wait that doubles at each failure. Never retry in a loop.
+- What a server sends (the scoreboard, the chat, names) can be anything: a number too long for an `int`, our own `§{…}` marks (`Sidebar`). It is read without ever throwing: on the render thread, that closes the game.
 - With `network` off, nothing is sent and nothing is fetched.
 - What other players send (names, messages, skins) is checked and cut before it is shown.
 

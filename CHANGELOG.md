@@ -51,6 +51,8 @@ What changes in game with each release of Mistly Client.
 - The game's window and its button in the taskbar have the Mistly icon instead of Minecraft's crafting table (with the Mistly main menu on)
 - More frames per second on 1.8.9 and 1.12.2 servers with many players: the player list was prepared in every frame, even with Tab released. In a fight with 30 players around and 100 on the server, 1.8.9 goes from about 308 to 359 FPS
 - Fixed: on Minecraft 1.7.10, 1.8.9 and 1.12.2, the resource packs screen opened from a world had black bands around its lists
+- Fixed: a server could close your game with a scoreboard line that had a number too long in it, or special characters
+- Fixed: Auto GG no longer says "gg" when a player writes the words that end a game, like "Winner:"
 
 ## 1.0.50
 - New animated cape for our partner Shattered SMP: its purple S stands in front of a shattered amethyst: light runs along the cracks, the crystals sparkle and shards break off toward the bottom, on the cape and its elytra. It unlocks for good once you join shatteredsmp.net with Mistly Client: the game tells you, and the cape waits in the wardrobe (on every version). If you hide your server in the General options, show it while you join: the site has to know you are there
