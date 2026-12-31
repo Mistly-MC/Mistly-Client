@@ -49,6 +49,7 @@ What changes in game with each release of Mistly Client.
 - Fixed: in the conversations, the message you had just sent came back in the box as soon as you wrote the next one
 - Fixed: in the conversations, what you wrote while a message was being sent was lost, one bad answer from the network hid the whole conversation, messages of several lines were flattened, and the launcher's setting for read receipts was ignored
 - The game's window and its button in the taskbar have the Mistly icon instead of Minecraft's crafting table (with the Mistly main menu on)
+- More frames per second on 1.8.9 and 1.12.2 servers with many players: the player list was prepared in every frame, even with Tab released. In a fight with 30 players around and 100 on the server, 1.8.9 goes from about 308 to 359 FPS
 - Fixed: on Minecraft 1.7.10, 1.8.9 and 1.12.2, the resource packs screen opened from a world had black bands around its lists
 
 ## 1.0.50

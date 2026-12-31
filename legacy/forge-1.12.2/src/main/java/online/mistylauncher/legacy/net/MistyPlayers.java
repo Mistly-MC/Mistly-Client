@@ -66,10 +66,37 @@ public final class MistyPlayers {
 	private MistyPlayers() {
 	}
 
+	/** The session's account, and the session it was read from. */
+	private static final class Own {
+		final net.minecraft.util.Session session;
+		final UUID id;
+
+		Own(final net.minecraft.util.Session session) {
+			this.session = session;
+			this.id = session.getProfile().getId();
+		}
+	}
+
+	private static volatile Own own;
+
+	/**
+	 * This account's id (null when the game has none). Kept: the game makes it again from its text, with a
+	 * regular expression, each time it is asked, and it is asked for each player seen, several times a frame.
+	 */
+	public static UUID own() {
+		net.minecraft.util.Session session = Minecraft.getMinecraft().getSession();
+		Own known = own;
+		if (known == null || known.session != session) {
+			known = new Own(session);
+			own = known;
+		}
+		return known.id;
+	}
+
 	private static boolean isSelf(final UUID id) {
 		Minecraft minecraft = Minecraft.getMinecraft();
 		// the session's account, or the player of this world (an offline name has its own id)
-		return id.equals(minecraft.getSession().getProfile().getId()) || minecraft.player != null && id.equals(minecraft.player.getUniqueID());
+		return id.equals(own()) || minecraft.player != null && id.equals(minecraft.player.getUniqueID());
 	}
 
 	/** True for yourself and for the players the Mistly network reports as online with Mistly. */

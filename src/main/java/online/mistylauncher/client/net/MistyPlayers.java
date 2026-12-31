@@ -48,8 +48,19 @@ public final class MistyPlayers {
 	 */
 	public static boolean isSelf(final UUID id) {
 		net.minecraft.client.User user = Minecraft.getInstance().getUser();
-		return id.equals(user.getProfileId()) || id.version() == 3 && id.equals(offlineId(user.getName()));
+		Own known = own;
+		if (known == null || known.user != user) {
+			known = new Own(user, user.getProfileId(), offlineId(user.getName()));
+			own = known;
+		}
+		return id.equals(known.id) || id.equals(known.offline);
 	}
+
+	/** The ids of this account, kept: they are asked for each player seen, several times a frame. */
+	private record Own(net.minecraft.client.User user, UUID id, UUID offline) {
+	}
+
+	private static volatile @org.jspecify.annotations.Nullable Own own;
 
 	/** The id an offline-mode server gives this name. */
 	public static UUID offlineId(final String name) {
