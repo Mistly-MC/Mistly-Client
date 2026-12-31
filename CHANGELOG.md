@@ -25,6 +25,7 @@ What changes in game with each release of Mistly Client.
 - The notifications of Mistly (friends, messages, achievements, clips) now drop from the top centre of the screen with the look of the menus, instead of the game's own box in the corner
 - The mouse becomes a hand over the buttons on every version, as in the latest ones, and a text cursor where you can write
 - Wardrobe, on 1.7.10, 1.8.9 and 1.12.2 with OptiFine: a switch to show or hide your OptiFine cape
+- Your world, with friends (1.20 and later): open your single player world from the pause menu, and your Mistly friends join it with an address in your name, like `steve.play.mistly.cc`, with no port to open. You choose who can come in (your friends, any Mistly player, or only those you invite), invite friends in one click and remove anyone. The address stays in their server list and says when you are away. The world runs on your PC: it is open as long as you play
 - Pause menu: conversations, wardrobe, settings and the Mistly players around are together in one corner
 - The look of the Mistly screens is yours to choose, with the gear at the top of the modules: their size, their corners (rounded or square), their colour, how much of the game shows through, and a switch that turns off all their animations
 - Every Mistly key can be changed on that page too: click it, then press the new one. It says when another action already has that key

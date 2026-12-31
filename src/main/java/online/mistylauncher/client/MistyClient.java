@@ -160,6 +160,7 @@ public final class MistyClient {
 		LauncherLink.tick();
 		online.mistylauncher.client.menu.TitleGuard.tick();
 		MistyNetwork.tick(minecraft);
+		online.mistylauncher.client.world.HostedWorld.tick(minecraft);
 		online.mistylauncher.client.cosmetics.OfficialCapes.tick(minecraft);
 		online.mistylauncher.client.hud.Ping.tick(minecraft);
 		online.mistylauncher.client.hud.Combo.tick(minecraft);
