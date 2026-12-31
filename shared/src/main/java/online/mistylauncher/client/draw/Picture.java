@@ -121,6 +121,25 @@ public final class Picture {
 		canvas.picture(this.texture, x, y, w, h, 0.0F, 0.0F, 1.0F, 1.0F, color);
 	}
 
+	/**
+	 * One of the {@code columns} × {@code rows} equal parts of the picture, each {@code size} wide and high when it is
+	 * made, centred there {@code grown} times as big; {@code mirrored}: its left side on the right.
+	 */
+	public void cell(final Canvas canvas, final int column, final int row, final int columns, final int rows, final float size, final float centerX, final float centerY,
+		final float grown, final boolean mirrored, final int color) {
+		this.ask(canvas, size * columns, size * rows);
+		float half = size * grown / 2.0F;
+		float u0 = (column + (mirrored ? 1.0F : 0.0F)) / columns;
+		float u1 = (column + (mirrored ? 0.0F : 1.0F)) / columns;
+		float v0 = (float)row / rows;
+		float v1 = (row + 1.0F) / rows;
+		if (grown == 1.0F) {
+			canvas.picture(this.texture, centerX - half, centerY - half, half * 2.0F, half * 2.0F, u0, v0, u1, v1, color);
+		} else {
+			canvas.sprite(this.texture, centerX - half, centerY - half, half * 2.0F, half * 2.0F, u0, v0, u1, v1, color);
+		}
+	}
+
 	/** The picture is the top left quarter of the whole, {@code w} × {@code h}: drawn four times, mirrored. */
 	public void mirrored(final Canvas canvas, final float centerX, final float centerY, final float w, final float h, final int color) {
 		this.ask(canvas, w, h);
