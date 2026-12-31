@@ -44,6 +44,9 @@ public final class AutoGGServers {
 		SERVERS.put("mineplex.com", Arrays.asList("Chat> Chat is no longer silenced."));
 	}
 
+	/** A player talking ("Name: …", "Name » …") before the words: not the server. */
+	private static final java.util.regex.Pattern SPEAKER = java.util.regex.Pattern.compile("^[^:»>]{1,48}(?::|»|>>) ");
+
 	private static final long DELAY_MS = 1500;
 	/** One gg per game: the end messages come several at once. */
 	private static final long COOLDOWN_MS = 15_000;
@@ -74,7 +77,9 @@ public final class AutoGGServers {
 			}
 		}
 		for (String line : SERVERS.get(domain)) {
-			if (text.contains(line)) {
+			int at = text.indexOf(line);
+			// a player who writes these words does not make everybody say gg
+			if (at >= 0 && !SPEAKER.matcher(text.substring(0, at)).find()) {
 				if ("mineplex.com".equals(domain)) {
 					// the same line opens a game and ends it
 					mineplexPlaying = !mineplexPlaying;

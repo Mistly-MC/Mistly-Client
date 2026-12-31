@@ -40,8 +40,20 @@ public final class MistyPlayers {
 	}
 
 	public static boolean isSelf(final UUID id) {
-		return id.equals(Minecraft.getInstance().getUser().getGameProfile().getId());
+		net.minecraft.client.User user = Minecraft.getInstance().getUser();
+		Own known = own;
+		if (known == null || known.user != user) {
+			known = new Own(user, user.getGameProfile().getId());
+			own = known;
+		}
+		return id.equals(known.id);
 	}
+
+	/** This account's id, kept: the game makes it again from its text each time, and it is asked for each player seen, several times a frame. */
+	private record Own(net.minecraft.client.User user, UUID id) {
+	}
+
+	private static volatile Own own;
 
 	/** True for yourself and for the players the Misty network reports as online with Misty. */
 	public static boolean isMisty(final UUID id) {

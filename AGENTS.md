@@ -103,6 +103,7 @@ Players install a client for its frame rate. A feature that costs frames is a bu
 
 - **Off means free.** A hook looks at its setting first, and does nothing more when it is off, hidden or out of a world. No thread, no timer and no texture before the first use.
 - **Nothing slow on the render thread.** Network, files, archives, picture making: on a worker, then back with `Minecraft.getInstance().execute(…)`. The state of the game is read and changed on the render thread only. While the game starts, use `Canvas.ahead`, never a thread of your own: before Minecraft 26, a thread that ends while the game loads LWJGL stops the game at once, without a crash report.
+- **Who one is comes from `MistyPlayers`**, which keeps it: up to 1.15.2 the game makes the id again from its text, with a regular expression, at each call, and it is asked for each player seen. Forge 1.8.9 and 1.12.2 call `renderPlayerList` in every frame, even without Tab.
 - **Once a frame, not once a call.** A HUD module is asked for its place, its size and its drawing in the same frame: keep the result for `HudManager.frame()`, as `TextModule` does. What moves slowly is read less often (the scoreboard, 20 times a second at most).
 - **A frame creates as little as it can.** `Type`s are constants, a text is built again only when its value changes (`Preview.said`), an identifier is made once and never while drawing.
 - **Few draw calls.** `Canvas` sends together what follows in the same texture. Draw all the backgrounds, then the pictures, then the texts; alternating them costs a call each time.
@@ -124,6 +125,7 @@ Players install a client for its frame rate. A feature that costs frames is a bu
 - The editor of the HUD (`EditorView`, its grid in `Lattice`, what attracts a module in `Magnet`) is drawn in two times: `under`, the grid, then the modules by the game, then `draw`, the frames, the dock and the tray. The dock goes up by itself when a module is behind it, and leaves while one moves something. It only knows boxes, in the game's pixels: the screen says where they are (`find`) and puts them elsewhere (`put`, `place`). Whatever changes them goes between `begin` and `end`, or it cannot be undone. What one holds is moved by the frame, before the game draws the modules, not by the mouse events.
 - What Mistly announces goes through `Toasts.show(title, line)`, never the game's `SystemToast`: `ToastView` keeps them in a queue and draws one at a time at the top centre, over every screen (`ToastMixin`).
 - The mouse pointer before 1.21.9: what is drawn under the mouse calls `Pointer.ask` in each frame (`compat/Pointer`); from 1.21.9 the game does it
+- The icon of the window and of the taskbar is `icon.png`, in six sizes (`AppIcon`), given to the window by `compat/WindowIcon`, with the Mistly menu only: with the game's own menu, the game's icon stays.
 - The player can have square corners (`Canvas.square`): `Canvas` draws every shape as a rectangle, a disc too. What rounds a picture by itself asks it first, as `Panel.round` does.
 - Two `Picture`s never share a texture number (`Target`).
 - The game blurs once a frame, and since 1.21.6 draws one 3D figure a frame: a second one replaces the first (`ViewScreen.hasYou`).
@@ -152,6 +154,7 @@ Every code file starts with the Mistly header: copy it from another one.
 
 - The Minecraft token never leaves the game. The mod proves the account as a server does (`joinServer` at Mojang, checked by the site), and only keeps the site's own token.
 - Mojang answers 429 when an account proves itself too often, and the player can then no longer join a server. Keep the delays of `MistyNetwork`: 20 s after the start, 30 s after joining a server, then a wait that doubles at each failure. Never retry in a loop.
+- What a server sends (the scoreboard, the chat, names) can be anything: a number too long for an `int`, our own `§{…}` marks (`Sidebar`). It is read without ever throwing: on the render thread, that closes the game.
 - With `network` off, nothing is sent and nothing is fetched.
 - What other players send (names, messages, skins) is checked and cut before it is shown.
 

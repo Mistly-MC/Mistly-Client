@@ -49,8 +49,9 @@ public final class Sidebar {
 	private static final Pattern WORDS = Pattern.compile("[\\p{L}\\p{N}]");
 	private static final Pattern DATE = Pattern.compile("^\\d{1,2}/\\d{1,2}/\\d{2,4}\\b");
 	private static final Pattern ADDRESS = Pattern.compile("(?i)^(?:www\\.)?[a-z0-9-]+(?:\\.[a-z0-9-]+)+$");
-	private static final Pattern MINUTES = Pattern.compile("(?iu)(\\d+)\\s*(?:minutes?|minutos?|minuti|minuten|мин\\p{L}*)");
-	private static final Pattern SECONDS = Pattern.compile("(?iu)(\\d+)\\s*(?:secondes?|seconds?|segundos?|secondi|sekunden?|сек\\p{L}*)");
+	/** 9 digits at most: a server can write any number, and a longer one does not fit in an int. */
+	private static final Pattern MINUTES = Pattern.compile("(?iu)(\\d{1,9})\\s*(?:minutes?|minutos?|minuti|minuten|мин\\p{L}*)");
+	private static final Pattern SECONDS = Pattern.compile("(?iu)(\\d{1,9})\\s*(?:secondes?|seconds?|segundos?|secondi|sekunden?|сек\\p{L}*)");
 	private static final int MAX_ROWS = 16;
 
 	private Sidebar() {

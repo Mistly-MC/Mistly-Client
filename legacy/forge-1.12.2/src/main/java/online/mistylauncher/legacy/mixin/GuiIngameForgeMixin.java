@@ -40,7 +40,8 @@ abstract class GuiIngameForgeMixin {
 		Badge.beforePlayerList();
 	}
 
-	@Inject(method = "renderPlayerList", at = @At("TAIL"), remap = false)
+	// each way out: a mod can stop the list, and the names must be given back all the same
+	@Inject(method = "renderPlayerList", at = @At("RETURN"), remap = false)
 	private void misty$listAfter(final int width, final int height, final CallbackInfo ci) {
 		Badge.afterPlayerList();
 	}

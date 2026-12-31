@@ -176,7 +176,7 @@ public final class MistyNetwork {
 			}
 			return;
 		}
-		UUID self = client.getSession().func_148256_e().getId();
+		UUID self = MistyPlayers.own();
 		List<UUID> ids = new ArrayList<UUID>();
 		// the players loaded around (1.7.10's player list has no ids)
 		for (com.mojang.authlib.GameProfile profile : online.mistylauncher.legacy.compat.Players.loaded()) {
@@ -721,7 +721,7 @@ public final class MistyNetwork {
 
 	/** This account's uuid (null when the game has none). */
 	public static UUID selfId() {
-		return Minecraft.getMinecraft().getSession().func_148256_e().getId();
+		return MistyPlayers.own();
 	}
 
 	/** The last message a Mistly friend wrote to you (the conversations key opens it), null when none came. */
@@ -1004,6 +1004,8 @@ public final class MistyNetwork {
 		HttpURLConnection connection = (HttpURLConnection)new URL(API + path).openConnection();
 		try {
 			connection.setConnectTimeout(timeout);
+			// the token goes to the site only, never where an answer would send it
+			connection.setInstanceFollowRedirects(false);
 			connection.setReadTimeout(timeout);
 			connection.setRequestMethod(method);
 			if (body != null) {

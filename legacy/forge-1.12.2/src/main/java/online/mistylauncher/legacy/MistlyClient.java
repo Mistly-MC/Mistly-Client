@@ -46,6 +46,9 @@ public final class MistlyClient {
 	public void preInit(final FMLPreInitializationEvent event) {
 		version = event.getModMetadata().version;
 		Config.load();
+		if (Config.get().customMenu) {
+			online.mistylauncher.legacy.compat.WindowIcon.set();
+		}
 	}
 
 	@Mod.EventHandler

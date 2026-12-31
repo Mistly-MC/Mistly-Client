@@ -205,7 +205,8 @@ public final class Badge {
 	public static void beforePlayerList() {
 		LISTED.clear();
 		NetHandlerPlayClient connection = Minecraft.getMinecraft().getConnection();
-		if (!Config.get().network || connection == null) {
+		// Forge comes here in each frame: the list is only drawn while its key is held
+		if (!Config.get().network || connection == null || !Minecraft.getMinecraft().gameSettings.keyBindPlayerList.isKeyDown()) {
 			return;
 		}
 		for (NetworkPlayerInfo info : connection.getPlayerInfoMap()) {
