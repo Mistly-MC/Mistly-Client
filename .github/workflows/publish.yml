@@ -48,7 +48,7 @@ jobs:
           if [ "$VERSION" != "$mod" ]; then
             echo "::error::Version $VERSION is not mod.version ($mod)"; exit 1
           fi
-          if gh api "repos/$GITHUB_REPOSITORY/git/refs/tags/$VERSION" >/dev/null 2>&1; then
+          if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$VERSION" >/dev/null 2>&1; then
             echo "::error::Tag $VERSION already exists"; exit 1
           fi
           if ! grep -qxF "## $VERSION" CHANGELOG.md; then
