@@ -2,6 +2,9 @@
 
 What changes in game with each release of Mistly Client.
 
+## Unreleased
+- Wardrobe: your Minecraft capes follow the account you play with, and a cape you just received shows up when you open the wardrobe again, without restarting the game
+
 ## 1.0.51-beta.1
 - A new look for the whole client, black and quiet like Mist ID, on every version from 1.7.10 to 26.4: the loading, the main menu, the settings, the wardrobe, the conversations, the profiles, the emote wheel, the HUD editor, and the game's own menus
 - New loading screen: a plain white Mistly cloud over the night landscape of the launcher, which slowly goes by while the game loads. Under the bar, the memory the game takes and how much it makes your processor work

@@ -81,7 +81,13 @@ public final class OfficialCapes {
 	private static volatile String chosen;
 	/** The cape shown on yourself this session (null: what Mojang gives). */
 	private static volatile String shown;
-	private static volatile boolean asked;
+	/** Mojang is not asked again before this (a new cape of the account shows when the wardrobe is opened again). */
+	private static volatile long nextAsk;
+	private static final long FRESH_MS = 60_000;
+	/** After a refusal (429: too many requests), at least this long. */
+	private static final long REFUSED_MS = 300_000;
+	/** Changes with each choice made or sent: an answer asked for before it says nothing of the cape worn. */
+	private static volatile int choices;
 	/** Mojang has been asked and has not answered yet. */
 	private static volatile boolean loading;
 	private static volatile boolean failed;
@@ -109,7 +115,7 @@ public final class OfficialCapes {
 
 	// ── what the wardrobe shows ──
 
-	/** Asks Mojang for the account's capes, once a session (the kept list shows meanwhile). */
+	/** Asks Mojang for the account's capes, once a minute at most (the known list shows meanwhile). */
 	public static void load() {
 		String self = Game.account();
 		if (self == null) {
@@ -119,11 +125,13 @@ public final class OfficialCapes {
 			owner = self;
 			read(self);
 		}
-		if (asked) {
+		long now = System.currentTimeMillis();
+		if (loading || now < nextAsk) {
 			return;
 		}
-		asked = true;
+		nextAsk = now + FRESH_MS;
 		loading = true;
+		final int before = choices;
 		final String token = Minecraft.getMinecraft().getSession().getToken();
 		async("Mistly official capes", new Runnable() {
 			@Override
@@ -135,6 +143,9 @@ public final class OfficialCapes {
 					connection.setRequestProperty("Authorization", "Bearer " + token);
 					int status = connection.getResponseCode();
 					if (status != 200) {
+						if (status == 429) {
+							nextAsk = System.currentTimeMillis() + REFUSED_MS;
+						}
 						failed = capes.isEmpty();
 						Game.info("Official capes not listed: HTTP " + status);
 						return;
@@ -154,10 +165,16 @@ public final class OfficialCapes {
 						}
 					}
 					capes = Collections.unmodifiableList(found);
-					active = on;
 					failed = false;
-					if (on.equals(chosen)) {
-						chosen = null;
+					if (before == choices) {
+						String was = shown != null ? shown : active;
+						active = on;
+						if (on.equals(chosen)) {
+							chosen = null;
+						} else if (chosen == null && was != null && !on.equals(was)) {
+							// changed elsewhere (the launcher, minecraft.net): the game keeps the skin of its start
+							shown = on;
+						}
 					}
 					write();
 					textures();
@@ -206,6 +223,7 @@ public final class OfficialCapes {
 
 	/** Picks an official cape (NONE: none): seen at once, sent to Mojang later. */
 	public static void choose(final String id) {
+		choices++;
 		shown = id;
 		chosen = id.equals(active) ? null : id;
 		write();
@@ -374,6 +392,7 @@ public final class OfficialCapes {
 					}
 					int status = connection.getResponseCode();
 					if (status / 100 == 2) {
+						choices++;
 						active = id;
 						if (id.equals(chosen)) {
 							chosen = null;

@@ -36,6 +36,11 @@ public final class Allowed {
 		disabled = Set.copyOf(off);
 	}
 
+	/** Another account plays: what the site said of the last one is not true of it. */
+	public static void forget() {
+		ids = null;
+	}
+
 	/** The site gave the lists, and this cosmetic is not among those this account may wear. */
 	public static boolean refused(final Cosmetic cosmetic) {
 		Set<String> allowed = ids;
