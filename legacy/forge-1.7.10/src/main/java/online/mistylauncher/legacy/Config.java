@@ -103,6 +103,8 @@ public final class Config {
 	public boolean nametagBadge = true;
 	/** Your own name above your head in third person (F5). */
 	public boolean ownNametag = false;
+	/** Leaving a server or a world from the pause menu asks first: a click there by mistake does nothing. */
+	public boolean confirmLeave = false;
 	/** Motion blur, and its strength (1 to 9). */
 	public boolean motionBlur = false;
 	public int motionBlurStrength = 5;

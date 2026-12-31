@@ -5,6 +5,7 @@ What changes in game with each release of Mistly Client.
 ## Unreleased
 - Wardrobe: your Minecraft capes follow the account you play with, and a cape you just received shows up when you open the wardrobe again, without restarting the game
 - The emote wheel is now a ring: each emote has its slice, the one you point at turns white, and your character tries it on in the middle
+- New option "Confirm before leaving", off by default: the pause menu asks before you leave a server or a world, so a wrong click does not throw you out
 
 ## 1.0.51-beta.1
 - A new look for the whole client, black and quiet like Mist ID, on every version from 1.7.10 to 26.4: the loading, the main menu, the settings, the wardrobe, the conversations, the profiles, the emote wheel, the HUD editor, and the game's own menus

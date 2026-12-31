@@ -98,6 +98,8 @@ public final class MistyConfig {
 	public boolean nametagBadge = true;
 	/** Your own name above your head in third person (F5). */
 	public boolean ownNametag = false;
+	/** Leaving a server or a world from the pause menu asks first: a click there by mistake does nothing. */
+	public boolean confirmLeave = false;
 	/** Fullbright: everything lit, even caves and nights. */
 	public boolean fullbright = false;
 	/** Motion blur: what moves on the screen leaves a short trail (see MotionBlur). */
