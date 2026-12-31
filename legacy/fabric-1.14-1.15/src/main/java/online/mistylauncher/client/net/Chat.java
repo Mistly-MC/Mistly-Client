@@ -30,9 +30,10 @@ public final class Chat {
 
 	/**
 	 * Messages read from the site ({@code GET /messages/<uuid>}), the last message the friend has
-	 * read ({@code seen}, 0 when unknown) and the ids their authors deleted.
+	 * read ({@code seen}, 0 when unknown) the ids their authors deleted, and
+	 * whether the friend is writing now ({@code typing}).
 	 */
-	public record Conversation(List<Message> messages, long seen, List<Long> deleted) {
+	public record Conversation(List<Message> messages, long seen, List<Long> deleted, boolean typing) {
 	}
 
 	/** A uuid as {@link Message#from} holds it: no dashes, lower case. */

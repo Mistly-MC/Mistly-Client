@@ -121,6 +121,7 @@ misty.chats.connecting=Подключение к сети Mistly…
 misty.chats.unavailable=Не удаётся прочитать беседу: войдите в сеть Mistly с аккаунтом Microsoft
 misty.chats.empty=Пока нет сообщений: поздоровайтесь!
 misty.chats.seen=Просмотрено
+misty.chats.typing=Печатает…
 misty.option.cosmetics=Косметика Mistly
 misty.option.cosmetics.tip=Показывает плащи и элитры Mistly: ваши, выбранные в лаунчере, и других игроков.
 misty.module.fps=FPS

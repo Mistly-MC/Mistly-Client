@@ -67,17 +67,20 @@ public final class Chat {
 
 	/**
 	 * Messages read from the site ({@code GET /messages/<uuid>}), the last message the friend has
-	 * read ({@code seen}, 0 when unknown) and the ids their authors deleted.
+	 * read ({@code seen}, 0 when unknown) the ids their authors deleted, and
+	 * whether the friend is writing now ({@code typing}).
 	 */
 	public static final class Conversation {
 		public final List<Message> messages;
 		public final long seen;
 		public final List<Long> deleted;
+		public final boolean typing;
 
-		public Conversation(final List<Message> messages, final long seen, final List<Long> deleted) {
+		public Conversation(final List<Message> messages, final long seen, final List<Long> deleted, final boolean typing) {
 			this.messages = messages;
 			this.seen = seen;
 			this.deleted = deleted;
+			this.typing = typing;
 		}
 	}
 

@@ -40,6 +40,8 @@ public final class ConversationsScreen extends ViewScreen {
 	/** The open conversation is read again this often (ticks), the friends looked at again too. */
 	private static final int READ_TICKS = 60;
 	private static final int FRIENDS_TICKS = 40;
+	/** While you write, the friend is told this often: the site forgets it after 6 seconds. */
+	private static final long TELL_MS = 3000L;
 	/** Messages kept in an open conversation. */
 	private static final int KEEP = 200;
 	private static final DateTimeFormatter HOUR = DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT);
@@ -55,6 +57,14 @@ public final class ConversationsScreen extends ViewScreen {
 	private boolean unavailable;
 	private int ticks;
 	private boolean sending;
+	/** How many conversations were opened: an answer asked for one before is not for this one. */
+	private int opening;
+	/** To read once more when the answer awaited is there: a message was sent since it was asked. */
+	private boolean again;
+	/** When the friend was last told that you write (milliseconds). */
+	private long told;
+	/** The keyboard goes to the box at the next frame, once the click is over. */
+	private boolean toBox;
 	private List<Chat.Friend> shown = Collections.emptyList();
 	private boolean signingIn;
 	/** Your own uuid, as the messages name their author. */
@@ -81,11 +91,15 @@ public final class ConversationsScreen extends ViewScreen {
 		words.online = text("misty.chats.online");
 		words.offline = text("misty.chats.offline");
 		words.seen = text("misty.chats.seen");
+		words.typing = text("misty.chats.typing");
 		words.hint = text("misty.friends.replyHint");
 		words.send = text("misty.friends.send");
-		VIEW.clear(words, this::back, this::send, this::changed);
+		VIEW.clear(words, this.me, this::back, this::send, this::changed);
+		VIEW.wrote = this::wrote;
+		// with nobody chosen, the list opens the first of them
+		boolean chosen = this.selected != null;
 		this.friends();
-		if (this.selected != null) {
+		if (chosen) {
 			this.show(this.selected);
 		}
 		VIEW.enter();
@@ -102,6 +116,10 @@ public final class ConversationsScreen extends ViewScreen {
 
 	@Override
 	protected void draw(final Canvas canvas, final float time, final float mouseX, final float mouseY) {
+		if (this.toBox) {
+			this.toBox = false;
+			this.spots.focus(VIEW.draft);
+		}
 		VIEW.draw(canvas, Heads::head, time, mouseX, mouseY);
 	}
 
@@ -127,12 +145,15 @@ public final class ConversationsScreen extends ViewScreen {
 	private void pick(final String uuid) {
 		if (!uuid.equals(this.selected)) {
 			this.show(uuid);
+			this.toBox = true;
 		}
 	}
 
 	/** Opens the conversation with {@code uuid}: read from its last messages. */
 	private void show(final String uuid) {
 		this.selected = uuid;
+		this.opening++;
+		this.told = 0;
 		this.lastId = 0;
 		this.read = 0;
 		this.loaded = false;
@@ -145,9 +166,14 @@ public final class ConversationsScreen extends ViewScreen {
 
 	/** What is said in place of the messages, while there are none. */
 	private void say() {
+		if (this.loaded && (VIEW.typing || !VIEW.messages.isEmpty())) {
+			// an answer that did not come does not hide what was said
+			VIEW.instead = null;
+			return;
+		}
 		String why = !this.loaded || this.unavailable && MistyNetwork.signingIn() ? MistyNetwork.signingIn() ? "connecting" : "loading"
-			: this.unavailable ? "unavailable" : VIEW.messages.isEmpty() ? "empty" : null;
-		VIEW.instead = why == null ? null : text("misty.chats." + why);
+			: this.unavailable ? "unavailable" : "empty";
+		VIEW.instead = text("misty.chats." + why);
 	}
 
 	/** The new messages of the open conversation (all of its last ones the first time). */
@@ -156,18 +182,29 @@ public final class ConversationsScreen extends ViewScreen {
 		if (uuid == null || this.loading) {
 			return;
 		}
+		int opening = this.opening;
 		this.loading = true;
+		this.again = false;
 		MistyNetwork.messages(uuid, this.lastId, conversation -> {
 			this.loading = false;
-			if (!uuid.equals(this.selected)) {
+			if (VIEW.owner != this) {
+				return;
+			}
+			if (opening != this.opening) {
+				// another one was opened since, and waited for this answer
+				this.read();
 				return;
 			}
 			this.loaded = true;
 			this.unavailable = conversation == null;
+			VIEW.typing = conversation != null && conversation.typing;
 			if (conversation != null) {
 				this.add(uuid, conversation);
 			}
 			this.say();
+			if (this.again) {
+				this.read();
+			}
 		});
 	}
 
@@ -205,14 +242,34 @@ public final class ConversationsScreen extends ViewScreen {
 		return (date.toLocalDate().equals(LocalDate.now()) ? HOUR : DAY).withLocale(locale()).format(date);
 	}
 
+	/** You write: the friend sees it. */
+	private void wrote() {
+		long now = System.currentTimeMillis();
+		if (this.selected != null && now - this.told >= TELL_MS) {
+			this.told = now;
+			MistyNetwork.tellTyping(this.selected);
+		}
+	}
+
 	private void send() {
 		String uuid = this.selected;
 		if (uuid == null || this.sending || VIEW.draft.text.trim().isEmpty()) {
 			return;
 		}
+		// the box is empty at once: what one writes next is another message
+		String text = VIEW.take();
+		this.told = 0;
+		this.toBox = true;
 		this.sending(true);
 		this.status(text("misty.friends.sending"), false);
-		MistyNetwork.sendMessage(uuid, VIEW.draft.text, (result, wait) -> {
+		MistyNetwork.sendMessage(uuid, text, (result, wait) -> {
+			this.sending = false;
+			if (result != MistyNetwork.Sent.SENT) {
+				VIEW.giveBack(uuid, text);
+			}
+			if (VIEW.owner != this) {
+				return;
+			}
 			this.sending(false);
 			if (!uuid.equals(this.selected)) {
 				return;
@@ -220,8 +277,7 @@ public final class ConversationsScreen extends ViewScreen {
 			switch (result) {
 				case SENT:
 					this.status("", false);
-					VIEW.draft.text = "";
-					VIEW.end();
+					this.again = true;
 					this.read();
 					break;
 				case REFUSED:

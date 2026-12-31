@@ -241,6 +241,8 @@ public final class Spots {
 			return true;
 		}
 		if (this.field != null) {
+			// the view gave it another text since the last frame
+			this.write();
 			if (!this.box.textboxKeyTyped(typed, key)) {
 				return false;
 			}

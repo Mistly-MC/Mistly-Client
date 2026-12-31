@@ -44,6 +44,10 @@ What changes in game with each release of Mistly Client.
 - Fixed: on Minecraft 26.4 and 26.4.1 with motion blur on, the first world you joined closed with "Resource reload failed", and could take all your resource packs off. Motion blur now works there
 - Fixed: on Minecraft 1.21.8, motion blur did nothing
 - Fixed: from Minecraft 26.1, opening the HUD editor from the main menu, before joining any world, crashed the game when the Totems or Potions module was on
+- Conversations: three dots show when your friend is writing to you, and your friend sees when you are writing, in game as in the launcher
+- Conversations: a message you have not sent yet is kept when you go to another friend, and one that could not be sent comes back in the box
+- Fixed: in the conversations, the message you had just sent came back in the box as soon as you wrote the next one
+- Fixed: in the conversations, what you wrote while a message was being sent was lost, one bad answer from the network hid the whole conversation, messages of several lines were flattened, and the launcher's setting for read receipts was ignored
 
 ## 1.0.50
 - New animated cape for our partner Shattered SMP: its purple S stands in front of a shattered amethyst: light runs along the cracks, the crystals sparkle and shards break off toward the bottom, on the cape and its elytra. It unlocks for good once you join shatteredsmp.net with Mistly Client: the game tells you, and the cape waits in the wardrobe (on every version). If you hide your server in the General options, show it while you join: the site has to know you are there

@@ -14,7 +14,9 @@
 package online.mistylauncher.client.view;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import online.mistylauncher.client.draw.Canvas;
 import online.mistylauncher.client.draw.Ease;
 import online.mistylauncher.client.draw.Type;
@@ -28,6 +30,8 @@ public final class ChatView extends Panel {
 		public String online;
 		public String offline;
 		public String seen;
+		/** In place of "online", while they write. */
+		public String typing;
 		public String hint;
 		public String send;
 	}
@@ -83,6 +87,10 @@ public final class ChatView extends Panel {
 	private static final float INPUT = 60.0F;
 	private static final float LINE_HIGH = 28.0F;
 	private static final int THEIRS = 0xFF26262B;
+	/** The bubble with three dots, and what is above it. */
+	private static final float DOTS_W = 82.0F;
+	private static final float DOTS_H = 48.0F;
+	private static final float DOTS_GAP = 18.0F;
 
 	private static final Type BODY = regular(20.0F, -0.005F);
 	private static final Type WHO = bold(26.0F, -0.025F);
@@ -96,6 +104,10 @@ public final class ChatView extends Panel {
 	/** Under them: it is being sent, or what went wrong. */
 	public String status = "";
 	public boolean failed;
+	/** The friend is writing to you. */
+	public boolean typing;
+	/** You wrote something in the box: said at each letter. */
+	public Runnable wrote = () -> { };
 	public final Field draft;
 	public final Spot send = new Spot("", null);
 
@@ -105,6 +117,11 @@ public final class ChatView extends Panel {
 	private List<Friend> friends = new ArrayList<>();
 	private String nobody = "";
 	private String open;
+	/** What was written to each friend and not sent yet, and the account that wrote it. */
+	private final Map<String, String> drafts = new HashMap<>();
+	private String account;
+	/** How much of the bubble with three dots is there. */
+	private float dots;
 	private final Roll list = new Roll();
 	private final Roll roll = new Roll();
 	/** How high all the messages are, as they were at the frame before. */
@@ -120,12 +137,12 @@ public final class ChatView extends Panel {
 
 	/** {@code most}: the letters of a message, at most. */
 	public ChatView(final int most) {
-		this.draft = new Field("", "", most, text -> { });
+		this.draft = new Field("", "", most, text -> this.written());
 		this.roll.fromEnd = true;
 	}
 
-	/** Empties it, to be filled again. */
-	public void clear(final Words words, final Runnable back, final Runnable send, final Runnable changed) {
+	/** Empties it, to be filled again; {@code account}: who writes, the drafts of another one are not theirs. */
+	public void clear(final Words words, final String account, final Runnable back, final Runnable send, final Runnable changed) {
 		this.words = words;
 		this.changed = changed;
 		this.backSpot.label = words.back;
@@ -134,7 +151,12 @@ public final class ChatView extends Panel {
 		this.send.label = words.send;
 		this.send.tip = words.send;
 		this.send.action = send;
+		this.send.enabled = true;
 		this.draft.label = words.hint;
+		if (!account.equals(this.account)) {
+			this.account = account;
+			this.drafts.clear();
+		}
 		this.friends = new ArrayList<>();
 		this.open = null;
 		this.talk();
@@ -162,9 +184,58 @@ public final class ChatView extends Panel {
 		this.seen = 0;
 		this.instead = null;
 		this.status = "";
-		this.draft.text = "";
+		this.typing = false;
+		this.dots = 0.0F;
+		this.write(this.draftOf(this.open));
 		this.roll.top();
 		this.all = 0.0F;
+	}
+
+	private String draftOf(final String friend) {
+		String draft = friend == null ? null : this.drafts.get(friend);
+		return draft == null ? "" : draft;
+	}
+
+	/** Puts this in the box, the caret after it. */
+	private void write(final String text) {
+		this.draft.text = text;
+		this.draft.caret = text.length();
+		this.draft.anchor = text.length();
+	}
+
+	/** The player changed what is in the box. */
+	private void written() {
+		this.drafts.put(this.open, this.draft.text);
+		if (this.failed) {
+			this.failed = false;
+			this.status = "";
+		}
+		if (!this.draft.text.trim().isEmpty()) {
+			this.wrote.run();
+		}
+	}
+
+	/** What is in the box, which is empty at once: one can write what follows while it is sent. */
+	public String take() {
+		String text = this.draft.text;
+		this.drafts.remove(this.open);
+		this.write("");
+		this.end();
+		return text;
+	}
+
+	/** It could not be sent to this friend: it goes back in their box, before what was written since. */
+	public void giveBack(final String friend, final String text) {
+		boolean here = friend.equals(this.open);
+		String since = here ? this.draft.text : this.draftOf(friend);
+		String all = since.trim().isEmpty() ? text : text + " " + since;
+		if (all.length() > this.draft.max) {
+			all = all.substring(0, this.draft.max);
+		}
+		this.drafts.put(friend, all);
+		if (here) {
+			this.write(all);
+		}
 	}
 
 	/** Back to the last message. */
@@ -283,7 +354,7 @@ public final class ChatView extends Panel {
 			float x = this.chatX + 24.0F + 48.0F + 16.0F;
 			canvas.text(WHO, with.name, x, y + TOP / 2.0F - 12.0F, TEXT);
 			canvas.disc(x + 4.0F, y + TOP / 2.0F + 17.0F, 4.0F, with.online ? OK : DIM);
-			canvas.text(SMALL, with.online ? this.words.online : this.words.offline, x + 16.0F, y + TOP / 2.0F + 17.0F, MUTED);
+			canvas.text(SMALL, this.typing ? this.words.typing : with.online ? this.words.online : this.words.offline, x + 16.0F, y + TOP / 2.0F + 17.0F, MUTED);
 			head(canvas, faces, with.id, with.name, this.chatX + 24.0F, y + (TOP - 48.0F) / 2.0F, 48.0F, CARD, 0.0F, canvas.height());
 			canvas.round(this.profile.x, this.profile.y, 52.0F, 52.0F, 16.0F, Ease.blend(BUTTON, BUTTON_OVER, this.profile.glow));
 			canvas.icon("user", this.profile.x + 26.0F, this.profile.y + 26.0F, 23.0F, 2.0F, TEXT);
@@ -336,7 +407,14 @@ public final class ChatView extends Panel {
 			message.gap = i == 0 ? 20.0F : this.messages.get(i - 1).mine == message.mine ? 5.0F : 18.0F;
 			all += message.gap + message.high() + (message.id == this.seen ? 30.0F : 0.0F);
 		}
-		if (this.roll.aim > 0.0F && this.all > 0.0F && all > this.all) {
+		float dots = this.dots;
+		this.dots = Ease.mix(dots, this.typing ? 1.0F : 0.0F, Ease.follow(this.passed, 14.0F));
+		if (!this.typing && this.dots < 0.01F) {
+			this.dots = 0.0F;
+		}
+		float under = this.dots * (DOTS_GAP + DOTS_H);
+		all += under;
+		if (this.roll.aim > 0.0F && this.all > 0.0F && (all > this.all || this.dots < dots)) {
 			// one reads what was said before: the new ones do not move it
 			this.roll.shift(all - this.all);
 		}
@@ -345,6 +423,10 @@ public final class ChatView extends Panel {
 		canvas.push();
 		canvas.window(from, to, Ease.clamp(this.roll.most - this.roll.at, 0.0F, 30.0F), Math.min(10.0F, this.roll.at));
 		float y = to + this.roll.at;
+		if (this.dots > 0.0F) {
+			this.dots(canvas, y - DOTS_H * this.dots);
+			y -= under;
+		}
 		for (int i = this.messages.size() - 1; i >= 0 && y > from; i--) {
 			Message message = this.messages.get(i);
 			if (message.id == this.seen) {
@@ -359,6 +441,16 @@ public final class ChatView extends Panel {
 		}
 		canvas.pop();
 		bar(canvas, this.roll, this.chatX + this.chatW - 6.0F, from, to, this.time);
+	}
+
+	/** They write: three dots that jump one after the other. */
+	private void dots(final Canvas canvas, final float y) {
+		float x = this.chatX + 24.0F;
+		canvas.round(x, y, DOTS_W, DOTS_H, 20.0F, Ease.fade(THEIRS, this.dots));
+		for (int i = 0; i < 3; i++) {
+			float jump = Ease.still ? 0.0F : Math.max(0.0F, (float)Math.sin(this.time % 1.2F / 1.2F * Math.PI * 2.0 - i * 0.8));
+			canvas.disc(x + DOTS_W / 2.0F + (i - 1) * 15.0F, y + DOTS_H / 2.0F - jump * 5.0F, 4.0F, Ease.fade(Ease.blend(MUTED, TEXT, jump), this.dots));
+		}
 	}
 
 	private void bubble(final Canvas canvas, final Message message, final float y, final float from, final float to) {

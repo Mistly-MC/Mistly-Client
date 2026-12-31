@@ -700,6 +700,9 @@ public final class MistyNetwork {
 	/** A friend's uuid as the site gives it: nothing else may go in the address. */
 	private static final java.util.regex.Pattern FRIEND_UUID = java.util.regex.Pattern.compile("[0-9a-fA-F-]{32,36}");
 
+	/** The read receipts of the launcher: turned off, the friends do not see what you read, nor that you write. */
+	private static final boolean RECEIPTS = !"false".equals(System.getProperty("misty.receipts"));
+
 	/** What came of a message sent to a friend. */
 	public enum Sent {
 		SENT,
@@ -770,7 +773,7 @@ public final class MistyNetwork {
 				Chat.Conversation conversation = null;
 				try {
 					if (token != null && Config.get().network) {
-						Response response = request("GET", "/messages/" + uuid + "?after=" + Math.max(0L, after) + "&receipts=1", null, TIMEOUT_MS);
+						Response response = request("GET", "/messages/" + uuid + "?after=" + Math.max(0L, after) + (RECEIPTS ? "&receipts=1" : "&receipts=0"), null, TIMEOUT_MS);
 						if (!expired(response) && response.status == 200) {
 							conversation = conversation(new JsonParser().parse(response.body).getAsJsonObject());
 						}
@@ -799,7 +802,8 @@ public final class MistyNetwork {
 				}
 				JsonObject m = element.getAsJsonObject();
 				String from = text(m, "from");
-				String said = text(m, "text").replaceAll("[\\p{Cntrl}§]", " ");
+				// its lines stay lines
+				String said = text(m, "text").replaceAll("[^\\P{Cntrl}\\n]|§", " ").trim();
 				if (m.has("id") && !from.isEmpty()) {
 					long date = m.has("date") ? m.get("date").getAsLong() : 0L;
 					messages.add(new Chat.Message(m.get("id").getAsLong(), Chat.plain(from), said, date));
@@ -813,7 +817,27 @@ public final class MistyNetwork {
 			}
 		}
 		long seen = answer.has("seen") && answer.get("seen").isJsonPrimitive() ? answer.get("seen").getAsLong() : 0L;
-		return new Chat.Conversation(messages, seen, deleted);
+		boolean typing = answer.has("typing") && answer.get("typing").isJsonPrimitive() && answer.get("typing").getAsBoolean();
+		return new Chat.Conversation(messages, seen, deleted, typing);
+	}
+
+	/** Tells the friend {@code uuid} that you are writing to them ({@code POST /messages/<uuid>/typing}): they see it for a few seconds. */
+	public static void tellTyping(final String uuid) {
+		if (!RECEIPTS || chat == null || !FRIEND_UUID.matcher(uuid).matches()) {
+			return;
+		}
+		chat.execute(new Runnable() {
+			@Override
+			public void run() {
+				try {
+					if (token != null && Config.get().network) {
+						expired(post("/messages/" + uuid + "/typing", new JsonObject(), TIMEOUT_MS));
+					}
+				} catch (IOException | RuntimeException e) {
+					// not told: nothing is lost
+				}
+			}
+		});
 	}
 
 	/**

@@ -67,6 +67,10 @@ final class SpotField extends EditBox implements SpotWidget {
 
 	@Override
 	public void refresh() {
+		if (!this.getValue().equals(this.field.text)) {
+			// the view gave it another text: a message was sent, a search ended
+			this.setValue(this.field.text);
+		}
 		this.field.caret = this.getCursorPosition();
 		this.field.writing = this.isFocused();
 	}
