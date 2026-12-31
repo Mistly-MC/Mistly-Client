@@ -100,12 +100,13 @@ public final class Events {
 	// ── screens ──
 
 	/**
-	 * The game's menus outside a world (options, worlds, servers…), as in the Fabric versions: over
+	 * The game's menus outside a world (options, worlds, servers…), and those that hide the world
+	 * (the resource packs), as in the Fabric versions: over
 	 * the clouds of the Mistly menu instead of the dirt. True: drawn. With the Mistly menu turned off,
 	 * the game's own background stays.
 	 */
 	public static boolean background(final GuiScreen screen) {
-		if (!Config.get().customMenu || Minecraft.getMinecraft().world != null || screen instanceof MistyScreen) {
+		if (!Config.get().customMenu || screen instanceof MistyScreen) {
 			return false;
 		}
 		MistyBackground.draw();
