@@ -80,6 +80,7 @@ abstract class LoadingOverlayMixin {
 		if (starts) {
 			this.fadeInStart = this.fadeIn ? now : -1L;
 			MistyLoading.start(!this.fadeIn);
+			online.mistylauncher.client.compat.WindowIcon.set();
 		}
 		Screen screen = Versions.screen();
 		if (!this.fadeIn && screen instanceof TitleScreen && MistyLoading.ready()) {

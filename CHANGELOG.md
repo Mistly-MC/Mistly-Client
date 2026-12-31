@@ -48,6 +48,7 @@ What changes in game with each release of Mistly Client.
 - Conversations: a message you have not sent yet is kept when you go to another friend, and one that could not be sent comes back in the box
 - Fixed: in the conversations, the message you had just sent came back in the box as soon as you wrote the next one
 - Fixed: in the conversations, what you wrote while a message was being sent was lost, one bad answer from the network hid the whole conversation, messages of several lines were flattened, and the launcher's setting for read receipts was ignored
+- The game's window and its button in the taskbar have the Mistly icon instead of Minecraft's crafting table (with the Mistly main menu on)
 
 ## 1.0.50
 - New animated cape for our partner Shattered SMP: its purple S stands in front of a shattered amethyst: light runs along the cracks, the crystals sparkle and shards break off toward the bottom, on the cape and its elytra. It unlocks for good once you join shatteredsmp.net with Mistly Client: the game tells you, and the cape waits in the wardrobe (on every version). If you hide your server in the General options, show it while you join: the site has to know you are there
