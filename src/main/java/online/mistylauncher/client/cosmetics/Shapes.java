@@ -24,6 +24,7 @@ import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 //?}
 import online.mistylauncher.client.draw.Model;
+import online.mistylauncher.client.wear.DarkShades;
 
 /**
  * The shapes of the cosmetics made in Blockbench for the Misty site (public/models/*.bbmodel),
@@ -349,6 +350,24 @@ final class Shapes {
 		new Box(7, 0, 0, false, -2F, -0.5F, -5F, 4F, 1F, 1F),
 		new Box(8, 0, 0, false, -2F, -0.5F, -5F, 4F, 1F, 1F),
 	});
+
+	/** The dark shades: on the head, drawn {@link DarkShades#SCALE} times bigger. */
+	static final Shape DARK_SHADES = shape(DarkShades.PARTS, DarkShades.BOXES);
+
+	/** A 64 × 64 shape from the numbers every version shares. */
+	private static Shape shape(final float[][] from, final float[][] cubes) {
+		Part[] parts = new Part[from.length];
+		for (int i = 0; i < parts.length; i++) {
+			float[] p = from[i];
+			parts[i] = new Part((int)p[0], "", p[1], p[2], p[3], p[4], p[5], p[6]);
+		}
+		Box[] boxes = new Box[cubes.length];
+		for (int i = 0; i < boxes.length; i++) {
+			float[] b = cubes[i];
+			boxes[i] = new Box((int)b[0], (int)b[1], (int)b[2], b[3] != 0.0F, b[4], b[5], b[6], b[7], b[8], b[9]);
+		}
+		return new Shape(64, 64, parts, boxes);
+	}
 
 	/** Cloudly, for its picture only: {@link CloudHatLayer} draws the one on the heads. */
 	static final Shape CLOUDLY = new Shape(64, 64, new Part[] {

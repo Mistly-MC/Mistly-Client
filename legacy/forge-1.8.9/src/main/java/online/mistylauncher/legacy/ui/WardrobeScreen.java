@@ -65,7 +65,7 @@ public final class WardrobeScreen extends ViewScreen {
 	private static final int PET = 3;
 	private static final String[][] ALL = {
 		{Outfit.NONE, Outfit.CAPE, Outfit.EARLY_CAPE, Outfit.TEAM_CAPE, Outfit.SHATTERED_CAPE},
-		{Outfit.NONE, Outfit.CLOUDLY, Extras.BUNNY, Extras.CHRISTMAS_HAT, Extras.WITCH_HAT, Extras.DEMON_HORNS, Extras.HALO},
+		{Outfit.NONE, Outfit.CLOUDLY, Extras.BUNNY, Extras.CHRISTMAS_HAT, Extras.WITCH_HAT, Extras.DEMON_HORNS, Extras.HALO, Extras.DARK_SHADES},
 		{Outfit.NONE, Extras.WINGS, Extras.DEMON_WINGS, Extras.ANGEL_WINGS},
 		{Outfit.NONE, Extras.MINIME},
 	};

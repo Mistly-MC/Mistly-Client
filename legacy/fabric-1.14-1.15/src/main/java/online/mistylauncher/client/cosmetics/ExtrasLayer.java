@@ -136,6 +136,9 @@ public final class ExtrasLayer extends RenderLayer<AbstractClientPlayer, PlayerM
 			if (hat == Cosmetic.HALO) {
 				Extras.hover(hat(hat), ageInTicks);
 			}
+			if (hat == Cosmetic.DARK_SHADES) {
+				pose.scale(Extras.SHADES_SCALE, Extras.SHADES_SCALE, Extras.SHADES_SCALE);
+			}
 			// the halo glows: as bright in the dark as in the sun
 			hat(hat).root().render(pose, buffers.getBuffer(net.minecraft.client.renderer.RenderType.entityTranslucent(Extras.hatTexture(hat))),
 				hat == Cosmetic.HALO ? 0xF000F0 : light, overlay);
@@ -213,7 +216,7 @@ public final class ExtrasLayer extends RenderLayer<AbstractClientPlayer, PlayerM
 				Extras.hover(hat(hat), ageInTicks);
 			}
 			textures.bind(Extras.hatTexture(hat));
-			hat(hat).root().render(unit);
+			hat(hat).root().render(hat == Cosmetic.DARK_SHADES ? unit * Extras.SHADES_SCALE : unit);
 			com.mojang.blaze3d.platform.GlStateManager.popMatrix();
 		}
 		if (tint != null) {

@@ -129,6 +129,9 @@ public final class ExtrasLayer extends RenderLayer<AvatarRenderState, PlayerMode
 			if (hat == Cosmetic.HALO) {
 				Extras.hover(baked, state.ageInTicks);
 			}
+			if (hat == Cosmetic.DARK_SHADES) {
+				pose.scale(Extras.SHADES_SCALE, Extras.SHADES_SCALE, Extras.SHADES_SCALE);
+			}
 			// the halo glows: as bright in the dark as in the sun
 			draw(pose, out, baked.root(), Extras.hatTexture(hat), hat == Cosmetic.HALO ? FULL_BRIGHT : light, overlay);
 			pose.popPose();
@@ -250,6 +253,9 @@ public final class ExtrasLayer extends RenderLayer<AbstractClientPlayer, PlayerM
 			}
 			if (hat == Cosmetic.HALO) {
 				Extras.hover(baked, ageInTicks);
+			}
+			if (hat == Cosmetic.DARK_SHADES) {
+				pose.scale(Extras.SHADES_SCALE, Extras.SHADES_SCALE, Extras.SHADES_SCALE);
 			}
 			// the halo glows: as bright in the dark as in the sun
 			baked.root().render(pose, buffers.getBuffer(RenderType.entityTranslucent(Extras.hatTexture(hat))), hat == Cosmetic.HALO ? 0xF000F0 : light, overlay);

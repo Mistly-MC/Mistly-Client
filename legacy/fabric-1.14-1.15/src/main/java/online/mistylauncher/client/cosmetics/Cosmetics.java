@@ -55,7 +55,7 @@ public final class Cosmetics {
 			// the frame of now: every player wearing it burns in step
 			case TEAM_CAPE -> TEAM[frame()];
 			case SHATTERED_CAPE -> SHATTERED[frame()];
-			case NONE, CLOUDLY, BUNNY, CHRISTMAS_HAT, WITCH_HAT, DEMON_HORNS, HALO, WINGS, DEMON_WINGS, ANGEL_WINGS, MINIME -> null;
+			case NONE, CLOUDLY, BUNNY, CHRISTMAS_HAT, WITCH_HAT, DEMON_HORNS, HALO, DARK_SHADES, WINGS, DEMON_WINGS, ANGEL_WINGS, MINIME -> null;
 		};
 	}
 

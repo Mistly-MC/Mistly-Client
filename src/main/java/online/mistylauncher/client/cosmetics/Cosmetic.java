@@ -38,6 +38,8 @@ public enum Cosmetic {
 	DEMON_HORNS("demon_horns", Slot.HAT),
 	/** A golden halo floating over the head, glowing in the dark. */
 	HALO("halo", Slot.HAT),
+	/** Black sunglasses in one piece, close to the face. */
+	DARK_SHADES("dark_shades", Slot.HAT),
 	/** Mist wings, worn with a cape or without; in the colours chosen (see Extras). */
 	WINGS("mist_wings", Slot.WINGS),
 	/** Demon wings: bat wings, crimson on black bones (one colour: they take no tint). */

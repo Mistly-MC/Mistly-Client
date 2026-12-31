@@ -162,7 +162,7 @@ public final class WardrobeScreen extends ViewScreen {
 		}
 
 		this.rack("misty.wardrobe.hats").items(this.items(Cosmetic.Slot.HAT,
-			Cosmetic.NONE, Cosmetic.CLOUDLY, Cosmetic.BUNNY, Cosmetic.CHRISTMAS_HAT, Cosmetic.WITCH_HAT, Cosmetic.DEMON_HORNS, Cosmetic.HALO));
+			Cosmetic.NONE, Cosmetic.CLOUDLY, Cosmetic.BUNNY, Cosmetic.CHRISTMAS_HAT, Cosmetic.WITCH_HAT, Cosmetic.DEMON_HORNS, Cosmetic.HALO, Cosmetic.DARK_SHADES));
 
 		IntSupplier[] colors = new IntSupplier[Extras.TINTS.length];
 		String[] names = new String[colors.length];
