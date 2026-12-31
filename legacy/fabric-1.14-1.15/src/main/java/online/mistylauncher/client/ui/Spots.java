@@ -113,6 +113,13 @@ public final class Spots {
 		}
 	}
 
+	/** The view gave a text box another text: the widget has it now, before the next key. */
+	public void sync() {
+		for (Seat seat : this.seats) {
+			seat.on.refresh();
+		}
+	}
+
 	/** The mouse clicked on this place: whether it is for it. */
 	static boolean takes(final Spot spot) {
 		return spot.takes(Painter.mouseX(), Painter.mouseY(), View.clock());
@@ -138,6 +145,16 @@ public final class Spots {
 		for (Seat seat : this.seats) {
 			if (seat.spot == spot) {
 				screen.setFocused(seat.widget);
+				// nor the one before that it lost the keyboard
+				for (Seat other : this.seats) {
+					if (other != seat && other.widget.isFocused()) {
+						if (other.widget instanceof SpotField box) {
+							box.setFocus(false);
+						} else {
+							other.widget.changeFocus(true);
+						}
+					}
+				}
 				// before, a screen did not tell the widget
 				if (seat.widget instanceof SpotField box) {
 					box.setFocus(true);

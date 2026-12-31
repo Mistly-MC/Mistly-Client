@@ -150,6 +150,7 @@
 	"misty.chats.unavailable": "No se puede leer esta conversación: conéctate a la red Mistly con tu cuenta Microsoft",
 	"misty.chats.empty": "Aún no hay mensajes: ¡saluda!",
 	"misty.chats.seen": "Visto",
+	"misty.chats.typing": "Escribiendo…",
 	"misty.option.cosmetics": "Cosméticos de Mistly",
 	"misty.option.cosmetics.tip": "Muestra las capas y los élitros de Mistly: los tuyos, equipados en el launcher, y los de los demás jugadores.",
 	"misty.module.fps": "FPS",

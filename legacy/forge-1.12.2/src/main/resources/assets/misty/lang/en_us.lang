@@ -125,6 +125,7 @@ misty.chats.connecting=Signing in to the Mistly network…
 misty.chats.unavailable=This conversation can't be read: sign in to the Mistly network with your Microsoft account
 misty.chats.empty=No messages yet: say hi!
 misty.chats.seen=Seen
+misty.chats.typing=Typing…
 misty.option.cosmetics=Mistly cosmetics
 misty.option.cosmetics.tip=Shows the Mistly capes and elytra: yours, equipped in the launcher, and the other players'.
 misty.module.fps=FPS
