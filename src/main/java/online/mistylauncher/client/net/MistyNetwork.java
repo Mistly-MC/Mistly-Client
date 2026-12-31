@@ -54,8 +54,8 @@ import online.mistylauncher.client.cosmetics.Outfit;
  *
  * <p>The account is proven the way a Minecraft server does it: the game "joins" a random server
  * id at Mojang's session service and the Misty site checks it there, so nobody can pose as someone
- * else and the Minecraft token never leaves the game. Offline accounts cannot be proven: they see
- * no badges and are not shown to others.
+ * else and the Minecraft token never leaves the game. Offline accounts cannot be proven this way:
+ * the launcher proves them with their Mist ID and leaves the token for the game ({@link #restore}).
  *
  * <p>Everything runs on one background thread; the game thread only hands over the list of
  * players around ({@link #tick}).

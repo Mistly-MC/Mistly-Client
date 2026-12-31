@@ -44,7 +44,8 @@ import org.jspecify.annotations.Nullable;
  * One's single player world, open to other Mistly players. It runs here, in this game: the relay
  * only takes the guests to it. Its port is on 127.0.0.1, so nobody else reaches it, and each guest
  * must be the account the relay announced ({@link #refuses}), which the game checks with Mojang as
- * on any server.
+ * on any server. Offline accounts are unknown to Mojang: the site checked their Mist ID before it
+ * signed their ticket ({@link #proven}).
  */
 public final class HostedWorld {
 	public enum State {
@@ -280,6 +281,16 @@ public final class HostedWorld {
 		Guest guest = COMING.get(address.getPort());
 		// a world the player opened to the local network by themselves: its other players come straight to it
 		return guest == null ? ours != null : !guest.id().equals(player) || BLOCKED.contains(player);
+	}
+
+	/**
+	 * Asked by the game before it checks a player with Mojang: an offline account (its id is of
+	 * version 3) that the relay announced was proven by its Mist ID. {@link #refuses} still wants
+	 * the id of its name, so nobody takes another one, nor a premium account, this way.
+	 */
+	public static boolean proven(final SocketAddress from) {
+		Guest guest = from instanceof InetSocketAddress address ? COMING.get(address.getPort()) : null;
+		return guest != null && guest.id().version() == 3;
 	}
 
 	/** The game opens the port of a world: ours is for this computer only. */

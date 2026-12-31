@@ -33,8 +33,9 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * A connection to the relay ({@code relay.mistly.cc}): messages for the host of a world, or the bytes
- * of the game between a guest and the host. The game encrypts them from one to the other: the relay
- * cannot read them.
+ * of the game between a guest and the host. The game encrypts them from one to the other, so the relay
+ * cannot read them, except for a guest with an offline account: Minecraft only encrypts with Mojang,
+ * and theirs are protected by TLS up to the relay, then from it to the host.
  */
 final class RelayLink implements WebSocket.Listener {
 	static final Duration TIMEOUT = Duration.ofSeconds(10);
