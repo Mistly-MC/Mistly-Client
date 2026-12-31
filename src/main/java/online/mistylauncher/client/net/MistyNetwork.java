@@ -842,6 +842,7 @@ public final class MistyNetwork {
 			}
 			token = null;
 			early = false;
+			online.mistylauncher.client.cosmetics.Allowed.forget();
 			restored = false;
 			proofFailed = false;
 			firstWait = false;

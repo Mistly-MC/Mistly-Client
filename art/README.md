@@ -6,6 +6,7 @@ Nothing here goes in the jars: these are the originals, and the scripts that tur
 |---|---|---|
 | `fonts/` (Geist), `icons.json` | `node interface.mjs` | The letters and the icons of the interface: `outlines.bin`, in `shared/src/main/resources/assets/misty/ui/` |
 | `clouds.bbmodel` | `node clouds.mjs --fine` (about 20 seconds; without `--fine`, a quick draft) | The bricks of the logo and the sea of clouds, already lit: `clouds.png` and `clouds.bin`, in the same folder |
+| `dark_shades.bbmodel` | None: its numbers are in `shared/…/wear/DarkShades.java` | The dark shades of the wardrobe; their texture is `textures/entity/dark_shades.png` in each version. |
 | Drawn by the script | `node widgets.mjs` | The game's own buttons, sliders, tabs and lists in black, in `src/main/resources/assets/minecraft/textures/gui/` |
 
 ## The clouds

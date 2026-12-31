@@ -23,6 +23,7 @@ import net.minecraft.client.model.ModelRenderer;
 import net.minecraft.client.renderer.entity.RenderPlayer;
 import net.minecraft.util.ResourceLocation;
 import online.mistylauncher.client.draw.Model;
+import online.mistylauncher.client.wear.DarkShades;
 import online.mistylauncher.legacy.Config;
 import online.mistylauncher.legacy.compat.GlStateManager;
 import online.mistylauncher.legacy.ui.SelfSkin;
@@ -41,6 +42,8 @@ public final class Extras {
 	public static final String DEMON_HORNS = "demon_horns";
 	public static final String DEMON_WINGS = "demon_wings";
 	public static final String HALO = "halo";
+	/** Black sunglasses in one piece, close to the face. */
+	public static final String DARK_SHADES = "dark_shades";
 	public static final String ANGEL_WINGS = "angel_wings";
 	/** The wings worn are told as their colour: these for the demon and the angel wings (they have no other). */
 	public static final String DEMON = "demon";
@@ -64,6 +67,7 @@ public final class Extras {
 	private static final ResourceLocation DEMON_HORNS_TEXTURE = new ResourceLocation("misty", "textures/entity/demon_horns.png");
 	private static final ResourceLocation DEMON_WINGS_TEXTURE = new ResourceLocation("misty", "textures/entity/demon_wings.png");
 	private static final ResourceLocation HALO_TEXTURE = new ResourceLocation("misty", "textures/entity/halo.png");
+	private static final ResourceLocation DARK_SHADES_TEXTURE = new ResourceLocation("misty", "textures/entity/dark_shades.png");
 	private static final ResourceLocation ANGEL_WINGS_TEXTURE = new ResourceLocation("misty", "textures/entity/angel_wings.png");
 
 	/** Where the Minime sits, from the body's pivot (the neck), in pixels: its hips over the shoulder, a little outwards and back. */
@@ -87,7 +91,7 @@ public final class Extras {
 
 	/** A hat made from a shape (the Christmas hat, the witch hat, the demon horns, the halo), seen on every Mistly player. */
 	public static boolean shapedHat(final String hat) {
-		return CHRISTMAS_HAT.equals(hat) || WITCH_HAT.equals(hat) || DEMON_HORNS.equals(hat) || HALO.equals(hat);
+		return CHRISTMAS_HAT.equals(hat) || WITCH_HAT.equals(hat) || DEMON_HORNS.equals(hat) || HALO.equals(hat) || DARK_SHADES.equals(hat);
 	}
 
 	/**
@@ -113,7 +117,7 @@ public final class Extras {
 			shape.root.render(unit);
 			net.minecraft.client.renderer.OpenGlHelper.setLightmapTextureCoords(net.minecraft.client.renderer.OpenGlHelper.lightmapTexUnit, lightX, lightY);
 		} else {
-			shape.root.render(unit);
+			shape.root.render(DARK_SHADES.equals(hat) ? unit * DarkShades.SCALE : unit);
 		}
 		GlStateManager.popMatrix();
 	}
@@ -441,12 +445,13 @@ public final class Extras {
 	}
 
 	private static Shape hatShape(final String hat) {
-		return BUNNY.equals(hat) ? EARS_SHAPE : CHRISTMAS_HAT.equals(hat) ? CHRISTMAS_SHAPE : DEMON_HORNS.equals(hat) ? HORNS_SHAPE : HALO.equals(hat) ? HALO_SHAPE : WITCH_SHAPE;
+		return BUNNY.equals(hat) ? EARS_SHAPE : CHRISTMAS_HAT.equals(hat) ? CHRISTMAS_SHAPE : DEMON_HORNS.equals(hat) ? HORNS_SHAPE : HALO.equals(hat) ? HALO_SHAPE
+			: DARK_SHADES.equals(hat) ? SHADES_SHAPE : WITCH_SHAPE;
 	}
 
 	private static ResourceLocation hatTexture(final String hat) {
 		return BUNNY.equals(hat) ? BUNNY_TEXTURE : CHRISTMAS_HAT.equals(hat) ? CHRISTMAS_HAT_TEXTURE : DEMON_HORNS.equals(hat) ? DEMON_HORNS_TEXTURE
-			: HALO.equals(hat) ? HALO_TEXTURE : WITCH_HAT_TEXTURE;
+			: HALO.equals(hat) ? HALO_TEXTURE : DARK_SHADES.equals(hat) ? DARK_SHADES_TEXTURE : WITCH_HAT_TEXTURE;
 	}
 
 	private static Shape wingsShape(final String tint) {
@@ -798,6 +803,8 @@ public final class Extras {
 		{6F, 0F, 0F, 0F, -2F, -0.5F, -5F, 4F, 1F, 1F},
 		{7F, 0F, 0F, 0F, -2F, -0.5F, -5F, 4F, 1F, 1F},
 		{8F, 0F, 0F, 0F, -2F, -0.5F, -5F, 4F, 1F, 1F}});
+
+	private static final Shape SHADES_SHAPE = new Shape(64, 64, new String[] {"dark_shades"}, DarkShades.PARTS, DarkShades.BOXES);
 
 	private static final Shape HORNS_SHAPE = new Shape(32, 32, new String[] {"demon_horns", "horn_left", "", "", "", "horn_right", "", "", ""}, new float[][] {
 		{-1F, 0F, -8F, 0F, 0F, 0F, 0F},

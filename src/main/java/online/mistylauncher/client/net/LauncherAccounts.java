@@ -151,11 +151,13 @@ public final class LauncherAccounts {
 			UUID id = UUID.fromString(raw.replaceFirst("(.{8})(.{4})(.{4})(.{4})(.{12})", "$1-$2-$3-$4-$5"));
 			String xuid = session.has("xuid") ? session.get("xuid").getAsString() : "";
 			boolean offline = session.has("type") && "offline".equals(session.get("type").getAsString());
+			online.mistylauncher.client.cosmetics.OfficialCapes.leave();
 			if (!SessionSwap.swap(name, id, session.get("jeton").getAsString(), xuid, offline)) {
 				return false;
 			}
 			// the Mistly network knew the other account: it signs in again with this one
 			MistyNetwork.accountChanged();
+			online.mistylauncher.client.cosmetics.OfficialCapes.load();
 			MistyClient.LOG.info("Mistly: account changed to {}", name);
 			return true;
 		} catch (RuntimeException e) {

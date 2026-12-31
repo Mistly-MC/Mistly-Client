@@ -41,15 +41,16 @@ import online.mistylauncher.client.compat.ImageTexture;
 import online.mistylauncher.client.compat.Pictures;
 import online.mistylauncher.client.compat.Versions;
 import online.mistylauncher.client.draw.Pixels;
+import online.mistylauncher.client.features.SelfSkin;
 import org.jspecify.annotations.Nullable;
 
 /**
  * The account's official capes (Minecon, Migrator, Vanilla…), chosen in the wardrobe.
  *
  * <p>Mojang answers 429 when a cape is changed too often, so a click only changes what you see:
- * the choice goes on the account later, once, when you join a server, open a world or quit the
- * game. Until then, and for the rest of the session (Mojang's copy of the skin is not asked
- * again), the cape you see on yourself is the chosen one. A Mistly cape worn stays on top, as
+ * the choice goes on the account later, once, when you join a server, open a world, change account
+ * or quit the game. Until then, and for the rest of the session (Mojang's copy of the skin is not
+ * asked again), the cape you see on yourself is the chosen one. A Mistly cape worn stays on top, as
  * before. The list and the choice not yet sent are kept in {@code config/mistly-capes.json}
  * (never the token, which only goes to Mojang).
  */
@@ -70,12 +71,18 @@ public final class OfficialCapes {
 	private static volatile @Nullable String chosen;
 	/** The cape shown on yourself this session (null: what Mojang gives). */
 	private static volatile @Nullable String shown;
-	private static volatile boolean asked;
+	/** Mojang is not asked again before this (a new cape of the account shows when the wardrobe is opened again). */
+	private static volatile long nextAsk;
+	private static final long FRESH_MS = 60_000;
+	/** After a refusal (429: too many requests), at least this long. */
+	private static final long REFUSED_MS = 300_000;
+	/** Changes with each choice made or sent: an answer asked for before it says nothing of the cape worn. */
+	private static volatile int choices;
 	/** Mojang has been asked and has not answered yet. */
 	private static volatile boolean loading;
 	private static volatile boolean failed;
 	private static volatile boolean sending;
-	private static @Nullable UUID owner;
+	private static volatile @Nullable UUID owner;
 	private static boolean wasConnecting;
 	private static boolean wasInWorld;
 
@@ -87,24 +94,46 @@ public final class OfficialCapes {
 
 	// ── what the wardrobe shows ──
 
-	/** Asks Mojang for the account's capes, once a session (the kept list shows meanwhile). */
+	/** Another account plays: nothing of the last one's stays. */
+	private static void forget() {
+		capes = List.of();
+		active = null;
+		chosen = null;
+		shown = null;
+		loading = false;
+		failed = false;
+		nextAsk = 0;
+		choices++;
+	}
+
+	/** Asks Mojang for the account's capes, once a minute at most (the known list shows meanwhile). */
 	public static void load() {
 		Minecraft minecraft = Minecraft.getInstance();
 		UUID self = minecraft.getUser().getProfileId();
 		if (!self.equals(owner)) {
 			owner = self;
+			forget();
 			read(self);
 		}
-		if (asked) {
+		long now = System.currentTimeMillis();
+		if (loading || now < nextAsk) {
 			return;
 		}
-		asked = true;
+		nextAsk = now + FRESH_MS;
 		loading = true;
+		int before = choices;
 		String token = minecraft.getUser().getAccessToken();
 		HttpRequest request = HttpRequest.newBuilder(URI.create(API)).timeout(Duration.ofSeconds(10))
 			.header("Authorization", "Bearer " + token).GET().build();
 		HTTP.sendAsync(request, online.mistylauncher.client.net.Limits.text(256 * 1024)).thenAccept(response -> {
+			if (!self.equals(owner)) {
+				// the account was changed meanwhile
+				return;
+			}
 			if (response.statusCode() != 200 || response.body() == null) {
+				if (response.statusCode() == 429) {
+					nextAsk = System.currentTimeMillis() + REFUSED_MS;
+				}
 				failed = capes.isEmpty();
 				MistyClient.LOG.info("Official capes not listed: HTTP {}", response.statusCode());
 				answered();
@@ -124,20 +153,56 @@ public final class OfficialCapes {
 				}
 			}
 			capes = List.copyOf(found);
-			active = on;
 			failed = false;
-			if (on.equals(chosen)) {
-				chosen = null;
+			if (before == choices) {
+				String was = shown != null ? shown : active;
+				active = on;
+				if (on.equals(chosen)) {
+					chosen = null;
+				} else if (chosen == null && was != null && !on.equals(was)) {
+					// changed elsewhere (the launcher, minecraft.net): the game keeps the skin of its start
+					shown = on;
+				}
 			}
 			write();
 			textures();
 			answered();
+			Minecraft.getInstance().execute(() -> {
+				if (self.equals(owner) && shown == null && !on(SelfSkin.cape())) {
+					shown = active;
+				}
+			});
 		}).exceptionally(e -> {
+			if (!self.equals(owner)) {
+				return null;
+			}
 			failed = capes.isEmpty();
 			MistyClient.LOG.info("Official capes not listed", e);
 			answered();
 			return null;
 		});
+	}
+
+	/** Whether this picture ("" none, null not known) is the one of the cape on the account. */
+	private static boolean on(final @Nullable String url) {
+		String id = active;
+		if (url == null || id == null) {
+			return true;
+		}
+		if (id.equals(NONE)) {
+			return url.isEmpty();
+		}
+		for (Cape cape : capes) {
+			if (cape.id().equals(id)) {
+				return url.substring(url.lastIndexOf('/') + 1).equals(cape.url().substring(cape.url().lastIndexOf('/') + 1));
+			}
+		}
+		return true;
+	}
+
+	/** Before the account is changed: its choice goes to Mojang while its token is here. */
+	public static void leave() {
+		send(false);
 	}
 
 	/** Mojang answered: an open wardrobe shows the list at once (its cards were laid out without it). */
@@ -178,6 +243,7 @@ public final class OfficialCapes {
 
 	/** Picks an official cape (NONE: none): seen at once, sent to Mojang later. */
 	public static void choose(final String id) {
+		choices++;
 		shown = id;
 		chosen = id.equals(active) ? null : id;
 		write();
@@ -303,6 +369,7 @@ public final class OfficialCapes {
 			return;
 		}
 		sending = true;
+		UUID self = owner;
 		String token = Minecraft.getInstance().getUser().getAccessToken();
 		HttpRequest.Builder builder = HttpRequest.newBuilder(URI.create(API + "/capes/active")).timeout(Duration.ofSeconds(wait ? 5 : 15))
 			.header("Authorization", "Bearer " + token);
@@ -311,11 +378,14 @@ public final class OfficialCapes {
 		var future = HTTP.sendAsync(request, HttpResponse.BodyHandlers.discarding()).handle((response, error) -> {
 			sending = false;
 			if (response != null && response.statusCode() / 100 == 2) {
-				active = id;
-				if (id.equals(chosen)) {
-					chosen = null;
+				if (self != null && self.equals(owner)) {
+					choices++;
+					active = id;
+					if (id.equals(chosen)) {
+						chosen = null;
+					}
+					write();
 				}
-				write();
 				MistyClient.LOG.info("Official cape put on the account");
 			} else {
 				// 429 (too many changes) or no connection: kept, sent at the next occasion
@@ -398,8 +468,6 @@ public final class OfficialCapes {
 	 * list right away, so the wardrobe has it the first time it opens.
 	 */
 	public static void start(final Minecraft minecraft) {
-		owner = minecraft.getUser().getProfileId();
-		read(owner);
 		load();
 	}
 }

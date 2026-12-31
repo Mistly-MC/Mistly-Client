@@ -38,6 +38,9 @@ public final class Extras {
 	static final ResourceLocation DEMON_HORNS_TEXTURE = MistyClient.id("textures/entity/demon_horns.png");
 	static final ResourceLocation DEMON_WINGS_TEXTURE = MistyClient.id("textures/entity/demon_wings.png");
 	static final ResourceLocation HALO_TEXTURE = MistyClient.id("textures/entity/halo.png");
+	static final ResourceLocation DARK_SHADES_TEXTURE = MistyClient.id("textures/entity/dark_shades.png");
+	/** The dark shades are made as big as the head, and drawn a little bigger. */
+	static final float SHADES_SCALE = online.mistylauncher.client.wear.DarkShades.SCALE;
 	static final ResourceLocation ANGEL_WINGS_TEXTURE = MistyClient.id("textures/entity/angel_wings.png");
 	/** The wings worn are told as their colour: these for the demon and the angel wings (they have no other). */
 	public static final String DEMON = "demon";
@@ -50,6 +53,7 @@ public final class Extras {
 			case WITCH_HAT -> Shapes.WITCH_HAT;
 			case DEMON_HORNS -> Shapes.DEMON_HORNS;
 			case HALO -> Shapes.HALO;
+			case DARK_SHADES -> Shapes.DARK_SHADES;
 			default -> null;
 		};
 	}
@@ -59,6 +63,7 @@ public final class Extras {
 			case WITCH_HAT -> WITCH_HAT_TEXTURE;
 			case DEMON_HORNS -> DEMON_HORNS_TEXTURE;
 			case HALO -> HALO_TEXTURE;
+			case DARK_SHADES -> DARK_SHADES_TEXTURE;
 			default -> CHRISTMAS_HAT_TEXTURE;
 		};
 	}

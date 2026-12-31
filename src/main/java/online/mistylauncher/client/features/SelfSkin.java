@@ -44,6 +44,8 @@ public final class SelfSkin {
 	private static final long[] RETRIES = { 10, 30, 60, 120, 300 };
 
 	private static volatile @Nullable GameProfile profile;
+	/** Whose skin it is: the account can be changed in game. */
+	private static volatile @Nullable UUID owner;
 	private static boolean started;
 	private static boolean saved;
 
@@ -53,6 +55,13 @@ public final class SelfSkin {
 	/** The player's profile with the skin: the game's, else the kept one, else the game's (no skin). */
 	public static GameProfile profile() {
 		GameProfile game = Minecraft.getInstance().getGameProfile();
+		UUID self = Versions.id(game);
+		if (!self.equals(owner)) {
+			owner = self;
+			profile = null;
+			started = false;
+			saved = false;
+		}
 		if (hasTextures(game)) {
 			if (!saved) {
 				saved = true;
@@ -62,13 +71,29 @@ public final class SelfSkin {
 		}
 		if (!started) {
 			started = true;
-			profile = load(Versions.id(game));
-			Thread retry = new Thread(() -> retry(Versions.id(game)), "Mistly skin");
+			profile = load(self);
+			Thread retry = new Thread(() -> retry(self), "Mistly skin");
 			retry.setDaemon(true);
 			retry.start();
 		}
 		GameProfile kept = profile;
 		return kept != null ? kept : game;
+	}
+
+	/** The address of the cape of that skin ("": none; null: not known). */
+	public static @Nullable String cape() {
+		GameProfile profile = profile();
+		if (!hasTextures(profile)) {
+			return null;
+		}
+		try {
+			Property textures = properties(profile).get(TEXTURES).iterator().next();
+			String json = new String(java.util.Base64.getDecoder().decode(textures.value()), StandardCharsets.UTF_8);
+			JsonObject pictures = JsonParser.parseString(json).getAsJsonObject().getAsJsonObject(TEXTURES);
+			return pictures.has("CAPE") ? pictures.getAsJsonObject("CAPE").get("url").getAsString() : "";
+		} catch (RuntimeException e) {
+			return null;
+		}
 	}
 
 	/** The profile's properties (a record since 1.21.9). */
@@ -86,7 +111,7 @@ public final class SelfSkin {
 
 	/** Asks Mojang for the profile again until it answers with the skin. */
 	private static void retry(final UUID id) {
-		for (int attempt = 0; ; attempt++) {
+		for (int attempt = 0; id.equals(owner); attempt++) {
 			try {
 				Thread.sleep(RETRIES[Math.min(attempt, RETRIES.length - 1)] * 1000L);
 				//? if >=1.21.9 {
@@ -100,6 +125,9 @@ public final class SelfSkin {
 				/*// authlib 4 fills a profile in instead (an empty one when Mojang refuses)
 				GameProfile found = Minecraft.getInstance().getMinecraftSessionService().fillProfileProperties(new GameProfile(id, null), true);
 				*///?}
+				if (!id.equals(owner)) {
+					return;
+				}
 				if (found != null && hasTextures(found)) {
 					profile = found;
 					save(found);
