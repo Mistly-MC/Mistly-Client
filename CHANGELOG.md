@@ -2,6 +2,9 @@
 
 What changes in game with each release of Mistly Client.
 
+## Unreleased
+- Items on the ground: a flower or a sapling that a server's resource pack shows as a whole block no longer floats, huge, above the ground with "Item physics" or "2D items". It has the size of an item, and stands on the ground
+
 ## 1.0.51
 - Wardrobe: your Minecraft capes follow the account you play with, and a cape you just received shows up when you open the wardrobe again, without restarting the game
 - Dark shades in the wardrobe, with the hats: black sunglasses in one piece, close to the face, on every version
