@@ -21,6 +21,10 @@ import org.spongepowered.asm.mixin.injection.At;
 /**
  * Fullbright: the brightness the lightmap reads is pushed far above the game's maximum, so caves
  * and nights are lit. The option itself is not changed (nothing to restore).
+ *
+ * <p>The Warden's darkness is taken off the light before that: nothing is left to brighten, and it
+ * was all black. With fullbright it counts as the game's own "Darkness Pulsing" option at 0 %; its
+ * fog stays.
  */
 //? if >=26.1 {
 @Mixin(net.minecraft.client.renderer.LightmapRenderStateExtractor.class)
@@ -39,6 +43,15 @@ abstract class LightmapMixin {
 	//? if >=1.19 {
 	private float misty$fullbright(final float gamma) {
 		return MistyClient.config().fullbright ? 15.0F : gamma;
+	}
+
+	//? if >=26.1 {
+	@ModifyExpressionValue(method = "extract", at = @At(value = "INVOKE", target = "Ljava/lang/Double;floatValue()F", ordinal = 1))
+	//?} else {
+	/*@ModifyExpressionValue(method = "updateLightTexture", at = @At(value = "INVOKE", target = "Ljava/lang/Double;floatValue()F", ordinal = 0))
+	*///?}
+	private float misty$darkness(final float scale) {
+		return MistyClient.config().fullbright ? 0.0F : scale;
 	}
 	//?} else {
 	/*// before 1.19 the option was a field of the options, a double
