@@ -5,6 +5,8 @@
 	"compatibilityLevel": "${java}",
 	"client": [
 		"DamageShakeMixin",
+		"DebugRendererMixin",
+		"KeyboardHandlerMixin",
 		"KeyMappingAccessor",
 		"KeyMappingMixin",
 		"LeaveButtonMixin",

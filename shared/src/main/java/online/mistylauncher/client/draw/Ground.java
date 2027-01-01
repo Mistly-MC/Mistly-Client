@@ -101,6 +101,15 @@ public final class Ground {
 		return order;
 	}
 
+	/** Water is no darker when it is deeper than this. */
+	public static final int DEEPEST = 10;
+
+	/** The shade of water this deep: 1, light, where it is shallow; 0, then -1, dark. One block in two changes a little sooner, as on the maps of the game. */
+	public static int water(final int depth, final int place) {
+		float dark = depth * 0.1F + (place & 1) * 0.2F;
+		return dark < 0.5F ? 1 : dark > 0.9F ? -1 : 0;
+	}
+
 	private static long place(final int x, final int z) {
 		return (long)x << 32 | z & 0xFFFFFFFFL;
 	}

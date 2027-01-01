@@ -190,8 +190,10 @@ final class Pages {
 		return new Page(
 			Option.button("pin", said(text("misty.waypoints.list")), null, quiet(() -> Minecraft.getMinecraft().displayGuiScreen(new WaypointsScreen(screen)))),
 			toggle("misty.option.waypointBeam", () -> config().waypointBeam, on -> config().waypointBeam = on),
+			toggle("misty.option.waypointShrink", () -> config().waypointShrink, on -> config().waypointShrink = on),
 			toggle("misty.option.waypointDeath", () -> config().waypointDeath, on -> config().waypointDeath = on),
-			Option.note(live(() -> Marks.keyName() == null ? text("misty.waypoints.noKey") : text("misty.waypoints.withKey", Marks.keyName()))));
+			Option.note(live(() -> (Marks.keyName() == null ? text("misty.waypoints.noKey") : text("misty.waypoints.withKey", Marks.keyName()))
+				+ (Marks.openKeyName() == null ? "" : " " + text("misty.waypoints.withOpenKey", Marks.openKeyName())))));
 	}
 
 	// ── PvP ──

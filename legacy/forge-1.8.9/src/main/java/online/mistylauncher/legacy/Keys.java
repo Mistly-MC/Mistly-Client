@@ -38,15 +38,19 @@ public final class Keys {
 	/** A waypoint where one is. */
 	public static final KeyBinding WAYPOINT = new KeyBinding("key.mistly.waypoint", Keyboard.KEY_PRIOR, CATEGORY);
 
-	/** All of them, as they are listed in the settings. The last three are on keys that almost nothing uses: a key is for one action only here, and one shared with another mod is lost for it. */
-	public static final KeyBinding[] ALL = { EDITOR, ZOOM, FULLBRIGHT, EMOTES, REPLY, WAYPOINT };
+	/** The page that has them all. */
+	public static final KeyBinding WAYPOINTS = new KeyBinding("key.mistly.waypoints", Keyboard.KEY_NEXT, CATEGORY);
+
+	/** All of them, as they are listed in the settings. The last four are on keys that almost nothing uses: a key is for one action only here, and one shared with another mod is lost for it. */
+	public static final KeyBinding[] ALL = { EDITOR, ZOOM, FULLBRIGHT, EMOTES, REPLY, WAYPOINT, WAYPOINTS };
 
 	private Keys() {
 	}
 
-	/** A key as it is written on it: the game calls Page Up "PRIOR". Null: none. */
+	/** A key as it is written on it: the game calls Page Up "PRIOR" and Page Down "NEXT". Null: none. */
 	public static String named(final int code) {
-		return code == Keyboard.KEY_NONE ? null : code == Keyboard.KEY_PRIOR ? I18n.format("misty.waypoints.pageUp") : GameSettings.getKeyDisplayString(code);
+		return code == Keyboard.KEY_NONE ? null : code == Keyboard.KEY_PRIOR ? I18n.format("misty.waypoints.pageUp")
+			: code == Keyboard.KEY_NEXT ? I18n.format("misty.waypoints.pageDown") : GameSettings.getKeyDisplayString(code);
 	}
 
 	static void register() {

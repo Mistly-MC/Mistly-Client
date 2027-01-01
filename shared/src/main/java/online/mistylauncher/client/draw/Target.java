@@ -53,4 +53,11 @@ public interface Target {
 	void text(String text, float x, float centerY, float size, int color, float[] cut);
 
 	float textWidth(String text, float size);
+
+	/**
+	 * Items of the game, over what was drawn so far: {@code count} of them, each with 4 numbers in {@code at}, its left,
+	 * its top and its size in pixels of the window, then 1 when {@code cut} is for it: nothing of it is drawn
+	 * out of this area, left, top, right and bottom. They are read before this returns.
+	 */
+	void items(String[] items, float[] at, int count, float[] cut);
 }

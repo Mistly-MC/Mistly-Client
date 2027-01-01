@@ -35,6 +35,7 @@ import org.lwjgl.opengl.GL11;
  * <li>Chunk viewer: the chunk borders (the game of 1.8.9 has no F3 + G): the corners of the
  * chunks around in the border colour, the walls of yours gridded every 2 blocks in the grid
  * colour.</li>
+ * <li>The coloured blocks of the waypoints (see {@link Marks}).</li>
  * </ul>
  */
 public final class WorldLines {
@@ -49,7 +50,8 @@ public final class WorldLines {
 			return;
 		}
 		Config config = Config.get();
-		if (!config.hitboxes && !config.chunkViewer) {
+		boolean tint = Marks.aim(minecraft);
+		if (!config.hitboxes && !config.chunkViewer && !tint) {
 			return;
 		}
 		double cx = camera.lastTickPosX + (camera.posX - camera.lastTickPosX) * partialTicks;
@@ -62,6 +64,9 @@ public final class WorldLines {
 		GlStateManager.enableBlend();
 		GlStateManager.tryBlendFuncSeparate(770, 771, 1, 0);
 		GlStateManager.depthMask(false);
+		if (tint) {
+			Marks.tint(camera, cx, cy, cz);
+		}
 		if (config.hitboxes) {
 			hitboxes(minecraft, camera, cx, cy, cz, partialTicks);
 		}

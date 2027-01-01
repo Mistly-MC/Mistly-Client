@@ -117,12 +117,14 @@ public final class MistyClient {
 		int emotes = InputConstants.KEY_HOME;
 		int reply = InputConstants.KEY_INSERT;
 		int waypoint = InputConstants.KEY_PAGEUP;
+		int waypoints = InputConstants.KEY_PAGEDOWN;
 		int yes = InputConstants.KEY_END;
 		int no = InputConstants.KEY_DELETE;
 		//?} else {
 		/*int emotes = org.lwjgl.glfw.GLFW.GLFW_KEY_HOME;
 		int reply = org.lwjgl.glfw.GLFW.GLFW_KEY_INSERT;
 		int waypoint = org.lwjgl.glfw.GLFW.GLFW_KEY_PAGE_UP;
+		int waypoints = org.lwjgl.glfw.GLFW.GLFW_KEY_PAGE_DOWN;
 		int yes = org.lwjgl.glfw.GLFW.GLFW_KEY_END;
 		int no = org.lwjgl.glfw.GLFW.GLFW_KEY_DELETE;
 		*///?}
@@ -140,8 +142,9 @@ public final class MistyClient {
 		online.mistylauncher.client.features.Clips.bind(Platform.key(new KeyMapping("key.misty.clip", clipKey, category)));
 		// the conversations, on the last message of a Mistly friend
 		replyKey = Platform.key(new KeyMapping("key.misty.reply", reply, category));
-		// a waypoint where one is
-		online.mistylauncher.client.features.Marks.bind(Platform.key(new KeyMapping("key.misty.waypoint", waypoint, category)));
+		// a waypoint where one is, and the page that has them all
+		online.mistylauncher.client.features.Marks.bind(Platform.key(new KeyMapping("key.misty.waypoint", waypoint, category)),
+			Platform.key(new KeyMapping("key.misty.waypoints", waypoints, category)));
 
 		Platform.onTick(MistyClient::tick);
 		Platform.onStarted(online.mistylauncher.client.ui.KeyBinds::moveOld);

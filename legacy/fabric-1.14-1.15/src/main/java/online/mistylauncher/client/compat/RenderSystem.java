@@ -66,6 +66,38 @@ public final class RenderSystem {
 		GlStateManager.disableAlphaTest();
 	}
 
+	public static void disableTexture() {
+		GlStateManager.disableTexture();
+	}
+
+	public static void enableCull() {
+		GlStateManager.enableCull();
+	}
+
+	public static void disableCull() {
+		GlStateManager.disableCull();
+	}
+
+	public static void enableLighting() {
+		GlStateManager.enableLighting();
+	}
+
+	public static void disableLighting() {
+		GlStateManager.disableLighting();
+	}
+
+	public static void enableFog() {
+		GlStateManager.enableFog();
+	}
+
+	public static void disableFog() {
+		GlStateManager.disableFog();
+	}
+
+	public static void depthMask(final boolean write) {
+		GlStateManager.depthMask(write);
+	}
+
 	public static void enableTexture() {
 		GlStateManager.enableTexture();
 	}

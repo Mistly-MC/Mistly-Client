@@ -107,6 +107,8 @@ public final class MistyConfig {
 	public boolean waypoints = false;
 	/** With a light that goes down to each one. */
 	public boolean waypointBeam = true;
+	/** The further a waypoint is, the smaller it is shown. */
+	public boolean waypointShrink = true;
 	/** One where the player last died. */
 	public boolean waypointDeath = true;
 	/** Fullbright: everything lit, even caves and nights. */

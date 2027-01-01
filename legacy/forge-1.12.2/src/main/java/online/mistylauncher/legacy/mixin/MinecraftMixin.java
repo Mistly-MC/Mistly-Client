@@ -91,4 +91,12 @@ abstract class MinecraftMixin {
 			inventory.changeCurrentItem(dwheel);
 		}
 	}
+
+	/** Escape while one chooses the coloured blocks of a waypoint: it ends it, without the pause menu. */
+	@Inject(method = "displayInGameMenu", at = @At("HEAD"), cancellable = true)
+	private void misty$done(final CallbackInfo ci) {
+		if (online.mistylauncher.legacy.features.Marks.escape()) {
+			ci.cancel();
+		}
+	}
 }
