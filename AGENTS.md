@@ -34,7 +34,7 @@ flowchart LR
 ```
 
 - **The game and the loader are reached through `compat/`.** `Platform` is the only class that may call Fabric or Forge, `Versions` holds what changed between two Minecraft versions.
-- **Settings are one object**, `MistyConfig`, written in `config/misty-client.json`. Screens change it at once, and the change shows at once; it is saved when the screen closes. Loading a preset replaces the whole object: always read `MistyClient.config()` again, never keep a reference to it or to a module's state.
+- **Settings are one object**, `MistyConfig`, the same in every version and modpack: `shared/`'s `SharedSettings` writes them, and the presets, in `client-settings` of the launcher's folder, over what is there (a setting this version does not know stays), and a copy in the game's `config/misty-client.json`, used without the launcher. Screens change it at once, and the change shows at once; it is saved when the screen closes. Loading a preset replaces the whole object: always read `MistyClient.config()` again, never keep a reference to it or to a module's state.
 - **The interface is drawn by our own code**, not by the game's widgets: a screen of the game (`ui/ViewScreen`) gives texts, values and actions to a view of `shared/`, which draws itself on a `Canvas`. The view knows nothing of Minecraft, so the same screen works in every version.
 - **The network has its own threads.** The rest of the mod reads the last known state from memory, and never waits.
 

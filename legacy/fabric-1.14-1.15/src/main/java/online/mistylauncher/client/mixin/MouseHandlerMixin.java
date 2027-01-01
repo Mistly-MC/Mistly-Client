@@ -27,6 +27,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 abstract class MouseHandlerMixin {
 	@Inject(method = "onPress", at = @At("HEAD"))
 	private void misty$click(final long handle, final int button, final int action, final int modifiers, final CallbackInfo ci) {
+		Clicks.held(button, action == 1);
 		if (action == 1) {
 			Clicks.pressed(button);
 		}

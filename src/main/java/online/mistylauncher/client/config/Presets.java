@@ -25,11 +25,12 @@ import java.util.stream.IntStream;
 import online.mistylauncher.client.MistyClient;
 import online.mistylauncher.client.hud.HudManager;
 import online.mistylauncher.client.hud.HudModule;
+import online.mistylauncher.client.settings.SharedSettings;
 import org.jspecify.annotations.Nullable;
 
 /**
  * Presets: five slots that keep all the Mistly settings at once (the switches, the sliders and
- * where every HUD module sits), in {@code config/mistly-presets/preset-<n>.json}. Loading one
+ * where every HUD module sits), in {@code mistly-presets/preset-<n>.json} (see SharedSettings). Loading one
  * puts it in use right away.
  *
  * <p>The first time, with no preset yet, slot 1 holds a ready-made one, "PvP Mistly". A slot may
@@ -44,7 +45,7 @@ public final class Presets {
 	}
 
 	private static Path folder() {
-		return online.mistylauncher.client.compat.Platform.configDir().resolve("mistly-presets");
+		return SharedSettings.presets(MistyConfig.folder()).toPath();
 	}
 
 	private static Path file(final int slot) {
@@ -94,6 +95,11 @@ public final class Presets {
 		MistyConfig loaded = MistyConfig.read(file(slot));
 		if (loaded == null) {
 			return false;
+		}
+		try {
+			SharedSettings.loadPreset(MistyConfig.folder(), file(slot).toFile());
+		} catch (IOException | RuntimeException e) {
+			MistyClient.LOG.warn("Preset not shared", e);
 		}
 		MistyClient.useConfig(loaded);
 		return true;

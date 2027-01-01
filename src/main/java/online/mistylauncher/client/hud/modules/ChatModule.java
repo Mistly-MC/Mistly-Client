@@ -33,6 +33,7 @@ import online.mistylauncher.client.compat.Versions;
 import online.mistylauncher.client.config.MistyConfig;
 import online.mistylauncher.client.draw.Sprites;
 import online.mistylauncher.client.hud.ChatLog;
+import online.mistylauncher.client.hud.Clicks;
 import online.mistylauncher.client.hud.HudManager;
 import online.mistylauncher.client.hud.HudModule;
 import online.mistylauncher.client.view.ChatSelection;
@@ -151,16 +152,6 @@ public final class ChatModule extends HudModule {
 		return VIEW.gameY(y);
 	}
 
-	/** The left or right button is down. */
-	private static boolean held(final boolean right) {
-		//? if >=26.4 {
-		/*// the game no longer says it
-		return (org.lwjgl.sdl.SDLMouse.SDL_GetMouseState(null, null) & (right ? 4 : 1)) != 0;
-		*///?} else {
-		return right ? Minecraft.getInstance().mouseHandler.isRightPressed() : Minecraft.getInstance().mouseHandler.isLeftPressed();
-		//?}
-	}
-
 	/** Over the chat while one writes: what is selected in it. */
 	public static void draw(final GuiGraphicsExtractor graphics, final ChatScreen screen, final EditBox input) {
 		if (!on() || !module.setting(SELECT)) {
@@ -175,7 +166,7 @@ public final class ChatModule extends HudModule {
 		/*VIEW.lines(START, foot, (float)scale, (float)line(), wide());
 		*///?}
 		VIEW.draw(Painter.begin(graphics), new Messages(chat(), input), screen, input.getValue(), Painter.unit(), Painter.mouseX() * Painter.unit(), Painter.mouseY() * Painter.unit(),
-			held(false), held(true), View.clock(),
+			Clicks.leftHeld(), Clicks.rightHeld(), View.clock(),
 			Component.translatable("misty.chat.hint").getString(), Component.translatable("misty.chat.copied").getString());
 		Painter.end();
 	}

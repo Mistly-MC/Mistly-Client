@@ -31,6 +31,7 @@ import online.mistylauncher.client.config.MistyConfig;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -41,9 +42,17 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  * <li>physics: lying flat on the ground, still, each turned its own way;</li>
  * <li>2D: a flat picture always turned to you, as in old versions.</li>
  * </ul>
+ * The pack of a server may give an item the model of its block, at the size of a block (a flower as it
+ * is planted): it takes the size of an item, and stands on the ground.
  */
 @Mixin(ItemEntityRenderer.class)
 abstract class ItemEntityRendererMixin {
+	// no item of the game is as large on the ground (the dragon's head is the largest, 0.7), and most are 0.5
+	@Unique
+	private static final float misty$LARGE = 0.75F;
+	@Unique
+	private static final float misty$USUAL = 0.5F;
+
 	@Shadow
 	@Final
 	private RandomSource random;
@@ -62,12 +71,18 @@ abstract class ItemEntityRendererMixin {
 			return;
 		}
 		AABB box = state.item.getModelBoundingBox();
+		float large = (float)Math.max(box.getXsize(), Math.max(box.getYsize(), box.getZsize()));
+		float size = large > misty$LARGE ? misty$USUAL / large : 1.0F;
 		poseStack.pushPose();
 		if (config.items2D) {
 			// standing on the ground, turned to the camera, flat
-			poseStack.translate(0.0F, -(float)box.minY + 0.0625F, 0.0F);
+			poseStack.translate(0.0F, -(float)box.minY * size + 0.0625F, 0.0F);
 			rotate(poseStack, camera.orientation);
-			poseStack.scale(1.0F, 1.0F, 0.02F);
+			poseStack.scale(size, size, 0.02F * size);
+		} else if (size < 1.0F) {
+			poseStack.translate(0.0F, -(float)box.minY * size + 0.01F, 0.0F);
+			rotate(poseStack, Axis.YP.rotationDegrees(state.bobOffset * 57.29578F));
+			poseStack.scale(size, size, size);
 		} else {
 			// lying on its back: its depth becomes its height, its lowest point on the ground
 			poseStack.translate(0.0F, (float)box.maxZ + 0.01F, 0.0F);
@@ -102,6 +117,7 @@ import online.mistylauncher.client.config.MistyConfig;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -110,6 +126,12 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 // straight away (no submit) before 1.21.9
 @Mixin(ItemEntityRenderer.class)
 abstract class ItemEntityRendererMixin {
+	// no item of the game is as large on the ground (the dragon's head is the largest, 0.7), and most are 0.5
+	@Unique
+	private static final float misty$LARGE = 0.75F;
+	@Unique
+	private static final float misty$USUAL = 0.5F;
+
 	@Shadow
 	@Final
 	private RandomSource random;
@@ -122,12 +144,18 @@ abstract class ItemEntityRendererMixin {
 			return;
 		}
 		AABB box = state.item.getModelBoundingBox();
+		float large = (float)Math.max(box.getXsize(), Math.max(box.getYsize(), box.getZsize()));
+		float size = large > misty$LARGE ? misty$USUAL / large : 1.0F;
 		poseStack.pushPose();
 		if (config.items2D) {
 			// standing on the ground, turned to the camera, flat
-			poseStack.translate(0.0F, -(float)box.minY + 0.0625F, 0.0F);
+			poseStack.translate(0.0F, -(float)box.minY * size + 0.0625F, 0.0F);
 			poseStack.mulPose(Minecraft.getInstance().getEntityRenderDispatcher().cameraOrientation());
-			poseStack.scale(1.0F, 1.0F, 0.02F);
+			poseStack.scale(size, size, 0.02F * size);
+		} else if (size < 1.0F) {
+			poseStack.translate(0.0F, -(float)box.minY * size + 0.01F, 0.0F);
+			poseStack.mulPose(Axis.YP.rotationDegrees(state.bobOffset * 57.29578F));
+			poseStack.scale(size, size, size);
 		} else {
 			// lying on its back: its depth becomes its height, its lowest point on the ground
 			poseStack.translate(0.0F, (float)box.maxZ + 0.01F, 0.0F);
@@ -155,6 +183,7 @@ import online.mistylauncher.client.config.MistyConfig;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -162,6 +191,12 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 // Dropped items lying flat (physics) or as flat pictures turned to you (2D), before 1.21.5
 @Mixin(ItemEntityRenderer.class)
 abstract class ItemEntityRendererMixin {
+	// no item of the game is as large on the ground (the dragon's head is the largest, 0.7), and most are 0.5
+	@Unique
+	private static final float misty$LARGE = 0.75F;
+	@Unique
+	private static final float misty$USUAL = 0.5F;
+
 	@Shadow
 	@Final
 	private RandomSource random;
@@ -181,12 +216,20 @@ abstract class ItemEntityRendererMixin {
 		this.random.setSeed(seed(stack));
 		BakedModel model = this.itemRenderer.getModel(stack, entity.level(), null, entity.getId());
 		boolean block = model.isGui3d();
+		float large = model.getTransforms().ground.scale.y();
+		float size = block && large > misty$LARGE ? misty$USUAL / large : 1.0F;
+		// what brings the foot of a model of this size to the ground
+		float foot = (large * 0.5F - model.getTransforms().ground.translation.y()) * size;
 		poseStack.pushPose();
 		if (config.items2D) {
 			// standing on the ground, turned to the camera, flat (the ground transform lifts a flat item by its half)
-			poseStack.translate(0.0F, block ? 0.0F : 0.13F, 0.0F);
+			poseStack.translate(0.0F, size < 1.0F ? foot : block ? 0.0F : 0.13F, 0.0F);
 			poseStack.mulPose(Minecraft.getInstance().getEntityRenderDispatcher().cameraOrientation());
-			poseStack.scale(1.0F, 1.0F, 0.02F);
+			poseStack.scale(size, size, 0.02F * size);
+		} else if (size < 1.0F) {
+			poseStack.translate(0.0F, foot + 0.01F, 0.0F);
+			poseStack.mulPose(Axis.YP.rotationDegrees(entity.bobOffs * 57.29578F));
+			poseStack.scale(size, size, size);
 		} else {
 			// lying on its back, its lowest point on the ground
 			poseStack.translate(0.0F, block ? 0.125F : 0.02F, 0.0F);

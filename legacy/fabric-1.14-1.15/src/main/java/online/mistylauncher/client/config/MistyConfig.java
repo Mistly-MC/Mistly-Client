@@ -15,20 +15,20 @@ package online.mistylauncher.client.config;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
+import com.google.gson.JsonObject;
 import java.io.IOException;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import net.fabricmc.loader.api.FabricLoader;
 import online.mistylauncher.client.MistyClient;
+import online.mistylauncher.client.settings.SharedSettings;
 import online.mistylauncher.client.view.Look;
 import org.jspecify.annotations.Nullable;
 
-/** Settings of the mod, kept in {@code config/misty-client.json} of the profile. */
+/** Settings of the mod, kept in {@code misty-client.json}: the same in every version and modpack (see SharedSettings). */
 public final class MistyConfig {
-	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
+	private static final Gson GSON = new GsonBuilder().serializeNulls().create();
 
 	/** Misty main menu instead of the Minecraft one. */
 	public boolean customMenu = true;
@@ -248,20 +248,26 @@ public final class MistyConfig {
 		this.keysMoved = now.keysMoved;
 	}
 
-	private static Path file() {
-		return FabricLoader.getInstance().getConfigDir().resolve("misty-client.json");
+	static java.io.File folder() {
+		return FabricLoader.getInstance().getConfigDir().toFile();
 	}
 
 	public static MistyConfig load() {
-		MistyConfig config = read(file());
-		return config != null ? config : new MistyConfig();
+		MistyConfig config = of(SharedSettings.load(folder()));
+		config = config != null ? config : new MistyConfig();
+		SharedSettings.loaded(config.tree());
+		return config;
 	}
 
-	/** The settings kept in {@code file} (the settings file or a preset), null when missing or unreadable. */
+	/** The settings kept in {@code file} (a preset), null when missing or unreadable. */
 	public static @Nullable MistyConfig read(final Path file) {
-		if (Files.isRegularFile(file)) {
+		return of(SharedSettings.read(file.toFile()));
+	}
+
+	private static @Nullable MistyConfig of(final @Nullable JsonObject settings) {
+		if (settings != null) {
 			try {
-				MistyConfig config = GSON.fromJson(Files.readString(file, StandardCharsets.UTF_8), MistyConfig.class);
+				MistyConfig config = GSON.fromJson(settings, MistyConfig.class);
 				if (config != null) {
 					if (config.modules == null) {
 						config.modules = new LinkedHashMap<>();
@@ -269,23 +275,27 @@ public final class MistyConfig {
 					config.modules.values().removeIf(module -> module == null);
 					return config;
 				}
-			} catch (IOException | RuntimeException e) {
-				MistyClient.LOG.warn("Unreadable settings in {}", file.getFileName(), e);
+			} catch (RuntimeException e) {
+				MistyClient.LOG.warn("Unreadable settings", e);
 			}
 		}
 		return null;
 	}
 
-	public void save() {
-		this.write(file());
+	private JsonObject tree() {
+		return GSON.toJsonTree(this).getAsJsonObject();
 	}
 
-	/** Writes these settings in {@code file} (the settings file or a preset). */
+	/** Keeps them, for every version and modpack (see SharedSettings). */
+	public void save() {
+		SharedSettings.save(folder(), this.tree());
+	}
+
+	/** Writes these settings in {@code file} (a preset). */
 	public void write(final Path file) {
 		try {
-			Files.createDirectories(file.getParent());
-			Files.writeString(file, GSON.toJson(this), StandardCharsets.UTF_8);
-		} catch (IOException e) {
+			SharedSettings.savePreset(folder(), file.toFile(), this.tree());
+		} catch (IOException | RuntimeException e) {
 			MistyClient.LOG.warn("Settings not saved in {}", file.getFileName(), e);
 		}
 	}

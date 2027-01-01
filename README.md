@@ -36,7 +36,7 @@ A mod for **Minecraft 1.7.10 to 26.4.1** (Fabric, and Forge for 1.7.10, 1.8.9, 1
 - **Misty badge**: the Misty cloud in front of the Misty players, in the player list and in the chat
 - **Misty cosmetics**: the Misty cape and elytra equipped in the launcher, on you and on the other Misty players
 
-Settings are kept in `config/misty-client.json` of the profile.
+Settings and presets are the same in every version and modpack: they are kept in `client-settings`, in the folder of the launcher, with a copy in `config/misty-client.json` of the profile.
 
 ## Build
 

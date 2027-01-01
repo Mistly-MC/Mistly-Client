@@ -19,13 +19,13 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.text.SimpleDateFormat;
 import java.util.Date;
-import net.minecraft.client.Minecraft;
+import online.mistylauncher.client.settings.SharedSettings;
 import online.mistylauncher.legacy.hud.Hud;
 import online.mistylauncher.legacy.hud.HudModule;
 
 /**
  * Presets, as in the Fabric versions: five slots that keep all the Mistly settings at once (the
- * switches, the sliders and where every HUD module sits), in {@code config/mistly-presets/}.
+ * switches, the sliders and where every HUD module sits), in {@code mistly-presets/} (see SharedSettings).
  * Loading one puts it in use right away. The first time, slot 1 holds a ready-made one, "PvP
  * Mistly"; saving over a named slot makes it the player's own again.
  */
@@ -37,7 +37,7 @@ public final class Presets {
 	}
 
 	private static File folder() {
-		return new File(Minecraft.getMinecraft().gameDir, "config/mistly-presets");
+		return SharedSettings.presets(Config.folder());
 	}
 
 	private static File file(final int slot) {
@@ -75,6 +75,11 @@ public final class Presets {
 		Config loaded = Config.read(file(slot));
 		if (loaded == null) {
 			return false;
+		}
+		try {
+			SharedSettings.loadPreset(Config.folder(), file(slot));
+		} catch (IOException | RuntimeException e) {
+			System.err.println("[Mistly Client] preset not shared: " + e);
 		}
 		Config.use(loaded);
 		return true;
