@@ -15,20 +15,18 @@ package online.mistylauncher.legacy;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
+import com.google.gson.JsonObject;
 import java.io.File;
 import java.io.IOException;
-import java.io.Reader;
-import java.io.Writer;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import net.minecraft.client.Minecraft;
+import online.mistylauncher.client.settings.SharedSettings;
 import online.mistylauncher.client.view.Look;
 
 /** The settings, kept in {@code config/misty-client.json} of the game folder. */
 public final class Config {
-	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
+	private static final Gson GSON = new GsonBuilder().serializeNulls().create();
 	private static Config current = new Config();
 
 	/** Zoom while the zoom key (C) is held. */
@@ -271,50 +269,55 @@ public final class Config {
 		save();
 	}
 
-	private static File file() {
-		return new File(Minecraft.getMinecraft().mcDataDir, "config/misty-client.json");
+	static File folder() {
+		return new File(Minecraft.getMinecraft().mcDataDir, "config");
 	}
 
 	public static void load() {
-		Config read = read(file());
+		Config read = of(SharedSettings.load(folder()));
 		if (read != null) {
 			current = read;
 		}
+		SharedSettings.loaded(current.tree());
 		current.look();
 	}
 
 	/** Settings read from a file, null when it is missing or damaged. */
 	public static Config read(final File file) {
-		if (!file.isFile()) {
+		return of(SharedSettings.read(file));
+	}
+
+	private static Config of(final JsonObject settings) {
+		if (settings == null) {
 			return null;
 		}
-		try (Reader reader = Files.newBufferedReader(file.toPath(), StandardCharsets.UTF_8)) {
-			Config read = GSON.fromJson(reader, Config.class);
+		try {
+			Config read = GSON.fromJson(settings, Config.class);
 			if (read != null && read.modules == null) {
 				read.modules = new LinkedHashMap<String, Module>();
 			}
 			return read;
-		} catch (IOException | RuntimeException e) {
+		} catch (RuntimeException e) {
 			// a damaged file: the defaults, written again at the next save
 			System.err.println("[Mistly Client] settings unreadable, defaults used: " + e);
 			return null;
 		}
 	}
 
-	public static void save() {
-		current.write(file());
+	private JsonObject tree() {
+		return GSON.toJsonTree(this).getAsJsonObject();
 	}
 
-	/** Writes these settings in {@code file} (the settings in use, or a preset). */
+	/** Keeps them, for every version and modpack (see SharedSettings). */
+	public static void save() {
+		SharedSettings.save(folder(), current.tree());
+	}
+
+	/** Writes these settings in {@code file} (a preset). */
 	public void write(final File file) {
 		try {
-			Files.createDirectories(file.getParentFile().toPath());
-			File temporary = new File(file.getParentFile(), file.getName() + ".tmp");
-			try (Writer writer = Files.newBufferedWriter(temporary.toPath(), StandardCharsets.UTF_8)) {
-				GSON.toJson(this, writer);
-			}
-			Files.move(temporary.toPath(), file.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
-		} catch (IOException e) {
+			SharedSettings.savePreset(folder(), file, this.tree());
+		} catch (IOException | RuntimeException e) {
 			System.err.println("[Mistly Client] settings not saved: " + e);
 		}
 	}

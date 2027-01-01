@@ -3,6 +3,7 @@
 What changes in game with each release of Mistly Client.
 
 ## Unreleased
+- Your modules, their settings and your five presets are now the same in every version and every modpack: turn a module on in 26.3 and it is on in 1.8.9 too. The first time, the settings you changed last are the ones kept. Your keys stay as they are in each version
 - Items on the ground: a flower or a sapling that a server's resource pack shows as a whole block no longer floats, huge, above the ground with "Item physics" or "2D items". It has the size of an item, and stands on the ground
 - Chat module: selecting messages with the mouse and copying them, or right-clicking one to copy it, works again
 - Fullbright: the Warden's darkness no longer turns the whole screen black every few seconds. Its fog stays
