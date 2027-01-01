@@ -24,7 +24,7 @@ import online.mistylauncher.client.map.Waypoint;
 
 /**
  * The mini-map: the ground around the player, north up, in a dark ring with the four directions on it;
- * the waypoints, those too far held on its edge; the player, a white arrow. Under it, where one is.
+ * the waypoints, those too far held on its edge; the player, a white pointer. Under it, where one is.
  * Lengths are units of a {@link Canvas}, times {@code size}.
  */
 public final class MapView {
@@ -41,9 +41,20 @@ public final class MapView {
 	private static final int SOLID = 0xFF0A0A0C;
 	private static final int TURNS = 128;
 	private static final int COLUMNS = 16;
-	private static final float ARROW = 40.0F;
-	/** Half of the arrow, from its tip, around its middle. */
-	private static final float[][] TIP = { { 0.0F, -16.0F }, { 9.0F, 14.0F }, { 0.0F, 9.0F }, { -9.0F, 14.0F } };
+	/** The pointer, in pixels as on the maps of the game: dark around, white, grey where it ends. */
+	private static final String[] POINTER = {
+		"...K...",
+		"..KWK..",
+		"..KWK..",
+		".KWWWK.",
+		".KWWWK.",
+		"KWWWWWK",
+		"KGWGWGK",
+		".KKKKK.",
+	};
+	/** How wide each of its pixels is, and the room it turns in. */
+	private static final float DOT = 3.7F;
+	private static final float ARROW = 42.0F;
 
 	private final Ground ground = new Ground(Target.PICTURES + 14);
 	private final Picture arrows = new Picture(Target.PICTURES + 18, MapView::arrows);
@@ -128,7 +139,7 @@ public final class MapView {
 		int zoom = this.zoom(canvas, size);
 		this.ground.draw(canvas, atX, atZ, middleX, middleY, half, corner, zoom);
 		// over the steps of its edge
-		canvas.ring(middleX - half - 1.0F, middleY - half - 1.0F, half * 2.0F + 2.0F, half * 2.0F + 2.0F, corner + 1.0F, 3.0F, SOLID);
+		canvas.ring(middleX - half - 2.0F, middleY - half - 2.0F, half * 2.0F + 4.0F, half * 2.0F + 4.0F, corner + 2.0F, 4.0F, SOLID);
 		for (int i = 0; i < 4 && this.sides[i] != null; i++) {
 			float sideX = middleX + (i == 1 ? half : i == 3 ? -half : 0.0F);
 			float sideY = middleY + (i == 0 ? -half : i == 2 ? half : 0.0F);
@@ -161,17 +172,18 @@ public final class MapView {
 				toX *= most / far;
 				toY *= most / far;
 			}
-			float wide = (out ? 22.0F : 26.0F) * size;
-			float edge = wide + 6.0F * size;
-			canvas.round(middleX + toX - edge / 2.0F, middleY + toY - edge / 2.0F, edge, edge, 11.0F * size, 0xE60A0A0C);
+			float wide = (out ? 23.0F : 28.0F) * size;
+			float edge = wide + 5.0F * size;
+			canvas.round(middleX + toX - edge / 2.0F, middleY + toY - edge / 2.0F, edge, edge, edge * 0.33F, 0xE60A0A0C);
 			chip(canvas, point.icon, point.color, middleX + toX, middleY + toY, wide);
 		}
 	}
 
-	/** A waypoint: its icon on its colour. */
+	/** A waypoint: its item, in a ring of its colour. */
 	static void chip(final Canvas canvas, final String icon, final int color, final float centerX, final float centerY, final float size) {
-		canvas.round(centerX - size / 2.0F, centerY - size / 2.0F, size, size, size * 0.34F, color);
-		canvas.icon(icon, centerX, centerY, size * 0.6F, 2.4F, View.INK);
+		canvas.round(centerX - size / 2.0F, centerY - size / 2.0F, size, size, size * 0.3F, 0xFF111114);
+		canvas.ring(centerX - size / 2.0F, centerY - size / 2.0F, size, size, size * 0.3F, Math.max(2.0F, size * 0.065F), color);
+		canvas.item(icon, centerX, centerY, size * 0.68F);
 	}
 
 	private void where(final Canvas canvas, final float middleX, final float y, final int x, final int z, final String biome, final float size) {
@@ -207,48 +219,37 @@ public final class MapView {
 		}
 	}
 
-	/** The arrow in all its directions, clockwise from the north. */
+	/** The pointer in all its directions, clockwise from the north. */
 	private static void arrows(final int[] argb, final int width, final int height, final float scale) {
 		float cell = width / (float)COLUMNS;
-		float unit = cell / ARROW;
-		float[] x = new float[TIP.length];
-		float[] y = new float[TIP.length];
-		for (int turn = 0; turn < TURNS; turn++) {
-			double angle = Math.PI * 2.0 * turn / TURNS;
-			float sin = (float)Math.sin(angle) * unit;
-			float cos = (float)Math.cos(angle) * unit;
-			float middleX = (turn % COLUMNS + 0.5F) * cell;
-			float middleY = (turn / COLUMNS + 0.5F) * height * COLUMNS / TURNS;
-			for (int i = 0; i < TIP.length; i++) {
-				x[i] = middleX + TIP[i][0] * cos - TIP[i][1] * sin;
-				y[i] = middleY + TIP[i][0] * sin + TIP[i][1] * cos;
-			}
-			for (int py = Math.max(0, (int)(middleY - cell / 2.0F)); py < Math.min(height, middleY + cell / 2.0F); py++) {
-				for (int px = Math.max(0, (int)(middleX - cell / 2.0F)); px < Math.min(width, middleX + cell / 2.0F); px++) {
-					float out = outside(x, y, px + 0.5F, py + 0.5F);
-					// white, then its dark edge
-					float edge = Ease.clamp(1.6F * unit + 0.5F - out);
-					if (edge > 0.0F) {
-						argb[py * width + px] = Ease.fade(Ease.blend(SOLID, View.WHITE, Ease.clamp(0.5F - 1.2F * unit - out)), edge);
+		float dot = cell / ARROW * DOT;
+		float high = height * COLUMNS / (float)TURNS;
+		for (int y = 0; y < height; y++) {
+			int row = Math.min(TURNS / COLUMNS - 1, (int)(y / high));
+			for (int x = 0; x < width; x++) {
+				int column = Math.min(COLUMNS - 1, (int)(x / cell));
+				double angle = Math.PI * 2.0 * (row * COLUMNS + column) / TURNS;
+				float sin = (float)Math.sin(angle) / dot;
+				float cos = (float)Math.cos(angle) / dot;
+				int alpha = 0;
+				int light = 0;
+				// 16 places in each pixel: its edges are smooth once it is turned
+				for (int i = 0; i < 16; i++) {
+					float toX = x + (i % 4 + 0.5F) / 4.0F - (column + 0.5F) * cell;
+					float toY = y + (i / 4 + 0.5F) / 4.0F - (row + 0.5F) * high;
+					int at = (int)Math.floor(toX * cos + toY * sin + POINTER[0].length() / 2.0F);
+					int down = (int)Math.floor(toY * cos - toX * sin + POINTER.length / 2.0F);
+					char seen = at < 0 || down < 0 || down >= POINTER.length || at >= POINTER[0].length() ? '.' : POINTER[down].charAt(at);
+					if (seen != '.') {
+						alpha++;
+						light += seen == 'W' ? 0xFF : seen == 'G' ? 0xC9 : 0x0A;
 					}
+				}
+				if (alpha > 0) {
+					int grey = light / alpha;
+					argb[y * width + x] = alpha * 255 / 16 << 24 | grey << 16 | grey << 8 | grey;
 				}
 			}
 		}
-	}
-
-	/** How far a point is from this shape; under 0 in it. */
-	private static float outside(final float[] x, final float[] y, final float px, final float py) {
-		float nearest = Float.MAX_VALUE;
-		boolean in = false;
-		for (int i = 0, last = x.length - 1; i < x.length; last = i++) {
-			float dx = x[last] - x[i];
-			float dy = y[last] - y[i];
-			float along = Ease.clamp(((px - x[i]) * dx + (py - y[i]) * dy) / (dx * dx + dy * dy));
-			nearest = Math.min(nearest, (float)Math.hypot(px - x[i] - dx * along, py - y[i] - dy * along));
-			if (y[i] > py != y[last] > py && px < (x[last] - x[i]) * (py - y[i]) / (y[last] - y[i]) + x[i]) {
-				in = !in;
-			}
-		}
-		return in ? -nearest : nearest;
 	}
 }

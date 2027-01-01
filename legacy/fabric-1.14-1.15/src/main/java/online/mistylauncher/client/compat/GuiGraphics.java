@@ -141,7 +141,11 @@ public final class GuiGraphics {
 	}
 
 	public void renderItem(final ItemStack stack, final int x, final int y) {
+		//? if <1.15
+		/*com.mojang.blaze3d.platform.Lighting.turnOnGui();*/
 		this.inPose(() -> Minecraft.getInstance().getItemRenderer().renderGuiItem(stack, x, y));
+		//? if <1.15
+		/*com.mojang.blaze3d.platform.Lighting.turnOff();*/
 	}
 
 	public void renderItemDecorations(final Font font, final ItemStack stack, final int x, final int y) {

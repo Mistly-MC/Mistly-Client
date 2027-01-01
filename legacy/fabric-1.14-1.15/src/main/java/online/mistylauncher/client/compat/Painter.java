@@ -236,6 +236,37 @@ public final class Painter implements Target {
 	}
 
 	@Override
+	public void items(final String[] items, final float[] at, final int count, final float[] cut) {
+		if (this.graphics == null) {
+			return;
+		}
+		// they have a depth: each group starts afresh, and leaves nothing to what comes after
+		this.graphics.flush();
+		clearDepth();
+		for (int i = 0; i < count; i++) {
+			boolean cutIt = at[i * 4 + 3] != 0.0F;
+			if (cutIt) {
+				this.graphics.enableScissor(Math.round(cut[0] * this.unit), Math.round(cut[1] * this.unit), Math.round(cut[2] * this.unit), Math.round(cut[3] * this.unit));
+			}
+			float size = at[i * 4 + 2] / 16.0F;
+			Gui2D.push(this.graphics);
+			Gui2D.scale(this.graphics, this.unit, this.unit);
+			Gui2D.translate(this.graphics, at[i * 4], at[i * 4 + 1]);
+			Gui2D.scale(this.graphics, size, size);
+			this.graphics.renderItem(GameItems.find(items[i]), 0, 0);
+			Gui2D.pop(this.graphics);
+			if (cutIt) {
+				this.graphics.disableScissor();
+			}
+		}
+		clearDepth();
+	}
+
+	private static void clearDepth() {
+		com.mojang.blaze3d.systems.RenderSystem.clear(org.lwjgl.opengl.GL11.GL_DEPTH_BUFFER_BIT, Minecraft.ON_OSX);
+	}
+
+	@Override
 	public float textWidth(final String text, final float size) {
 		return online.mistylauncher.client.compat.Texts.width(Minecraft.getInstance().font, text) * pixel(size);
 	}

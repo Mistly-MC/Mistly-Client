@@ -77,6 +77,17 @@ public final class Canvas {
 	private float[] quads = new float[8 * 512];
 	private int[] colors = new int[2 * 512];
 	private int count;
+	/** The items that wait for the quads under them to be sent. */
+	private String[] items = new String[64];
+	private float[] itemsAt = new float[4 * 64];
+	private final float[] itemsCut = new float[4];
+	private boolean itemsAreCut;
+	private int waiting;
+	/** All of them are in this rectangle. */
+	private float itemsLeft;
+	private float itemsTop;
+	private float itemsRight;
+	private float itemsBottom;
 	/** How many times the last frame went to the graphics card, and with how many quads (for the measures). */
 	public int batches;
 	public int drawn;
@@ -208,6 +219,7 @@ public final class Canvas {
 		this.gone = Float.POSITIVE_INFINITY;
 		this.depth = 0;
 		this.count = 0;
+		this.waiting = 0;
 		this.nextBatches = 0;
 		this.nextDrawn = 0;
 	}
@@ -221,6 +233,15 @@ public final class Canvas {
 
 	/** Sends what was drawn so far: before the game itself draws something over it. */
 	public void flush() {
+		this.send();
+		if (this.waiting > 0) {
+			this.target.items(this.items, this.itemsAt, this.waiting, this.itemsCut);
+			this.waiting = 0;
+			this.itemsAreCut = false;
+		}
+	}
+
+	private void send() {
 		if (this.count == 0) {
 			return;
 		}
@@ -508,6 +529,62 @@ public final class Canvas {
 		}
 	}
 
+	/**
+	 * An item of the game, centred here. The game cannot draw one seen through: while something fades, it
+	 * grows instead. Items wait to be drawn together, until something comes over one of them.
+	 */
+	public void item(final String item, final float centerX, final float centerY, final float size) {
+		float wide = Math.round(size * this.scale) * this.zoom * this.alpha;
+		float x = this.moveX + this.zoom * centerX * this.scale - wide / 2.0F;
+		float y = this.moveY + this.zoom * centerY * this.scale - wide / 2.0F;
+		if (this.zoom == 1.0F && this.alpha == 1.0F) {
+			x = Math.round(x);
+			y = Math.round(y);
+		}
+		if (wide < 2.0F || x >= this.clipRight || x + wide <= this.clipLeft || y >= this.clipBottom || y + wide <= this.clipTop) {
+			return;
+		}
+		boolean inside = x >= this.clipLeft && x + wide <= this.clipRight && y >= this.clipTop && y + wide <= this.clipBottom;
+		if (!inside) {
+			if (this.itemsAreCut && (this.itemsCut[0] != this.clipLeft || this.itemsCut[1] != this.clipTop || this.itemsCut[2] != this.clipRight || this.itemsCut[3] != this.clipBottom)) {
+				this.flush();
+			}
+			this.itemsAreCut = true;
+			this.itemsCut[0] = this.clipLeft;
+			this.itemsCut[1] = this.clipTop;
+			this.itemsCut[2] = this.clipRight;
+			this.itemsCut[3] = this.clipBottom;
+		}
+		if (this.waiting == this.items.length) {
+			this.items = Arrays.copyOf(this.items, this.waiting * 2);
+			this.itemsAt = Arrays.copyOf(this.itemsAt, this.waiting * 8);
+		}
+		boolean first = this.waiting == 0;
+		this.itemsLeft = first ? x : Math.min(this.itemsLeft, x);
+		this.itemsTop = first ? y : Math.min(this.itemsTop, y);
+		this.itemsRight = first ? x + wide : Math.max(this.itemsRight, x + wide);
+		this.itemsBottom = first ? y + wide : Math.max(this.itemsBottom, y + wide);
+		int at = this.waiting * 4;
+		this.items[this.waiting++] = item;
+		this.itemsAt[at] = x;
+		this.itemsAt[at + 1] = y;
+		this.itemsAt[at + 2] = wide;
+		this.itemsAt[at + 3] = inside ? 0.0F : 1.0F;
+	}
+
+	/** An item that waits is under this rectangle. */
+	private boolean covers(final float x0, final float y0, final float x1, final float y1) {
+		if (x0 >= this.itemsRight || x1 <= this.itemsLeft || y0 >= this.itemsBottom || y1 <= this.itemsTop) {
+			return false;
+		}
+		for (int i = 0; i < this.waiting * 4; i += 4) {
+			if (x0 < this.itemsAt[i] + this.itemsAt[i + 2] && x1 > this.itemsAt[i] && y0 < this.itemsAt[i + 1] + this.itemsAt[i + 2] && y1 > this.itemsAt[i + 1]) {
+				return true;
+			}
+		}
+		return false;
+	}
+
 	private void cell(final Sheet.Cell cell, final int x, final int y, final int color) {
 		if (cell.width == 0) {
 			return;
@@ -663,8 +740,11 @@ public final class Canvas {
 			this.quad(texture, x0, edge, x1, y1, u0, v, u1, v1, color, bottom);
 			return;
 		}
-		if (texture != this.texture) {
+		if (this.waiting > 0 && this.covers(x0, y0, x1, y1)) {
 			this.flush();
+		}
+		if (texture != this.texture) {
+			this.send();
 			this.texture = texture;
 		}
 		if ((this.count + 1) * 8 > this.quads.length) {

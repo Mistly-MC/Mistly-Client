@@ -23,6 +23,7 @@ import net.minecraft.client.multiplayer.WorldClient;
 import net.minecraft.client.resources.I18n;
 import net.minecraft.util.MathHelper;
 import online.mistylauncher.client.draw.Canvas;
+import online.mistylauncher.client.draw.Ground;
 import online.mistylauncher.client.draw.Sprites;
 import online.mistylauncher.client.map.Waypoints;
 import online.mistylauncher.client.view.MapView;
@@ -131,13 +132,22 @@ public final class MinimapModule extends HudModule {
 				for (int down = 1; down <= Math.min(DEEP, height) && color == MapColor.airColor; down++) {
 					color = world.getBlock(x, height - down, z0 + row).getMapColor(world.getBlockMetadata(x, height - down, z0 + row));
 				}
-				// lighter going up, darker going down
-				int up = Integer.compare(height, before);
+				// lighter going up, darker going down; water by its depth
+				int up = color == MapColor.waterColor ? Ground.water(depth(world, x, height - 1, z0 + row), x + z0 + row) : Integer.compare(height, before);
 				colors[row << 4 | column] = color == MapColor.airColor ? 0 : 0xFF000000 | color.func_151643_b(up + 1);
 				before = height;
 			}
 		}
 		return colors;
+	}
+
+	/** How deep the water is under here, in blocks, as far as it matters. */
+	private static int depth(final WorldClient world, final int x, final int top, final int z) {
+		int depth = 0;
+		while (depth < Ground.DEEPEST && world.getBlock(x, top - depth, z).getMaterial().isLiquid()) {
+			depth++;
+		}
+		return depth;
 	}
 
 	private static boolean loaded(final WorldClient world, final int chunkX, final int chunkZ) {

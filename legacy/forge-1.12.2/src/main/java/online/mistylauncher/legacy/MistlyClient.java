@@ -56,6 +56,8 @@ public final class MistlyClient {
 		Minecraft minecraft = Minecraft.getMinecraft();
 		Painter.prepare();
 		Keys.register();
+		online.mistylauncher.legacy.features.Marks.Input input = new online.mistylauncher.legacy.features.Marks.Input();
+		net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(input);
 		Badge.install(minecraft.fontRenderer);
 		MistyNetwork.start(minecraft);
 		// the Discord status once the launcher is closed

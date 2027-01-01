@@ -25,6 +25,7 @@ import net.minecraft.client.resources.I18n;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import online.mistylauncher.client.draw.Canvas;
+import online.mistylauncher.client.draw.Ground;
 import online.mistylauncher.client.draw.Sprites;
 import online.mistylauncher.client.map.Waypoints;
 import online.mistylauncher.client.view.MapView;
@@ -135,13 +136,22 @@ public final class MinimapModule extends HudModule {
 					IBlockState state = world.getBlockState(this.pos.setPos(x, height - down, z0 + row));
 					color = state.getMapColor(world, this.pos);
 				}
-				// lighter going up, darker going down
-				int up = Integer.compare(height, before);
+				// lighter going up, darker going down; water by its depth
+				int up = color == MapColor.WATER ? Ground.water(this.depth(world, x, height - 1, z0 + row), x + z0 + row) : Integer.compare(height, before);
 				colors[row << 4 | column] = color == MapColor.AIR ? 0 : 0xFF000000 | color.getMapColor(up + 1);
 				before = height;
 			}
 		}
 		return colors;
+	}
+
+	/** How deep the water is under here, in blocks, as far as it matters. */
+	private int depth(final WorldClient world, final int x, final int top, final int z) {
+		int depth = 0;
+		while (depth < Ground.DEEPEST && world.getBlockState(this.pos.setPos(x, top - depth, z)).getMaterial().isLiquid()) {
+			depth++;
+		}
+		return depth;
 	}
 
 	private static boolean loaded(final WorldClient world, final int chunkX, final int chunkZ) {

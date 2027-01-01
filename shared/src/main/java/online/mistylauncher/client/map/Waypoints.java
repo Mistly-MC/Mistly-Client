@@ -114,7 +114,7 @@ public final class Waypoints {
 		while (number <= POINTS.size() && named(name.replace("%s", Integer.toString(number)))) {
 			number++;
 		}
-		Waypoint point = new Waypoint(name.replace("%s", Integer.toString(number)), x, y, z, dimension, Waypoint.COLORS.get((number - 1) % Waypoint.COLORS.size()), "flag");
+		Waypoint point = new Waypoint(name.replace("%s", Integer.toString(number)), x, y, z, dimension, Waypoint.COLORS.get((number - 1) % Waypoint.COLORS.size()), Waypoint.COMPASS);
 		POINTS.add(point);
 		changed();
 		save();
@@ -143,7 +143,7 @@ public final class Waypoints {
 			if (POINTS.size() >= MOST) {
 				return;
 			}
-			point = new Waypoint(name, x, y, z, dimension, Waypoint.COLORS.get(3), "skull");
+			point = new Waypoint(name, x, y, z, dimension, Waypoint.COLORS.get(3), Waypoint.SKULL);
 			point.death = true;
 			POINTS.add(point);
 		}

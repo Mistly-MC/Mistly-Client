@@ -19,6 +19,8 @@ import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.ScaledResolution;
 import net.minecraft.client.renderer.GlStateManager;
+import net.minecraft.client.renderer.RenderHelper;
+import net.minecraft.item.ItemStack;
 import online.mistylauncher.client.draw.Canvas;
 import online.mistylauncher.client.draw.Clouds;
 import online.mistylauncher.client.draw.Target;
@@ -298,6 +300,47 @@ public final class Painter implements Target {
 		if (cut != null) {
 			GL11.glDisable(GL11.GL_SCISSOR_TEST);
 		}
+	}
+
+	@Override
+	public void items(final String[] items, final float[] at, final int count, final float[] cut) {
+		if (!this.drawing || alone) {
+			return;
+		}
+		Minecraft minecraft = Minecraft.getMinecraft();
+		// they have a depth: each group starts afresh, and leaves nothing to what comes after
+		GlStateManager.depthMask(true);
+		GL11.glClear(GL11.GL_DEPTH_BUFFER_BIT);
+		GlStateManager.enableDepth();
+		GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
+		RenderHelper.enableGUIStandardItemLighting();
+		GlStateManager.enableRescaleNormal();
+		for (int i = 0; i < count; i++) {
+			boolean cutIt = at[i * 4 + 3] != 0.0F;
+			if (cutIt) {
+				int left = Math.round(cut[0]);
+				int bottom = Math.round(cut[3]);
+				GL11.glEnable(GL11.GL_SCISSOR_TEST);
+				GL11.glScissor(left, minecraft.displayHeight - bottom, Math.max(0, Math.round(cut[2]) - left), Math.max(0, bottom - Math.round(cut[1])));
+			}
+			ItemStack stack = GameItems.find(items[i]);
+			float size = at[i * 4 + 2] / 16.0F * this.unit;
+			GlStateManager.pushMatrix();
+			GlStateManager.translate(at[i * 4] * this.unit, at[i * 4 + 1] * this.unit, 0.0F);
+			GlStateManager.scale(size, size, size);
+			minecraft.getRenderItem().renderItemAndEffectIntoGUI(stack, 0, 0);
+			GlStateManager.popMatrix();
+			if (cutIt) {
+				GL11.glDisable(GL11.GL_SCISSOR_TEST);
+			}
+		}
+		GlStateManager.disableRescaleNormal();
+		RenderHelper.disableStandardItemLighting();
+		GL11.glClear(GL11.GL_DEPTH_BUFFER_BIT);
+		GlStateManager.enableAlpha();
+		GlStateManager.enableBlend();
+		GlStateManager.tryBlendFuncSeparate(770, 771, 1, 0);
+		GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
 	}
 
 	@Override

@@ -21,12 +21,14 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.ChunkSource;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.material.MapColor;
 import online.mistylauncher.client.MistyClient;
 import online.mistylauncher.client.compat.Painter;
 import online.mistylauncher.client.config.MistyConfig;
 import online.mistylauncher.client.draw.Canvas;
+import online.mistylauncher.client.draw.Ground;
 import online.mistylauncher.client.draw.Sprites;
 import online.mistylauncher.client.features.Marks;
 import online.mistylauncher.client.hud.HudModule;
@@ -140,10 +142,12 @@ public final class MinimapModule extends HudModule {
 
 	/** The colours of a chunk, seen from above; null when the game does not have it. */
 	private int @Nullable [] chunk(final ClientLevel level, final int chunkX, final int chunkZ) {
-		if (!level.hasChunk(chunkX, chunkZ)) {
+		// not the level, which says yes for all of them
+		ChunkSource source = level.getChunkSource();
+		if (!source.hasChunk(chunkX, chunkZ)) {
 			return null;
 		}
-		boolean north = level.hasChunk(chunkX, chunkZ - 1);
+		boolean north = source.hasChunk(chunkX, chunkZ - 1);
 		int[] colors = new int[256];
 		int x0 = chunkX << 4;
 		int z0 = chunkZ << 4;
@@ -158,11 +162,25 @@ public final class MinimapModule extends HudModule {
 					BlockState state = level.getBlockState(this.pos.set(x, height - down, z0 + row));
 					color = state.getMapColor(level, this.pos);
 				}
-				colors[row << 4 | column] = color == MapColor.NONE ? 0 : color(color, Integer.compare(height, before));
+				int shade = color == MapColor.WATER ? Ground.water(this.depth(level, height - 1), x + z0 + row) : Integer.compare(height, before);
+				colors[row << 4 | column] = color == MapColor.NONE ? 0 : color(color, shade);
 				before = height;
 			}
 		}
 		return colors;
+	}
+
+	/** How deep the water is under here, in blocks, as far as it matters. */
+	private int depth(final ClientLevel level, final int top) {
+		int depth = 0;
+		while (depth < Ground.DEEPEST) {
+			this.pos.setY(top - depth);
+			if (level.getBlockState(this.pos).getFluidState().isEmpty()) {
+				break;
+			}
+			depth++;
+		}
+		return depth;
 	}
 
 	/** As the game's maps: lighter going up, darker going down. */
