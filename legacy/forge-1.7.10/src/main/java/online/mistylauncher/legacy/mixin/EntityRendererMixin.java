@@ -37,6 +37,10 @@ abstract class EntityRendererMixin {
 	@Inject(method = "getFOVModifier", at = @At("RETURN"), cancellable = true)
 	private void misty$zoom(final float partialTicks, final boolean useFovSetting, final CallbackInfoReturnable<Float> cir) {
 		cir.setReturnValue(Zoom.fov(cir.getReturnValueF()));
+		// the field of view of the world, not the one of the hand: the waypoints are placed with it
+		if (useFovSetting) {
+			online.mistylauncher.legacy.features.Marks.seen(cir.getReturnValueF(), partialTicks);
+		}
 	}
 
 	// the world drawn, before the hand (1.7.10 draws it in renderWorld)

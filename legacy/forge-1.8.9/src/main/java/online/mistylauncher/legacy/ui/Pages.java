@@ -29,6 +29,7 @@ import online.mistylauncher.legacy.Config;
 import online.mistylauncher.legacy.features.AutoGGServers;
 import online.mistylauncher.legacy.features.Combat;
 import online.mistylauncher.legacy.features.KillSounds;
+import online.mistylauncher.legacy.features.Marks;
 import online.mistylauncher.legacy.features.Visuals;
 import online.mistylauncher.legacy.features.Zoom;
 import online.mistylauncher.legacy.hud.HudModule;
@@ -165,6 +166,14 @@ final class Pages {
 			String tip = setting.tip(module);
 			page.add(Option.toggle(setting.name(module), () -> module.setting(setting.key), on -> module.state().setOption(setting.key, on)).tip(tip));
 		}
+		for (HudModule.Choice choice : module.choices()) {
+			String[] names = new String[choice.names.length];
+			for (int i = 0; i < names.length; i++) {
+				names[i] = choice.said(module, i);
+			}
+			page.add(Option.choice(choice.name(module), names, () -> module.state().value(choice.key, choice.byDefault),
+				to -> module.state().setValue(choice.key, to)).tip(choice.tip(module)));
+		}
 		HudModule.Tint tint = module.tint();
 		if (tint != null) {
 			page.add(palette("misty.option.color", () -> module.state().value(tint.key, tint.byDefault), color -> module.state().setValue(tint.key, color)));
@@ -174,6 +183,15 @@ final class Pages {
 				to -> module.state().scale = (float)(to / 100.0), to -> Math.round(to) + " %"));
 		}
 		return page;
+	}
+
+	/** The waypoints: their list, and what is shown with them. */
+	static Page waypoints(final GridScreen screen) {
+		return new Page(
+			Option.button("pin", said(text("misty.waypoints.list")), null, quiet(() -> Minecraft.getMinecraft().displayGuiScreen(new WaypointsScreen(screen)))),
+			toggle("misty.option.waypointBeam", () -> config().waypointBeam, on -> config().waypointBeam = on),
+			toggle("misty.option.waypointDeath", () -> config().waypointDeath, on -> config().waypointDeath = on),
+			Option.note(live(() -> Marks.keyName() == null ? text("misty.waypoints.noKey") : text("misty.waypoints.withKey", Marks.keyName()))));
 	}
 
 	// ── PvP ──

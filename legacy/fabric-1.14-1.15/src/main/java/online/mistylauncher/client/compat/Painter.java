@@ -79,6 +79,11 @@ public final class Painter implements Target {
 		return PAINTER.graphics;
 	}
 
+	/** The canvas being drawn on, for what may be drawn alone or among a view; null: {@link #begin} one. */
+	public static @Nullable Canvas now() {
+		return PAINTER.graphics == null ? null : canvas();
+	}
+
 	public static void end() {
 		canvas().end();
 		PAINTER.graphics = null;

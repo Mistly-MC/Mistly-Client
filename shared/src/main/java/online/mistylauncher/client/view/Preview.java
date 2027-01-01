@@ -325,15 +325,20 @@ public abstract class Preview {
 		if ((column == 12 || column == 13) && (row == 12 || row == 13)) {
 			return 0xFFFFFF;
 		}
+		return land(column, row, (column + row) % 2 == 0);
+	}
+
+	/** A made-up ground; {@code even}: the grass and the trees have two greens. */
+	static int land(final double column, final double row, final boolean even) {
 		double high = Math.sin(column * 0.42) + Math.cos(row * 0.36 + column * 0.14) + Math.sin((column + row) * 0.23) * 0.8;
 		if (high < -0.9) {
 			return 0x3F76D8;
 		} else if (high < -0.5) {
 			return 0xE2D59A;
 		} else if (high < 0.7) {
-			return (column * 7 + row * 3) % 2 == 0 ? 0x6EA84F : 0x66A048;
+			return even ? 0x6EA84F : 0x66A048;
 		}
-		return (column + row) % 2 == 0 ? 0x3F7A37 : 0x387032;
+		return even ? 0x3F7A37 : 0x387032;
 	}
 
 	/** A song: its cover, then its title and who plays it. */

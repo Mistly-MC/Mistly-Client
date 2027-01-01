@@ -44,7 +44,7 @@ public final class KeyBinds {
 
 		/** Reads it again: one of them changed. */
 		void read() {
-			this.said = this.key.getKeyCode() == 0 ? "—" : GameSettings.getKeyDisplayString(this.key.getKeyCode());
+			this.said = this.key.getKeyCode() == 0 ? "—" : Keys.named(this.key.getKeyCode());
 			this.clash = null;
 			for (KeyBinding other : Minecraft.getMinecraft().gameSettings.keyBindings) {
 				if (other != this.key && this.key.getKeyCode() != 0 && this.key.getKeyCode() == other.getKeyCode()) {

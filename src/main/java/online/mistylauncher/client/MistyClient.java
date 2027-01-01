@@ -116,11 +116,13 @@ public final class MistyClient {
 		//? if >=1.17 {
 		int emotes = InputConstants.KEY_HOME;
 		int reply = InputConstants.KEY_INSERT;
+		int waypoint = InputConstants.KEY_PAGEUP;
 		int yes = InputConstants.KEY_END;
 		int no = InputConstants.KEY_DELETE;
 		//?} else {
 		/*int emotes = org.lwjgl.glfw.GLFW.GLFW_KEY_HOME;
 		int reply = org.lwjgl.glfw.GLFW.GLFW_KEY_INSERT;
+		int waypoint = org.lwjgl.glfw.GLFW.GLFW_KEY_PAGE_UP;
 		int yes = org.lwjgl.glfw.GLFW.GLFW_KEY_END;
 		int no = org.lwjgl.glfw.GLFW.GLFW_KEY_DELETE;
 		*///?}
@@ -138,6 +140,8 @@ public final class MistyClient {
 		online.mistylauncher.client.features.Clips.bind(Platform.key(new KeyMapping("key.misty.clip", clipKey, category)));
 		// the conversations, on the last message of a Mistly friend
 		replyKey = Platform.key(new KeyMapping("key.misty.reply", reply, category));
+		// a waypoint where one is
+		online.mistylauncher.client.features.Marks.bind(Platform.key(new KeyMapping("key.misty.waypoint", waypoint, category)));
 
 		Platform.onTick(MistyClient::tick);
 		Platform.onStarted(online.mistylauncher.client.ui.KeyBinds::moveOld);
@@ -177,6 +181,7 @@ public final class MistyClient {
 		online.mistylauncher.client.features.GlintColor.tick(minecraft);
 		Zoom.tick();
 		online.mistylauncher.client.features.Emotes.tick(minecraft);
+		online.mistylauncher.client.features.Marks.tick(minecraft);
 		online.mistylauncher.client.features.Music.tick();
 		online.mistylauncher.client.features.Clips.tick(minecraft);
 		// the conversations, open on the friend who wrote last

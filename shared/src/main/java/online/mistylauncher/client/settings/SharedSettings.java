@@ -96,10 +96,15 @@ public final class SharedSettings {
 		return shared;
 	}
 
-	/** Where the presets are. */
-	public static synchronized File presets(final File config) {
+	/** What all the versions share: the launcher's folder for that, or the one of this game without the launcher. */
+	public static synchronized File folder(final File config) {
 		File folder = shared(config);
-		return new File(folder == null ? config : folder, PRESETS);
+		return folder == null ? config : folder;
+	}
+
+	/** Where the presets are. */
+	public static File presets(final File config) {
+		return new File(folder(config), PRESETS);
 	}
 
 	// ── the first time ──
@@ -269,6 +274,17 @@ public final class SharedSettings {
 				all.add(key, value);
 			}
 		}
+	}
+
+	/** Writes a file of its own, out of the game's way. */
+	public static void store(final File file, final JsonObject json) {
+		WRITER.execute(() -> {
+			try {
+				write(file, json);
+			} catch (IOException | RuntimeException e) {
+				System.err.println("[Mistly Client] " + file.getName() + " not saved: " + e);
+			}
+		});
 	}
 
 	/** Null: missing or damaged. */
