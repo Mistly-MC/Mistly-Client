@@ -29,5 +29,9 @@ abstract class CameraMixin {
 		if (factor > 1.0F && Float.isFinite(factor)) {
 			cir.setReturnValue(cir.getReturnValue() / factor);
 		}
+		// the field of view of the world, not the one of the hand: the waypoints are placed with it
+		if (useFovSetting) {
+			online.mistylauncher.client.features.Marks.fov(cir.getReturnValue().floatValue());
+		}
 	}
 }

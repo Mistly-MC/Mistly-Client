@@ -62,6 +62,7 @@ public final class Events {
 		Minecraft minecraft = Minecraft.getMinecraft();
 		if (!minecraft.gameSettings.showDebugInfo && !(minecraft.currentScreen instanceof HudEditor)) {
 			ScaledResolution resolution = new ScaledResolution(minecraft);
+			online.mistylauncher.legacy.features.Marks.render(minecraft);
 			Hud.drawAll(resolution.getScaledWidth(), resolution.getScaledHeight(), false);
 		}
 		Sidebar.giveBack(minecraft);
@@ -138,6 +139,7 @@ public final class Events {
 		Zoom.tick(minecraft);
 		Fullbright.tick(minecraft);
 		online.mistylauncher.legacy.features.Emotes.tick(minecraft);
+		online.mistylauncher.legacy.features.Marks.tick(minecraft);
 		Combat.tick(minecraft);
 		online.mistylauncher.legacy.features.OldAnimations.tick(minecraft);
 		online.mistylauncher.legacy.hud.modules.SprintModule.tick(minecraft);

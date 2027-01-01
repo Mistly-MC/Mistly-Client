@@ -20,10 +20,12 @@ import java.util.function.IntConsumer;
 import java.util.function.IntSupplier;
 import java.util.function.Supplier;
 import net.minecraft.Util;
+import online.mistylauncher.client.compat.Versions;
 import online.mistylauncher.client.config.MistyConfig;
 import online.mistylauncher.client.features.AutoGG;
 import online.mistylauncher.client.features.HitParticles;
 import online.mistylauncher.client.features.KillSounds;
+import online.mistylauncher.client.features.Marks;
 import online.mistylauncher.client.features.MotionBlur;
 import online.mistylauncher.client.features.Zoom;
 import online.mistylauncher.client.hud.HudModule;
@@ -166,6 +168,14 @@ final class Pages {
 			String tip = setting.tip(module).getString();
 			page.add(Option.toggle(setting.name(module).getString(), () -> module.setting(setting.key()), on -> module.state().setOption(setting.key(), on)).tip(tip));
 		}
+		for (HudModule.Choice choice : module.choices()) {
+			String[] names = new String[choice.names().size()];
+			for (int i = 0; i < names.length; i++) {
+				names[i] = choice.said(module, i).getString();
+			}
+			page.add(Option.choice(choice.name(module).getString(), names, () -> module.state().value(choice.key(), choice.byDefault()),
+				to -> module.state().setValue(choice.key(), to)).tip(choice.tip(module).getString()));
+		}
 		HudModule.Tint tint = module.tint();
 		if (tint != null) {
 			page.add(palette("misty.option.color", () -> module.state().value(tint.key(), tint.byDefault()), color -> module.state().setValue(tint.key(), color)));
@@ -175,6 +185,15 @@ final class Pages {
 				to -> module.state().scale = (float)(to / 100.0), to -> Math.round(to) + " %"));
 		}
 		return page;
+	}
+
+	/** The waypoints: their list, and what is shown with them. */
+	static Page waypoints(final GridScreen screen) {
+		return new Page(
+			Option.button("pin", said(text("misty.waypoints.list")), null, quiet(() -> Versions.setScreen(new WaypointsScreen(screen)))),
+			toggle("misty.option.waypointBeam", () -> config().waypointBeam, on -> config().waypointBeam = on),
+			toggle("misty.option.waypointDeath", () -> config().waypointDeath, on -> config().waypointDeath = on),
+			Option.note(live(() -> Marks.keyName() == null ? text("misty.waypoints.noKey") : text("misty.waypoints.withKey", Marks.keyName()))));
 	}
 
 	// ── PvP ──

@@ -13,6 +13,8 @@
 
 package online.mistylauncher.legacy;
 
+import net.minecraft.client.resources.I18n;
+import net.minecraft.client.settings.GameSettings;
 import net.minecraft.client.settings.KeyBinding;
 import net.minecraftforge.fml.client.registry.ClientRegistry;
 import org.lwjgl.input.Keyboard;
@@ -33,10 +35,18 @@ public final class Keys {
 	/** Opens the Mistly conversations (the last friend who wrote). */
 	public static final KeyBinding REPLY = new KeyBinding("key.mistly.reply", Keyboard.KEY_INSERT, CATEGORY);
 
-	/** All of them, as they are listed in the settings. The last two are on keys that almost nothing uses: a key is for one action only here, and one shared with another mod is lost for it. */
-	public static final KeyBinding[] ALL = { EDITOR, ZOOM, FULLBRIGHT, EMOTES, REPLY };
+	/** A waypoint where one is. */
+	public static final KeyBinding WAYPOINT = new KeyBinding("key.mistly.waypoint", Keyboard.KEY_PRIOR, CATEGORY);
+
+	/** All of them, as they are listed in the settings. The last three are on keys that almost nothing uses: a key is for one action only here, and one shared with another mod is lost for it. */
+	public static final KeyBinding[] ALL = { EDITOR, ZOOM, FULLBRIGHT, EMOTES, REPLY, WAYPOINT };
 
 	private Keys() {
+	}
+
+	/** A key as it is written on it: the game calls Page Up "PRIOR". Null: none. */
+	public static String named(final int code) {
+		return code == Keyboard.KEY_NONE ? null : code == Keyboard.KEY_PRIOR ? I18n.format("misty.waypoints.pageUp") : GameSettings.getKeyDisplayString(code);
 	}
 
 	static void register() {

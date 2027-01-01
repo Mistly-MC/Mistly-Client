@@ -100,6 +100,12 @@ public final class MistyConfig {
 	public boolean ownNametag = false;
 	/** Leaving a server or a world from the pause menu asks first: a click there by mistake does nothing. */
 	public boolean confirmLeave = false;
+	/** The waypoints of the world one is in (see {@code Marks}), shown in it and on the mini-map. */
+	public boolean waypoints = false;
+	/** With a light that goes down to each one. */
+	public boolean waypointBeam = true;
+	/** One where the player last died. */
+	public boolean waypointDeath = true;
 	/** Fullbright: everything lit, even caves and nights. */
 	public boolean fullbright = false;
 	/** Motion blur: what moves on the screen leaves a short trail (see MotionBlur). */

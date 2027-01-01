@@ -105,6 +105,12 @@ public final class Config {
 	public boolean ownNametag = false;
 	/** Leaving a server or a world from the pause menu asks first: a click there by mistake does nothing. */
 	public boolean confirmLeave = false;
+	/** The waypoints of the world one is in (see {@code Marks}), shown in it and on the mini-map. */
+	public boolean waypoints = false;
+	/** With a light that goes down to each one. */
+	public boolean waypointBeam = true;
+	/** One where the player last died. */
+	public boolean waypointDeath = true;
 	/** Motion blur, and its strength (1 to 9). */
 	public boolean motionBlur = false;
 	public int motionBlurStrength = 5;
@@ -303,6 +309,12 @@ public final class Config {
 			Config read = GSON.fromJson(settings, Config.class);
 			if (read != null && read.modules == null) {
 				read.modules = new LinkedHashMap<String, Module>();
+			}
+			// the mini-map is bigger than it was: from where it was at first to where it is now
+			Module map = read == null ? null : read.modules.get("minimap");
+			if (map != null && map.anchor == 2 && map.x == -4 && map.y == 70) {
+				map.x = -8;
+				map.y = 8;
 			}
 			return read;
 		} catch (RuntimeException e) {

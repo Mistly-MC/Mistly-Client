@@ -13,44 +13,47 @@
 
 package online.mistylauncher.client.hud.modules;
 
-import online.mistylauncher.client.compat.Versions;
-import online.mistylauncher.client.compat.Gui2D;
-import com.mojang.blaze3d.platform.NativeImage;
+import java.util.List;
 import net.minecraft.client.Minecraft;
-import online.mistylauncher.client.compat.GuiGraphics;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.core.BlockPos;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
-import net.minecraft.Util;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.material.MaterialColor;
 import online.mistylauncher.client.MistyClient;
+import online.mistylauncher.client.compat.GuiGraphics;
+import online.mistylauncher.client.compat.Painter;
 import online.mistylauncher.client.config.MistyConfig;
+import online.mistylauncher.client.draw.Canvas;
 import online.mistylauncher.client.draw.Sprites;
+import online.mistylauncher.client.features.Marks;
 import online.mistylauncher.client.hud.HudModule;
-import online.mistylauncher.client.ui.Ui;
+import online.mistylauncher.client.map.Waypoints;
+import online.mistylauncher.client.view.MapView;
 import online.mistylauncher.client.view.Preview;
+import org.jspecify.annotations.Nullable;
 
 /**
- * Mini-map: the ground seen from above, 64 × 64 blocks around the player, in the colours of the
- * game's maps (shaded by the relief, like them), north up, with an arrow where the player looks.
- * Drawn again twice a second.
+ * Mini-map ({@link MapView}): the ground seen from above around the player, in the colours of the game's
+ * maps (shaded by the relief, like them), north up. Like them too, nothing of the ground under a ceiling
+ * (the Nether), and nobody on it.
  */
 public final class MinimapModule extends HudModule {
-	private static final int SIZE = 64;
-	private static final int BORDER = 2;
-	private static final long REFRESH_MS = 500;
-	private static final ResourceLocation TEXTURE = MistyClient.id("minimap");
+	private static final String ZOOM = "zoom";
+	private static final String SQUARE = "square";
+	private static final String INFO = "info";
+	/** Under glass or a rail, which have no colour, as far down as this. */
+	private static final int DEEP = 48;
 
-	private DynamicTexture texture;
-	private long drawnAt;
+	private final MapView view = new MapView();
+	private final BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+	private int ticked = -1;
+	private String biome = "";
 
 	public MinimapModule() {
-		super("minimap", new MistyConfig.Module(false, 2, -4, 70));
+		super("minimap", new MistyConfig.Module(false, 2, -8, 8));
 	}
 
 	@Override
@@ -59,84 +62,100 @@ public final class MinimapModule extends HudModule {
 	}
 
 	@Override
+	public List<Choice> choices() {
+		return List.of(new Choice(ZOOM, 1, List.of("near", "normal", "far")));
+	}
+
+	@Override
+	public List<Setting> settings() {
+		return List.of(new Setting(SQUARE, false), new Setting(INFO, true));
+	}
+
+	@Override
 	public int width(final Minecraft minecraft, final boolean preview) {
-		return SIZE + 2 * BORDER;
+		return Math.round(MapView.wide() * Painter.unit());
 	}
 
 	@Override
 	public int height(final Minecraft minecraft, final boolean preview) {
-		return SIZE + 2 * BORDER;
+		return Math.round(MapView.high(this.setting(INFO)) * Painter.unit());
 	}
 
-	/** Paints the ground around the player in the texture. */
-	private void paint(final Minecraft minecraft) {
-		ClientLevel level = minecraft.level;
-		LocalPlayer player = minecraft.player;
-		if (this.texture == null) {
-			this.texture = Versions.texture("Mistly minimap", new NativeImage(SIZE, SIZE, true));
-			minecraft.getTextureManager().register(TEXTURE, this.texture);
-		}
-		NativeImage image = this.texture.getPixels();
-		int x0 = net.minecraft.util.Mth.floor(player.getX()) - SIZE / 2;
-		int z0 = net.minecraft.util.Mth.floor(player.getZ()) - SIZE / 2;
-		BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
-		for (int px = 0; px < SIZE; px++) {
-			int x = x0 + px;
-			// the height of the block north of the first row, for its shade
-			int north = level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z0 - 1);
-			for (int pz = 0; pz < SIZE; pz++) {
-				int z = z0 + pz;
-				int height = level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z);
-				pos.set(x, height - 1, z);
-				BlockState state = level.getBlockState(pos);
-				MaterialColor color = state.getMapColor(level, pos);
-				int argb;
-				if (color == MaterialColor.NONE) {
-					argb = 0xFF0B1120;
-				} else {
-					// the shades were numbers before 1.17 (0 low, 1 normal, 2 high)
-					int shade = height > north ? 2 : height < north ? 0 : 1;
-					int abgr = color.calculateRGBColor(shade);
-					argb = 0xFF000000 | (abgr & 0xFF) << 16 | abgr & 0xFF00 | (abgr >> 16) & 0xFF;
-				}
-				Versions.setPixel(image, px, pz, argb);
-				north = height;
-			}
-		}
-		this.texture.upload();
+	@Override
+	public boolean available(final Minecraft minecraft) {
+		return minecraft.level != null && minecraft.player != null;
+	}
+
+	@Override
+	public boolean painted() {
+		return true;
 	}
 
 	@Override
 	public void draw(final GuiGraphics graphics, final Minecraft minecraft, final boolean preview) {
-		int size = SIZE + 2 * BORDER;
-		Ui.panel(graphics, 0, 0, size, size, BACKGROUND);
-		if (minecraft.level == null || minecraft.player == null) {
-			// the editor: an empty map with its arrow
-			graphics.fill(BORDER, BORDER, BORDER + SIZE, BORDER + SIZE, 0xFF1D3F86);
-			this.arrow(graphics, 180.0F);
-			return;
-		}
-		long now = Util.getMillis();
-		if (this.texture == null || now - this.drawnAt > REFRESH_MS) {
-			this.drawnAt = now;
-			this.paint(minecraft);
-		}
-		Gui2D.blit(graphics, TEXTURE, BORDER, BORDER, 0.0F, 0.0F, SIZE, SIZE, SIZE, SIZE, SIZE, SIZE);
-		this.arrow(graphics, minecraft.player.yRot);
 	}
 
-	/** The player in the middle: a white dot and a line towards where they look. */
-	private void arrow(final GuiGraphics graphics, final float yaw) {
-		int c = BORDER + SIZE / 2;
-		// yaw 0 looks south (down on the map), and turns clockwise
-		float dx = -Mth.sin(yaw * ((float)(Math.PI / 180.0)));
-		float dz = Mth.cos(yaw * ((float)(Math.PI / 180.0)));
-		for (int i = 1; i <= 5; i++) {
-			int x = c + Math.round(dx * i);
-			int y = c + Math.round(dz * i);
-			graphics.fill(x, y, x + 1, y + 1, Ui.ACCENT);
+	@Override
+	public void paint(final Canvas canvas, final Minecraft minecraft, final float x, final float y, final float scale, final boolean preview) {
+		this.view.near = this.state().value(ZOOM, 1);
+		this.view.round = !this.setting(SQUARE);
+		this.view.info = this.setting(INFO);
+		this.view.letters(new net.minecraft.network.chat.TranslatableComponent("misty.module.minimap.letters").getString());
+		ClientLevel level = minecraft.level;
+		LocalPlayer player = minecraft.player;
+		if (level == null || player == null) {
+			this.view.sample(canvas, x, y, scale, new net.minecraft.network.chat.TranslatableComponent("biome.minecraft.plains").getString());
+			return;
 		}
-		graphics.fill(c - 1, c - 1, c + 2, c + 2, 0xFF000000);
-		graphics.fill(c, c, c + 1, c + 1, 0xFFFFFFFF);
+		if (this.ticked != player.tickCount) {
+			this.ticked = player.tickCount;
+			boolean under = level.getDimension().isHasCeiling();
+			this.view.follow(canvas, scale, level, Mth.floor(player.getX()), Mth.floor(player.getZ()), (chunkX, chunkZ) -> under ? null : this.chunk(level, chunkX, chunkZ));
+			if (player.tickCount % 10 == 0 || this.biome.isEmpty()) {
+				this.biome = biome(level, player);
+			}
+		}
+		boolean points = MistyClient.config().waypoints;
+		float part = Marks.partial(minecraft);
+		this.view.draw(canvas, x, y, scale, player.xo + (player.getX() - player.xo) * part, player.zo + (player.getZ() - player.zo) * part, player.getViewYRot(part), this.biome,
+			points ? Waypoints.all() : null, points ? Marks.dimension(level) : "");
+	}
+
+	private static String biome(final ClientLevel level, final LocalPlayer player) {
+		return new net.minecraft.network.chat.TranslatableComponent(level.getBiome(new BlockPos(player)).getDescriptionId()).getString();
+	}
+
+	/** The colours of a chunk, seen from above; null when the game does not have it. */
+	private int @Nullable [] chunk(final ClientLevel level, final int chunkX, final int chunkZ) {
+		if (!level.hasChunk(chunkX, chunkZ)) {
+			return null;
+		}
+		boolean north = level.hasChunk(chunkX, chunkZ - 1);
+		int[] colors = new int[256];
+		int x0 = chunkX << 4;
+		int z0 = chunkZ << 4;
+		for (int column = 0; column < 16; column++) {
+			int x = x0 + column;
+			// the height of the block north of the first row, for its shade
+			int before = level.getHeight(Heightmap.Types.WORLD_SURFACE, x, north ? z0 - 1 : z0);
+			for (int row = 0; row < 16; row++) {
+				int height = level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z0 + row);
+				MaterialColor color = MaterialColor.NONE;
+				for (int down = 1; down <= DEEP && color == MaterialColor.NONE; down++) {
+					BlockState state = level.getBlockState(this.pos.set(x, height - down, z0 + row));
+					color = state.getMapColor(level, this.pos);
+				}
+				colors[row << 4 | column] = color == MaterialColor.NONE ? 0 : color(color, Integer.compare(height, before));
+				before = height;
+			}
+		}
+		return colors;
+	}
+
+	/** As the game's maps: lighter going up, darker going down. */
+	private static int color(final MaterialColor color, final int up) {
+		// the shades were numbers before 1.17 (0 low, 1 normal, 2 high)
+		int abgr = color.calculateRGBColor(up + 1);
+		return 0xFF000000 | (abgr & 0xFF) << 16 | abgr & 0xFF00 | (abgr >> 16) & 0xFF;
 	}
 }

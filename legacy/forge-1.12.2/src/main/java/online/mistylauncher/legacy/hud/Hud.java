@@ -20,6 +20,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.ScaledResolution;
 import net.minecraft.client.renderer.GlStateManager;
 import online.mistylauncher.legacy.compat.Painter;
+import online.mistylauncher.client.draw.Canvas;
 import online.mistylauncher.client.view.EditorView;
 import online.mistylauncher.legacy.Config;
 import online.mistylauncher.legacy.hud.modules.*;
@@ -73,6 +74,18 @@ public final class Hud {
 		return fixed > 0 && fixed < width ? fixed : width;
 	}
 
+	/** The effects and the mini-map start in the same corner: while none was moved, the effects are beside the map. */
+	private static int besideMap(final HudModule module, final Minecraft minecraft) {
+		if (module.id().equals("effects") && module.placedAsFirst()) {
+			for (HudModule map : MODULES) {
+				if (map.id().equals("minimap") && map.state().enabled && map.placedAsFirst()) {
+					return Math.round(map.width(minecraft, true) * scale(map)) - map.state().x;
+				}
+			}
+		}
+		return 0;
+	}
+
 	public static Bounds bounds(final HudModule module, final Minecraft minecraft, final int screenWidth, final int screenHeight, final boolean preview) {
 		Config.Module state = module.state();
 		float scale = scale(module);
@@ -83,6 +96,7 @@ public final class Hud {
 		int fixed = fixedWidth(module, minecraft, preview, scale, width);
 		int first = base(anchor % 3, screenWidth, fixed) + state.x;
 		int x = module.growsRight() ? first : first + fixed - width;
+		x -= besideMap(module, minecraft);
 		int y = base(anchor / 3, screenHeight, height) + state.y;
 		// always fully on screen, whatever the window size became
 		x = Math.max(0, Math.min(x, Math.max(0, screenWidth - width)));
@@ -105,6 +119,17 @@ public final class Hud {
 
 	public static void draw(final HudModule module, final Minecraft minecraft, final Bounds bounds, final boolean preview) {
 		float scale = scale(module);
+		if (module.painted()) {
+			float unit = Painter.unit();
+			// among a view, or alone
+			Canvas among = Painter.now();
+			Canvas canvas = among == null ? Painter.begin() : among;
+			module.paint(canvas, minecraft, bounds.x / unit, bounds.y / unit, scale, preview);
+			if (among == null) {
+				Painter.end();
+			}
+			return;
+		}
 		GlStateManager.pushMatrix();
 		GlStateManager.translate(bounds.x, bounds.y, 0.0F);
 		GlStateManager.scale(scale, scale, 1.0F);

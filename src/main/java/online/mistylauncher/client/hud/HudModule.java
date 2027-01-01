@@ -18,6 +18,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import online.mistylauncher.client.config.MistyConfig;
+import online.mistylauncher.client.draw.Canvas;
 import online.mistylauncher.client.draw.Sprites;
 import online.mistylauncher.client.ui.Ui;
 import online.mistylauncher.client.view.Preview;
@@ -55,6 +56,11 @@ public abstract class HudModule {
 		return this.defaults.copy();
 	}
 
+	/** Nobody moved it. */
+	final boolean placedAsFirst() {
+		return this.state.anchor == this.defaults.anchor && this.state.x == this.defaults.x && this.state.y == this.defaults.y;
+	}
+
 	/** Uses the saved state of the settings, or puts the default one there. */
 	final void bind(final MistyConfig config) {
 		this.state = config.modules.computeIfAbsent(this.id, id -> this.defaults.copy());
@@ -88,9 +94,29 @@ public abstract class HudModule {
 		return null;
 	}
 
+	/** A setting with a few choices, in a row: the number of the chosen one is among the saved values. */
+	public record Choice(String key, int byDefault, List<String> names) {
+		public Component name(final HudModule module) {
+			return Component.translatable("misty.module." + module.id() + "." + this.key);
+		}
+
+		public Component tip(final HudModule module) {
+			return Component.translatable("misty.module." + module.id() + "." + this.key + ".tip");
+		}
+
+		public Component said(final HudModule module, final int number) {
+			return Component.translatable("misty.module." + module.id() + "." + this.key + "." + this.names.get(number));
+		}
+	}
+
+	/** The module's settings of that kind, behind its gear, over its switches. */
+	public List<Choice> choices() {
+		return List.of();
+	}
+
 	/** The module has a gear. */
 	public final boolean hasGear() {
-		return !this.settings().isEmpty() || this.tint() != null;
+		return !this.settings().isEmpty() || !this.choices().isEmpty() || this.tint() != null;
 	}
 
 	/** Current value of one of the module's settings. */
@@ -136,6 +162,15 @@ public abstract class HudModule {
 	 * sample values stand in for what is missing (no world, no armor on…).
 	 */
 	public abstract void draw(GuiGraphicsExtractor graphics, Minecraft minecraft, boolean preview);
+
+	/** It is drawn by {@link #paint}, not by {@link #draw}. */
+	public boolean painted() {
+		return false;
+	}
+
+	/** Draws a {@link #painted} module with Mistly's canvas, its top-left corner there, {@code scale} times as big as it is. */
+	public void paint(final Canvas canvas, final Minecraft minecraft, final float x, final float y, final float scale, final boolean preview) {
+	}
 
 	protected static void background(final GuiGraphicsExtractor graphics, final int width, final int height) {
 		Ui.panel(graphics, 0, 0, width, height, BACKGROUND);

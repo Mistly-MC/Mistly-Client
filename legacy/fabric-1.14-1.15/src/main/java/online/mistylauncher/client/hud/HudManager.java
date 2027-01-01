@@ -45,6 +45,7 @@ import online.mistylauncher.client.hud.modules.ArmorAlertModule;
 import online.mistylauncher.client.hud.modules.CooldownsModule;
 import online.mistylauncher.client.hud.modules.SessionModule;
 import online.mistylauncher.client.hud.modules.SprintModule;
+import online.mistylauncher.client.draw.Canvas;
 import online.mistylauncher.client.view.EditorView;
 
 /** The HUD modules: where each one sits on the screen, and their drawing in game. */
@@ -63,6 +64,31 @@ public final class HudManager {
 
 	public static void init(final MistyConfig config) {
 		MODULES.forEach(module -> module.bind(config));
+		// the mini-map is bigger than it was: from where it was at first to where it is now
+		MistyConfig.Module map = module("minimap").state();
+		if (map.anchor == 2 && map.x == -4 && map.y == 70) {
+			MistyConfig.Module first = module("minimap").defaultState();
+			map.x = first.x;
+			map.y = first.y;
+		}
+	}
+
+	private static HudModule module(final String id) {
+		for (HudModule module : MODULES) {
+			if (module.id().equals(id)) {
+				return module;
+			}
+		}
+		throw new IllegalArgumentException(id);
+	}
+
+	/** The effects and the mini-map start in the same corner: while none was moved, the effects are beside the map. */
+	private static int besideMap(final HudModule module, final Minecraft minecraft) {
+		if (!module.id().equals("effects") || !module.placedAsFirst()) {
+			return 0;
+		}
+		HudModule map = module("minimap");
+		return map.state().enabled && map.placedAsFirst() ? Math.round(map.width(minecraft, true) * scale(map)) - map.state().x : 0;
 	}
 
 	public static List<HudModule> modules() {
@@ -89,6 +115,7 @@ public final class HudManager {
 		// a module that widens keeps its first item in place: the rest goes to one side only
 		int first = base(anchor % 3, screenWidth, fixed) + state.x;
 		int x = module.growsRight() ? first : first + fixed - width;
+		x -= besideMap(module, minecraft);
 		int y = base(anchor / 3, screenHeight, height) + state.y;
 		// always fully on screen, whatever the window size became
 		return new Bounds(net.minecraft.util.Mth.clamp(x, 0, Math.max(0, screenWidth - width)), net.minecraft.util.Mth.clamp(y, 0, Math.max(0, screenHeight - height)), width, height);
@@ -116,6 +143,17 @@ public final class HudManager {
 
 	public static void draw(final GuiGraphics graphics, final Minecraft minecraft, final HudModule module, final Bounds bounds, final boolean preview) {
 		float scale = scale(module);
+		if (module.painted()) {
+			float unit = Painter.unit();
+			// among a view, or alone
+			Canvas among = Painter.now();
+			Canvas canvas = among == null ? Painter.begin(graphics) : among;
+			module.paint(canvas, minecraft, bounds.x() / unit, bounds.y() / unit, scale, preview);
+			if (among == null) {
+				Painter.end();
+			}
+			return;
+		}
 		Gui2D.push(graphics);
 		Gui2D.translate(graphics, bounds.x(), bounds.y());
 		Gui2D.scale(graphics, scale, scale);
@@ -173,6 +211,10 @@ public final class HudManager {
 
 	/** In game, under the chat and the player list. */
 	public static void render(final GuiGraphics graphics, final Minecraft minecraft) {
+		// shown even with the HUD turned off
+		if (!(Versions.screen() instanceof HudEditorScreen) && !Versions.debugScreen()) {
+			online.mistylauncher.client.features.Marks.render(graphics, minecraft);
+		}
 		// hidden behind the F3 screen only: showDebugScreen() is also true while a debug entry is
 		// always on (the hitboxes of the HUD category), which is not the F3 screen
 		if (!MistyClient.config().hud || Versions.screen() instanceof HudEditorScreen || Versions.debugScreen()) {

@@ -128,7 +128,9 @@ final class Tiles {
 	/** The tiles, in the order of the first tab. */
 	private void tiles() {
 		Sprites sprites = this.view.sprites;
-		this.modules("fps", "keystrokes", "cps", "coords", "ping", "armor", "effects", "minimap", "totems", "music");
+		this.modules("fps", "keystrokes", "cps", "coords", "ping", "armor", "effects", "minimap");
+		this.option(this.hud, "waypoints", Preview.icon("pin"), () -> config().waypoints, on -> config().waypoints = on, () -> Pages.waypoints(this.screen));
+		this.modules("totems", "music");
 		this.option(this.visual, "zoom", Preview.icon("zoom"), () -> config().zoom, on -> config().zoom = on, Pages::zoom);
 		this.option(this.visual, "fullbright", Preview.icon("brightness"), () -> config().fullbright, on -> config().fullbright = on, null);
 		this.option(this.pvp, "lowFire", Preview.icon("fire"), () -> config().lowFire, on -> config().lowFire = on, () -> Pages.held("lowFire"));

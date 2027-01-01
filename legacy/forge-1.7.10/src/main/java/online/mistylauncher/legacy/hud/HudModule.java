@@ -17,6 +17,7 @@ import java.util.Collections;
 import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.I18n;
+import online.mistylauncher.client.draw.Canvas;
 import online.mistylauncher.client.draw.Sprites;
 import online.mistylauncher.client.view.Preview;
 import online.mistylauncher.legacy.Config;
@@ -51,6 +52,12 @@ public abstract class HudModule {
 			Config.get().modules.put(this.id, state);
 		}
 		return state;
+	}
+
+	/** Nobody moved it. */
+	final boolean placedAsFirst() {
+		Config.Module state = this.state();
+		return state.anchor == this.defaults.anchor && state.x == this.defaults.x && state.y == this.defaults.y;
 	}
 
 	/** A copy of the module's first state (where it sits, on or off), for a ready-made preset. */
@@ -98,9 +105,39 @@ public abstract class HudModule {
 		return null;
 	}
 
+	/** A setting with a few choices, in a row: the number of the chosen one is among the saved values. */
+	public static final class Choice {
+		public final String key;
+		public final int byDefault;
+		public final String[] names;
+
+		public Choice(final String key, final int byDefault, final String... names) {
+			this.key = key;
+			this.byDefault = byDefault;
+			this.names = names;
+		}
+
+		public String name(final HudModule module) {
+			return I18n.format("misty.module." + module.id() + "." + this.key);
+		}
+
+		public String tip(final HudModule module) {
+			return I18n.format("misty.module." + module.id() + "." + this.key + ".tip");
+		}
+
+		public String said(final HudModule module, final int number) {
+			return I18n.format("misty.module." + module.id() + "." + this.key + "." + this.names[number]);
+		}
+	}
+
+	/** The module's settings of that kind, behind its gear, over its switches. */
+	public List<Choice> choices() {
+		return Collections.emptyList();
+	}
+
 	/** The module has a gear: settings, or a colour. */
 	public final boolean hasGear() {
-		return !this.settings().isEmpty() || this.tint() != null;
+		return !this.settings().isEmpty() || !this.choices().isEmpty() || this.tint() != null;
 	}
 
 	/** False for a module switched on from elsewhere than the HUD category (CubeCraft's kills). */
@@ -148,6 +185,15 @@ public abstract class HudModule {
 	/** With a {@link #fixedWidth}: the items after the first are added on the right, else on the left. */
 	public boolean growsRight() {
 		return false;
+	}
+
+	/** It is drawn by {@link #paint}, not by {@link #draw}. */
+	public boolean painted() {
+		return false;
+	}
+
+	/** Draws a {@link #painted} module with Mistly's canvas, its top-left corner there, {@code scale} times as big as it is. */
+	public void paint(final Canvas canvas, final Minecraft minecraft, final float x, final float y, final float scale, final boolean preview) {
 	}
 
 	protected static void background(final int width, final int height) {

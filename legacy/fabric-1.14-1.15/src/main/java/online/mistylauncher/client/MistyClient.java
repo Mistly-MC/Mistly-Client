@@ -101,6 +101,8 @@ public final class MistyClient implements ClientModInitializer {
 		Zoom.bind(KeyBindingHelper.registerKeyBinding(new KeyMapping("key.misty.zoom", org.lwjgl.glfw.GLFW.GLFW_KEY_C, category)));
 		fullbrightKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.misty.fullbright", InputConstants.UNKNOWN.getValue(), category));
 		replyKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.misty.reply", org.lwjgl.glfw.GLFW.GLFW_KEY_INSERT, category));
+		// a waypoint where one is
+		online.mistylauncher.client.features.Marks.bind(KeyBindingHelper.registerKeyBinding(new KeyMapping("key.misty.waypoint", org.lwjgl.glfw.GLFW.GLFW_KEY_PAGE_UP, category)));
 		// the emote wheel: held
 		online.mistylauncher.client.features.Emotes.bind(KeyBindingHelper.registerKeyBinding(new KeyMapping("key.misty.emotes", org.lwjgl.glfw.GLFW.GLFW_KEY_HOME, category)));
 
@@ -139,6 +141,7 @@ public final class MistyClient implements ClientModInitializer {
 		online.mistylauncher.client.features.GlintColor.tick(minecraft);
 		Zoom.tick();
 		online.mistylauncher.client.features.Emotes.tick(minecraft);
+		online.mistylauncher.client.features.Marks.tick(minecraft);
 		online.mistylauncher.client.features.Music.tick();
 		while (fullbrightKey.consumeClick()) {
 			config.fullbright = !config.fullbright;
