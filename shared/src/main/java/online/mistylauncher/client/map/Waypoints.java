@@ -110,7 +110,8 @@ public final class Waypoints {
 			return null;
 		}
 		int number = 1;
-		while (named(name.replace("%s", Integer.toString(number)))) {
+		// one of them is free, unless the text has no "%s" (a resource pack can change it)
+		while (number <= POINTS.size() && named(name.replace("%s", Integer.toString(number)))) {
 			number++;
 		}
 		Waypoint point = new Waypoint(name.replace("%s", Integer.toString(number)), x, y, z, dimension, Waypoint.COLORS.get((number - 1) % Waypoint.COLORS.size()), "flag");
