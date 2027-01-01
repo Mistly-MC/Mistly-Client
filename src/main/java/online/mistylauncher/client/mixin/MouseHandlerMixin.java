@@ -28,6 +28,7 @@ abstract class MouseHandlerMixin {
 	//? if >=1.21.9 {
 	@Inject(method = "onButton", at = @At("HEAD"))
 	private void misty$click(final long handle, final net.minecraft.client.input.MouseButtonInfo button, final int action, final CallbackInfo ci) {
+		Clicks.held(button.button(), action == 1);
 		if (action == 1) {
 			Clicks.pressed(button.button());
 		}
@@ -35,6 +36,7 @@ abstract class MouseHandlerMixin {
 	//?} else {
 	/*@Inject(method = "onPress", at = @At("HEAD"))
 	private void misty$click(final long handle, final int button, final int action, final int modifiers, final CallbackInfo ci) {
+		Clicks.held(button, action == 1);
 		if (action == 1) {
 			Clicks.pressed(button);
 		}

@@ -17,11 +17,16 @@ import com.mojang.blaze3d.platform.InputConstants;
 import it.unimi.dsi.fastutil.longs.LongArrayFIFOQueue;
 import net.minecraft.util.Util;
 
-/** Mouse clicks of the last second, for the CPS module (the older ones dropped at each click, even with the module hidden). */
+/**
+ * Mouse clicks of the last second, for the CPS module (the older ones dropped at each click, even with the module hidden),
+ * and the buttons that are down: the game only follows them while no screen is open.
+ */
 public final class Clicks {
 	private static final long WINDOW_MS = 1000;
 	private static final LongArrayFIFOQueue LEFT = new LongArrayFIFOQueue();
 	private static final LongArrayFIFOQueue RIGHT = new LongArrayFIFOQueue();
+	private static boolean leftHeld;
+	private static boolean rightHeld;
 
 	private Clicks() {
 	}
@@ -38,6 +43,23 @@ public final class Clicks {
 			RIGHT.enqueue(Util.getMillis());
 			count(RIGHT);
 		}
+	}
+
+	/** A mouse button went down or up, a screen being open or not. */
+	public static void held(final int button, final boolean down) {
+		if (button == InputConstants.MOUSE_BUTTON_LEFT) {
+			leftHeld = down;
+		} else if (button == InputConstants.MOUSE_BUTTON_RIGHT) {
+			rightHeld = down;
+		}
+	}
+
+	public static boolean leftHeld() {
+		return leftHeld;
+	}
+
+	public static boolean rightHeld() {
+		return rightHeld;
 	}
 
 	public static int left() {

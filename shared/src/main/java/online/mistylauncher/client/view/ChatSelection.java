@@ -174,7 +174,8 @@ public final class ChatSelection {
 			}
 			all.append(part);
 		}
-		log.copy(all.toString());
+		// the pictures in the texts (the cloud before a name) are letters nothing else can show
+		log.copy(all.toString().replaceAll("[\\uE000-\\uF8FF] ?", ""));
 		return true;
 	}
 

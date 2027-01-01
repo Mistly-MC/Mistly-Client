@@ -29,6 +29,7 @@ import online.mistylauncher.client.compat.Versions;
 import online.mistylauncher.client.config.MistyConfig;
 import online.mistylauncher.client.draw.Sprites;
 import online.mistylauncher.client.hud.ChatLog;
+import online.mistylauncher.client.hud.Clicks;
 import online.mistylauncher.client.hud.HudManager;
 import online.mistylauncher.client.hud.HudModule;
 import online.mistylauncher.client.view.ChatSelection;
@@ -134,7 +135,7 @@ public final class ChatModule extends HudModule {
 		int foot = minecraft.getWindow().getGuiScaledHeight() - UNDER;
 		VIEW.lines(START, foot, (float)scale, (float)line(), wide());
 		VIEW.draw(Painter.begin(graphics), new Messages(chat(), input), screen, input.getValue(), Painter.unit(), Painter.mouseX() * Painter.unit(), Painter.mouseY() * Painter.unit(),
-			minecraft.mouseHandler.isLeftPressed(), minecraft.mouseHandler.isRightPressed(), View.clock(),
+			Clicks.leftHeld(), Clicks.rightHeld(), View.clock(),
 			new TranslatableComponent("misty.chat.hint").getString(), new TranslatableComponent("misty.chat.copied").getString());
 		Painter.end();
 	}
