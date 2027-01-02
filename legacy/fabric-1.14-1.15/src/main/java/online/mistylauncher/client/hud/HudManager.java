@@ -22,6 +22,7 @@ import online.mistylauncher.client.compat.GuiGraphics;
 import online.mistylauncher.client.MistyClient;
 import online.mistylauncher.client.config.MistyConfig;
 import online.mistylauncher.client.hud.modules.ArmorModule;
+import online.mistylauncher.client.hud.modules.BossBarModule;
 import online.mistylauncher.client.hud.modules.ChatModule;
 import online.mistylauncher.client.hud.modules.ClockModule;
 import online.mistylauncher.client.hud.modules.ComboModule;
@@ -40,6 +41,7 @@ import online.mistylauncher.client.hud.modules.SaturationModule;
 import online.mistylauncher.client.hud.modules.RamModule;
 import online.mistylauncher.client.hud.modules.TotemModule;
 import online.mistylauncher.client.hud.modules.PotionModule;
+import online.mistylauncher.client.hud.modules.LyricsModule;
 import online.mistylauncher.client.hud.modules.MinimapModule;
 import online.mistylauncher.client.hud.modules.ArmorAlertModule;
 import online.mistylauncher.client.hud.modules.CooldownsModule;
@@ -52,7 +54,7 @@ import online.mistylauncher.client.view.EditorView;
 public final class HudManager {
 	private static final List<HudModule> MODULES = List.of(
 		new FpsModule(), new PingModule(), new CpsModule(), new ReachModule(), new ComboModule(), new KillsModule(), new LeaderboardModule(), new CoordinatesModule(), new KeystrokesModule(), new ArmorModule(), new EffectsModule(), new ClockModule(), new ServerModule(), new MusicModule(),
-		new SaturationModule(), new RamModule(), new TotemModule(), new PotionModule(), new MinimapModule(), new SessionModule(), new SprintModule(), new ArmorAlertModule(), new CooldownsModule(), new ChatModule()
+		new SaturationModule(), new RamModule(), new TotemModule(), new PotionModule(), new MinimapModule(), new SessionModule(), new SprintModule(), new ArmorAlertModule(), new CooldownsModule(), new ChatModule(), new BossBarModule(), new LyricsModule()
 	);
 
 	/** Rectangle a module covers on the screen, in GUI pixels. */

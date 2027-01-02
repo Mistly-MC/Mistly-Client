@@ -674,6 +674,11 @@ public final class Canvas {
 		return type.line(this, text).width / this.scale;
 	}
 
+	/** The game's own font writes it: it has letters that Geist does not. */
+	public boolean foreign(final Type type, final String text) {
+		return type.line(this, text).foreign;
+	}
+
 	/** The text, cut with "…" when it is wider than this. */
 	public String cut(final Type type, final String text, final float room) {
 		if (this.width(type, text) <= room) {

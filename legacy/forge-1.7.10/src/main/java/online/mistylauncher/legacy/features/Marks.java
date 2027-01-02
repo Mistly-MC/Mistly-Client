@@ -38,6 +38,7 @@ import online.mistylauncher.client.draw.Canvas;
 import online.mistylauncher.client.map.Tint;
 import online.mistylauncher.client.map.Waypoint;
 import online.mistylauncher.client.map.Waypoints;
+import online.mistylauncher.client.view.LyricsView;
 import online.mistylauncher.client.view.MarksView;
 import online.mistylauncher.client.view.PaintView;
 import online.mistylauncher.client.view.View;
@@ -331,6 +332,17 @@ public final class Marks {
 			}
 		}
 		Tessellator.getInstance().draw();
+	}
+
+	/** Where one looks, for the words that are in the world. */
+	public static void look(final Minecraft minecraft, final LyricsView view) {
+		EntityLivingBase entity = minecraft.renderViewEntity;
+		if (entity != null) {
+			float yaw = entity.prevRotationYaw + (entity.rotationYaw - entity.prevRotationYaw) * partial;
+			float pitch = entity.prevRotationPitch + (entity.rotationPitch - entity.prevRotationPitch) * partial;
+			boolean front = minecraft.gameSettings.thirdPersonView == 2;
+			view.look(front ? yaw + 180.0F : yaw, front ? -pitch : pitch, fov);
+		}
 	}
 
 	/** Under the HUD. */

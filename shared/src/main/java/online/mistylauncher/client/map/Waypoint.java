@@ -80,9 +80,18 @@ public final class Waypoint {
 		int metres = (int)Math.round(blocks);
 		if (metres != this.metres) {
 			this.metres = metres;
-			this.said = metres < 10_000 ? metres + " m" : metres / 1000 + " km";
+			this.said = far(metres);
 		}
 		return this.said;
+	}
+
+	/** "999 m", "1 km", "1.1 km", "12 km": from a kilometre on, one digit after the point up to 10. */
+	static String far(final int metres) {
+		if (metres < 1000) {
+			return metres + " m";
+		}
+		int tenths = metres / 100;
+		return (metres >= 10_000 || tenths % 10 == 0 ? String.valueOf(metres / 1000) : tenths / 10 + "." + tenths % 10) + " km";
 	}
 
 	// ── its blocks ──

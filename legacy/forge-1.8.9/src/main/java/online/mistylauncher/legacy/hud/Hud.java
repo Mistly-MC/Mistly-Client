@@ -33,7 +33,7 @@ public final class Hud {
 	private static final List<HudModule> MODULES = Collections.unmodifiableList(Arrays.asList(
 		new FpsModule(), new PingModule(), new CpsModule(), new ReachModule(), new ComboModule(), new KillsModule(), new LeaderboardModule(),
 		new CoordsModule(), new KeystrokesModule(), new ArmorModule(), new EffectsModule(), new ClockModule(), new ServerModule(), new MusicModule(),
-		new SaturationModule(), new RamModule(), new PotionsModule(), new MinimapModule(), new SessionModule(), new SprintModule(), new ArmorAlertModule(), new ChatModule()));
+		new SaturationModule(), new RamModule(), new PotionsModule(), new MinimapModule(), new SessionModule(), new SprintModule(), new ArmorAlertModule(), new ChatModule(), new BossBarModule(), new LyricsModule()));
 
 	private Hud() {
 	}

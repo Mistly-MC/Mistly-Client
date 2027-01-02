@@ -42,6 +42,7 @@ import online.mistylauncher.client.map.Tint;
 import online.mistylauncher.client.map.Waypoint;
 import online.mistylauncher.client.map.Waypoints;
 import online.mistylauncher.client.ui.WaypointsScreen;
+import online.mistylauncher.client.view.LyricsView;
 import online.mistylauncher.client.view.MarksView;
 import online.mistylauncher.client.view.PaintView;
 import online.mistylauncher.client.view.View;
@@ -303,6 +304,25 @@ public final class Marks {
 		}
 	}
 
+	private static Camera camera(final Minecraft minecraft) {
+		//? if >=26.2 {
+		Camera camera = minecraft.gameRenderer.mainCamera();
+		//?} else
+		//Camera camera = minecraft.gameRenderer.getMainCamera();
+		//? if >=26.1
+		fov = camera.getFov();
+		return camera;
+	}
+
+	/** Where one looks, for the words that are in the world. */
+	public static void look(final Minecraft minecraft, final LyricsView view) {
+		Camera camera = camera(minecraft);
+		//? if >=1.21.11 {
+		view.look(camera.yRot(), camera.xRot(), fov);
+		//?} else
+		//view.look(camera.getYRot(), camera.getXRot(), fov);
+	}
+
 	/** Under the HUD. */
 	public static void render(final GuiGraphicsExtractor graphics, final Minecraft minecraft) {
 		if (!MistyClient.config().waypoints || Waypoints.all().isEmpty() || minecraft.level == null || minecraft.player == null) {
@@ -315,12 +335,7 @@ public final class Marks {
 			Painter.end();
 			return;
 		}
-		//? if >=26.2 {
-		Camera camera = minecraft.gameRenderer.mainCamera();
-		//?} else
-		//Camera camera = minecraft.gameRenderer.getMainCamera();
-		//? if >=26.1
-		fov = camera.getFov();
+		Camera camera = camera(minecraft);
 		//? if >=1.21.11 {
 		Vec3 eye = camera.position();
 		VIEW.look(eye.x, eye.y, eye.z, camera.yRot(), camera.xRot(), fov);
