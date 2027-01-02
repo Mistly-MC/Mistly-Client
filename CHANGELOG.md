@@ -3,6 +3,7 @@
 What changes in game with each release of Mistly Client.
 
 ## Unreleased
+- An invitation to a friend's world now has a "Join" button, in the conversation and in the notification. In a menu, click it; while you play, press End to join or Delete to decline. The keys can be changed in the controls. Minecraft 1.20 and later
 - New mini-map, on every version: round or square, with the ground shaded by its relief and the water by its depth, a pointer like the one of Minecraft's maps, the compass around it, your position and the biome under it. Three zooms, and it keeps what it has seen around you while you walk. It shows nobody, and nothing of the ground in the Nether, so it stays allowed on servers
 - New waypoints, on every version: press Page Up to mark where you are. Each point shows in the world, with its distance and a beam of light, and on the mini-map. Name it, pick its color and its icon among all the items of Minecraft, type its coordinates, hide it or copy it from the new "Waypoints" page, which Page Down opens. The further a point is, the smaller it is shown: the far ones are only a small icon, until you look at them (it can be turned off). Each world and each server keeps its own, and your last death is marked for you
 - Waypoints can color blocks: choose "Colored blocks" on a point, then left click the blocks in the world and press Enter. They take the color of the point, and stay hidden behind walls. Up to 256 blocks for each point

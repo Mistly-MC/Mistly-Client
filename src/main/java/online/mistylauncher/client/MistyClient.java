@@ -200,5 +200,7 @@ public final class MistyClient {
 			}
 		}
 		online.mistylauncher.client.hud.HudEditorScreen.tick(editorKey);
+		// last: it may leave the world
+		online.mistylauncher.client.world.Invitation.tick(minecraft);
 	}
 }

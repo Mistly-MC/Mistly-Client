@@ -29,6 +29,8 @@ import online.mistylauncher.client.draw.Canvas;
 import online.mistylauncher.client.net.Chat;
 import online.mistylauncher.client.net.MistyNetwork;
 import online.mistylauncher.client.view.ChatView;
+import online.mistylauncher.client.view.Spot;
+import online.mistylauncher.client.world.Invitation;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -49,6 +51,8 @@ public final class ConversationsScreen extends ViewScreen {
 
 	/** The friend whose conversation is open (uuid with dashes), null: none yet. */
 	private @Nullable String selected;
+	/** Their name. */
+	private String name = "";
 	private long lastId;
 	/** The friend read your messages up to this one. */
 	private long read;
@@ -159,6 +163,7 @@ public final class ConversationsScreen extends ViewScreen {
 		this.loaded = false;
 		this.unavailable = false;
 		String name = this.shown.stream().filter(friend -> friend.uuid().equals(uuid)).map(Chat.Friend::name).findFirst().orElse("");
+		this.name = name;
 		VIEW.open(uuid, Component.translatable("misty.profile.open", name).getString(), () -> Versions.setScreen(new ProfileScreen(uuid, name, this)));
 		this.say();
 		this.read();
@@ -218,7 +223,7 @@ public final class ConversationsScreen extends ViewScreen {
 		messages.removeIf(message -> conversation.deleted().contains(message.id));
 		for (Chat.Message message : conversation.messages()) {
 			if (message.id() > this.lastId) {
-				messages.add(new ChatView.Message(message.id(), message.from().equals(this.me), message.text(), when(message.date())));
+				messages.add(this.message(message));
 				this.lastId = message.id();
 			}
 		}
@@ -235,6 +240,20 @@ public final class ConversationsScreen extends ViewScreen {
 				VIEW.seen = 0;
 			}
 		}
+		VIEW.talked();
+	}
+
+	/** As the view shows it: one that invites to a friend's world has a button to join it. */
+	private ChatView.Message message(final Chat.Message message) {
+		boolean mine = message.from().equals(this.me);
+		Invitation invitation = mine ? null : Invitation.in(message.text(), this.name);
+		if (invitation == null) {
+			return new ChatView.Message(message.id(), mine, message.text(), when(message.date()));
+		}
+		boolean here = invitation.here();
+		Spot join = new Spot(text(here ? "misty.profile.here" : "misty.profile.join"), invitation::join);
+		join.enabled = !here;
+		return new ChatView.Message(message.id(), false, invitation.words(), when(message.date()), invitation.title(), join);
 	}
 
 	private static String when(final long seconds) {
