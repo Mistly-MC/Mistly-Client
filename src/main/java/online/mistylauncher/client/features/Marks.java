@@ -13,6 +13,7 @@
 
 package online.mistylauncher.client.features;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import java.io.File;
 import java.lang.ref.WeakReference;
 import net.minecraft.client.Camera;
@@ -52,10 +53,16 @@ import org.jspecify.annotations.Nullable;
  */
 public final class Marks {
 	private static final MarksView VIEW = new MarksView();
-	// the same numbers in all the versions: those of GLFW
-	private static final int ESCAPE = 256;
-	private static final int ENTER = 257;
-	private static final int KEYPAD_ENTER = 335;
+	// the numbers of the keys changed with SDL (26.3): the game's constants follow
+	//? if >=1.17 {
+	private static final int ESCAPE = InputConstants.KEY_ESCAPE;
+	private static final int ENTER = InputConstants.KEY_RETURN;
+	private static final int KEYPAD_ENTER = InputConstants.KEY_NUMPADENTER;
+	//?} else {
+	/*private static final int ESCAPE = org.lwjgl.glfw.GLFW.GLFW_KEY_ESCAPE;
+	private static final int ENTER = org.lwjgl.glfw.GLFW.GLFW_KEY_ENTER;
+	private static final int KEYPAD_ENTER = org.lwjgl.glfw.GLFW.GLFW_KEY_KP_ENTER;
+	*///?}
 	private static final PaintView BAR = new PaintView();
 	private static final Tint TINT = new Tint();
 	/** How far a block can be chosen from, in blocks. */
@@ -240,16 +247,16 @@ public final class Marks {
 		return painted != null && Versions.screen() == null;
 	}
 
-	/** A button of the mouse, before the game gets it; true: it was for this. */
+	/** A button of the mouse, before the game gets it (left 0 and right 1 up to 26.2, 1 and 3 since); true: it was for this. */
 	public static boolean click(final int button, final boolean down) {
 		if (!down) {
 			held = -1;
 			return false;
 		}
-		if (!painting() || button > 1) {
+		if (!painting() || button != InputConstants.MOUSE_BUTTON_LEFT && button != InputConstants.MOUSE_BUTTON_RIGHT) {
 			return false;
 		}
-		held = button;
+		held = button == InputConstants.MOUSE_BUTTON_LEFT ? 0 : 1;
 		brush();
 		return true;
 	}
