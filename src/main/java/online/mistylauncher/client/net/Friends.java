@@ -25,6 +25,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import online.mistylauncher.client.MistyClient;
 import online.mistylauncher.client.compat.Versions;
+import online.mistylauncher.client.world.Invitation;
 
 /**
  * Notifications in game about your Mistly friends (the Friends page of the launcher): a friend
@@ -110,8 +111,13 @@ final class Friends {
 				// the reply key answers it, even an unread one found when the game started
 				lastMessage = new FriendMessage(entry.getKey(), clean(name, 16), said);
 				if (!first && alertMessages) {
-					show(Component.translatable("misty.friends.message", clean(name, 16), Versions.keyName(MistyClient.replyKey())),
-						Component.literal(said));
+					Invitation invitation = Invitation.in(text(message, "text"), name);
+					if (invitation != null) {
+						invite(invitation, name);
+					} else {
+						show(Component.translatable("misty.friends.message", clean(name, 16), Versions.keyName(MistyClient.replyKey())),
+							Component.literal(said));
+					}
 				}
 			}
 		}
@@ -154,6 +160,17 @@ final class Friends {
 			uuids.add(text(friend.getAsJsonObject(), "uuid"));
 		}
 		return uuids;
+	}
+
+	/** A friend invites you to a world: theirs, or another player's. */
+	private static void invite(final Invitation invitation, final String friend) {
+		Component title = invitation.host().equals(friend) ? Component.translatable("misty.friends.invite", clean(friend, 16))
+			: Component.translatable("misty.friends.inviteOther", clean(friend, 16), invitation.host());
+		Minecraft.getInstance().execute(() -> {
+			if (!invitation.here()) {
+				online.mistylauncher.client.ui.Toasts.show(title, Component.literal(invitation.address()), Component.translatable("misty.profile.join"), invitation::join);
+			}
+		});
 	}
 
 	private static void show(final Component title, final Component message) {

@@ -18,18 +18,19 @@ import net.minecraft.client.MouseHandler;
 import online.mistylauncher.client.features.Marks;
 import online.mistylauncher.client.features.Zoom;
 import online.mistylauncher.client.hud.Clicks;
+import online.mistylauncher.client.ui.Toasts;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Counts the mouse clicks for the CPS module; choosing the blocks of a waypoint takes them; the zoom slows the mouse and takes the wheel. */
+/** Counts the mouse clicks for the CPS module; the button of a notification and choosing the blocks of a waypoint take them; the zoom slows the mouse and takes the wheel. */
 @Mixin(MouseHandler.class)
 abstract class MouseHandlerMixin {
 	//? if >=1.21.9 {
 	@Inject(method = "onButton", at = @At("HEAD"), cancellable = true)
 	private void misty$click(final long handle, final net.minecraft.client.input.MouseButtonInfo button, final int action, final CallbackInfo ci) {
-		if (Marks.click(button.button(), action == 1)) {
+		if (Toasts.click(button.button(), action == 1) || Marks.click(button.button(), action == 1)) {
 			ci.cancel();
 			return;
 		}
@@ -41,7 +42,7 @@ abstract class MouseHandlerMixin {
 	//?} else {
 	/*@Inject(method = "onPress", at = @At("HEAD"), cancellable = true)
 	private void misty$click(final long handle, final int button, final int action, final int modifiers, final CallbackInfo ci) {
-		if (Marks.click(button, action == 1)) {
+		if (Toasts.click(button, action == 1) || Marks.click(button, action == 1)) {
 			ci.cancel();
 			return;
 		}

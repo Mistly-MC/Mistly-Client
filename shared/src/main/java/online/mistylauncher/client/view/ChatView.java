@@ -67,16 +67,27 @@ public final class ChatView extends Panel {
 		/** Between it and the one before. */
 		private float gap;
 		private float glow;
+		/** An invitation: where to, and the button that goes there; null: a message as the others. */
+		private final String title;
+		private final Spot join;
+		private String cut;
 
 		public Message(final long id, final boolean mine, final String text, final String when) {
+			this(id, mine, text, when, null, null);
+		}
+
+		/** One that invites to {@code title}: a card with the button {@code join}, and {@code text} under the title. */
+		public Message(final long id, final boolean mine, final String text, final String when, final String title, final Spot join) {
 			this.id = id;
 			this.mine = mine;
 			this.text = text;
 			this.when = when;
+			this.title = title;
+			this.join = join;
 		}
 
 		private float high() {
-			return this.lines.size() * LINE_HIGH + 24.0F;
+			return this.join == null ? this.lines.size() * LINE_HIGH + 24.0F : 32.0F + 26.0F + this.lines.size() * CARD_LINE;
 		}
 	}
 
@@ -86,6 +97,10 @@ public final class ChatView extends Panel {
 	private static final float TOP = 92.0F;
 	private static final float INPUT = 60.0F;
 	private static final float LINE_HIGH = 28.0F;
+	/** An invitation: its lines, the square of its icon and its button. */
+	private static final float CARD_LINE = 24.0F;
+	private static final float CARD_ICON = 50.0F;
+	private static final float CARD_BUTTON = 48.0F;
 	private static final int THEIRS = 0xFF26262B;
 	/** The bubble with three dots, and what is above it. */
 	private static final float DOTS_W = 82.0F;
@@ -128,6 +143,8 @@ public final class ChatView extends Panel {
 	private float all;
 	private String said;
 	private List<String> saidLines;
+	/** The invitations that are among the places to click. */
+	private int joins;
 
 	/** The width of the list: at least that of the title above it. */
 	private float listW;
@@ -181,6 +198,7 @@ public final class ChatView extends Panel {
 
 	private void talk() {
 		this.messages.clear();
+		this.joins = 0;
 		this.seen = 0;
 		this.instead = null;
 		this.status = "";
@@ -238,6 +256,18 @@ public final class ChatView extends Panel {
 		}
 	}
 
+	/** Messages came or went: the buttons of the invitations follow. */
+	public void talked() {
+		int joins = 0;
+		for (Message message : this.messages) {
+			joins += message.join == null ? 0 : 31 * Long.hashCode(message.id) + 1;
+		}
+		if (joins != this.joins) {
+			this.joins = joins;
+			this.refresh();
+		}
+	}
+
 	/** Back to the last message. */
 	public void end() {
 		this.roll.top();
@@ -251,6 +281,11 @@ public final class ChatView extends Panel {
 		}
 		if (this.open != null) {
 			this.spots.add(this.profile);
+			for (Message message : this.messages) {
+				if (message.join != null) {
+					this.spots.add(message.join);
+				}
+			}
 			this.spots.add(this.draft);
 			this.spots.add(this.send);
 		}
@@ -396,7 +431,9 @@ public final class ChatView extends Panel {
 		float all = 0.0F;
 		for (int i = 0; i < this.messages.size(); i++) {
 			Message message = this.messages.get(i);
-			if (message.room != room) {
+			if (message.room != room && message.join != null) {
+				this.card(canvas, message, room);
+			} else if (message.room != room) {
 				message.room = room;
 				message.lines = canvas.wrap(BODY, message.text, room);
 				message.wide = 0.0F;
@@ -427,6 +464,13 @@ public final class ChatView extends Panel {
 			this.dots(canvas, y - DOTS_H * this.dots);
 			y -= under;
 		}
+		for (int i = 0; i < this.messages.size(); i++) {
+			Spot join = this.messages.get(i).join;
+			if (join != null) {
+				// out of what is seen, unless it is drawn below
+				join.at(0.0F, 0.0F, 0.0F, 0.0F);
+			}
+		}
 		for (int i = this.messages.size() - 1; i >= 0 && y > from; i--) {
 			Message message = this.messages.get(i);
 			if (message.id == this.seen) {
@@ -453,13 +497,56 @@ public final class ChatView extends Panel {
 		}
 	}
 
+	/** The texts of an invitation, in a card {@code room} wide at most, its sides aside. */
+	private void card(final Canvas canvas, final Message message, final float room) {
+		message.room = room;
+		float beside = 16.0F + CARD_ICON + 16.0F + 22.0F + this.joinW(canvas, message.join) + 16.0F;
+		float text = Math.max(120.0F, room + 44.0F - beside);
+		message.cut = canvas.cut(NAME, message.title, text);
+		message.lines = canvas.wrap(SMALL, message.text, text);
+		message.wide = canvas.width(NAME, message.cut);
+		for (String line : message.lines) {
+			message.wide = Math.max(message.wide, canvas.width(SMALL, line));
+		}
+		message.wide += beside;
+	}
+
+	private float joinW(final Canvas canvas, final Spot join) {
+		return canvas.width(CHIP_ON, join.label) + 44.0F;
+	}
+
+	private void invitation(final Canvas canvas, final Message message, final float x, final float y, final float from, final float to) {
+		float high = message.high();
+		float middle = y + high / 2.0F;
+		canvas.round(x + 16.0F, middle - CARD_ICON / 2.0F, CARD_ICON, CARD_ICON, 15.0F, BLACK);
+		canvas.icon("cube", x + 16.0F + CARD_ICON / 2.0F, middle, 25.0F, 2.0F, TEXT);
+		float text = x + 16.0F + CARD_ICON + 16.0F;
+		canvas.text(NAME, message.cut, text, y + 16.0F + 13.0F, TEXT);
+		for (int i = 0; i < message.lines.size(); i++) {
+			canvas.text(SMALL, message.lines.get(i), text, y + 16.0F + 26.0F + CARD_LINE / 2.0F + i * CARD_LINE, MUTED);
+		}
+		Spot join = message.join;
+		float wide = this.joinW(canvas, join);
+		float left = x + message.wide - 16.0F - wide;
+		float top = middle - CARD_BUTTON / 2.0F;
+		boolean ready = join.enabled;
+		canvas.round(left, top, wide, CARD_BUTTON, 16.0F, ready ? Ease.blend(TEXT, 0xFFD4D4D8, join.glow) : BUTTON_OVER);
+		canvas.centered(CHIP_ON, join.label, left + wide / 2.0F, middle, ready ? INK : MUTED);
+		float first = Math.max(top, from);
+		join.at(left, first, wide, Math.max(0.0F, Math.min(top + CARD_BUTTON, to) - first));
+	}
+
 	private void bubble(final Canvas canvas, final Message message, final float y, final float from, final float to) {
 		float x = message.mine ? this.chatX + this.chatW - 24.0F - message.wide : this.chatX + 24.0F;
 		boolean over = this.mouseY > from && this.mouseY < to && this.mouseY >= y && this.mouseY < y + message.high() && this.mouseX >= x && this.mouseX < x + message.wide;
 		message.glow = Ease.mix(message.glow, over ? 1.0F : 0.0F, Ease.follow(this.passed, 20.0F));
 		canvas.round(x, y, message.wide, message.high(), 20.0F, message.mine ? TEXT : THEIRS);
-		for (int i = 0; i < message.lines.size(); i++) {
-			canvas.text(BODY, message.lines.get(i), x + 22.0F, y + 12.0F + LINE_HIGH / 2.0F + i * LINE_HIGH, message.mine ? INK : TEXT);
+		if (message.join != null) {
+			this.invitation(canvas, message, x, y, from, to);
+		} else {
+			for (int i = 0; i < message.lines.size(); i++) {
+				canvas.text(BODY, message.lines.get(i), x + 22.0F, y + 12.0F + LINE_HIGH / 2.0F + i * LINE_HIGH, message.mine ? INK : TEXT);
+			}
 		}
 		if (message.glow > 0.01F) {
 			float middle = y + message.high() / 2.0F;

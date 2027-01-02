@@ -85,6 +85,11 @@ public final class Piggyback {
 		declineKey = decline;
 	}
 
+	/** The key that accepts, as it is written on it; null: none. */
+	public static @Nullable String acceptKeyName() {
+		return acceptKey == null || acceptKey.isUnbound() ? null : Versions.keyName(acceptKey);
+	}
+
 	/** An emote for two (moved by this class, not stopped by walking). */
 	public static boolean forTwo(final String id) {
 		return RIDE.equals(id) || CARRY.equals(id);
@@ -207,6 +212,9 @@ public final class Piggyback {
 			MistyPlayers.Emote theirs = MistyPlayers.emote(asking);
 			DECLINED.put(asking, theirs != null ? theirs.startedAt() : 0L);
 			asking = null;
+		} else if (accept || decline) {
+			// nobody asks for a piggyback: the keys answer the invitation that is shown
+			online.mistylauncher.client.ui.Toasts.answer(accept);
 		}
 		DECLINED.keySet().removeIf(id -> MistyPlayers.emote(id) == null);
 	}
