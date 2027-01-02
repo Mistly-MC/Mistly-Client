@@ -28,6 +28,7 @@
 		"AvatarRenderStateMixin",
 		"AutoGGChatMixin",
 		"AutoGGTitleMixin",
+		"BossHealthOverlayMixin",
 		"CameraMixin",
 		"ChatComponentMixin",
 		"ChatScreenMixin",

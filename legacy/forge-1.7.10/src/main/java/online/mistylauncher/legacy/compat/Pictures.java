@@ -42,6 +42,7 @@ public final class Pictures {
 		OLD.put("item/fishing_rod", "items/fishing_rod_uncast");
 		OLD.put("item/golden_helmet", "items/gold_helmet");
 		OLD.put("item/music_disc_cat", "items/record_cat");
+		OLD.put("item/music_disc_chirp", "items/record_chirp");
 		OLD.put("item/potion", "items/potion_bottle_drinkable");
 		OLD.put("item/totem_of_undying", "items/totem");
 	}

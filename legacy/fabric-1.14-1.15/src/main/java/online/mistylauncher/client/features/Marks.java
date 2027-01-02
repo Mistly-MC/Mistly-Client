@@ -39,6 +39,7 @@ import online.mistylauncher.client.map.Tint;
 import online.mistylauncher.client.map.Waypoint;
 import online.mistylauncher.client.map.Waypoints;
 import online.mistylauncher.client.ui.WaypointsScreen;
+import online.mistylauncher.client.view.LyricsView;
 import online.mistylauncher.client.view.MarksView;
 import online.mistylauncher.client.view.PaintView;
 import online.mistylauncher.client.view.View;
@@ -281,6 +282,12 @@ public final class Marks {
 		if (TINT.any()) {
 			TintQuads.draw(TINT, x, y, z);
 		}
+	}
+
+	/** Where one looks, for the words that are in the world. */
+	public static void look(final Minecraft minecraft, final LyricsView view) {
+		Camera camera = minecraft.gameRenderer.getMainCamera();
+		view.look(camera.getYRot(), camera.getXRot(), fov);
 	}
 
 	/** Under the HUD. */

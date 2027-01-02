@@ -78,6 +78,7 @@ To go straight to what you are working on, give the game a property: `JAVA_TOOL_
 - `misty.debug.open`: the screen to open at start, `grid`, `grid:<module>`, `wardrobe`, `mods` or `editor` (not in 1.16.5, whose first menu is opened another way)
 - `misty.debug.emote=<id>`: an emote played in a loop
 - `misty.api=<url>`: another site than mistly.cc
+- `misty.lyrics=<url>`: another site than lrclib.net for the Lyrics module. It follows `music.json`, in the folder of `misty.launcher.dir`
 
 ## One source, many versions
 
