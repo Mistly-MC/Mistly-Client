@@ -3,6 +3,9 @@
 What changes in game with each release of Mistly Client.
 
 ## Unreleased
+- Server list, on every version: all your servers are pinged at the same time. A few servers that were off kept the others on "Pinging..." for up to 30 seconds, and since 1.17 a slow DNS also held back the server you were joining
+- Fixed: on 1.7.10, 1.8.9 and 1.12.2, after about 25 servers pinged, servers such as mcpvp.club or funcraft.net could no longer be reached for a while. On 1.8.9 and 1.12.2, the first look at the list no longer shows "Can't connect to server" for servers that are on
+- Fixed: from time to time, a server that was on stayed on "Pinging..." or could not be joined, mostly on old versions: Minecraft spoke to it before its own connection was ready
 - New Lyrics module, on every version: the words of the song playing on your computer, letter by letter as they are sung. Each line comes somewhere else on your screen, in its own way; or big in the world, in front of you; or in a frame you place yourself. Off by default: while it is on, the title and the artist of the song are sent to LRCLIB, a free lyrics database. Windows only, like the Music module
 - The boss bar can be moved: an Ender Dragon bar shows in the Right Shift editor, put it where you want at the size you want. The dragon, the Wither, the raids and the servers' own bars follow it
 - Waypoints: a distance from 1000 m on is written in kilometres ("1.1 km")

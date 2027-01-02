@@ -47,6 +47,9 @@
     "RendererLivingEntityMixin",
     "ServerColumnsListMixin",
     "ServerColumnsSlotMixin",
+    "ServerPingPoolMixin",
+    "PingConnectionMixin",
+    "ServerLookupMixin",
     "ServerPingBarsMixin"
   ]
 }

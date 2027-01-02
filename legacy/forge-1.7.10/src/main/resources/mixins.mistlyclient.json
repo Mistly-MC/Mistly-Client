@@ -40,6 +40,9 @@
     "ServerColumnsListMixin",
     "ServerColumnsSlotMixin",
     "ServerPingBarsMixin",
+    "ServerPingPoolMixin",
+    "PingConnectionMixin",
+    "ServerLookupMixin",
     "ThreadDownloadImageDataMixin"
   ]
 }
